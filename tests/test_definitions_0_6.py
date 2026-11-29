@@ -163,7 +163,7 @@ async def test_an_ebusd_still_loading_0_5_names_four_messages(hass, fake, entity
         ("em2/MixerPump", "differs"), ("em3/MixerPump", "differs"), ("ka/DHWExcessTemp", "missing"),
         ("ka/LegionellaStartTime", "differs")]
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
-    assert issue.severity is ir.IssueSeverity.WARNING and issue.translation_placeholders["accepted"] == ">=0.6.0, <2.0"
+    assert issue.severity is ir.IssueSeverity.WARNING and issue.translation_placeholders["accepted"] == ">=0.6.0, <3.0"
     assert state_of(hass, entry, "em2/HcMode/pump", platform="binary_sensor").state in ("on", "off")
     assert er.async_get(hass).async_get_entity_id("binary_sensor", DOMAIN,
                                                   f"{entry.entry_id}_em2/MixerPump/value") is None

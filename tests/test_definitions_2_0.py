@@ -52,6 +52,11 @@ def spec(specs):
     return specs["fs1/SwitchOnRuntime"]
 
 
+def test_the_range_reaches_the_next_major(model):
+    assert ACCEPTED_DEFINITIONS == ">=0.6.0, <3.0"
+    assert accepted("1.6.0") and accepted("2.0.0") and accepted("2.9.9") and not accepted("3.0.0")
+
+
 def test_the_field_is_the_one_of_the_release(model):
     for room in ROOMS:
         fld = model.messages[f"{room}/SwitchOnRuntime"].fields[0]
@@ -154,6 +159,15 @@ def _folder(tmp_path, version):
     for name in (f"weishaupt-metadata-{version}.json", f"sha256sums-{version}.txt"):
         (folder / name).write_bytes((RELEASE / name).read_bytes())
     return folder
+
+
+@real
+def test_the_real_2_0_0_file_is_taken_by_the_loader(tmp_path):
+    choice = choose(_folder(tmp_path, "2.0.0"))
+    assert choice.source == "weishaupt-metadata-2.0.0.json" and not choice.refused, choice.refused
+    for room in ROOMS:
+        fld = choice.model.messages[f"{room}/SwitchOnRuntime"].fields[0]
+        assert (fld.divisor, fld.minimum, fld.maximum, fld.step, fld.unit) == (-15, 0, 240, 15, "min")
 
 
 @real

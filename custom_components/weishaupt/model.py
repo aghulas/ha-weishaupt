@@ -32,7 +32,10 @@ METADATA_FILE = Path(__file__).parent / "metadata.json"
 # 0.7, 0.8 and 1.0 keep the same 669 metadata messages, field names and types (adding composite-read carriers and
 # optional metadata keys: write.below/above, stored_only, pointer, and fs2 shared_with programs). From 1.0.0 on,
 # breaking changes bump the first number.
-ACCEPTED_DEFINITIONS = ">=0.6.0, <2.0"
+# 2.0.0 is the first breaking one: SwitchOnRuntime is published in minutes (CSV divisor -15, a multiplier: raw x 15,
+# range 0 to 240, step 15). The writes and the entities handle a negative divisor as a multiplier (writes.py), so
+# the range now reaches 3.0.
+ACCEPTED_DEFINITIONS = ">=0.6.0, <3.0"
 
 ON_OFF = {"0": "off", "1": "on"}
 NAME_SEPARATOR = " – "

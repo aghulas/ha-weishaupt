@@ -61,7 +61,7 @@ def test_a_newer_schema_is_refused(tmp_path):
     assert choice.source == "bundled" and "schema 2" in choice.refused["weishaupt-metadata-1.6.1.json"]
 
 
-@pytest.mark.parametrize("version,why", [("2.0.0", "outside the range"), ("0.5.15", "outside the range"),
+@pytest.mark.parametrize("version,why", [("3.0.0", "outside the range"), ("0.5.15", "outside the range"),
                                          ("1.6.0", "not newer")])
 def test_a_version_out_of_range_or_not_newer_is_refused(tmp_path, version, why):
     folder = tmp_path / "weishaupt"
@@ -93,4 +93,4 @@ def test_the_newest_valid_file_wins(tmp_path):
 
 
 def test_accepted():
-    assert accepted("0.6.0") and accepted("0.7.0") and accepted("1.3.0") and not accepted("0.5.15") and not accepted("2.0.0")
+    assert accepted("0.6.0") and accepted("0.7.0") and accepted("1.3.0") and not accepted("0.5.15") and accepted("2.0.0") and accepted("2.9.9") and not accepted("3.0.0")

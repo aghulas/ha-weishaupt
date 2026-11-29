@@ -48,6 +48,14 @@ def round_half_away(value: float) -> int:
     return int(math.floor(abs(value) + 0.5)) * (1 if value >= 0 else -1)
 
 
+def default_step(divisor: int) -> float:
+    """Step of a field the definitions give none: one register unit, in the unit of the value. Divisor 1: 1; a
+    divisor N > 1 divides the register (step 1/N); a negative divisor -N multiplies it (step N)."""
+    if divisor < 0:
+        return float(-divisor)
+    return 1.0 if divisor == 1 else 1.0 / divisor
+
+
 @dataclass(frozen=True)
 class WriteSpec:
     """A writable setting, as the metadata describes it and ebusd loaded it."""
@@ -92,14 +100,24 @@ class WriteSpec:
         return f"{self.zz}:{self.register}"
 
     def raw(self, value: float) -> int:
-        """Register value for `value` (the value times the divisor, rounded as ebusd does)."""
-        raw = round_half_away(value * self.divisor)
+        """Register value for `value`. A positive divisor: the value times the divisor, rounded as ebusd does.
+        A negative divisor -N is a multiplier (definitions 2.0.0): the value divided by N, and a value that is not
+        a multiple of N is refused, not rounded (ebusd would round it silently to another setting)."""
+        if self.divisor < 0:
+            quotient = value / -self.divisor
+            if abs(quotient - round(quotient)) > 1e-6:
+                raise ValueError(f"{value} is not a multiple of {-self.divisor}")
+            raw = int(round(quotient))
+        else:
+            raw = round_half_away(value * self.divisor)
         low, high = TYPES[self.type]
         if not low <= raw <= high:
             raise ValueError(f"{value} does not fit the type {self.type}")
         return raw
 
     def value_of(self, raw: int) -> float:
+        if self.divisor < 0:
+            return float(raw * -self.divisor)
         return raw / self.divisor if self.divisor > 1 else float(raw)
 
     def raw_of_text(self, text: str) -> int | None:
@@ -108,9 +126,12 @@ class WriteSpec:
         if self.values is not None:
             return next((raw for raw, name in self.values.items() if name == text), None)
         try:
-            return round_half_away(float(text) * self.divisor)
+            number = float(text)
         except ValueError:
             return None
+        if self.divisor < 0:  # what ebusd shows is the register times N
+            return round_half_away(number / -self.divisor)
+        return round_half_away(number * self.divisor)
 
     def raw_of_values(self, values: tuple[str, ...]) -> int | None:
         """Register value from all the fields ebusd answers (one, for a setting)."""
@@ -120,7 +141,10 @@ class WriteSpec:
         if self.values is not None:
             return value == int(value) and int(value) in self.values
         steps = (value - self.minimum) / self.step
-        return abs(steps - round(steps)) < 1e-6
+        if abs(steps - round(steps)) >= 1e-6:
+            return False
+        # a multiplier: the value must also be a register unit, whatever the range starts at
+        return self.divisor >= 0 or abs(value / -self.divisor - round(value / -self.divisor)) < 1e-6
 
     def telegram(self, value: float) -> str:
         """Target, command, length and data in hex, as `write -h` takes them: `15502305282500` + `0100`."""
@@ -207,7 +231,7 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
             return None, "no range", ""
         minimum, maximum, step, bounds_from = conditions.minimum, conditions.maximum, conditions.step, "metadata"
     if step is None:
-        step = 1.0 if divisor == 1 else 1.0 / divisor
+        step = default_step(divisor)
     spec = WriteSpec(message.key, message.circuit, message.name, message.address.lower(), definition.id[2:].lower(),
                      fld.type, divisor, float(minimum), float(maximum), float(step), fld.unit, conditions.source,
                      conditions.risk, conditions.proof, tuple(conditions.open), bounds_from,

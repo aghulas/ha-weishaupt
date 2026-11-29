@@ -30,7 +30,7 @@ from .programs import (
     parse_day,
 )
 from .writer import DAY_NAMES, WriteFailed, Writer, _text
-from .writes import RISKS, TYPES, WriteSpec, linked
+from .writes import RISKS, TYPES, WriteSpec, default_step, linked
 
 _LOGGER = logging.getLogger(__name__)
 MQTT_STARTUP_TIMEOUT = 8.0
@@ -158,7 +158,7 @@ def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str]) -> tup
                 continue
             minimum, maximum, step, bounds_from = conditions.minimum, conditions.maximum, conditions.step, "metadata"
         if step is None:
-            step = 1.0 if divisor == 1 else 1.0 / divisor
+            step = default_step(divisor)
         specs[message.key] = WriteSpec(
             message.key, message.circuit, message.name, message.address.lower(),
             reg_id, fld.type, divisor, float(minimum), float(maximum), float(step), fld.unit,

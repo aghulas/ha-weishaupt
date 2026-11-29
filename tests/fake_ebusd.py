@@ -251,7 +251,8 @@ class FakeEbusd:
                 self.reads[key] = names.get(str(raw), str(raw))
             else:
                 divisor = int(row[11]) if row[11] else 1
-                self.reads[key] = f"{raw / divisor:.1f}" if divisor > 1 else str(raw)
+                self.reads[key] = (f"{raw / divisor:.1f}" if divisor > 1 else str(raw * -divisor) if divisor < 0
+                                   else str(raw))
         return "00"
 
     def _definition(self, circuit: str, name: str) -> list[str] | None:

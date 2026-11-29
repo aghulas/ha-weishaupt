@@ -777,7 +777,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| after 1.5.0 (unreleased) | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.5 | 1.6.0 | 0.6.0 to 1.x |
 | 1.2 – 1.4 | 1.3.0 | 0.6.0 to 1.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.0 – 1.1 | 1.0.0 | 0.6.0 to 1.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -876,7 +876,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- Unreleased: definitions 2.0 supported (the accepted range is now `0.6.0` to `2.x`). Definitions 2.0.0 publishes
+- 1.6.0: definitions 2.0 supported (the accepted range is now `0.6.0` to `2.x`). Definitions 2.0.0 publishes
   `SwitchOnRuntime` (optimised switch-on lead time of the room units) in **minutes**, 0 to 240 in steps of 15,
   where 1.x gave the raw quarter-hour count (0 to 10, unit minute): the value read is 15 times the raw one and the
   value written is divided by 15. A negative divisor of the definitions (`-15`) is now a multiplier everywhere:

@@ -228,7 +228,7 @@ every controller; a stock ebusd writes the non-boiler controllers once *Allow wr
 
 | ebusd | Run-time checksum | Writes |
 |---|---|---|
-| eBUSd (Weishaupt CRC), build `v26.1-weishaupt.1` | `present` | allowed, through the guard |
+| eBUSd (Weishaupt CRC), build `v26.1-weishaupt.2` | `present` | allowed, through the guard |
 | stock eBUSd 26.1 | `absent` | non-boiler controllers allowed with *Allow writes on a stock ebusd*; boiler automats refused |
 | any other answer | `unknown` | refused |
 

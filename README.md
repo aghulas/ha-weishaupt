@@ -671,7 +671,7 @@ telegram, user) and an entry in the diagnostics download (the last 50). Each cha
 (a setting, a program day, the clock) also gives an event `weishaupt_change`, which the logbook
 shows on the entity.
 
-**How the run-time checksum is checked.** The version string tells today's builds apart (`26.1.p20261029` for
+**How the run-time checksum is checked.** The version string tells today's builds apart (`26.1.p20261120` for
 the build with the run-time checksum), but it is a label, not a capability: ebusd does not announce the run-time
 checksum, and another build could carry any string. So the integration tests the capability itself. At every start-up (writes
 enabled or not) the integration hands ebusd one write telegram twice under a circuit name no message has,

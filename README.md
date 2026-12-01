@@ -58,8 +58,8 @@ address 15: slave #2, scanned "MF=Kromschroeder;ID=W;SW=…;HW=…", loaded "kro
 | Heating module 2, heating module 3 | 51, 52 | `51.w.em2`, `52.w.em3` |
 | Room units 1, 2, 3 | 35, 75, f5 | `35.w.fs1`, `75.w.fs2`, `f5.w.fs3` |
 
-The first line of `ebusctl info` names the ebusd build: `version: ebusd 26.1.p20261029` for the build with the
-run-time checksum (`v26.1-weishaupt.1`), another string for a stock 26.1 (`ebusd 26.1.26.1` in the official image).
+The first line of `ebusctl info` names the ebusd build: `version: ebusd 26.1.p20261120` for the build with the
+run-time checksum (`v26.1-weishaupt.2`), another string for a stock 26.1 (`ebusd 26.1.26.1` in the official image).
 Only the devices of your installation appear. Then read one value, for example `ebusctl read -c bc1 SupplyTemp`
 (the flow temperature of boiler 1). A device that loaded another file, or none, does not answer as these
 definitions expect: do not go on with it, the integration will name its messages as missing. From definitions 1.4.0

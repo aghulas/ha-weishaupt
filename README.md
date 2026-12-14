@@ -57,6 +57,7 @@ address 15: slave #2, scanned "MF=Kromschroeder;ID=W;SW=…;HW=…", loaded "kro
 | System manager, and its own heating circuit | 15, 50 | `15.w.ka`, `50.w.em1` |
 | Heating module 2, heating module 3 | 51, 52 | `51.w.em2`, `52.w.em3` |
 | Room units 1, 2, 3 | 35, 75, f5 | `35.w.fs1`, `75.w.fs2`, `f5.w.fs3` |
+| Oil boiler WTC-OB (definitions 2.4.0 and later), in place of boiler 1 | 08 | `08.w.ob.HW5103` |
 
 The first line of `ebusctl info` names the ebusd build: `version: ebusd 26.1.p20261120` for the build with the
 run-time checksum (`v26.1-weishaupt.2`), another string for a stock 26.1 (`ebusd 26.1.26.1` in the official image).
@@ -258,6 +259,7 @@ Each ebusd has its own **telegram log** for the writes from `ff`: *⋮ → Recon
 | register | one value a controller keeps at a numbered place, read and written by these messages; a setting is one register |
 | scan | at start-up (`--scanconfig`), ebusd asks every device on the bus for its identification and loads the file the definitions give for it |
 | `bc1`, `bc2` | the two boilers, addresses `08`, `18` |
+| `ob` | an oil boiler WTC-OB, address `08` (the address of `bc1`: an installation has one or the other there; the file ebusd loaded at `08` decides which device appears) |
 | `ka` | the system manager (cascade manager), address `15` |
 | `em1` | the system manager's own heating circuit, address `50`: the same device as `ka`, not a module |
 | `em2`, `em3` | heating modules 2 and 3, addresses `51`, `52` |
@@ -733,6 +735,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 | Device | Bus address(es) | Read | Written (run-time checksum build, or stock ebusd with *Allow writes on a stock ebusd* for the non-boiler controllers) |
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler) | 08, 18 | live values, statistics and counters, fault memory and fault counters | — |
+| WTC oil boiler WTC-OB (definitions 2.4.0 and later, metadata file beside the configuration) | 08 | live values, parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
@@ -762,6 +765,12 @@ register they do not describe is not shown. Limits a second installation should 
   shows "no sensor".
 - **No time** is stored with a boiler's fault entry; the system manager's fault log shows the entry its operating
   unit has selected.
+- **Oil boiler WTC-OB**: read only, never written (no number, select or button for it, and the writer refuses
+  its address). Not tested on an installation with one yet: built from the definitions 2.4.0 and readings published
+  by another owner. Its entities are named from the labels of the metadata (English, French) until a release of the
+  integration ships names for them; its fault codes have no vendor labels yet (the definitions hold no oil-boiler
+  code list), and a sensor it does not have reads −40.0 °C as a number (the definitions do not mark that value on
+  its fields yet; the panel shows "no sensor").
 - **One request at a time** on the bus, at the gap set in the options (2 s by default): see
   [Load on the bus](#load-on-the-bus).
 - **Not a climate entity**: settings are numbers, selects and texts; no `climate` or `water_heater` entity yet.

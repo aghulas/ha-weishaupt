@@ -33,8 +33,10 @@ CONNECTION_RETRY = 30
 FAILURES_BEFORE_UNKNOWN = 3  # consecutive failed readings before the value of a message is dropped
 
 MANUFACTURER = "Weishaupt"
-MODELS = {"boiler": "WTC", "manager": "WCM-KA", "module": "WCM-EM", "room": "WCM-FS"}
-BOILER_DEVICE_TYPE = "boiler"  # automats 08/18: never written, even on a stock ebusd
+MODELS = {"boiler": "WTC", "oil_boiler": "WTC-OB", "manager": "WCM-KA", "module": "WCM-EM", "room": "WCM-FS"}
+# the boiler automats, gas (08/18) and oil (WTC-OB at 08, definitions 2.4.0 and later): never written, even on a stock
+# ebusd
+BOILER_DEVICE_TYPES = frozenset({"boiler", "oil_boiler"})
 DOCUMENTATION_URL = "https://github.com/aghulas/ha-weishaupt"
 
 # Writes

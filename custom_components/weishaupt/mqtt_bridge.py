@@ -259,7 +259,8 @@ class MqttHub(Hub):
                 if c.circuit in circuits_set and c.address != "fe":
                     addresses[c.address.lower()] = BusAddress(
                         c.address.lower(), "slave", manufacturer="Kromschroeder", ident="W",
-                        files=(f"weishaupt2mqtt/{c.circuit}",),
+                        # in ebusd's form (`ZZ.ID.CIRCUIT…`): the device watch tells `bc1` from `ob` at `08` by it
+                        files=(f"weishaupt2mqtt/{c.file}.csv",),
                     )
         version = data.get("ebusd_version") or f"weishaupt2mqtt {data.get('bridge_version', '')}".strip()
         self.info = EbusdInfo(version=str(version), signal=bool(data.get("bus_signal", True)), addresses=addresses)
@@ -268,7 +269,13 @@ class MqttHub(Hub):
             self.writer.capability = self.build_capability
 
         slaves = {a.address for a in addresses.values() if a.role == "slave" and not a.own}
-        present = self.model.present_devices(slaves)
+        # the bridge reads the circuit of the file ebusd loaded at an address two devices share (`bc1`, `ob`)
+        reads_at: dict[str, set[str]] = {}
+        for dev in self.model.devices.values():
+            for c in dev.circuits:
+                if c.circuit in circuits_set and c.address != "fe":
+                    reads_at.setdefault(c.address.lower(), set()).add(c.circuit)
+        present = self.model.present_devices(slaves, reads_at)
 
         if not self._started_up:
             self.devices = present

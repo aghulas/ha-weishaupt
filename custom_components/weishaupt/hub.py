@@ -44,7 +44,7 @@ from .ebusd import (
     EbusdNoSignal,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import Device, Message, Mismatch, Model
+from .model import Device, Message, Mismatch, Model, loaded_circuits
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -171,7 +171,8 @@ class Hub:
         the bus."""
         self.info = await self.client.info()
         slaves = {a.address for a in self.info.addresses.values() if a.role == "slave" and not a.own}
-        self.devices = self.model.present_devices(slaves)
+        self.devices = self.model.present_devices(slaves, loaded_circuits(
+            {a.address: a.files for a in self.info.addresses.values() if a.address in slaves}))
         known = {c.address for d in self.model.devices.values() for c in d.circuits}
         self.unknown_slaves = [self.info.addresses[a] for a in sorted(slaves - known)]
         circuits = {c.circuit for d in self.devices.values() for c in d.circuits

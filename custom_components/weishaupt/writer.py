@@ -51,7 +51,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    BOILER_DEVICE_TYPE,
+    BOILER_DEVICE_TYPES,
     CONF_ALLOW_STOCK_WRITES,
     CONF_MAX_WRITES_PER_HOUR,
     CONF_TELEGRAM_DB,
@@ -200,7 +200,7 @@ class Writer:
         self.allow_stock_writes: bool = bool(options.get(CONF_ALLOW_STOCK_WRITES, False))
         # bus addresses of the boiler automats: never written on a stock ebusd, whatever the option
         self.boiler_addresses: set[str] = {c.address.lower() for d in hub.model.devices.values()
-                                            if d.type == BOILER_DEVICE_TYPE for c in d.circuits}
+                                            if d.type in BOILER_DEVICE_TYPES for c in d.circuits}
         self.switch_on = False
         try:
             limit = hourly_limit(options.get(CONF_MAX_WRITES_PER_HOUR))

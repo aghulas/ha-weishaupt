@@ -1,0 +1,217 @@
+"""The oil boiler WTC-OB (device `oil-boiler`, type `oil_boiler`, circuit `ob`, definitions 2.4.0), and the reference
+installation (two WTC-GB, a system manager, two heating modules, three room units) with the same metadata. The
+metadata, fixtures and checksums are the files of the release weishaupt-2.4.0 (`tests/data/release-2.4.0`); the oil
+boiler's readings in the fixtures are a third party's. Nothing goes to a bus."""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+import pytest
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.weishaupt.const import (
+    BOILER_DEVICE_TYPES,
+    CONF_BASE_TOPIC,
+    CONF_TRANSPORT,
+    CONF_WRITES_ENABLED,
+    DOMAIN,
+    MODELS,
+    TRANSPORT_MQTT,
+)
+from custom_components.weishaupt.panel import ABSENT
+from test_mqtt import _bridge_info, _FakeMqttBus
+from weishaupt_core.model import Model, loaded_circuits
+
+RELEASE = Path(__file__).resolve().parent / "data" / "release-2.4.0"
+METADATA = RELEASE / "weishaupt-metadata-2.4.0.json"
+REFERENCE = ["bc1", "bc2", "ka", "em1", "em2", "em3", "fs1", "fs2", "fs3", "broadcast"]
+
+
+@pytest.fixture(scope="module")
+def model() -> Model:
+    return Model.from_dict(json.loads(METADATA.read_text(encoding="utf-8")))
+
+
+def recorded() -> dict[str, tuple[str, ...]]:
+    """`<circuit>/<message>` -> ebusd's answer, from the fixtures (the first with a first answer byte 0)."""
+    out: dict[str, tuple[str, ...]] = {}
+    for reading in json.loads((RELEASE / "weishaupt-fixtures-2.4.0.json").read_text(encoding="utf-8"))["readings"]:
+        if reading.get("type") != "read" or "text" not in reading:
+            continue
+        key, values = f"{reading['circuit']}/{reading['message']}", tuple(str(reading["text"]).split(";"))
+        if key not in out or (out[key][0] != "0" and values[0] == "0"):
+            out[key] = values
+    return out
+
+
+def oil_reading(model: Model):
+    """Readings of the oil boiler: the recorded ones, and an empty entry (number 0) for every other entry."""
+    found = recorded()
+
+    def reading(key: str) -> tuple[str, ...] | None:
+        if key in found:
+            return found[key]
+        message = model.messages.get(key)
+        if message is not None and message.family == "fault_history":
+            return tuple("0" if not f.values else f.values[min(f.values, key=int)] for f in message.fields)
+        return None
+    return reading
+
+
+# ---- the model ------------------------------------------------------------------------------------------------------
+
+def test_the_loaded_file_tells_the_two_boilers_at_08_apart(model):
+    loaded = loaded_circuits({"08": ("kromschroeder/08.w.ob.HW5103.csv",)})
+    assert loaded == {"08": {"ob"}}
+    assert set(model.present_devices({"08"}, loaded)) == {"oil-boiler", "system"}
+    assert set(model.present_devices({"08"}, {"08": {"bc1"}})) == {"boiler1", "system"}
+    assert set(model.present_devices({"08"})) == {"boiler1", "oil-boiler", "system"}  # nothing loaded yet
+
+
+def test_reference_installation_has_the_devices_it_had(model):
+    files = {"08": "08.w.bc1.SW1104", "18": "18.w.bc2.SW1104", "15": "15.w.ka", "50": "50.w.em1", "51": "51.w.em2",
+             "52": "52.w.em3", "35": "35.w.fs1", "75": "75.w.fs2", "f5": "f5.w.fs3"}
+    loaded = loaded_circuits({a: (f"kromschroeder/{f}.csv",) for a, f in files.items()})
+    assert set(model.present_devices(set(files), loaded)) == {
+        "boiler1", "boiler2", "manager", "module2", "module3", "room1", "room2", "room3", "system"}
+
+
+def test_the_oil_boiler_is_named_and_read_only(model):
+    device = model.devices["oil-boiler"]
+    assert device.type == "oil_boiler" and [c.circuit for c in device.circuits] == ["ob"]
+    assert not [d for d in model.setting_entities if d.message.circuit == "ob"]
+    assert not [m for m in model.messages.values() if m.circuit == "ob" and m.write is not None]
+    names = [d.name for d in model.value_entities if d.message.circuit == "ob"]
+    assert names and all(n.get("en") and n.get("fr") for n in names)
+    # the fault memory is one entity; its second telegrams are part of it, not members
+    group = model.groups["ob/fault_history"]
+    assert len(group.members) == 16
+    assert model.group_keys(group)[:2] == ("ob/FaultHistoryEntry1", "ob/FaultHistoryEntry1Values")
+    assert len(model.group_keys(group)) == 32
+
+
+def test_oil_boiler_fault_memory(model):
+    from weishaupt_core import faults  # noqa: PLC0415 - loaded by conftest
+    group = model.groups["ob/fault_history"]
+    entries = faults.history(model, oil_reading(model), group, "ob/FaultHistoryPointer")
+    assert [(e["slot"], e["code"]) for e in entries] == [(5, "W12")]
+    entry = entries[0]
+    assert entry["operatingphase"] == "ControlRelease" and entry["load"] == 25.5 and entry["burnerruntime"] == 93
+    assert entry["combustionchamberpressure"] == 0.6 and "startssincelastfault" in entry
+    assert "label" not in entry  # no list of the WTC-OB's codes in 2.4.0, and not the WTC-GB's
+    assert faults.counters(model, oil_reading(model), "ob") == []
+    assert faults.texts(model, "ob") == {}
+
+
+def test_an_unread_second_telegram_leaves_its_values_out(model):
+    from weishaupt_core import faults  # noqa: PLC0415
+    base = oil_reading(model)
+    entries = faults.history(model, lambda k: None if k == "ob/FaultHistoryEntry5Values" else base(k),
+                             model.groups["ob/fault_history"], "ob/FaultHistoryPointer")
+    assert [(e["slot"], e["code"]) for e in entries] == [(5, "W12")]
+    assert "combustionchamberpressure" not in entries[0] and entries[0]["burnerruntime"] == 93
+
+
+def test_the_pointer_orders_the_sixteen_entries(model):
+    from weishaupt_core import faults  # noqa: PLC0415
+    base = oil_reading(model)
+    more = {"ob/FaultHistoryEntry16": ("0", "57", "fault", "PostPurge", "0", "12"),
+            "ob/FaultHistoryPointer": ("0", "16")}
+    entries = faults.history(model, lambda k: more.get(k) or base(k), model.groups["ob/fault_history"],
+                             "ob/FaultHistoryPointer")
+    assert [(e["slot"], e["code"]) for e in entries] == [(16, "F57"), (5, "W12")]
+
+
+# ---- in Home Assistant, with the bridge Weishaupt2MQTT --------------------------------------------------------------
+
+def _metadata_beside(hass) -> None:
+    folder = Path(hass.config.path("weishaupt"))
+    folder.mkdir(exist_ok=True)
+    shutil.copyfile(METADATA, folder / METADATA.name)
+    shutil.copyfile(RELEASE / "sha256sums-2.4.0.txt", folder / "sha256sums-2.4.0.txt")
+
+
+async def _mqtt_entry(hass, circuits: list[str], writes_enabled: bool = True):
+
+    _metadata_beside(hass)
+    bus = _FakeMqttBus()
+    bus.retained["weishaupt/bridge/state"] = "online"
+    info = _bridge_info(circuits)
+    info["definitions_version"] = "2.4.0"
+    bus.retained["weishaupt/bridge/info"] = json.dumps(info)
+    entry = MockConfigEntry(domain=DOMAIN, title="Weishaupt", unique_id="mqtt:weishaupt",
+                            data={CONF_TRANSPORT: TRANSPORT_MQTT, CONF_BASE_TOPIC: "weishaupt"},
+                            options={CONF_WRITES_ENABLED: writes_enabled}, version=2, minor_version=3)
+    entry.add_to_hass(hass)
+    patches = (
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_wait_for_mqtt_client", AsyncMock(return_value=True)),
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_subscribe", side_effect=bus.subscribe),
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_publish", side_effect=bus.publish),
+    )
+    for p in patches:
+        p.start()
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry, bus, patches
+
+
+def _entities_of(hass, entry, device_id: str):
+    device = next((d for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+                   if any(i[1].endswith(f"_{device_id}") or i[1] == device_id for i in d.identifiers)), None)
+    if device is None:
+        return None, []
+    return device, er.async_entries_for_device(er.async_get(hass), device.id, include_disabled_entities=True)
+
+
+async def test_reference_installation_with_the_bridge_has_no_oil_boiler(hass):
+    entry, _, patches = await _mqtt_entry(hass, REFERENCE)
+    try:
+        hub = entry.runtime_data
+        assert hub.model.version == "2.4.0"
+        assert "oil-boiler" not in hub.devices
+        assert {"boiler1", "boiler2", "manager", "module2", "module3", "room1", "room2", "room3",
+                "system"} == set(hub.devices)
+        device, entities = _entities_of(hass, entry, "oil-boiler")
+        assert device is None and entities == []
+        keys = [e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)]
+        assert keys and not [k for k in keys if "_ob/" in k]
+    finally:
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        for p in patches:
+            p.stop()
+
+
+async def test_oil_boiler_with_the_bridge(hass):
+    entry, bus, patches = await _mqtt_entry(hass, ["ob", "broadcast"])
+    try:
+        hub = entry.runtime_data
+        assert set(hub.devices) == {"oil-boiler", "system"}
+        device, entities = _entities_of(hass, entry, "oil-boiler")
+        assert device is not None and device.model == "WTC-OB"
+        assert entities
+        platforms = {e.domain for e in entities}
+        assert platforms <= {"sensor", "binary_sensor"}, platforms  # nothing to write to an automat
+        bus.emit("weishaupt/ob/state", {"SupplyTemp": 63.0, "ReturnTemp": 37.0,
+                                        "FaultCounters12": {"fault": 0, "warning": 34}, "FaultHistoryPointer": 5})
+        await hass.async_block_till_done()
+        assert hub.reading("ob/SupplyTemp") == ("63.0",)
+        assert hub.reading("ob/FaultCounters12") == ("0", "0", "34")
+        assert hub.writer is None or "08" in hub.writer.boiler_addresses
+    finally:
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        for p in patches:
+            p.stop()
+
+
+def test_the_panel_treats_minus_40_as_no_sensor_on_the_oil_boiler():
+    assert ABSENT["oil_boiler"] == ABSENT["boiler"] == -40.0
+
+
+def test_writer_counts_the_oil_boiler_as_a_boiler():
+    assert {"boiler", "oil_boiler"} == set(BOILER_DEVICE_TYPES)
+    assert MODELS["oil_boiler"] == "WTC-OB"

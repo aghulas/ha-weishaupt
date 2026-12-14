@@ -375,10 +375,15 @@ def fault_tables(hub: Hub) -> list[dict[str, Any]]:
                 known = faults.texts(model, group.circuit)
                 entries = faults.history(model, hub.reading, group, pointer)
                 if entries is not None:
-                    fields = {f.name: f for f in model.messages[group.members[0]].fields}
+                    # the fields of an entry: those of its member, then of the messages that continue it
+                    first = group.members[0]
+                    fields: dict[str, Field] = {}
+                    for message in (model.messages[first], *model.continuations(group).get(first, ())):
+                        for fld in message.fields:
+                            fields.setdefault(fld.name, fld)
                     entries = [_fault_entry(entry, fields, known) for entry in entries]
                 history = {"entries": entries, "ordered": bool(pointer and hub.reading(pointer) is not None)}
-                keys += [*group.members, *([pointer] if pointer else [])]
+                keys += [*model.group_keys(group), *([pointer] if pointer else [])]
         counters = [row for circuit in circuits for row in faults.counters(model, hub.reading, circuit)]
         keys += sorted({row.pop("key") for row in counters})
         log = None
@@ -627,7 +632,8 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
 # Values a boiler sends for a temperature sensor that is not fitted, and those of the system manager and the
 # heating modules (release notice of the definitions, known limits). Until the metadata marks them (`absent` on a
 # field), the panel shows exactly these values of a °C field on these kinds of device as "no sensor".
-ABSENT = {"boiler": -40.0, "module": -100.0, "manager": -100.0, "system": -100.0}
+# The oil boiler WTC-OB sends -40.0 too (`70 fe`, evidence record `wtc-ob-third-party-reads` of the definitions).
+ABSENT = {"boiler": -40.0, "oil_boiler": -40.0, "module": -100.0, "manager": -100.0, "system": -100.0}
 
 
 def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]], twins: list[Message],

@@ -115,6 +115,26 @@ def _decode_mqtt_message(message: Message, val: Any) -> tuple[str, ...]:
     return tuple(out)
 
 
+def _fault_values(message: Message, entry: dict[str, Any] | None, *, member: bool) -> tuple[str, ...]:
+    """The field tuple of a reading of one message of a fault memory, from an entry of `<circuit>/faults`
+    (`{"slot", "code", "number", <field>: value…}`), or of an empty entry (None: every value 0)."""
+    out: list[str] = []
+    for fld in message.fields:
+        if fld.guard or entry is None and not fld.values:
+            out.append("0")
+        elif entry is None:  # an empty entry: the first name of the value list, as ebusd reads 0
+            out.append(fld.values.get("0") or next(iter(fld.values.values())))
+        elif member and fld.name == "number":
+            out.append(str(entry.get("number", 0)))
+        elif member and fld.name == "kind":
+            letter = str(entry.get("code", ""))[:1].upper()
+            out.append({"W": "warning", "F": "fault"}.get(letter, "-"))
+        else:
+            value = entry.get(fld.name)
+            out.append("-" if value is None else str(value))
+    return tuple(out)
+
+
 def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str]) -> tuple[dict[str, WriteSpec], dict[str, str]]:
     """Build `WriteSpec` objects purely from metadata for circuits present on the MQTT bridge."""
     specs: dict[str, WriteSpec] = {}
@@ -235,6 +255,7 @@ class MqttHub(Hub):
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/info", self._on_bridge_info, qos=1))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/+/state", self._on_circuit_state, qos=0))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/+/program/+", self._on_program, qos=0))
+        self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/+/faults", self._on_faults, qos=0))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/+/result", self._on_result, qos=1))
 
         try:
@@ -371,6 +392,33 @@ class MqttHub(Hub):
                 slot_map = {"totime": "00:00", "toenabled": "Disabled", "fromtime": "00:00", "fromenabled": "Disabled"}
             values = tuple(slot_map.get(f.name, "0" if f.guard else "") for f in message.fields)
             self.store(slot_key, values)
+
+    @callback
+    def _on_faults(self, msg: mqtt.ReceiveMessage) -> None:
+        """`<circuit>/faults` of the bridge: its fault memory, back into readings of the members of the group (and
+        of the messages that continue them), so that the fault-history sensor and the panel read it as from ebusd.
+        The bridge leaves empty entries out: they read number 0 here. The pointer and the counters come with
+        `<circuit>/state`."""
+        parts = msg.topic.removeprefix(f"{self.base_topic}/").split("/")
+        if len(parts) != 2 or parts[1] != "faults":
+            return
+        group = next((g for g in self.model.groups.values()
+                      if g.circuit == parts[0] and g.family == "fault_history"), None)
+        try:
+            data = json.loads(msg.payload)
+        except (ValueError, TypeError):
+            return
+        if group is None or not isinstance(data, dict) or not isinstance(data.get("history"), list):
+            return
+        by_slot = {e["slot"]: e for e in data["history"] if isinstance(e, dict) and isinstance(e.get("slot"), int)}
+        more = self.model.continuations(group)
+        for key in group.members:
+            message = self.model.messages[key]
+            entry = by_slot.get((message.position or {}).get("n"))
+            self.store(key, _fault_values(message, entry, member=True))
+            for other in more.get(key, ()):
+                if entry is None or any(f.name in entry for f in other.fields if f.shown):
+                    self.store(other.key, _fault_values(other, entry, member=False))
 
     @callback
     def _on_result(self, msg: mqtt.ReceiveMessage) -> None:

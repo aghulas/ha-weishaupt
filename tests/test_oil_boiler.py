@@ -215,3 +215,58 @@ def test_the_panel_treats_minus_40_as_no_sensor_on_the_oil_boiler():
 def test_writer_counts_the_oil_boiler_as_a_boiler():
     assert {"boiler", "oil_boiler"} == set(BOILER_DEVICE_TYPES)
     assert MODELS["oil_boiler"] == "WTC-OB"
+
+
+# ---- the fault memory published by the bridge (`<circuit>/faults`) --------------------------------------------------
+
+def _state(hass, entry, unique: str):
+    entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{unique}")
+    assert entity_id is not None, unique
+    return hass.states.get(entity_id)
+
+
+async def test_oil_boiler_fault_memory_from_the_bridge(hass):
+    entry, bus, patches = await _mqtt_entry(hass, ["ob", "broadcast"])
+    try:
+        hub = entry.runtime_data
+        bus.emit("weishaupt/ob/state", {"FaultHistoryPointer": 5})
+        # what the bridge publishes for the recorded memory (one entry, both telegrams)
+        bus.emit("weishaupt/ob/faults", {"circuit": "ob", "counters": [], "history": [
+            {"slot": 5, "code": "W12", "number": 12, "operatingphase": "ControlRelease", "load": 25.5,
+             "burnerruntime": 93, "combustionchamberpressure": 0.6, "divertervalve": 1, "solenoidvalves": 1,
+             "supplytemp": 94, "fluegastemp": 64, "outsidetemp": 15, "dhwtemp": 63, "combustionairtemp": 29,
+             "startssincelastfault": 1}]})
+        await hass.async_block_till_done()
+        assert hub.reading("ob/FaultHistoryEntry5")[1:4] == ("12", "warning", "ControlRelease")
+        assert hub.reading("ob/FaultHistoryEntry1")[1] == "0"  # left out by the bridge: empty
+        assert hub.reading("ob/FaultHistoryEntry5Values")[1] == "0.6"
+        state = _state(hass, entry, "ob/group/fault_history")
+        assert state.state == "W12"
+        (first,) = state.attributes["entries"]
+        assert (first["slot"], first["operatingphase"], first["combustionchamberpressure"]) == (5, "ControlRelease", 0.6)
+        assert state.attributes["ordered"] is True
+    finally:
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        for p in patches:
+            p.stop()
+
+
+async def test_gas_boiler_fault_memory_from_the_bridge(hass):
+    """bc1, with the bundled metadata: before, the companion did not take `<circuit>/faults` and the memory of the
+    boilers stayed unknown with the bridge."""
+    from test_mqtt import _setup_mqtt_entry
+    bus = _FakeMqttBus()
+    entry = await _setup_mqtt_entry(hass, bus)  # the fault memory of a boiler is enabled when created
+    hub = entry.runtime_data
+    bus.emit("weishaupt/bc1/state", {"FaultHistoryPointer": 561})
+    bus.emit("weishaupt/bc1/faults", {"circuit": "bc1", "counters": [], "history": [
+        {"slot": 6, "code": "W12", "number": 12, "operatingphase": "PostPurge", "load": 44, "pumpspeed": 100,
+         "boilertemp": 94, "fluegastemp": 49, "ionisation": 0.0, "returntemp": 40},
+        {"slot": 5, "code": "F11", "number": 11, "operatingphase": "BurnerOff", "load": 39, "pumpspeed": 50,
+         "boilertemp": 105, "fluegastemp": 66, "ionisation": 0.0, "returntemp": 71}]})
+    await hass.async_block_till_done()
+    assert hub.reading("bc1/FaultHistorySlot5")[1:3] == ("11", "fault")
+    state = _state(hass, entry, "bc1/group/fault_history")
+    assert state.state == "W12"
+    assert [e["code"] for e in state.attributes["entries"]] == ["W12", "F11"]
+    assert await hass.config_entries.async_unload(entry.entry_id)

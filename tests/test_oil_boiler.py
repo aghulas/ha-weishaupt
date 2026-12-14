@@ -24,6 +24,8 @@ from custom_components.weishaupt.const import (
     TRANSPORT_MQTT,
 )
 from custom_components.weishaupt.panel import ABSENT
+import custom_components.weishaupt as integration
+from ha_common import make_entry, setup
 from test_mqtt import _bridge_info, _FakeMqttBus
 from weishaupt_core.model import Model, loaded_circuits
 
@@ -70,7 +72,9 @@ def test_the_loaded_file_tells_the_two_boilers_at_08_apart(model):
     assert loaded == {"08": {"ob"}}
     assert set(model.present_devices({"08"}, loaded)) == {"oil-boiler", "system"}
     assert set(model.present_devices({"08"}, {"08": {"bc1"}})) == {"boiler1", "system"}
-    assert set(model.present_devices({"08"})) == {"boiler1", "oil-boiler", "system"}  # nothing loaded yet
+    # nothing loaded at 08 yet: neither boiler is taken (the entry waits for the scan, see test below)
+    assert set(model.present_devices({"08"})) == set()
+    assert set(model.present_devices({"08", "15"}, {"15": {"ka"}})) == {"manager", "system"}
 
 
 def test_reference_installation_has_the_devices_it_had(model):
@@ -194,6 +198,9 @@ async def test_oil_boiler_with_the_bridge(hass):
         device, entities = _entities_of(hass, entry, "oil-boiler")
         assert device is not None and device.model == "WTC-OB"
         assert entities
+        # every entity of the oil boiler has a name (the metadata's labels): none is left out for want of one
+        assert not [k for k in hub.not_named if "ob/" in k], hub.not_named
+        assert {k.split(".", 1)[0] for k in hub.named_from_metadata if "ob/" in k} <= {"sensor", "binary_sensor"}
         platforms = {e.domain for e in entities}
         assert platforms <= {"sensor", "binary_sensor"}, platforms  # nothing to write to an automat
         bus.emit("weishaupt/ob/state", {"SupplyTemp": 63.0, "ReturnTemp": 37.0,
@@ -269,4 +276,52 @@ async def test_gas_boiler_fault_memory_from_the_bridge(hass):
     state = _state(hass, entry, "bc1/group/fault_history")
     assert state.state == "W12"
     assert [e["code"] for e in state.attributes["entries"]] == ["W12", "F11"]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_boiler_not_scanned_yet_is_not_taken_for_the_oil_boiler(hass, fake, monkeypatch):
+    """ebusd mode, metadata 2.4.0 beside the configuration, ebusd lists 08 before it has loaded a file for it (its
+    scan of the boiler has not succeeded) and the entry stops waiting: no oil-boiler device is made, which would
+    stay in the registry of an installation that has none."""
+    _metadata_beside(hass)
+    fake.info = "\n".join("address 08: slave" if line.startswith("address 08:") else line
+                           for line in fake.info.splitlines())
+    fake.definitions["bc1"] = ""
+    monkeypatch.setattr(integration, "SCAN_WAIT", 0)
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    hub = entry.runtime_data
+    assert hub.model.version == "2.4.0"
+    assert "oil-boiler" not in hub.devices and "boiler1" not in hub.devices
+    assert "boiler2" in hub.devices
+    device, entities = _entities_of(hass, entry, "oil-boiler")
+    assert device is None and entities == []
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_reference_installation_through_ebusd_has_no_oil_boiler(hass, fake):
+    _metadata_beside(hass)
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    hub = entry.runtime_data
+    assert hub.model.version == "2.4.0"
+    assert "oil-boiler" not in hub.devices and "boiler1" in hub.devices
+    keys = [e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)]
+    assert keys and not [k for k in keys if "_ob/" in k]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_oil_boiler_faults_without_its_metadata_are_ignored(hass):
+    """An owner who has not put the 2.4.0 metadata beside the configuration: the bundled metadata has no `ob`, and
+    what the bridge publishes for it is left aside without an error."""
+    from test_mqtt import _setup_mqtt_entry
+    bus = _FakeMqttBus()
+    entry = await _setup_mqtt_entry(hass, bus)
+    hub = entry.runtime_data
+    assert "ob" not in {c.circuit for d in hub.model.devices.values() for c in d.circuits}
+    bus.emit("weishaupt/ob/faults", {"circuit": "ob", "counters": [], "history": [
+        {"slot": 5, "code": "W12", "number": 12, "operatingphase": "ControlRelease"}]})
+    bus.emit("weishaupt/ob/state", {"SupplyTemp": 63.0})
+    await hass.async_block_till_done()
+    assert hub.reading("ob/FaultHistoryEntry5") is None and hub.reading("ob/SupplyTemp") is None
     assert await hass.config_entries.async_unload(entry.entry_id)

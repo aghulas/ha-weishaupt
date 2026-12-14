@@ -533,17 +533,19 @@ class Model:
         `ob`, both at `08`): ebusd loads the file of one of them, chosen by the identification the device gives.
         `loaded` maps an address to the circuits ebusd loaded a file of there (`loaded_circuits`), or that the
         bridge reads there; where it names one of the circuits that share the address, only the device of that
-        circuit is present there. An address with nothing loaded yet keeps every device that may answer at it."""
+        circuit is present there. At a shared address with no file loaded yet (ebusd still scanning, or its scan of
+        the device failed) none of them is: which one answers is not known, and a device taken then would stay in
+        the device registry of an installation that does not have it."""
         shared = Counter(c.address for d in self.devices.values() for c in d.circuits)
 
         def answers(c: Circuit) -> bool:
             if c.address not in slave_addresses:
                 return False
-            if shared[c.address] < 2 or not loaded:
+            if shared[c.address] < 2:
                 return True
-            here = loaded.get(c.address) or set()
+            here = (loaded or {}).get(c.address) or set()
             rivals = {o.circuit for d in self.devices.values() for o in d.circuits if o.address == c.address}
-            return c.circuit in here or not (here & rivals)
+            return c.circuit in here or (bool(here) and not (here & rivals))
 
         present = {key: device for key, device in self.devices.items() if any(answers(c) for c in device.circuits)}
         if present:

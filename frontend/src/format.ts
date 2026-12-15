@@ -283,6 +283,25 @@ export const STRINGS: Record<string, Record<string, string>> = {
     copy_over_limit: "This copy may need {writes} writes and {left} of {max} are left this hour: nothing is written. Try again later, or copy fewer days by editing the program.",
     copy_write: "Write {n} days",
     copy_write_one: "Write 1 day",
+    snapshots: "Settings snapshots",
+    snapshots_hint: "A snapshot keeps the settings as read now ({read} of {total} read), to compare them later with the installation or another snapshot. A setting not read is not in it: read the devices once first for a complete snapshot. Nothing is asked from the bus.",
+    snapshot_name: "Name",
+    snapshot_take: "Take a snapshot of {n} settings",
+    snapshots_empty: "No snapshot yet.",
+    snapshot_count: "Settings",
+    snapshot_actions: "Actions",
+    snapshot_compare: "Compare",
+    snapshot_delete: "Delete",
+    snapshot_delete_confirm: "Delete for good",
+    snapshot_comparing: "{name} compared with",
+    snapshot_with: "Compared with",
+    snapshot_now: "now",
+    snapshot_now_column: "Now",
+    snapshot_now_hint: "Now: the values the panel has read, as shown in its tables.",
+    snapshot_differences: "{n} settings differ.",
+    snapshot_differences_one: "1 setting differs.",
+    snapshot_same: "No setting differs among those read in both.",
+    snapshot_absent: "not in it",
     spark_title: "Last 24 hours: {min} to {max}. Open the history.",
   },
   fr: {
@@ -560,6 +579,25 @@ export const STRINGS: Record<string, Record<string, string>> = {
     copy_over_limit: "Cette copie peut demander {writes} écritures et il en reste {left} sur {max} cette heure : rien n'est écrit. Réessayez plus tard, ou copiez moins de jours en modifiant le programme.",
     copy_write: "Écrire {n} jours",
     copy_write_one: "Écrire 1 jour",
+    snapshots: "Instantanés des réglages",
+    snapshots_hint: "Un instantané garde les réglages tels qu'ils sont lus maintenant ({read} sur {total} lus), pour les comparer plus tard avec l'installation ou un autre instantané. Un réglage non lu n'y figure pas : lisez d'abord les appareils une fois pour un instantané complet. Rien n'est demandé au bus.",
+    snapshot_name: "Nom",
+    snapshot_take: "Prendre un instantané de {n} réglages",
+    snapshots_empty: "Aucun instantané pour l'instant.",
+    snapshot_count: "Réglages",
+    snapshot_actions: "Actions",
+    snapshot_compare: "Comparer",
+    snapshot_delete: "Supprimer",
+    snapshot_delete_confirm: "Supprimer définitivement",
+    snapshot_comparing: "{name} comparé à",
+    snapshot_with: "Comparé à",
+    snapshot_now: "maintenant",
+    snapshot_now_column: "Maintenant",
+    snapshot_now_hint: "Maintenant : les valeurs lues par le panneau, telles que ses tableaux les montrent.",
+    snapshot_differences: "{n} réglages diffèrent.",
+    snapshot_differences_one: "1 réglage diffère.",
+    snapshot_same: "Aucun réglage ne diffère parmi ceux lus des deux côtés.",
+    snapshot_absent: "absent",
     spark_title: "Dernières 24 heures : de {min} à {max}. Ouvrir l'historique.",
   },
 };
@@ -780,6 +818,8 @@ export function menuTree<M extends { id: string; parent: string }>(menus: M[]): 
 // ---- the report of the settings and its CSV ---------------------------------------------------------------------
 
 export interface ReportRow {
+  key: string; // the row's key: what a settings snapshot is compared by
+  raw: string | null; // the value as ebusd reads it, null while not read or not available
   device: string;
   menu: string;
   label: string;
@@ -825,6 +865,8 @@ export function reportRows(tree: Tree, readings: Record<string, Reading | null>,
           ? Object.values(row.values).map((v) => label(v, language)).join(", ")
           : "";
       out.push({
+        key: row.key,
+        raw: raw === undefined || raw === NOT_AVAILABLE ? null : raw,
         device: label(device.label, language),
         menu: path(row.menu),
         label: label(row.label, language),
@@ -841,9 +883,10 @@ export function reportRows(tree: Tree, readings: Record<string, Reading | null>,
 }
 
 // the CSV keeps its first seven columns as before the codes; the code and its scheme come last
-const COLUMNS: (keyof ReportRow)[] = ["device", "menu", "label", "value", "unit", "range", "writable", "code", "scheme"];
+type Column = Exclude<keyof ReportRow, "key" | "raw">;
+const COLUMNS: Column[] = ["device", "menu", "label", "value", "unit", "range", "writable", "code", "scheme"];
 // the printed report: the code beside the setting, its scheme in a note under each device
-const PRINTED: (keyof ReportRow)[] = ["menu", "label", "code", "value", "unit", "range", "writable"];
+const PRINTED: Column[] = ["menu", "label", "code", "value", "unit", "range", "writable"];
 
 export function reportHeaders(language: string): string[] {
   return COLUMNS.map((c) => t(language, `col_${c}`));

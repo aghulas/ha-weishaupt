@@ -45,6 +45,7 @@ import {
 } from "./format.ts";
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
+import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import type {
   Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
@@ -67,6 +68,8 @@ const ALL = "__all__";
 const DEFINITIONS = "__definitions__";
 const OVERVIEW = "__overview__";
 const JOURNAL = "__journal__";
+const SNAPSHOTS = "__snapshots__";
+const NOW = "__now__"; // the settings read now, as the other side of a comparison
 const JOURNAL_KEEP = 500; // as the integration keeps them (writer.py)
 const FAULTS = "__faults__";
 
@@ -117,6 +120,11 @@ export class WeishauptPanel extends LitElement {
     _journal: { state: true },
     _history: { state: true },
     _copy: { state: true },
+    _snapshots: { state: true },
+    _snapshotName: { state: true },
+    _compare: { state: true },
+    _snapshotError: { state: true },
+    _deleting: { state: true },
   };
 
   declare hass: Hass;
@@ -154,6 +162,12 @@ export class WeishauptPanel extends LitElement {
   declare _history: Record<string, Series>; // entity id -> its last 24 h, from Home Assistant's history
   private _historyAt: Record<string, number> = {};
   // the copy of a weekly program being prepared: its source, the target chosen, the result of the write
+  declare _snapshots: SnapshotSummary[] | undefined;
+  declare _snapshotName: string;
+  declare _compare: { a: Snapshot; b: Snapshot | typeof NOW } | undefined;
+  declare _snapshotError: string | undefined;
+  declare _deleting: string | undefined; // the snapshot whose deletion waits for a second click
+  private _snapshotCache: Record<string, Snapshot> = {};
   declare _copy: { from: string; to: string; result?: { text: string; error: boolean } } | undefined; // entity id -> when its history was fetched (ms)
   private _faultTimer?: number;
   private _drag?: { program: string; day: string; from: number; element: HTMLElement };
@@ -167,6 +181,7 @@ export class WeishauptPanel extends LitElement {
     super();
     this._readings = {};
     this._history = {};
+    this._snapshotName = "";
     this._programs = {};
     this._available = true;
     this._tick = 0;
@@ -218,6 +233,7 @@ export class WeishauptPanel extends LitElement {
 
   protected updated(changed: PropertyValues): void {
     if (changed.has("_menu") && this._menu === JOURNAL) void this._loadJournal();
+    if (changed.has("_menu") && this._menu === SNAPSHOTS) void this._loadSnapshots();
     if (changed.has("_menu") || changed.has("_device") || changed.has("_tree")) void this._loadHistory();
     if (changed.has("_dialog") && this._dialog) {
       this.renderRoot.querySelector<HTMLButtonElement>(".dialog button.cancel")?.focus();
@@ -1266,6 +1282,8 @@ export class WeishauptPanel extends LitElement {
           ? this._overview(tree)
           : this._menu === JOURNAL
           ? this._journalView()
+          : this._menu === SNAPSHOTS
+          ? this._snapshotsView(tree)
           : this._menu === DEFINITIONS
           ? this._definitions(tree)
           : this._menu === FAULTS
@@ -1340,6 +1358,9 @@ export class WeishauptPanel extends LitElement {
           <option value=${`${this._device ?? ""}|${JOURNAL}`} ?selected=${this._menu === JOURNAL}>
             ${t(lang, "journal")}
           </option>
+          <option value=${`${this._device ?? ""}|${SNAPSHOTS}`} ?selected=${this._menu === SNAPSHOTS}>
+            ${t(lang, "snapshots")}
+          </option>
           <option value=${`${this._device ?? ""}|${DEFINITIONS}`} ?selected=${this._menu === DEFINITIONS}>
             ${t(lang, "definitions")}
           </option>
@@ -1381,6 +1402,7 @@ export class WeishauptPanel extends LitElement {
       })}
       <li class="nav-sep" role="separator"></li>
       ${item(this._device ?? "", JOURNAL, t(lang, "journal"), 0)}
+      ${item(this._device ?? "", SNAPSHOTS, t(lang, "snapshots"), 0)}
       ${item(this._device ?? "", DEFINITIONS, t(lang, "definitions"), 0)}
     </ul>`;
   }
@@ -1746,6 +1768,152 @@ export class WeishauptPanel extends LitElement {
     event.preventDefault();
     history.pushState(null, "", url);
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+  }
+
+  // ---- settings snapshots ------------------------------------------------------------------------------------------
+
+  private async _snapshotCall<T>(message: Record<string, unknown>): Promise<T | undefined> {
+    try {
+      this._snapshotError = undefined;
+      return await this.hass.callWS<T>({ ...message, entry_id: this._entryId });
+    } catch (err) {
+      this._snapshotError = (err as Error).message ?? String(err);
+      return undefined;
+    }
+  }
+
+  private async _loadSnapshots(): Promise<void> {
+    if (!this._entryId) return;
+    this._snapshots = await this._snapshotCall<SnapshotSummary[]>({ type: "weishaupt/panel/snapshots" }) ?? [];
+  }
+
+  private async _takeSnapshot(tree: Tree): Promise<void> {
+    const rows = snapshotRows(reportRows(tree, this._readings, this._lang));
+    const saved = await this._snapshotCall<SnapshotSummary>({
+      type: "weishaupt/panel/snapshot_save", name: this._snapshotName, rows,
+    });
+    if (saved) {
+      this._snapshotName = "";
+      await this._loadSnapshots();
+    }
+  }
+
+  private async _snapshot(id: string): Promise<Snapshot | undefined> {
+    if (!this._snapshotCache[id]) {
+      const found = await this._snapshotCall<Snapshot>({ type: "weishaupt/panel/snapshot", snapshot_id: id });
+      if (found) this._snapshotCache[id] = found;
+    }
+    return this._snapshotCache[id];
+  }
+
+  private async _startCompare(id: string, other: string = NOW): Promise<void> {
+    const a = await this._snapshot(id);
+    const b = other === NOW ? NOW : await this._snapshot(other);
+    if (a && b) this._compare = { a, b };
+  }
+
+  private async _deleteSnapshot(id: string): Promise<void> {
+    if (this._deleting !== id) {
+      this._deleting = id; // a second click deletes
+      return;
+    }
+    this._deleting = undefined;
+    await this._snapshotCall({ type: "weishaupt/panel/snapshot_delete", snapshot_id: id });
+    delete this._snapshotCache[id];
+    if (this._compare && (this._compare.a.id === id || (this._compare.b !== NOW && this._compare.b.id === id))) {
+      this._compare = undefined;
+    }
+    await this._loadSnapshots();
+  }
+
+  private _snapshotsView(tree: Tree): TemplateResult {
+    const lang = this._lang;
+    const report = reportRows(tree, this._readings, lang);
+    const read = report.filter((r) => r.raw !== null).length;
+    const list = this._snapshots;
+    const when = (time: number) => new Date(time * 1000).toLocaleString(lang);
+    const title = (s: SnapshotSummary) => s.name || when(s.time);
+    return html`<h2>${t(lang, "snapshots")}</h2>
+      <p class="secondary">${t(lang, "snapshots_hint", { read, total: report.length })}</p>
+      <form class="snapshot-take" @submit=${(e: Event) => { e.preventDefault(); void this._takeSnapshot(tree); }}>
+        <label>${t(lang, "snapshot_name")}
+          <input type="text" maxlength="80" .value=${this._snapshotName}
+            @input=${(e: Event) => (this._snapshotName = (e.target as HTMLInputElement).value)} />
+        </label>
+        <button class="primary" type="submit" ?disabled=${!read}>${t(lang, "snapshot_take", { n: read })}</button>
+      </form>
+      ${this._snapshotError ? html`<p class="error" role="alert">${this._snapshotError}</p>` : nothing}
+      ${list === undefined
+        ? html`<p class="secondary">${t(lang, "loading")}</p>`
+        : list.length === 0
+          ? html`<p class="secondary">${t(lang, "snapshots_empty")}</p>`
+          : html`<div class="scroll"><table>
+              <thead><tr>
+                <th scope="col">${t(lang, "journal_time")}</th>
+                <th scope="col">${t(lang, "snapshot_name")}</th>
+                <th scope="col">${t(lang, "journal_user")}</th>
+                <th scope="col">${t(lang, "snapshot_count")}</th>
+                <th scope="col">${t(lang, "definitions")}</th>
+                <th scope="col"><span class="visually-hidden">${t(lang, "snapshot_actions")}</span></th>
+              </tr></thead>
+              <tbody>${list.map((s) => html`<tr>
+                <td class="nowrap">${when(s.time)}</td>
+                <td>${s.name}</td>
+                <td>${s.user ?? "—"}</td>
+                <td class="num">${s.count}</td>
+                <td>${s.definitions ?? "—"}</td>
+                <td class="nowrap">
+                  <button class="link" @click=${() => this._startCompare(s.id)}>${t(lang, "snapshot_compare")}</button>
+                  <button class=${this._deleting === s.id ? "primary" : "ghost"} @click=${() => this._deleteSnapshot(s.id)}>
+                    ${t(lang, this._deleting === s.id ? "snapshot_delete_confirm" : "snapshot_delete")}</button>
+                </td>
+              </tr>`)}</tbody>
+            </table></div>`}
+      ${this._compare && list ? this._comparison(this._compare, list, report, title) : nothing}`;
+  }
+
+  private _comparison(
+    pair: { a: Snapshot; b: Snapshot | typeof NOW }, list: SnapshotSummary[], report: ReturnType<typeof reportRows>,
+    title: (s: SnapshotSummary) => string,
+  ): TemplateResult {
+    const lang = this._lang;
+    const { a, b } = pair;
+    const after = b === NOW ? snapshotRows(report) : b.rows;
+    const differences = compare(a.rows, after, report);
+    const other = b === NOW ? NOW : b.id;
+    return html`<section class="comparison">
+      <h3>${t(lang, "snapshot_comparing", { name: title(a) })}
+        <select aria-label=${t(lang, "snapshot_with")}
+          @change=${(e: Event) => this._startCompare(a.id, (e.target as HTMLSelectElement).value)}>
+          <option value=${NOW} ?selected=${other === NOW}>${t(lang, "snapshot_now")}</option>
+          ${list.filter((s) => s.id !== a.id).map((s) => html`<option value=${s.id} ?selected=${other === s.id}>
+            ${title(s)}</option>`)}
+        </select>
+        <button class="ghost" type="button" aria-label=${t(lang, "dismiss")} @click=${() => (this._compare = undefined)}>×</button>
+      </h3>
+      <p class="secondary">
+        ${differences.length
+          ? t(lang, differences.length === 1 ? "snapshot_differences_one" : "snapshot_differences", { n: differences.length })
+          : t(lang, "snapshot_same")}
+        ${b === NOW ? t(lang, "snapshot_now_hint") : nothing}
+      </p>
+      ${differences.length
+        ? html`<div class="scroll"><table>
+            <thead><tr>
+              <th scope="col">${t(lang, "col_device")}</th>
+              <th scope="col">${t(lang, "col_menu")}</th>
+              <th scope="col">${t(lang, "col_label")}</th>
+              <th scope="col">${title(a)}</th>
+              <th scope="col">${b === NOW ? t(lang, "snapshot_now_column") : title(b)}</th>
+            </tr></thead>
+            <tbody>${differences.map((d) => html`<tr>
+              <td>${d.device}</td><td>${d.menu}</td><td>${d.label}</td>
+              <td>${d.before ?? html`<span class="secondary">${t(lang, "snapshot_absent")}</span>`}</td>
+              <td>${d.after ?? html`<span class="secondary">${t(lang, "snapshot_absent")}</span>`}</td>
+            </tr>`)}</tbody>
+          </table></div>`
+        : nothing}
+    </section>`;
   }
 
   private async _loadJournal(): Promise<void> {
@@ -2116,6 +2284,22 @@ export class WeishauptPanel extends LitElement {
     th button.sort:focus-visible {
       outline: 2px solid var(--primary-color);
       outline-offset: 2px;
+    }
+    .snapshot-take {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: end;
+      margin: 8px 0 12px;
+    }
+    .snapshot-take input {
+      margin-left: 6px;
+    }
+    .comparison h3 {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
     .copy-box {
       border: 1px solid var(--divider-color, #e0e0e0);

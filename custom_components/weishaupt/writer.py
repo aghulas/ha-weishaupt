@@ -159,10 +159,10 @@ PROGRAM_FAILURE = {
            "write stopped: {reason}. Check the days of the program before trying again."),
     "fr": ("Programme hebdomadaire non écrit", "{program} de {device} : {written} plages écrites sur {total}, puis "
            "l'écriture s'est arrêtée : {reason}. Vérifiez les jours du programme avant de réessayer."),
-    "de": ("Wochenprogramm nicht geschrieben",
-           "{program} von {device}: {written} von {total} Zeitfenstern geschrieben, dann wurde das Schreiben "
-           "abgebrochen: {reason}. Prüfen Sie die Tage des Programms, bevor Sie es erneut versuchen."),
-    "nl": ("Weekprogramma niet geschreven",
+    "de": ("Zeitprogramm nicht geschrieben",
+           "{program} von {device}: {written} von {total} Heizphasen bzw. Zeitfenstern geschrieben, dann wurde das "
+           "Schreiben abgebrochen: {reason}. Prüfen Sie die Tage des Programms, bevor Sie es erneut versuchen."),
+    "nl": ("Tijdprogramma niet geschreven",
            "{program} van {device}: {written} van {total} tijdvensters geschreven, daarna stopte het schrijven: "
            "{reason}. Controleer de dagen van het programma voordat u het opnieuw probeert."),
 }

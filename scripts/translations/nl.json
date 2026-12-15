@@ -111,7 +111,7 @@
           "request_gap": "De integratie stuurt twee aanvragen nooit dichter op elkaar dan dit.",
           "cyclic_interval": "Hoe vaak temperaturen en andere actuele waarden gelezen worden. Instellingen, tellers en programma's worden veel minder vaak gelezen.",
           "writes_enabled": "Maakt een getalentiteit aan voor elke instelling die volgens een release van de definities bewezen beschrijfbaar is, en de schrijfschakelaar (uit). Standaard vereist schrijven een ebusd-build die de runtime-checksum berekent (john30/ebusd#1825), gecontroleerd zonder iets naar de bus te sturen; de optie hieronder heft dat op voor de regelaars buiten de ketels. Regelinstellingen worden pas geschreven na een bevestiging in Instellingen > Reparaties.",
-          "allow_stock_writes": "Staat schrijven naar de regelaars buiten de ketels (cascademanager, uitbreidingsmodules, afstandsbedieningseenheden) toe op een standaard-ebusd die de runtime-checksum niet berekent. Een validatie ter plaatse op 2026-11-23 toonde dat een standaard-ebusd 26.1 elke gepubliceerde instelling van deze regelaars van begin tot eind schrijft; de schrijfbewerking draagt dan de checksumbyte van de definitie, die de regelaars aanvaarden. De ketelelektronica wordt nooit beschreven met een standaard-ebusd, en de build blijft daarvoor vereist. Laat uit als u de build met de runtime-checksum gebruikt (john30/ebusd#1825).",
+          "allow_stock_writes": "Staat schrijven naar de regelaars buiten de ketels (cascademanager, uitbreidingsmodules, afstandsbedieningseenheden) toe op een standaard-ebusd die de runtime-checksum niet berekent. Een validatie ter plaatse op 2026-11-23 toonde dat een standaard-ebusd 26.1 elke gepubliceerde instelling van deze regelaars van begin tot eind schrijft; de schrijfbewerking draagt dan de controlebyte van de definitie, die de regelaars aanvaarden. De ketelelektronica wordt nooit beschreven met een standaard-ebusd, en de build blijft daarvoor vereist. Laat uit als u de build met de runtime-checksum gebruikt (john30/ebusd#1825).",
           "max_writes_per_hour": "Schrijfbewerkingen aanvaard binnen elk glijdend uur (1 tot 200, standaard 30). De limiet beschermt het geheugen van de regelaars tegen slijtage: houd 30 aan in normale werking. Een hogere waarde is alleen voor een testcampagne onder toezicht; zet ze terug op 30 wanneer de campagne afloopt. Een wijziging herlaadt de integratie, wat de telling herstart."
         },
         "description": "Belasting van de bus, en schrijven. Schrijven staat uit tenzij het hier wordt ingeschakeld; daarna schakelt een schrijfschakelaar op het ebusd-apparaat het in en uit, en kunnen alleen de instellingen worden ingesteld die volgens de definities bewezen beschrijfbaar zijn. Een wijziging hier herlaadt de integratie."
@@ -175,7 +175,7 @@
           "request_gap": "De integratie stuurt twee aanvragen nooit dichter op elkaar dan dit.",
           "cyclic_interval": "Hoe vaak temperaturen en andere actuele waarden gelezen worden. Instellingen, tellers en programma's worden veel minder vaak gelezen.",
           "writes_enabled": "Maakt een getalentiteit aan voor elke instelling die volgens een release van de definities bewezen beschrijfbaar is, en de schrijfschakelaar (uit). Standaard vereist schrijven een ebusd-build die de runtime-checksum berekent (john30/ebusd#1825), gecontroleerd zonder iets naar de bus te sturen; de optie hieronder heft dat op voor de regelaars buiten de ketels. Regelinstellingen worden pas geschreven na een bevestiging in Instellingen > Reparaties.",
-          "allow_stock_writes": "Staat schrijven naar de regelaars buiten de ketels (cascademanager, uitbreidingsmodules, afstandsbedieningseenheden) toe op een standaard-ebusd die de runtime-checksum niet berekent. Een validatie ter plaatse op 2026-11-23 toonde dat een standaard-ebusd 26.1 elke gepubliceerde instelling van deze regelaars van begin tot eind schrijft; de schrijfbewerking draagt dan de checksumbyte van de definitie, die de regelaars aanvaarden. De ketelelektronica wordt nooit beschreven met een standaard-ebusd, en de build blijft daarvoor vereist. Laat uit als u de build met de runtime-checksum gebruikt (john30/ebusd#1825).",
+          "allow_stock_writes": "Staat schrijven naar de regelaars buiten de ketels (cascademanager, uitbreidingsmodules, afstandsbedieningseenheden) toe op een standaard-ebusd die de runtime-checksum niet berekent. Een validatie ter plaatse op 2026-11-23 toonde dat een standaard-ebusd 26.1 elke gepubliceerde instelling van deze regelaars van begin tot eind schrijft; de schrijfbewerking draagt dan de controlebyte van de definitie, die de regelaars aanvaarden. De ketelelektronica wordt nooit beschreven met een standaard-ebusd, en de build blijft daarvoor vereist. Laat uit als u de build met de runtime-checksum gebruikt (john30/ebusd#1825).",
           "max_writes_per_hour": "Schrijfbewerkingen aanvaard binnen elk glijdend uur (1 tot 200, standaard 30). De limiet beschermt het geheugen van de regelaars tegen slijtage: houd 30 aan in normale werking. Een hogere waarde is alleen voor een testcampagne onder toezicht; zet ze terug op 30 wanneer de campagne afloopt. Een wijziging herlaadt de integratie, wat de telling herstart."
         },
         "description": "Belasting van de bus, en schrijven. Schrijven staat uit tenzij het hier wordt ingeschakeld; daarna schakelt een schrijfschakelaar op het ebusd-apparaat het in en uit, en kunnen alleen de instellingen worden ingesteld die volgens de definities bewezen beschrijfbaar zijn."
@@ -241,7 +241,7 @@
         "step": {
           "confirm": {
             "title": "De klok instellen — {device}",
-            "description": "- Klokmaster nu: {current} ten opzichte van de klok van de host van ebusd\n- Zal **{send_at}** versturen om precies {send_at} ({requested}, op seconde 00 van de volgende minuut). Als u bevestigt nadat die minuut begonnen is, wordt de volgende minuut gebruikt\n- Uitgezonden naar busadres `{address}`, commando `{register}`, vanaf bronadres `{source}` ({source_text})\n\nElke regelaar neemt de tijd over, seconden inbegrepen. Als de bus niet binnen {late} s na seconde 00 vrij is, wordt er niets verstuurd.",
+            "description": "- Klokmaster nu: {current} ten opzichte van de klok van de host van ebusd\n- Zal **{send_at}** versturen om precies {send_at} ({requested}, op seconde 00 van de volgende minuut). Als u bevestigt nadat die minuut begonnen is, wordt de volgende minuut gebruikt\n- Verzonden naar busadres `{address}`, commando `{register}`, vanaf bronadres `{source}` ({source_text})\n\nElke regelaar neemt de tijd over, seconden inbegrepen. Als de bus niet binnen {late} s na seconde 00 vrij is, wordt er niets verstuurd.",
             "submit": "De tijd versturen"
           }
         },
@@ -252,7 +252,7 @@
           "clock_late": "De verbinding met ebusd was niet binnen {late} s na seconde 00 vrij: de tijd werd niet verstuurd, liever dan te laat verstuurd."
         },
         "create_entry": {
-          "sent": "Klaar. De tijd {sent} werd uitgezonden op seconde 00 ({late_ms} ms erna). Telegram `{telegram}`. De afwijkingssensor toont het resultaat na de volgende uitzending van de klokmaster."
+          "sent": "Klaar. De tijd {sent} werd verzonden op seconde 00 ({late_ms} ms erna). Telegram `{telegram}`. De afwijkingssensor toont het resultaat na de volgende verzending door de klokmaster."
         }
       }
     },
@@ -445,11 +445,11 @@
   "attributes": {
     "entries": "Vermeldingen",
     "ordered": "Meest recente eerst",
-    "fault": "Meest recente storing"
+    "fault": "Meest recente fout"
   },
   "fault_attributes": {
-    "fault_code": "Storingscode",
-    "fault": "Storing"
+    "fault_code": "Foutcode",
+    "fault": "Fout"
   },
   "code_attributes": {
     "vendor_code": "Fabrikantcode",
@@ -462,8 +462,8 @@
   "edited_on": "Gewijzigd op",
   "services": {
     "set_program": {
-      "name": "Een weekprogramma instellen",
-      "description": "Schrijft dagen van een weekprogramma van een afstandsbedieningseenheid in één keer: alleen de tijdvensters die wijzigen, hoogstens drie per dag (21 voor een hele week), binnen de limiet van schrijfbewerkingen per uur. Wanneer meer tijdvensters zouden wijzigen dan er schrijfbewerkingen overblijven binnen het uur, wordt er niets geschreven.",
+      "name": "Een tijdprogramma instellen",
+      "description": "Schrijft dagen van een tijdprogramma van een afstandsbedieningseenheid in één keer: alleen de tijdvensters die wijzigen, hoogstens drie per dag (21 voor een hele week), binnen de limiet van schrijfbewerkingen per uur. Wanneer meer tijdvensters zouden wijzigen dan er schrijfbewerkingen overblijven binnen het uur, wordt er niets geschreven.",
       "fields": {
         "device_id": {
           "name": "Apparaat",
@@ -510,9 +510,9 @@
         "heating1": "Stookprogramma 1",
         "heating2": "Stookprogramma 2",
         "heating3": "Stookprogramma 3",
-        "dhw_stored": "Warmwaterprogramma",
+        "dhw_stored": "WW-programma",
         "circulation_stored": "Circulatieprogramma",
-        "dhw": "Warmwaterprogramma (cascademanager)",
+        "dhw": "WW-programma (cascademanager)",
         "circulation": "Circulatieprogramma (cascademanager)"
       }
     },

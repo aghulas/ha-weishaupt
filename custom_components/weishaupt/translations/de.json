@@ -403,10 +403,10 @@
       "message": "Die Anfrage ist nach {minutes} Minuten abgelaufen."
     },
     "program_limit": {
-      "message": "{needed} Zeitfenster würden sich ändern, und innerhalb der Stunde bleiben nur {left} Schreibvorgänge (Grenze {limit}): Es wurde nichts geschrieben. Versuchen Sie es später erneut, oder erhöhen Sie die Grenze für eine beaufsichtigte Testreihe."
+      "message": "{needed} Heizphasen bzw. Zeitfenster würden sich ändern, und innerhalb der Stunde bleiben nur {left} Schreibvorgänge (Grenze {limit}): Es wurde nichts geschrieben. Versuchen Sie es später erneut, oder erhöhen Sie die Grenze für eine beaufsichtigte Testreihe."
     },
     "program_partial": {
-      "message": "Das Programm wurde teilweise geschrieben: {written} von {total} Zeitfenstern, dann: {reason}"
+      "message": "Das Programm wurde teilweise geschrieben: {written} von {total} Heizphasen bzw. Zeitfenstern, dann: {reason}"
     },
     "clock_late": {
       "message": "Die Verbindung zu ebusd war nicht innerhalb von {late} s nach Sekunde 00 frei: Die Uhrzeit wurde nicht gesendet, statt verspätet gesendet zu werden."
@@ -435,8 +435,8 @@
   },
   "services": {
     "set_program": {
-      "name": "Wochenprogramm setzen",
-      "description": "Schreibt Tage eines Wochenprogramms einer Fernbedienstation in einem Zug: nur die Zeitfenster, die sich ändern, höchstens drei pro Tag (21 für eine ganze Woche), innerhalb der stündlichen Schreibgrenze. Wenn sich mehr Zeitfenster ändern würden, als innerhalb der Stunde Schreibvorgänge übrig sind, wird nichts geschrieben.",
+      "name": "Zeitprogramm setzen",
+      "description": "Schreibt Tage eines Zeitprogramms einer Fernbedienstation in einem Zug: nur die Heizphasen bzw. Zeitfenster, die sich ändern, höchstens drei pro Tag (21 für eine ganze Woche), innerhalb der stündlichen Schreibgrenze. Wenn sich mehr Heizphasen bzw. Zeitfenster ändern würden, als innerhalb der Stunde Schreibvorgänge übrig sind, wird nichts geschrieben.",
       "fields": {
         "device_id": {
           "name": "Gerät",

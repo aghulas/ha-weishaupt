@@ -17,6 +17,7 @@ import {
   formatRange,
   formatValue,
   isoWeekday,
+  journalLine,
   label,
   languageOf,
   addDragged,
@@ -44,7 +45,8 @@ import {
 } from "./format.ts";
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
 import type {
-  Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, LiveEvent, Program, Reading,
+  Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
+  Program, Reading,
   Row, Tree, WriteAnswer,
 } from "./types.ts";
 
@@ -62,6 +64,8 @@ const ALL = "__all__";
 
 const DEFINITIONS = "__definitions__";
 const OVERVIEW = "__overview__";
+const JOURNAL = "__journal__";
+const JOURNAL_KEEP = 500; // as the integration keeps them (writer.py)
 const FAULTS = "__faults__";
 
 /** Whether `menu` is under `ancestor` in the menus of a device. */
@@ -108,6 +112,7 @@ export class WeishauptPanel extends LitElement {
     _codeSort: { state: true },
     _dragPreview: { state: true },
     _dragError: { state: true },
+    _journal: { state: true },
   };
 
   declare hass: Hass;
@@ -141,6 +146,7 @@ export class WeishauptPanel extends LitElement {
   declare _codeSort: CodeSort; // the tables ordered by vendor code, or in the order of the menus
   declare _dragPreview: { program: string; day: string; start: number; end: number } | undefined;
   declare _dragError: Record<string, string>; // `${program}|${day}` -> i18n error key
+  declare _journal: JournalEntry[] | undefined;
   private _faultTimer?: number;
   private _drag?: { program: string; day: string; from: number; element: HTMLElement };
 
@@ -202,6 +208,7 @@ export class WeishauptPanel extends LitElement {
   }
 
   protected updated(changed: PropertyValues): void {
+    if (changed.has("_menu") && this._menu === JOURNAL) void this._loadJournal();
     if (changed.has("_dialog") && this._dialog) {
       this.renderRoot.querySelector<HTMLButtonElement>(".dialog button.cancel")?.focus();
     } else if (changed.has("_editing") && this._editing) {
@@ -1162,6 +1169,8 @@ export class WeishauptPanel extends LitElement {
           ? this._searchView(tree)
           : this._menu === OVERVIEW
           ? this._overview(tree)
+          : this._menu === JOURNAL
+          ? this._journalView()
           : this._menu === DEFINITIONS
           ? this._definitions(tree)
           : this._menu === FAULTS
@@ -1233,6 +1242,9 @@ export class WeishauptPanel extends LitElement {
                 : nothing}
             </optgroup>`,
           )}
+          <option value=${`${this._device ?? ""}|${JOURNAL}`} ?selected=${this._menu === JOURNAL}>
+            ${t(lang, "journal")}
+          </option>
           <option value=${`${this._device ?? ""}|${DEFINITIONS}`} ?selected=${this._menu === DEFINITIONS}>
             ${t(lang, "definitions")}
           </option>
@@ -1273,6 +1285,7 @@ export class WeishauptPanel extends LitElement {
         </li>`;
       })}
       <li class="nav-sep" role="separator"></li>
+      ${item(this._device ?? "", JOURNAL, t(lang, "journal"), 0)}
       ${item(this._device ?? "", DEFINITIONS, t(lang, "definitions"), 0)}
     </ul>`;
   }
@@ -1568,6 +1581,56 @@ export class WeishauptPanel extends LitElement {
           : nothing}
       </section>`;
     })}`;
+  }
+
+  private async _loadJournal(): Promise<void> {
+    if (!this._entryId) return;
+    try {
+      this._journal = await this.hass.callWS<JournalEntry[]>({
+        type: "weishaupt/panel/journal", entry_id: this._entryId, language: this._lang,
+      });
+    } catch (err) {
+      this._error = (err as Error).message;
+    }
+  }
+
+  /** The write journal: each change asked, newest first, kept across restarts by the integration. */
+  private _journalView(): TemplateResult {
+    const lang = this._lang;
+    const entries = this._journal;
+    return html`<h2>${t(lang, "journal")}</h2>
+      <p class="secondary">
+        ${t(lang, "journal_hint", { n: JOURNAL_KEEP })}
+        <button class="link" @click=${() => this._loadJournal()}>${t(lang, "journal_refresh")}</button>
+      </p>
+      ${entries === undefined
+        ? html`<p class="secondary">${t(lang, "loading")}</p>`
+        : entries.length === 0
+          ? html`<p class="secondary">${t(lang, "journal_empty")}</p>`
+          : html`<div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    ${["journal_time", "journal_user", "journal_what", "journal_change", "journal_read_back",
+                      "journal_result", "journal_frames"].map((k) => html`<th scope="col">${t(lang, k)}</th>`)}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${entries.map((entry) => {
+                    const line = journalLine(entry, lang);
+                    return html`<tr>
+                      <td class="nowrap">${new Date(entry.time * 1000).toLocaleString(lang)}</td>
+                      <td>${line.user}</td>
+                      <td>${line.what}</td>
+                      <td>${line.change}</td>
+                      <td>${line.read_back}</td>
+                      <td>${line.result}</td>
+                      <td><code>${line.frames}</code></td>
+                    </tr>`;
+                  })}
+                </tbody>
+              </table>
+            </div>`}`;
   }
 
   /** The entities of the installation shown: those its rows and programs link to. */

@@ -267,3 +267,19 @@ export interface Estimate {
   first_pass: boolean;
   job?: JobProgress;
 }
+
+/** A change of the write journal (weishaupt/panel/journal), newest first. */
+export interface JournalEntry {
+  key: string;
+  day: number | null; // a day of a program, 1 = Monday
+  device: Labels | null;
+  label: Labels | null; // the setting or the program; null for a message the definitions no longer have
+  time: number; // seconds since the epoch
+  before: string | null;
+  after: string;
+  frames: string[];
+  read_back: string | null;
+  result: string;
+  result_text: string;
+  user: string | null;
+}

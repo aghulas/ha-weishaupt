@@ -39,7 +39,8 @@ async def async_setup_panel(hass: HomeAssistant, version: str) -> None:
     the entities, nor on an installation without it). The URL of the file carries the version, so that an update
     is not hidden by the browser's cache."""
     for command in (ws_installations, ws_tree, ws_subscribe, ws_read_program, ws_write, ws_write_days, ws_clock,
-                    ws_confirm, ws_cancel, ws_faults, ws_read_faults, ws_read_rows, ws_stop_read, ws_follow):
+                    ws_confirm, ws_cancel, ws_faults, ws_read_faults, ws_read_rows, ws_stop_read, ws_follow,
+                    ws_journal):
         websocket_api.async_register_command(hass, command)
     if "frontend" not in hass.config.components or hass.http is None or not PANEL_FILE.is_file():
         return
@@ -813,3 +814,43 @@ def ws_follow(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
             changed["enabled" if wanted else "disabled"].append(entity_id)
     connection.send_result(msg["id"], {**changed, "refused": refused, "reload": bool(changed["enabled"]),
                                        "reload_after": RELOAD_AFTER_UPDATE_DELAY})
+
+
+# ---- the write journal (read only) -----------------------------------------------------------------------------------
+
+def _journal_target(hub: Hub, key: str, day: int | None) -> dict[str, Any]:
+    """What a change of the journal is about, in the words of the panel: the device, the setting or the program and
+    the day; the key alone for a message the definitions in use no longer have."""
+    model = hub.model
+    message = model.messages.get(key)
+    group = model.groups.get(key)
+    device_id = message.device if message else group.device if group else None
+    device = model.devices.get(device_id) if device_id else None
+    return {"key": key, "day": day, "device": device.label if device else None,
+            "label": message.label if message else group.label if group else None}
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "weishaupt/panel/journal", vol.Required("entry_id"): str,
+                                  vol.Optional("language"): str})
+@websocket_api.async_response
+async def ws_journal(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """The write journal of the installation, newest first: each change asked (a setting, a day of a program, the
+    clock), before -> after, the frames sent, the value read back, the result, the time and the user. Kept across
+    restarts, also while writes are disabled; nothing is asked from the bus."""
+    from .writer import RESULT_TEXT, async_load_changes
+    hub = _hub(hass, connection, msg)
+    if hub is None:
+        return
+    words = RESULT_TEXT.get(_language(hass, msg), RESULT_TEXT["en"])
+    changes = hub.writer.changes if hub.writer is not None else await async_load_changes(hass, msg["entry_id"])
+    names: dict[str, str | None] = {}
+    for user_id in {c.get("user_id") for c in changes if c.get("user_id")}:
+        user = await hass.auth.async_get_user(user_id)
+        names[user_id] = user.name if user else None
+    connection.send_result(msg["id"], [
+        {**_journal_target(hub, str(c.get("key")), c.get("day")), "time": c.get("time"), "before": c.get("before"),
+         "after": c.get("after"), "frames": c.get("frames") or [], "read_back": c.get("read_back"),
+         "result": c.get("result"), "result_text": words.get(c.get("result"), c.get("result")),
+         "user": names.get(c.get("user_id")) if c.get("user_id") else None}
+        for c in reversed(changes)])

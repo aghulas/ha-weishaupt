@@ -1,7 +1,9 @@
 // Pure functions of the panel: the words of the interface, values, ages, ranges, the week grid.
 // No Lit and no DOM here, so that `node --test` runs them as they are.
 
-import type { Days, Estimate, Follow, JobProgress, Labels, Reading, RegistryEntry, Row, Tree, VendorCode } from "./types.ts";
+import type {
+  Days, Estimate, Follow, JobProgress, JournalEntry, Labels, Reading, RegistryEntry, Row, Tree, VendorCode,
+} from "./types.ts";
 
 export const NOT_AVAILABLE = "-"; // what ebusd answers for the replacement value of a type
 
@@ -261,6 +263,17 @@ export const STRINGS: Record<string, Record<string, string>> = {
     inst_card_empty: "No value of the Weishaupt integration is shown: its entities are disabled or not loaded.",
     inst_card_sections: "Boxes shown",
     inst_card_faults: "Faults pending",
+    journal: "Write journal",
+    journal_hint: "Each change asked from Home Assistant, kept across restarts (the newest {n}). Nothing is asked from the bus.",
+    journal_empty: "No change written yet.",
+    journal_time: "Time",
+    journal_user: "User",
+    journal_what: "Setting",
+    journal_change: "Before → after",
+    journal_read_back: "Read back",
+    journal_result: "Result",
+    journal_frames: "Frames",
+    journal_refresh: "Refresh",
   },
   fr: {
     title: "Weishaupt",
@@ -517,6 +530,17 @@ export const STRINGS: Record<string, Record<string, string>> = {
     inst_card_empty: "Aucune valeur de l'intégration Weishaupt n'est affichée : ses entités sont désactivées ou pas chargées.",
     inst_card_sections: "Cadres affichés",
     inst_card_faults: "Défauts en cours",
+    journal: "Journal des écritures",
+    journal_hint: "Chaque changement demandé depuis Home Assistant, conservé après un redémarrage (les {n} plus récents). Rien n'est demandé au bus.",
+    journal_empty: "Aucun changement écrit pour l'instant.",
+    journal_time: "Heure",
+    journal_user: "Utilisateur",
+    journal_what: "Réglage",
+    journal_change: "Avant → après",
+    journal_read_back: "Relu",
+    journal_result: "Résultat",
+    journal_frames: "Trames",
+    journal_refresh: "Actualiser",
   },
 };
 
@@ -1081,4 +1105,21 @@ export function matchesRow(
     ...(row.vendor_codes ?? []).map((c) => c.code),
   ].join(" "));
   return terms.every((term) => haystack.includes(term));
+}
+
+/** A change of the write journal as a line of the panel's table (the time is formatted by the caller). */
+export function journalLine(entry: JournalEntry, language: string): {
+  what: string; change: string; read_back: string; result: string; frames: string; user: string;
+} {
+  const setting = label(entry.label, language) || entry.key;
+  const device = label(entry.device, language);
+  const day = entry.day ? ` — ${WEEKDAYS[language]?.[entry.day - 1] ?? entry.day}` : "";
+  return {
+    what: `${device ? `${device} — ` : ""}${setting}${day}`,
+    change: entry.before === null ? entry.after : `${entry.before} → ${entry.after}`,
+    read_back: entry.read_back ?? "—",
+    result: entry.result_text,
+    frames: entry.frames.join(", ") || "—",
+    user: entry.user ?? "—",
+  };
 }

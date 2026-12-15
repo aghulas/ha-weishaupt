@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   addDragged, faultCode, initialDraft, queuedText, dayTextEntities, writeSwitch, isoWeekday, isProgramSensor, weekFromAttributes, reportHtml, reportRows, toCsv, bars, formatAge, formatDay, parseDay, formatRange, formatValue, languageOf, menuTree, missingReason, notUsable, readingOf, redundant,
-  STRINGS, t,
+  STRINGS, t, journalLine,
 } from "../src/format.ts";
 import type { Row, Tree } from "../src/types.ts";
 
@@ -326,4 +326,21 @@ test("a fault number of the fault log with what the code list says it is", () =>
   assert.equal(faultCode(99, null, "en"), "99"); // in no list, or a metadata before 1.6.0
   assert.equal(faultCode(0, undefined, "en"), "0");
   assert.equal(faultCode(null, null, "en"), "-");
+});
+
+test("a change of the write journal: device, setting and day, before -> after, read back, frames, user", () => {
+  const entry = {
+    key: "fs1/heating1", day: 7, device: { en: "Room unit 1", fr: "Commande à distance 1" },
+    label: { en: "Heating program 1", fr: "Programme de chauffage 1" }, time: 0, before: "06:00-22:00",
+    after: "02:00-02:15", frames: ["ff1550"], read_back: "02:00-02:15", result: "read back ok",
+    result_text: "relu correct", user: "Admin",
+  };
+  assert.deepEqual(journalLine(entry, "fr"), {
+    what: "Commande à distance 1 — Programme de chauffage 1 — Dimanche", change: "06:00-22:00 → 02:00-02:15",
+    read_back: "02:00-02:15", result: "relu correct", frames: "ff1550", user: "Admin",
+  });
+  const clock = journalLine({ ...entry, key: "broadcast/Datetime", day: null, device: null, label: null, before: null,
+    after: "10:31:00", frames: [], read_back: null, user: null }, "en");
+  assert.deepEqual([clock.what, clock.change, clock.read_back, clock.frames, clock.user],
+    ["broadcast/Datetime", "10:31:00", "—", "—", "—"]);
 });

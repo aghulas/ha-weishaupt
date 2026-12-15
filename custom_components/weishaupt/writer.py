@@ -191,6 +191,23 @@ async def async_probe_build(hub) -> tuple[str, list[str]]:
     return await probe_checksum(hub.client, specs, placeholders)
 
 
+# The write journal: each change a user asked for (a setting, a day of a program, the clock), kept across restarts
+# for the panel, newest last. The user is kept by id and named only when an administrator reads it.
+JOURNAL_KEEP = 500
+JOURNAL_SAVE_DELAY = 5.0  # seconds: the changes of one program write are saved together
+
+
+def journal_store(hass: HomeAssistant, entry_id: str) -> Store:
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}.journal")
+
+
+async def async_load_changes(hass: HomeAssistant, entry_id: str) -> list[dict[str, Any]]:
+    """The changes of the write journal of an entry, newest last; none from a missing or malformed store."""
+    data = await journal_store(hass, entry_id).async_load()
+    changes = data.get("changes") if isinstance(data, dict) else None
+    return [c for c in changes if isinstance(c, dict)][-JOURNAL_KEEP:] if isinstance(changes, list) else []
+
+
 class Writer:
     def __init__(self, hass: HomeAssistant, hub, options: dict[str, Any]) -> None:
         self.hass, self.hub = hass, hub
@@ -217,6 +234,8 @@ class Writer:
         self.capability = "not checked"
         self.probe_answers: list[str] = []
         self.journal: deque[dict[str, Any]] = deque(maxlen=JOURNAL_SIZE)
+        self._journal_store = journal_store(hass, hub.entry.entry_id)
+        self.changes: list[dict[str, Any]] = []  # the write journal, persisted (`JOURNAL_KEEP`)
         self.pending: dict[str, Pending] = {}
         self.programs: dict[str, Program] = {}  # programs whose slots the definitions prove writable
         self.last_day_writes: dict[tuple[str, int], dict[str, Any]] = {}  # (program, day) -> last write
@@ -235,6 +254,7 @@ class Writer:
         """Load the write definitions ebusd has, build the specs, probe the run-time checksum. Nothing is sent to
         the bus: `find` and two probes that ebusd refuses before sending."""
         self.guard.restore(await self._store.async_load())
+        self.changes = await async_load_changes(self.hass, self.hub.entry.entry_id)
         loaded = {circuit: await self.hub.client.definitions(circuit, write=True)
                   for circuit in _write_circuits(self.hub)}
         specs, refused, self.placeholders = write_specs(self.hub.model, loaded)
@@ -574,15 +594,15 @@ class Writer:
                 self.guard.check(spec.register_id, raw, 0, 0xFFFF, spec.ebusd_source, service_tool)
                 done.append(await self._send(spec, raw, before, user_id, False))
             except (WriteRefused, WriteFailed) as err:
-                self._log_program(program, wanted, before_days, done, f"stopped: {err}")
+                self._log_program(program, wanted, before_days, done, f"stopped: {err}", user_id)
                 self._notify_program_failure(program, len(done), len(changes), err)
                 raise WriteFailed("program_partial", written=len(done), total=len(changes), reason=err) from err
-        self._log_program(program, wanted, before_days, done, "read back ok" if done else "nothing to write")
+        self._log_program(program, wanted, before_days, done, "read back ok" if done else "nothing to write", user_id)
         return {"program": program_key, "written": len(done), "unchanged": 3 * len(wanted) - len(changes),
                 "slots": [entry["key"] for entry in done]}
 
     def _log_program(self, program: Program, wanted: dict[int, list[int]], before: dict[int, str],
-                     done: list[dict[str, Any]], result: str) -> None:
+                     done: list[dict[str, Any]], result: str, user_id: str | None = None) -> None:
         """One info line per day of a program write: device, program, day, before -> after, the frames sent."""
         device = self.hub.model.devices[program.device].label["en"]
         for day, raws in wanted.items():
@@ -594,7 +614,9 @@ class Writer:
             self.last_day_writes[(program.key, day)] = {
                 "time": dt_util.now().isoformat(timespec="seconds"), "before": before.get(day, "?"), "after": after,
                 "frames": frames, "result": result}
-            self._change((program.key, day), before.get(day, "?"), after, frames, result)
+            # the day as read back from the device: the slots written were each read after their write
+            self._change((program.key, day), before.get(day, "?"), after, frames, result, user_id,
+                         self.program_day(program, day) if frames else None)
             self.hub.notify(keys[0])  # the text shows its new attribute
 
     def _notify_program_failure(self, program: Program, written: int, total: int, err: Exception) -> None:
@@ -713,11 +735,19 @@ class Writer:
                     entry["result"])
         self.hass.bus.async_fire(EVENT_WRITE, {"entry_id": self.hub.entry.entry_id} | entry)
         self._change(CLOCK_KEY, None, entry["requested"], [entry["frame"]] if entry["result"] == "sent" else [],
-                     entry["result"])
+                     entry["result"], entry.get("user_id"))
 
-    def _change(self, target: Any, before: str | None, after: str, frames: list[str], result: str) -> None:
+    def _change(self, target: Any, before: str | None, after: str, frames: list[str], result: str,
+                user_id: str | None = None, read_back: str | None = None) -> None:
         """One event per change a user asked for, which the logbook shows on the entity (logbook.py): visible
-        without any log setting. A program day is one change, whatever the number of its slots written."""
+        without any log setting. A program day is one change, whatever the number of its slots written. The same
+        change goes to the write journal, kept across restarts: before -> after, the frames, the value read back,
+        the result, the time and the user (by id)."""
+        key, day = target if isinstance(target, tuple) else (target, None)
+        self.changes.append({"time": round(time.time(), 3), "key": key, "day": day, "before": before, "after": after,
+                             "frames": list(frames), "read_back": read_back, "result": result, "user_id": user_id})
+        del self.changes[:-JOURNAL_KEEP]
+        self._journal_store.async_delay_save(lambda: {"changes": self.changes}, JOURNAL_SAVE_DELAY)
         language = self._language()
         words = RESULT_TEXT[language]
         text = after if before is None else f"{before} → {after}"
@@ -738,8 +768,11 @@ class Writer:
         if spec.key not in self.slot_specs:  # a slot is part of a program day, which has its own entry
             language = self._language()
             sent = entry["result"] not in ("unchanged", "not sent", "connection lost")
+            back = entry.get("read_back")
             self._change(spec.key, _text(spec, entry["before"], language), _text(spec, entry["requested"], language),
-                         [entry["frame"]] if sent else [], entry["result"])
+                         [entry["frame"]] if sent else [], entry["result"], entry.get("user_id"),
+                         None if back is None else _text(spec, back, language)
+                         if isinstance(back, (int, float)) and not isinstance(back, bool) else str(back))
 
     def snapshot(self) -> dict[str, Any]:
         return {

@@ -29,7 +29,7 @@ from .programs import (
     format_day,
     parse_day,
 )
-from .writer import DAY_NAMES, WriteFailed, Writer, _text
+from .writer import DAY_NAMES, WriteFailed, Writer, _text, async_load_changes
 from .writes import RISKS, TYPES, WriteSpec, default_step, linked
 
 _LOGGER = logging.getLogger(__name__)
@@ -492,6 +492,7 @@ class MqttWriter(Writer):
 
     async def async_setup(self) -> None:
         self.guard.restore(await self._store.async_load())
+        self.changes = await async_load_changes(self.hass, self.hub.entry.entry_id)
         self.specs, self.not_writable = _mqtt_write_specs(self.hub.model, self.hub.circuits, self.hub.usable,
                                                           self._mqtt_hub.bridge_major)
         self.programs, self.slot_specs = _mqtt_program_specs(self.hub.model, self.hub.circuits, self.hub.usable)
@@ -629,9 +630,13 @@ class MqttWriter(Writer):
         first = self.slot_specs[program.day_keys(1)[0]]
         self._check_static(first, first.key, 0)
 
+        before_days = {day: self.program_day(program, day) or "?" for day in days}
         topic = f"{self._mqtt_hub.base_topic}/{program.circuit}/program/{program.group}/set"
         res = await self._publish_and_wait(topic, {"days": days_payload})
         status = res.get("status", "error")
+        for day, text in sorted(days.items()):  # the logbook and the write journal, as over ebusd
+            self._change((program_key, day), before_days[day], format_day(parse_day(text)), [f"mqtt:{topic}"]
+                         if status == "ok" else [], status, user_id)
 
         now_iso = dt_util.as_local(dt_util.utcnow()).isoformat(timespec="seconds")
         for day, text in days.items():

@@ -1,0 +1,171 @@
+// The installation at a glance: boilers, system, hot water, circuits, room units and the faults pending, built only
+// from the states of the integration's entities and their registry display entries (`translation_key`,
+// `device_id`). Nothing is asked from the bus and no command of the panel is called, so that the dashboard card can
+// use it for every user (the panel's WebSocket commands are for administrators). No Lit and no DOM here.
+
+import type { Hass, HassEntityState, RegistryEntry } from "./types.ts";
+
+export type UnitKind = "boiler" | "oil_boiler" | "system" | "hot_water" | "circuit" | "room";
+export const UNIT_KINDS: UnitKind[] = ["boiler", "oil_boiler", "system", "hot_water", "circuit", "room"];
+
+export interface Fact {
+  slot: string; // what the value is, the same whichever message gives it (`supply`, `phase`…)
+  entity_id: string;
+  state: HassEntityState;
+}
+
+export interface Unit {
+  kind: UnitKind;
+  id: string; // `boiler1`, the device id for a circuit or a room unit, the kind otherwise
+  n: string | null; // the number of a boiler under a system manager
+  device_id: string | null;
+  facts: Fact[];
+}
+
+export interface Fault {
+  entity_id: string;
+  device_id: string | null;
+  device: string | null; // the device of the panel whose fault tables say more (`manager`, `boiler2`, `oil-boiler`)
+  code: string | null; // `F36`, the bare number of a list the definitions do not have, null for a fault bit
+  text: string | null; // the label of the code list of the definitions (`F36 – …`), as the sensor gives it
+}
+
+export interface Overview {
+  units: Unit[];
+  faults: Fault[];
+}
+
+interface Rule {
+  kind: UnitKind;
+  slot: string;
+  key: RegExp; // the translation key; group 1, if any, is the number of the boiler
+  per: "device" | "number" | "one";
+}
+
+// In order of preference within a slot: the message of definitions 3.0.0 first (`ka/Status`, `ob/Status`), then
+// the dedicated message, then the status broadcast as definitions 2.x decode it (`broadcast/KaStatus`).
+const RULES: Rule[] = [
+  { kind: "boiler", slot: "phase", key: /^manager_boiler(\d+)status_operatingphase$/, per: "number" },
+  { kind: "boiler", slot: "flame", key: /^manager_boiler(\d+)status_flame$/, per: "number" },
+  { kind: "boiler", slot: "load", key: /^manager_boiler(\d+)power_currentload$/, per: "number" },
+  { kind: "boiler", slot: "load", key: /^manager_boiler(\d+)status_load$/, per: "number" },
+  { kind: "boiler", slot: "supply", key: /^manager_boiler(\d+)status_supplytemp$/, per: "number" },
+  { kind: "oil_boiler", slot: "phase", key: /^oil_boiler_status_operatingphase$/, per: "one" },
+  { kind: "oil_boiler", slot: "flame", key: /^oil_boiler_status_flame$/, per: "one" },
+  { kind: "oil_boiler", slot: "load", key: /^oil_boiler_load$/, per: "one" },
+  { kind: "oil_boiler", slot: "load", key: /^oil_boiler_status_load$/, per: "one" },
+  { kind: "oil_boiler", slot: "supply", key: /^oil_boiler_supplytemp$/, per: "one" },
+  { kind: "oil_boiler", slot: "supply", key: /^oil_boiler_status_supplytemp$/, per: "one" },
+  { kind: "system", slot: "outside", key: /^manager_outsidetemp$/, per: "one" },
+  { kind: "system", slot: "outside", key: /^manager_status_outsidetemp$/, per: "one" },
+  { kind: "system", slot: "outside", key: /^system_kastatus_outsidetemp$/, per: "one" },
+  { kind: "system", slot: "phase", key: /^manager_status_operatingphase$/, per: "one" },
+  { kind: "system", slot: "phase", key: /^system_kastatus_operatingphase$/, per: "one" },
+  { kind: "system", slot: "demand", key: /^manager_status_boilerdemand$/, per: "one" },
+  { kind: "system", slot: "demand", key: /^system_kastatus_flame$/, per: "one" },
+  { kind: "system", slot: "load", key: /^manager_status_load$/, per: "one" },
+  { kind: "system", slot: "load", key: /^system_kastatus_load$/, per: "one" },
+  { kind: "system", slot: "supply", key: /^manager_decoupletemp$/, per: "one" },
+  { kind: "system", slot: "supply", key: /^manager_status_decoupletemp$/, per: "one" },
+  { kind: "system", slot: "supply", key: /^system_kastatus_supplytemp$/, per: "one" },
+  { kind: "hot_water", slot: "dhw", key: /^manager_dhwtemp$/, per: "one" },
+  { kind: "hot_water", slot: "dhw", key: /^manager_status_dhwtemp$/, per: "one" },
+  { kind: "hot_water", slot: "dhw", key: /^system_kastatus_dhwtemp$/, per: "one" },
+  { kind: "hot_water", slot: "dhw", key: /^oil_boiler_dhwtemp$/, per: "one" },
+  { kind: "hot_water", slot: "dhw_set", key: /^manager_dhwsetvalue$/, per: "one" },
+  { kind: "circuit", slot: "supply", key: /^module_supplyhctemp$/, per: "device" },
+  { kind: "circuit", slot: "supply_set", key: /^module_supplyhcsettemp$/, per: "device" },
+  { kind: "circuit", slot: "pump", key: /^module_mixerpump$/, per: "device" },
+  { kind: "room", slot: "room", key: /^room_roomtemp$/, per: "device" },
+  { kind: "room", slot: "supply_set", key: /^room_supplyhcsettemp$/, per: "device" },
+];
+
+const OFF = new Set(["unknown", "unavailable", ""]);
+
+/** The entities of the integration: registry display entries of the platform, enabled (a state exists). */
+function entities(hass: Hass, only?: Set<string>): [RegistryEntry, HassEntityState][] {
+  return Object.values(hass.entities ?? {})
+    .filter((e) => e.platform === "weishaupt" && e.translation_key && hass.states[e.entity_id])
+    .filter((e) => !only || only.has(e.entity_id))
+    .sort((a, b) => a.entity_id.localeCompare(b.entity_id))
+    .map((e) => [e, hass.states[e.entity_id]]);
+}
+
+/** The overview of the installations in this Home Assistant (the card's), or of one: its entities (`only`, the
+ * panel's). */
+export function overview(hass: Hass, only?: Set<string>): Overview {
+  const units = new Map<string, Unit>();
+  const ranks = new Map<string, number>(); // unit|slot -> rank of the rule that filled it
+  const found = entities(hass, only);
+  for (const [entry, state] of found) {
+    RULES.forEach((rule, rank) => {
+      const match = rule.key.exec(entry.translation_key!);
+      if (!match) return;
+      const n = rule.per === "number" ? match[1] : null;
+      const id = rule.per === "number" ? `boiler${n}` : rule.per === "device" ? entry.device_id ?? entry.entity_id : rule.kind;
+      const unit = units.get(id) ?? { kind: rule.kind, id, n, device_id: rule.per === "number" ? null : entry.device_id ?? null, facts: [] };
+      units.set(id, unit);
+      const slot = `${id}|${rule.slot}`;
+      const before = ranks.get(slot);
+      // the preferred message wins, unless it has no value and the other one has
+      const held = unit.facts.find((f) => f.slot === rule.slot);
+      const valued = !OFF.has(state.state);
+      const heldValued = held !== undefined && !OFF.has(held.state.state);
+      const better = before === undefined || (rank < before ? valued || !heldValued : valued && !heldValued);
+      if (!better) return;
+      ranks.set(slot, rank);
+      unit.facts = [...unit.facts.filter((f) => f.slot !== rule.slot), { slot: rule.slot, entity_id: entry.entity_id, state }];
+    });
+  }
+  const slotOrder = (unit: Unit, slot: string): number => RULES.findIndex((r) => r.kind === unit.kind && r.slot === slot);
+  const ordered = [...units.values()]
+    .map((unit) => ({ ...unit, facts: [...unit.facts].sort((a, b) => slotOrder(unit, a.slot) - slotOrder(unit, b.slot)) }))
+    .sort((a, b) => UNIT_KINDS.indexOf(a.kind) - UNIT_KINDS.indexOf(b.kind) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+  return { units: ordered, faults: faults(found) };
+}
+
+/** The faults pending: a fault code other than 0, a fault bit on. */
+export function faults(found: [RegistryEntry, HassEntityState][]): Fault[] {
+  const out: Fault[] = [];
+  for (const [entry, state] of found) {
+    const key = entry.translation_key!;
+    const base = { entity_id: entry.entity_id, device_id: entry.device_id ?? null };
+    if (key === "manager_errorstatus" || key === "oil_boiler_errorstatus") {
+      if (OFF.has(state.state) || Number(state.state) === 0) continue;
+      const code = (state.attributes.fault_code as string | undefined) ?? state.state;
+      out.push({ ...base, device: key === "manager_errorstatus" ? "manager" : "oil-boiler", code,
+        text: (state.attributes.fault as string | undefined) ?? null });
+      continue;
+    }
+    const bit = /^manager_boiler(\d+)status_error$/.exec(key);
+    if (bit && state.state === "on") out.push({ ...base, device: `boiler${bit[1]}`, code: null, text: null });
+    else if ((key === "manager_status_error" || key === "system_kastatus_error") && state.state === "on") {
+      out.push({ ...base, device: key === "manager_status_error" ? "manager" : null, code: null, text: null });
+    }
+  }
+  // a fault code and the bit of the same device say one thing: the code, which says more
+  const coded = new Set(out.filter((f) => f.code !== null).map((f) => f.device));
+  return out.filter((f) => f.code !== null || !coded.has(f.device));
+}
+
+/** A state as shown: Home Assistant's own formatting when it offers it, else the state and its unit. */
+export function stateText(hass: Hass, state: HassEntityState | undefined): string {
+  if (!state || OFF.has(state.state)) return "—";
+  const formatted = hass.formatEntityState?.(state);
+  if (formatted) return formatted;
+  const unit = state.attributes.unit_of_measurement as string | undefined;
+  return unit ? `${state.state} ${unit}` : state.state;
+}
+
+/** The name of a fact without the device's name in front (`System manager Outside temperature` -> `Outside
+ * temperature`) nor the message's (`Boiler 1 status – Flame` -> `Flame`). */
+export function factName(hass: Hass, fact: Fact): string {
+  const name = (fact.state.attributes.friendly_name as string | undefined) ?? fact.entity_id;
+  const entry = hass.entities?.[fact.entity_id];
+  const device = entry?.device_id ? hass.devices?.[entry.device_id] : undefined;
+  const prefix = device ? device.name_by_user ?? device.name ?? "" : "";
+  const own = prefix && name.startsWith(`${prefix} `) ? name.slice(prefix.length + 1) : name;
+  // a field of a message of several: its own name (`Boiler 1 status – Flame` -> `Flame`), the unit names the rest
+  const parts = own.split(" – ");
+  return parts[parts.length - 1];
+}

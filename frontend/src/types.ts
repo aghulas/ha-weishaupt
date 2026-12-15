@@ -14,6 +14,10 @@ export interface Hass {
   user?: { is_admin: boolean };
   /** The entity registry as the frontend holds it (display entries). */
   entities?: Record<string, RegistryEntry>;
+  /** The device registry as the frontend holds it. */
+  devices?: Record<string, { name?: string | null; name_by_user?: string | null }>;
+  /** A state as Home Assistant shows it (translated, with its unit), in recent versions. */
+  formatEntityState?(state: HassEntityState): string;
   callWS<T>(message: Record<string, unknown>): Promise<T>;
   callService?(domain: string, service: string, data?: Record<string, unknown>,
     target?: Record<string, unknown>): Promise<unknown>;

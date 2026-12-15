@@ -42,6 +42,7 @@ import {
   type CodeSort,
   type RowFilter,
 } from "./format.ts";
+import { factName, overview, stateText, type Unit } from "./installation.ts";
 import type {
   Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, LiveEvent, Program, Reading,
   Row, Tree, WriteAnswer,
@@ -60,6 +61,7 @@ interface ReadState {
 const ALL = "__all__";
 
 const DEFINITIONS = "__definitions__";
+const OVERVIEW = "__overview__";
 const FAULTS = "__faults__";
 
 /** Whether `menu` is under `ancestor` in the menus of a device. */
@@ -226,6 +228,7 @@ export class WeishauptPanel extends LitElement {
         this._device = tree.devices[0]?.id;
         this._menu = tree.devices[0]?.menus[0]?.id;
       }
+      if (!again) this._menu = OVERVIEW; // the installation at a glance first
       await this._subscribe(entryId);
     } catch (err) {
       if (again) throw err;
@@ -1156,6 +1159,8 @@ export class WeishauptPanel extends LitElement {
       <main>
         ${this._searchActive()
           ? this._searchView(tree)
+          : this._menu === OVERVIEW
+          ? this._overview(tree)
           : this._menu === DEFINITIONS
           ? this._definitions(tree)
           : this._menu === FAULTS
@@ -1209,6 +1214,9 @@ export class WeishauptPanel extends LitElement {
             selectMenu(device, menu);
           }}
         >
+          <option value=${`${this._device ?? ""}|${OVERVIEW}`} ?selected=${this._menu === OVERVIEW}>
+            ${t(lang, "overview")}
+          </option>
           ${tree.devices.map(
             (device) => html`<optgroup label=${label(device.label, lang)}>
               ${menuTree(device.menus).map(
@@ -1244,6 +1252,8 @@ export class WeishauptPanel extends LitElement {
       </li>`;
     };
     return html`<ul>
+      ${item(this._device ?? "", OVERVIEW, t(lang, "overview"), 0)}
+      <li class="nav-sep" role="separator"></li>
       ${tree.devices.map((device) => {
         const faultCount = this._faultBadge(device.id);
         const hasWeekDraft = device.programs.some((p) => this._weekDraft[p.key] !== undefined);
@@ -1559,6 +1569,72 @@ export class WeishauptPanel extends LitElement {
     })}`;
   }
 
+  /** The entities of the installation shown: those its rows and programs link to. */
+  private _entryEntities(tree: Tree): Set<string> {
+    const ids = new Set<string>();
+    for (const device of tree.devices) {
+      for (const row of device.rows) {
+        if (row.entity_id) ids.add(row.entity_id);
+        if (row.follow) ids.add(row.follow.entity_id);
+      }
+    }
+    return ids;
+  }
+
+  private _unitTitle(unit: Unit): string {
+    const lang = this._lang;
+    if (unit.kind === "boiler") return t(lang, "ov_boiler", { n: unit.n ?? "" });
+    if (unit.kind === "circuit" || unit.kind === "room") {
+      const device = unit.device_id ? this.hass.devices?.[unit.device_id] : undefined;
+      return device?.name_by_user ?? device?.name ?? t(lang, unit.kind === "circuit" ? "ov_circuit" : "ov_room");
+    }
+    return t(lang, `ov_${unit.kind}`);
+  }
+
+  /** The installation at a glance, from the states of its entities: nothing is asked from the bus. */
+  private _overview(tree: Tree): TemplateResult {
+    const lang = this._lang;
+    const view = overview(this.hass, this._entryEntities(tree));
+    const writes = tree.writes;
+    const deviceLabel = (id: string | null): string => {
+      const device = tree.devices.find((d) => d.id === id);
+      return device ? label(device.label, lang) : "";
+    };
+    return html`<h2>${t(lang, "ov_title")}</h2>
+      <p class="secondary">
+        ${t(lang, "ov_hint")} · ${t(lang, "ov_definitions", { version: tree.definitions.version })}${writes
+          ? html` · ${t(lang, "writes")}: ${t(lang, this._switchOn() ? "switch_on" : "switch_off")},
+              ${t(lang, "per_hour", { n: writes.writes_last_hour, max: writes.max_per_hour })}`
+          : nothing}
+      </p>
+      <h3>${t(lang, "ov_faults")}</h3>
+      ${view.faults.length
+        ? html`<ul class="ov-faults">
+            ${view.faults.map(
+              (f) => html`<li>
+                <strong>${deviceLabel(f.device) || factName(this.hass, { slot: "", entity_id: f.entity_id, state: this.hass.states[f.entity_id] })}</strong>
+                — ${f.text ?? f.code ?? t(lang, "ov_fault_bit")}
+              </li>`,
+            )}
+          </ul>`
+        : html`<p class="secondary">${t(lang, "ov_no_fault")}</p>`}
+      ${view.units.length
+        ? html`<div class="overview">
+            ${view.units.map(
+              (unit) => html`<section class="ov-unit">
+                <h3>${this._unitTitle(unit)}</h3>
+                <dl>
+                  ${unit.facts.map(
+                    (fact) => html`<dt>${factName(this.hass, fact)}</dt>
+                      <dd><button class="link" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></dd>`,
+                  )}
+                </dl>
+              </section>`,
+            )}
+          </div>`
+        : html`<p class="secondary">${t(lang, "ov_empty")}</p>`}`;
+  }
+
   private _definitions(tree: Tree): TemplateResult {
     const lang = this._lang;
     const d = tree.definitions;
@@ -1718,6 +1794,35 @@ export class WeishauptPanel extends LitElement {
     }
     .writes-pill.off {
       color: var(--secondary-text-color);
+    }
+    .overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .ov-unit {
+      border: 1px solid var(--divider-color);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .ov-unit h3 {
+      margin: 0 0 6px;
+    }
+    .ov-unit dl {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2px 12px;
+      margin: 0;
+    }
+    .ov-unit dt {
+      color: var(--secondary-text-color);
+    }
+    .ov-unit dd {
+      margin: 0;
+      text-align: right;
+    }
+    .ov-faults {
+      padding-left: 1.2em;
     }
     .nav-sep {
       border-top: 1px solid var(--divider-color);

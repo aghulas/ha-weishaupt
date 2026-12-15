@@ -1,0 +1,91 @@
+// The installation overview: only states and registry display entries, as the card sees them.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { factName, overview, stateText } from "../src/installation.ts";
+import type { Hass } from "../src/types.ts";
+
+/** A Home Assistant with the given entities: entity id -> [translation key, device id, state, attributes]. */
+function hassWith(items: Record<string, [string, string, string, Record<string, unknown>?]>): Hass {
+  const states: Hass["states"] = {};
+  const entities: NonNullable<Hass["entities"]> = {};
+  for (const [id, [key, device, state, attributes]] of Object.entries(items)) {
+    states[id] = { state, attributes: attributes ?? {} };
+    entities[id] = { entity_id: id, platform: "weishaupt", translation_key: key, device_id: device };
+  }
+  entities["sensor.other"] = { entity_id: "sensor.other", platform: "other", translation_key: "manager_outsidetemp" };
+  states["sensor.other"] = { state: "99", attributes: {} };
+  return {
+    language: "en", states, entities, devices: { dm: { name: "System manager" }, dr: { name: "Room unit 1" } },
+    callWS: async () => undefined as never, connection: { subscribeMessage: async () => () => {} },
+  };
+}
+
+test("a manager with two boilers: one unit per boiler, the system, hot water, a circuit, a room unit", () => {
+  const hass = hassWith({
+    "sensor.b1_phase": ["manager_boiler1status_operatingphase", "dm", "burner_off"],
+    "binary_sensor.b1_flame": ["manager_boiler1status_flame", "dm", "off"],
+    "sensor.b1_load": ["manager_boiler1power_currentload", "dm", "0", { unit_of_measurement: "kW" }],
+    "sensor.b2_supply": ["manager_boiler2status_supplytemp", "dm", "55.5", { unit_of_measurement: "°C" }],
+    "sensor.outside": ["manager_outsidetemp", "dm", "7.5", { unit_of_measurement: "°C" }],
+    "sensor.status_outside": ["manager_status_outsidetemp", "dm", "7.0", { unit_of_measurement: "°C" }],
+    "sensor.dhw": ["manager_dhwtemp", "dm", "48", { unit_of_measurement: "°C" }],
+    "sensor.c2_supply": ["module_supplyhctemp", "dc2", "35", { unit_of_measurement: "°C" }],
+    "binary_sensor.c2_pump": ["module_mixerpump", "dc2", "on"],
+    "sensor.room": ["room_roomtemp", "dr", "20.5", { unit_of_measurement: "°C", friendly_name: "Room unit 1 Room temperature" }],
+  });
+  const { units, faults } = overview(hass);
+  assert.deepEqual(units.map((u) => u.id), ["boiler1", "boiler2", "system", "hot_water", "dc2", "dr"]);
+  assert.deepEqual(units[0].facts.map((f) => f.slot), ["phase", "flame", "load"]);
+  assert.equal(units[0].n, "1");
+  // the dedicated message first, the status broadcast as a fallback; another platform's entity is not ours
+  assert.deepEqual(units[2].facts.map((f) => f.entity_id), ["sensor.outside"]);
+  assert.deepEqual(units[4].facts.map((f) => f.slot), ["supply", "pump"]);
+  assert.deepEqual(faults, []);
+  assert.equal(factName(hass, units[5].facts[0]), "Room temperature");
+  const flame = { ...units[0].facts[1], state: { state: "off", attributes: { friendly_name: "System manager Boiler 1 status – Flame" } } };
+  assert.equal(factName(hass, flame), "Flame");
+  assert.equal(stateText(hass, units[1].facts[0].state), "55.5 °C");
+});
+
+test("the preferred message without a value gives way to one that has it", () => {
+  const { units } = overview(hassWith({
+    "sensor.outside": ["manager_outsidetemp", "dm", "unavailable"],
+    "sensor.status_outside": ["manager_status_outsidetemp", "dm", "7.0"],
+  }));
+  assert.deepEqual(units[0].facts.map((f) => f.entity_id), ["sensor.status_outside"]);
+});
+
+test("definitions 2.x: the status broadcast stands for the system", () => {
+  const { units } = overview(hassWith({
+    "sensor.k_phase": ["system_kastatus_operatingphase", "ds", "burner_off"],
+    "binary_sensor.k_flame": ["system_kastatus_flame", "ds", "on"],
+    "sensor.k_supply": ["system_kastatus_supplytemp", "ds", "60"],
+  }));
+  assert.deepEqual(units.map((u) => [u.id, u.facts.map((f) => f.slot)]), [["system", ["phase", "demand", "supply"]]]);
+});
+
+test("faults: a code with its label, a bare number, a fault bit; the code of a device hides its bit", () => {
+  const { faults } = overview(hassWith({
+    "sensor.code": ["manager_errorstatus", "dm", "36", { fault_code: "F36", fault: "F36 – Water pressure too low" }],
+    "binary_sensor.bit": ["manager_status_error", "dm", "on"],
+    "sensor.oil": ["oil_boiler_errorstatus", "do", "57"],
+    "binary_sensor.b2": ["manager_boiler2status_error", "dm", "on"],
+    "binary_sensor.b1": ["manager_boiler1status_error", "dm", "off"],
+  }));
+  assert.deepEqual(faults.map((f) => [f.device, f.code, f.text]), [
+    ["boiler2", null, null], ["manager", "F36", "F36 – Water pressure too low"], ["oil-boiler", "57", null]]);
+});
+
+test("no fault: a code 0, an unavailable sensor", () => {
+  const { faults } = overview(hassWith({
+    "sensor.code": ["manager_errorstatus", "dm", "0"],
+    "sensor.oil": ["oil_boiler_errorstatus", "do", "unavailable"],
+  }));
+  assert.deepEqual(faults, []);
+});
+
+test("a state: Home Assistant's formatting when offered, a dash without a value", () => {
+  const hass = hassWith({});
+  assert.equal(stateText(hass, { state: "unavailable", attributes: {} }), "—");
+  assert.equal(stateText({ ...hass, formatEntityState: () => "Burner off" }, { state: "burner_off", attributes: {} }), "Burner off");
+});

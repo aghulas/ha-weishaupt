@@ -24,8 +24,8 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "2.4.1"
-    assert len(model.messages) == 772
+    assert model.version == "2.5.1"
+    assert len(model.messages) == 781  # 2.5.0: nine read-only messages of the oil boiler
     assert sorted(model.devices) == ["boiler1", "boiler2", "manager", "module2", "module3", "oil-boiler", "room1",
                                      "room2", "room3", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
@@ -100,8 +100,8 @@ def test_entities(model):
     assert not groups["fs1/group/heating1"].enabled_default and groups["bc1/group/fault_history"].enabled_default
     assert not by_key["ka/BlockingTime/value"].enabled_default and by_key["bc1/Counters/burnerstarts"].enabled_default
     enabled = [e for e in list(model.value_entities) + list(model.group_entities) if e.enabled_default]
-    assert len(enabled) == 209  # of 633: live values, states, operating counters, fault histories
-    assert len([e for e in enabled if e.key.startswith("ob/")]) == 13  # the oil boiler's, from 2.4.0
+    assert len(enabled) == 217  # of 642: live values, states, operating counters, fault histories
+    assert len([e for e in enabled if e.key.startswith("ob/")]) == 21  # the oil boiler's: 13 from 2.4.0, 8 live values and states from 2.5.0
 
 
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
@@ -187,7 +187,7 @@ def test_fixtures_of_the_release(model, golden):
     readings = fixtures["readings"]
     read = {k for k, m in model.messages.items() if m.read or m.passive}  # the date and time broadcast has no read
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
-    assert len(readings) == 1092 and len(captured) == 728
+    assert len(readings) == 1101 and len(captured) == 737  # 2.5.1: one telegram for each of the nine
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured; every other readable message was
     uncaptured = read - captured

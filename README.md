@@ -735,7 +735,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 | Device | Bus address(es) | Read | Written (run-time checksum build, or stock ebusd with *Allow writes on a stock ebusd* for the non-boiler controllers) |
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler) | 08, 18 | live values, statistics and counters, fault memory and fault counters | — |
-| WTC oil boiler WTC-OB (definitions 2.4.0 and later) | 08 | live values, parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
+| WTC oil boiler WTC-OB (definitions 2.4.0 and later) | 08 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
@@ -766,8 +766,10 @@ register they do not describe is not shown. Limits a second installation should 
 - **No time** is stored with a boiler's fault entry; the system manager's fault log shows the entry its operating
   unit has selected.
 - **Oil boiler WTC-OB**: read only, never written (no number, select or button for it, and the writer refuses
-  its address). Not tested on an installation with one yet: built from the definitions 2.4.0 and readings published
-  by another owner. Its entities take their names from the definitions shipped (English, French); its fault codes have no vendor labels yet (the definitions hold no oil-boiler
+  its address). Not tested on an installation with one yet: built from the definitions 2.4.0 and 2.5.0 and readings
+  published by another owner. The pump (register 466) and the fault code (register 1), to which the definitions
+  give no polling class, are read at start-up and then every six hours, as settings are; the value of the fault code
+  while a fault is pending is not established yet. Its entities take their names from the definitions shipped (English, French); its fault codes have no vendor labels yet (the definitions hold no oil-boiler
   code list), and a sensor it does not have reads −40.0 °C as a number (the definitions do not mark that value on
   its fields yet; the panel shows "no sensor").
 - **One request at a time** on the bus, at the gap set in the options (2 s by default): see
@@ -793,8 +795,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 2.4.1 (`weishaupt-metadata-2.4.1.json`: 772 messages, of
-which 771 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 2.5.1 (`weishaupt-metadata-2.5.1.json`: 781 messages, of
+which 780 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;

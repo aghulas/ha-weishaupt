@@ -1,0 +1,134 @@
+"""Definitions 2.5.x (shipped from 1.8.0): nine read-only messages of the oil boiler WTC-OB, two labels changed, the
+meaning of `ControlVariation` no longer open. Against the files of 2.4.0 (`tests/data/release-2.4.0`; 2.4.1 differs
+from it in Dutch and German comments only), no entity of a gas installation or of an oil boiler changes its key, so
+no unique id changes: the nine new messages add one entity each. Nothing goes to a bus."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.helpers import entity_registry as er
+
+from custom_components.weishaupt.const import DOMAIN
+from custom_components.weishaupt.panel import _fault_entry
+from test_oil_boiler import _mqtt_entry
+from weishaupt_core.model import Model
+
+RELEASE = Path(__file__).resolve().parent / "data" / "release-2.4.0"
+NEW = {"Load", "OutsideWeightedTemp", "HeatDemandTemp", "FlueGasTemp", "OutsideTemp", "DHWTemp", "PumpStatus",
+       "ErrorStatus", "SupplyMaxTemp"}
+
+
+@pytest.fixture(scope="module")
+def before() -> Model:
+    return Model.from_dict(json.loads((RELEASE / "weishaupt-metadata-2.4.0.json").read_text(encoding="utf-8")))
+
+
+@pytest.fixture(scope="module")
+def after() -> Model:
+    return Model.load()
+
+
+def _entities(model: Model) -> dict[str, str]:
+    """Key of every entity the metadata gives (the unique id is `<entry id>_<key>`) -> its translation key."""
+    out: dict[str, str] = {}
+    for description in (*model.value_entities, *model.setting_entities):
+        out[description.key] = description.translation_key
+    for group in model.group_entities:
+        out[group.key] = group.translation_key
+    return out
+
+
+def test_no_entity_changes_its_key_or_translation_key(before, after):
+    assert after.version == "2.5.1"
+    old, new = _entities(before), _entities(after)
+    assert {key: new.get(key) for key in old} == old  # gas installations and existing oil boilers alike
+    assert set(new) - set(old) == {f"ob/{name}/value" for name in NEW}
+    assert set(before.devices) == set(after.devices)
+    assert {d: [c.circuit for c in device.circuits] for d, device in before.devices.items()} == {
+        d: [c.circuit for c in device.circuits] for d, device in after.devices.items()}
+
+
+def test_the_nine_messages_of_the_oil_boiler(after):
+    by_key = {e.key: e for e in after.value_entities}
+    names = {name: by_key[f"ob/{name}/value"].name for name in NEW}
+    assert names == {
+        "Load": {"en": "Burner load (i11)", "fr": "Puissance du brûleur (i11)"},
+        "OutsideWeightedTemp": {"en": "Weighted outside temperature (i12)",
+                                "fr": "Température extérieure pondérée (i12)"},
+        "HeatDemandTemp": {"en": "Flow setpoint (i13)", "fr": "Consigne de température départ (i13)"},
+        "FlueGasTemp": {"en": "Flue gas temperature (i31)", "fr": "Température des fumées (i31)"},
+        "OutsideTemp": {"en": "Outside temperature (i33)", "fr": "Température extérieure (i33)"},
+        "DHWTemp": {"en": "Hot-water temperature (i34)", "fr": "Température ECS (i34)"},
+        "PumpStatus": {"en": "Pump (register 466)", "fr": "Circulateur (registre 466)"},
+        "ErrorStatus": {"en": "Fault code", "fr": "Code défaut"},
+        "SupplyMaxTemp": {"en": "Maximum flow temperature (P31)", "fr": "Température de départ maximale (P31)"},
+    }
+    enabled = {name for name in NEW if by_key[f"ob/{name}/value"].enabled_default}
+    assert enabled == NEW - {"SupplyMaxTemp"}  # a setting: disabled when created, shown read-only
+    assert by_key["ob/SupplyMaxTemp/value"].diagnostic
+    assert {by_key[f"ob/{name}/value"].platform for name in NEW} == {"sensor"}
+    # still read only: no number, no select, no write on the oil boiler
+    assert not [d for d in after.setting_entities if d.message.circuit == "ob"]
+    assert not [m for m in after.messages.values() if m.circuit == "ob" and m.write is not None]
+    # P31 is also a field of the parameter block: that entity keeps its key, its name now says which block it is in
+    block = by_key["ob/InstallerParameters3/supplymaxtemp"]
+    assert block.translation_key == "oil_boiler_installerparameters3_supplymaxtemp"
+    assert block.name["en"] == "Heating curve, flow limits, burner and pump control – Maximum flow temperature (P31)"
+
+
+def test_the_two_labels_of_2_5_0(before, after):
+    key = "ob/OperatingStatistics1/flamelosses"
+    assert {e.key: e for e in before.value_entities}[key].name["en"] == "Flame losses (by the symbol)"
+    assert {e.key: e for e in after.value_entities}[key].name == {"en": "Flame losses", "fr": "Disparitions de flamme"}
+    fields = {f.name: f for f in after.messages["ob/FaultHistoryEntry5"].fields}
+    shown = _fault_entry({"slot": 5, "code": "W12", "number": 12, "operatingphase": "ControlRelease"}, fields, {})
+    (phase,) = [v for v in shown["values"] if v["value"] == "ControlRelease"]
+    assert phase["value_labels"] == {"en": "Control release (burner in operation)",
+                                     "fr": "Libération du régulateur (brûleur en service)"}
+
+
+def test_the_meaning_of_control_variation_is_no_longer_open(before, after):
+    for room in ("fs1", "fs2", "fs3"):
+        assert before.messages[f"{room}/ControlVariation"].write.open == ("meaning",)
+        assert after.messages[f"{room}/ControlVariation"].write.open == ()
+
+
+async def test_the_nine_entities_in_home_assistant(hass):
+    entry, bus, patches = await _mqtt_entry(hass, ["ob", "broadcast"])
+    try:
+        bus.emit("weishaupt/ob/state", {"Load": 25.5, "OutsideWeightedTemp": 9.6, "HeatDemandTemp": 49.0,
+                                        "FlueGasTemp": 44.0, "OutsideTemp": 10.0, "DHWTemp": 54.0, "PumpStatus": 1,
+                                        "ErrorStatus": 0, "SupplyMaxTemp": 75.0})
+        await hass.async_block_till_done()
+        registry = er.async_get(hass)
+
+        def entity(name: str):
+            entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_ob/{name}/value")
+            assert entity_id is not None, name
+            return registry.async_get(entity_id), hass.states.get(entity_id)
+
+        _, load = entity("Load")
+        assert (load.state, load.attributes["unit_of_measurement"]) == ("25.5", "kW")
+        assert load.attributes["device_class"] == SensorDeviceClass.POWER
+        assert load.attributes["state_class"] == SensorStateClass.MEASUREMENT
+        for name, value in (("OutsideWeightedTemp", "9.6"), ("HeatDemandTemp", "49.0"), ("FlueGasTemp", "44.0"),
+                            ("OutsideTemp", "10.0"), ("DHWTemp", "54.0")):
+            _, state = entity(name)
+            assert state.state == value, name
+            assert state.attributes["unit_of_measurement"] == "°C"
+            assert state.attributes["device_class"] == SensorDeviceClass.TEMPERATURE
+            assert state.attributes["state_class"] == SensorStateClass.MEASUREMENT
+        for name, value in (("PumpStatus", "1"), ("ErrorStatus", "0")):  # states: numbers, no unit, no statistics
+            registered, state = entity(name)
+            assert state.state == value and registered.entity_category is None
+            assert "unit_of_measurement" not in state.attributes and "state_class" not in state.attributes
+        registered, _ = entity("SupplyMaxTemp")
+        assert registered.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        assert registered.entity_category is not None
+    finally:
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        for p in patches:
+            p.stop()

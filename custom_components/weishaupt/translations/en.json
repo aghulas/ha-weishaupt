@@ -2800,6 +2800,12 @@
       "oil_boiler_burnerloadstage2": {
         "name": "Burner rating, stage 2 (P37)"
       },
+      "oil_boiler_dhwtemp": {
+        "name": "Hot-water temperature (i34)"
+      },
+      "oil_boiler_errorstatus": {
+        "name": "Fault code"
+      },
       "oil_boiler_fanspeedstage1": {
         "name": "Fan speed, stage 1 (P78)"
       },
@@ -2831,6 +2837,12 @@
       },
       "oil_boiler_fluegassafetytemp": {
         "name": "Flue gas safety temperature (P33)"
+      },
+      "oil_boiler_fluegastemp": {
+        "name": "Flue gas temperature (i31)"
+      },
+      "oil_boiler_heatdemandtemp": {
+        "name": "Flow setpoint (i13)"
       },
       "oil_boiler_ignitionthreshold": {
         "name": "Ignition point threshold (P63)"
@@ -2896,7 +2908,7 @@
         "name": "Pump run-on, heating (P41)"
       },
       "oil_boiler_installerparameters3_supplymaxtemp": {
-        "name": "Maximum flow temperature (P31)"
+        "name": "Heating curve, flow limits, burner and pump control – Maximum flow temperature (P31)"
       },
       "oil_boiler_installerparameters3_supplymintemp": {
         "name": "Minimum flow temperature (P30)"
@@ -2940,6 +2952,9 @@
       "oil_boiler_installerparameters4_serviceinterval": {
         "name": "Service interval (P70)"
       },
+      "oil_boiler_load": {
+        "name": "Burner load (i11)"
+      },
       "oil_boiler_operatingstatistics1_burnerhours": {
         "name": "Burner operating hours (i42, i43)"
       },
@@ -2947,7 +2962,7 @@
         "name": "Failed ignitions"
       },
       "oil_boiler_operatingstatistics1_flamelosses": {
-        "name": "Flame losses (by the symbol)"
+        "name": "Flame losses"
       },
       "oil_boiler_operatingstatistics1_oilconsumption": {
         "name": "Oil consumption (i46, i47)"
@@ -2963,6 +2978,12 @@
       },
       "oil_boiler_operatingstatistics2_poweroncount": {
         "name": "Mains switch-ons"
+      },
+      "oil_boiler_outsidetemp": {
+        "name": "Outside temperature (i33)"
+      },
+      "oil_boiler_outsideweightedtemp": {
+        "name": "Weighted outside temperature (i12)"
       },
       "oil_boiler_parametera17": {
         "name": "Manufacturer parameter A17"
@@ -3012,8 +3033,14 @@
       "oil_boiler_postpurgetime": {
         "name": "Post-purge time (P62)"
       },
+      "oil_boiler_pumpstatus": {
+        "name": "Pump (register 466)"
+      },
       "oil_boiler_returntemp": {
         "name": "Return temperature (i36)"
+      },
+      "oil_boiler_supplymaxtemp": {
+        "name": "Maximum flow temperature (P31)"
       },
       "oil_boiler_supplytemp": {
         "name": "Flow temperature (i30)"

@@ -408,6 +408,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) -
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {"listened": hub.listened(), "readings": dict(hub.readings)}
     if entry.runtime_data.writer is not None:
         entry.runtime_data.writer.drop_all_pending()
+        await entry.runtime_data.writer.async_save_journal()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 

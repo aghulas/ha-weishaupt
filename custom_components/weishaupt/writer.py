@@ -236,6 +236,7 @@ class Writer:
         self.journal: deque[dict[str, Any]] = deque(maxlen=JOURNAL_SIZE)
         self._journal_store = journal_store(hass, hub.entry.entry_id)
         self.changes: list[dict[str, Any]] = []  # the write journal, persisted (`JOURNAL_KEEP`)
+        self._journal_unsaved = False
         self.pending: dict[str, Pending] = {}
         self.programs: dict[str, Program] = {}  # programs whose slots the definitions prove writable
         self.last_day_writes: dict[tuple[str, int], dict[str, Any]] = {}  # (program, day) -> last write
@@ -747,7 +748,8 @@ class Writer:
         self.changes.append({"time": round(time.time(), 3), "key": key, "day": day, "before": before, "after": after,
                              "frames": list(frames), "read_back": read_back, "result": result, "user_id": user_id})
         del self.changes[:-JOURNAL_KEEP]
-        self._journal_store.async_delay_save(lambda: {"changes": self.changes}, JOURNAL_SAVE_DELAY)
+        self._journal_unsaved = True
+        self._journal_store.async_delay_save(self._journal_data, JOURNAL_SAVE_DELAY)
         language = self._language()
         words = RESULT_TEXT[language]
         text = after if before is None else f"{before} → {after}"
@@ -756,6 +758,16 @@ class Writer:
         self.hass.bus.async_fire(EVENT_CHANGE, {
             "entry_id": self.hub.entry.entry_id, "entity_id": self.entity_ids.get(target),
             "message": f"{text}: {words.get(result, result)}"})
+
+    def _journal_data(self) -> dict[str, Any]:
+        self._journal_unsaved = False
+        return {"changes": self.changes}
+
+    async def async_save_journal(self) -> None:
+        """Save the journal now, cancelling the delayed save: when the entry unloads (a reload, a removal), so that
+        the writer of the next load reads every change and no delayed save writes the file after it is removed."""
+        if self._journal_unsaved:
+            await self._journal_store.async_save(self._journal_data())
 
     def _trace(self, spec: WriteSpec, entry: dict[str, Any]) -> None:
         """A log line, an event and a line of the journal for each write attempted past the guard."""

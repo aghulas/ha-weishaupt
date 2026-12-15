@@ -40,18 +40,15 @@ async def test_a_setting_and_a_program_day_in_the_journal(hass, fake, log, hass_
     assert setting["label"]["en"] and setting["time"] > 0
     assert (day["key"], day["day"], day["after"], day["read_back"]) == ("fs1/heating1", 7, "02:00-02:15", "02:00-02:15")
     assert len(day["frames"]) == 1 and day["user"] == hass_admin_user.name
-    # kept by user id, never by name; saved for the next start
-    await hass.async_block_till_done()
-    writer._journal_store._async_cleanup_delay_listener()
-    await writer._journal_store._async_handle_write_data()
-    stored = hass_storage[f"weishaupt.{entry.entry_id}.journal"]["data"]["changes"]
-    assert [c["user_id"] for c in stored] == [hass_admin_user.id] * 2
-    assert hass_admin_user.name not in json.dumps(stored)
-    # after a reload, with writes disabled meanwhile: still there
+    # at once after the writes, a reload with writes disabled meanwhile: the journal is saved when the entry unloads,
+    # before the delayed save, kept by user id, never by name, and still there
     hass.config_entries.async_update_entry(entry, options={**entry.options, "writes_enabled": False})
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.runtime_data.writer is None
+    stored = hass_storage[f"weishaupt.{entry.entry_id}.journal"]["data"]["changes"]
+    assert [c["user_id"] for c in stored] == [hass_admin_user.id] * 2
+    assert hass_admin_user.name not in json.dumps(stored)
     again = (await _ask(client, type="weishaupt/panel/journal", entry_id=entry.entry_id))["result"]
     assert [(c["key"], c["after"]) for c in again] == [("fs1/heating1", "02:00-02:15"), ("em2/RoomNormalTemp", "22.0 °C")]
 

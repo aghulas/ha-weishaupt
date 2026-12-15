@@ -169,3 +169,20 @@ export function factName(hass: Hass, fact: Fact): string {
   const parts = own.split(" – ");
   return parts[parts.length - 1];
 }
+
+/** Where the panel shows more about a fault: the device named by the fault (`manager`, `boiler2`) if the
+ * installation has it, else the device whose rows show its entity; its fault tables when it has some, else the
+ * menu of that row. Null when no device of the tree shows it. */
+export function faultTarget(
+  fault: Fault,
+  devices: { id: string; menus: { id: string }[]; rows: { entity_id: string | null; menu: string }[] }[],
+  tables: { device: string }[],
+): { device: string; faults: boolean; menu: string | null } | null {
+  const holder = devices.find((d) => d.rows.some((r) => r.entity_id === fault.entity_id));
+  const named = devices.find((d) => d.id === fault.device);
+  const device = named ?? holder;
+  if (!device) return null;
+  if (tables.some((t) => t.device === device.id)) return { device: device.id, faults: true, menu: null };
+  const row = device.rows.find((r) => r.entity_id === fault.entity_id);
+  return { device: device.id, faults: false, menu: row?.menu ?? device.menus[0]?.id ?? null };
+}

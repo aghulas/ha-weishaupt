@@ -42,7 +42,7 @@ import {
   type CodeSort,
   type RowFilter,
 } from "./format.ts";
-import { factName, overview, stateText, type Unit } from "./installation.ts";
+import { factName, faultTarget, overview, stateText, type Fault, type Unit } from "./installation.ts";
 import type {
   Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, LiveEvent, Program, Reading,
   Row, Tree, WriteAnswer,
@@ -667,6 +667,7 @@ export class WeishauptPanel extends LitElement {
             </span>`
           : nothing}
       </header>
+      ${this._tree ? this._faultBanner(this._tree) : nothing}
       ${this._available ? nothing : html`<div class="message warning" role="status">${t(lang, "unavailable")}</div>`}
       ${this._reloading ? html`<div class="message" role="status">${t(lang, "reloading")}</div>` : nothing}
       ${this._tree ? html`<div class="top-tools">${this._searchBar()}${this._readBar()}</div>` : nothing}
@@ -1591,15 +1592,60 @@ export class WeishauptPanel extends LitElement {
     return t(lang, `ov_${unit.kind}`);
   }
 
+  /** The device a fault is on, as the tree names it, else the entity's name. */
+  private _faultDevice(tree: Tree, fault: Fault): string {
+    const target = faultTarget(fault, tree.devices, this._faults ?? []);
+    const device = tree.devices.find((d) => d.id === target?.device);
+    if (device) return label(device.label, this._lang);
+    const state = this.hass.states[fault.entity_id];
+    return state ? factName(this.hass, { slot: "", entity_id: fault.entity_id, state }) : fault.entity_id;
+  }
+
+  /** A link to where the panel says more about a fault: the device's fault tables, else the row that shows it. */
+  private _faultLink(tree: Tree, fault: Fault): TemplateResult {
+    const lang = this._lang;
+    const target = faultTarget(fault, tree.devices, this._faults ?? []);
+    if (!target) {
+      return html`<button class="link" @click=${() => this._open(fault.entity_id)}>${t(lang, "fault_banner_value")}</button>`;
+    }
+    return html`<button
+      class="link"
+      @click=${() => {
+        this._device = target.device;
+        this._menu = target.faults ? FAULTS : target.menu ?? undefined;
+        if (this._searchActive()) this._clearSearch();
+      }}
+    >
+      ${t(lang, target.faults ? "fault_banner_open" : "fault_banner_value")}
+    </button>`;
+  }
+
+  /** The faults pending, under the header on every page: code and label, and where to see more. */
+  private _faultBanner(tree: Tree): TemplateResult | typeof nothing {
+    const lang = this._lang;
+    const found = overview(this.hass, this._entryEntities(tree)).faults;
+    if (!found.length) return nothing;
+    const shown = found.slice(0, 3);
+    return html`<div class="message error fault-banner" role="alert">
+      ${shown.map(
+        (f) => html`<div>
+          ${t(lang, "fault_banner", { device: this._faultDevice(tree, f), fault: f.text ?? f.code ?? t(lang, "ov_fault_bit") })}
+          ${this._faultLink(tree, f)}
+        </div>`,
+      )}
+      ${found.length > shown.length
+        ? html`<div>
+            <button class="link" @click=${() => (this._menu = OVERVIEW)}>${t(lang, "fault_banner_more", { n: found.length - shown.length })}</button>
+          </div>`
+        : nothing}
+    </div>`;
+  }
+
   /** The installation at a glance, from the states of its entities: nothing is asked from the bus. */
   private _overview(tree: Tree): TemplateResult {
     const lang = this._lang;
     const view = overview(this.hass, this._entryEntities(tree));
     const writes = tree.writes;
-    const deviceLabel = (id: string | null): string => {
-      const device = tree.devices.find((d) => d.id === id);
-      return device ? label(device.label, lang) : "";
-    };
     return html`<h2>${t(lang, "ov_title")}</h2>
       <p class="secondary">
         ${t(lang, "ov_hint")} · ${t(lang, "ov_definitions", { version: tree.definitions.version })}${writes
@@ -1612,8 +1658,8 @@ export class WeishauptPanel extends LitElement {
         ? html`<ul class="ov-faults">
             ${view.faults.map(
               (f) => html`<li>
-                <strong>${deviceLabel(f.device) || factName(this.hass, { slot: "", entity_id: f.entity_id, state: this.hass.states[f.entity_id] })}</strong>
-                — ${f.text ?? f.code ?? t(lang, "ov_fault_bit")}
+                <strong>${this._faultDevice(tree, f)}</strong>
+                — ${f.text ?? f.code ?? t(lang, "ov_fault_bit")} ${this._faultLink(tree, f)}
               </li>`,
             )}
           </ul>`
@@ -1820,6 +1866,10 @@ export class WeishauptPanel extends LitElement {
     .ov-unit dd {
       margin: 0;
       text-align: right;
+    }
+    .fault-banner {
+      display: grid;
+      gap: 4px;
     }
     .ov-faults {
       padding-left: 1.2em;

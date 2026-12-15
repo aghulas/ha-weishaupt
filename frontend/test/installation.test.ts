@@ -1,7 +1,7 @@
 // The installation overview: only states and registry display entries, as the card sees them.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { factName, overview, stateText } from "../src/installation.ts";
+import { factName, faultTarget, overview, stateText, type Fault } from "../src/installation.ts";
 import type { Hass } from "../src/types.ts";
 
 /** A Home Assistant with the given entities: entity id -> [translation key, device id, state, attributes]. */
@@ -88,4 +88,22 @@ test("a state: Home Assistant's formatting when offered, a dash without a value"
   const hass = hassWith({});
   assert.equal(stateText(hass, { state: "unavailable", attributes: {} }), "—");
   assert.equal(stateText({ ...hass, formatEntityState: () => "Burner off" }, { state: "burner_off", attributes: {} }), "Burner off");
+});
+
+test("a fault links to the fault tables of its device, else to the row that shows it", () => {
+  const devices = [
+    { id: "manager", menus: [{ id: "process" }], rows: [{ entity_id: "sensor.code", menu: "process" }] },
+    { id: "boiler2", menus: [{ id: "info" }], rows: [] },
+    { id: "oil-boiler", menus: [{ id: "info" }], rows: [{ entity_id: "sensor.oil", menu: "status" }] },
+  ];
+  const fault = (extra: Partial<Fault>): Fault => ({ entity_id: "x", device_id: null, device: null, code: null, text: null, ...extra });
+  const tables = [{ device: "manager" }, { device: "boiler2" }];
+  assert.deepEqual(faultTarget(fault({ device: "manager", entity_id: "sensor.code" }), devices, tables),
+    { device: "manager", faults: true, menu: null });
+  // the error bit of boiler 2 is a value of the system manager: the boiler's own fault memory
+  assert.deepEqual(faultTarget(fault({ device: "boiler2", entity_id: "binary_sensor.b2" }), devices, tables),
+    { device: "boiler2", faults: true, menu: null });
+  assert.deepEqual(faultTarget(fault({ device: "oil-boiler", entity_id: "sensor.oil" }), devices, tables),
+    { device: "oil-boiler", faults: false, menu: "status" });
+  assert.equal(faultTarget(fault({ device: "boiler9", entity_id: "nothing" }), devices, tables), null);
 });

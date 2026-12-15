@@ -252,6 +252,10 @@ export const STRINGS: Record<string, Record<string, string>> = {
     ov_no_fault: "No fault pending.",
     ov_fault_bit: "fault reported",
     ov_definitions: "Definitions {version}",
+    fault_banner: "Fault on {device}: {fault}",
+    fault_banner_more: "and {n} more",
+    fault_banner_open: "Fault tables",
+    fault_banner_value: "Show the value",
   },
   fr: {
     title: "Weishaupt",
@@ -499,6 +503,10 @@ export const STRINGS: Record<string, Record<string, string>> = {
     ov_no_fault: "Aucun défaut en cours.",
     ov_fault_bit: "défaut signalé",
     ov_definitions: "Définitions {version}",
+    fault_banner: "Défaut sur {device} : {fault}",
+    fault_banner_more: "et {n} de plus",
+    fault_banner_open: "Tables de défauts",
+    fault_banner_value: "Voir la valeur",
   },
 };
 

@@ -45,11 +45,12 @@ async def first_pass(hass, fake, tmp_path, monkeypatch, fixed: bool) -> dict:
         return (max(seen) - start) / K if {k for _, k in fake.bus} >= keys else None
 
     asked = [key_of(c) for _, c in fake.reads_of() if not hub.model.messages[key_of(c)].passive]
-    cyclic = {k for k in hub.listened() if hub.model.messages[k].poll == "cyclic"}
+    cyclic = {k for k in hub.listened() if hub.poll_class(hub.model.messages[k]) == "cyclic"}
     return {"settings": when(settings), "slots": when(slots),
             "pass": (hub.first_pass_done - (time.time() - (time.monotonic() - start))) / K
             if hub.first_pass_done else None,
             "requests": len(asked), "bus": len(fake.bus), "listened": len(hub.listened()),
+            "settings_on_bus": len(settings & {k for _, k in fake.bus}) / len(settings),
             "cyclic_repeats": len(asked) - len(set(asked)), "cyclic": len(cyclic)}
 
 
@@ -71,7 +72,9 @@ async def test_first_pass_as_before_the_fix(hass, fake, tmp_path, monkeypatch, a
     result = await first_pass(hass, fake, tmp_path, monkeypatch, fixed=False)
     print(f"\nrc5: {result}")
     assert result["slots"] is None  # none of the 42 slots read from the bus
-    assert result["bus"] < result["requests"] * 0.55
+    # most settings never reach the bus (the share of all requests that did depends on how many messages come
+    # back every cycle meanwhile: from 1.8.0 the states without a polling class are among them)
+    assert result["settings_on_bus"] < 0.5
 
 
 async def test_first_pass_reads_everything_from_the_device(hass, fake, tmp_path, monkeypatch, as_installation):

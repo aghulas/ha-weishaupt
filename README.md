@@ -700,7 +700,8 @@ No measurement says how often these devices may be asked, so the integration is 
 what it does:
 
 - one request at a time, and **never two requests closer than 2 s** (option, 1 to 30 s);
-- live values every 5 minutes (option, 1 minute to 1 hour);
+- live values every 5 minutes (option, 1 minute to 1 hour), and so the states the definitions give no polling
+  class (from 1.8.0: pump and H1 release of the heating modules, pump and fault code of the oil boiler);
 - after a start, a **first pass** asks every enabled message once **from the device** (`read -m 0`):
   ebusd, which may have stayed up, would otherwise answer from its own cache, with a value up to a
   day old. Order: passive messages, live values, then what the entities that set a value show
@@ -767,9 +768,8 @@ register they do not describe is not shown. Limits a second installation should 
   unit has selected.
 - **Oil boiler WTC-OB**: read only, never written (no number, select or button for it, and the writer refuses
   its address). Not tested on an installation with one yet: built from the definitions 2.4.0 and 2.5.0 and readings
-  published by another owner. The pump (register 466) and the fault code (register 1), to which the definitions
-  give no polling class, are read at start-up and then every six hours, as settings are; the value of the fault code
-  while a fault is pending is not established yet. Its entities take their names from the definitions shipped (English, French); its fault codes have no vendor labels yet (the definitions hold no oil-boiler
+  published by another owner. The value of the fault code (register 1) while a fault is pending is not established
+  yet. Its entities take their names from the definitions shipped (English, French); its fault codes have no vendor labels yet (the definitions hold no oil-boiler
   code list), and a sensor it does not have reads −40.0 °C as a number (the definitions do not mark that value on
   its fields yet; the panel shows "no sensor").
 - **One request at a time** on the bus, at the gap set in the options (2 s by default): see
@@ -897,7 +897,10 @@ The release notes on GitHub give each version in full; here only what changed wh
   name alone going to the new entity; where the block's sensor already exists, it keeps its entity id and the new
   one gets the same id followed by `_2` (rename it if you enable it). No entity id or unique id changes, on a gas
   installation or an oil boiler. A sensor in kW (the burner load and burner ratings of the oil boiler) has the power
-  device class. A gas installation needs nothing in ebusd: its files are those of 2.4.1. With an oil boiler read
+  device class. With ebusd, a state the definitions give no polling class is now read at the interval of the live
+  values (5 minutes by default) instead of every 6 hours: the oil boiler's pump and fault code, and on a gas
+  installation the mixer pump and H1 release of the heating modules (`em2`, `em3`), four more requests per interval
+  there. A gas installation needs nothing in ebusd: its files are those of 2.4.1. With an oil boiler read
   through ebusd, load the definitions 2.5.1 in ebusd too: an ebusd still on 2.4.x lacks the nine messages, which
   then get no entity, and a repair names them. In the MQTT mode the nine entities are created and stay unknown
   until the bridge runs definitions 2.5.0 or later. The meaning of `ControlVariation` (room units) is no longer

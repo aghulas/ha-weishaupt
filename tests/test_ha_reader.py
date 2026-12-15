@@ -89,6 +89,28 @@ async def test_cyclic_interval_option(hass, fake):
     await wait_until(lambda: "read -m 120 -c bc1 Temperatures" in [c for _, c in fake.reads_of()])
 
 
+async def test_states_without_a_polling_class_are_read_as_live_values(hass, fake):
+    """From 1.8.0: a state the definitions give no polling class (the oil boiler's pump and fault code, the mixer pump
+    and H1 release of the heating modules) is read at the cyclic interval and in its class, not every six hours. A
+    counter without a class (the boilers' service hours) stays a counter."""
+    entry = make_entry(hass, fake, cyclic_interval=120)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    messages = hub.model.messages
+    assert "em2/MixerPump" in hub.listened()
+    for key in ("ob/PumpStatus", "ob/ErrorStatus", "em2/MixerPump", "em2/H1Status", "em3/MixerPump", "em3/H1Status"):
+        assert messages[key].poll is None and messages[key].kind == "state"
+        assert (hub.poll_class(messages[key]), hub.interval(messages[key])) == ("cyclic", 120), key
+    assert (hub.poll_class(messages["ka/ErrorStatus"]), hub.interval(messages["ka/ErrorStatus"])) == ("cyclic", 120)
+    assert hub.poll_class(messages["bc1/BurnerServiceHours"]) is None
+    assert hub.interval(messages["bc1/BurnerServiceHours"]) == 3600
+    assert hub.interval(messages["ka/BlockingTime"]) == 6 * 3600
+    hub._due["em2/MixerPump"] = 0.0
+    hub._wake.set()
+    await wait_until(lambda: "read -m 120 -c em2 MixerPump" in [c for _, c in fake.reads_of()])
+
+
 async def test_requests_are_spaced(hass, fake):
     """Never two bus requests closer than the gap; reads of passive messages (ebusd's cache) do not wait."""
     gap = 0.15

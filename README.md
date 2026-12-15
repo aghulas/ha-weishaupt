@@ -954,8 +954,10 @@ The release notes on GitHub give each version in full; here only what changed wh
   of the broadcast `KaStatus` move to the system manager with their entity ids and history (unique ids change;
   four have new names from the definitions, see [What you get](#what-you-get)); `KaStatus` is then shown as
   superseded in the panel. `ControlVariation` of the room units becomes a choice with a select. The holiday years of
-  the room units (`HolidayStartThird`, `HolidayEndThird`) are `HolidayStartYear` and `HolidayEndYear`, their entities
-  unchanged. Nothing moves with an ebusd or a bridge still on 2.x; load the definitions 3.0.0 in ebusd too, since
+  the room units (`HolidayStartThird`, `HolidayEndThird`) are `HolidayStartYear` and `HolidayEndYear`, and the two
+  power-request bits of the boiler status (`fan`, `burnerstatus`) are `powerrequested` and `powerrequesttaken`, on the
+  broadcast `KaStatus`, on the system manager's status of each boiler and on `ka/Status`: their entities are
+  unchanged, entity ids and history kept. Nothing moves with an ebusd or a bridge still on 2.x; load the definitions 3.0.0 in ebusd too, since
   on 2.x `ControlVariation` has no entity and the repair names it. The panel opens on an overview of the installation,
   shows a fault banner under its header, draws 24-hour sparklines of the followed values, copies a weekly program to
   another device or circuit, keeps a write journal and settings snapshots to compare; a second dashboard card,

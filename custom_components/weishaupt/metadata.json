@@ -2,11 +2,11 @@
  "schema": 1,
  "definitions": {
   "version": "3.0.0",
-  "commit": "6d100ed",
+  "commit": "1544db1",
   "messages": 783,
   "csv_lines": 1135,
   "loaded_by_ebusd": 1195,
-  "sidecar_sha256": "05d3851fee4d00a07efc4d9eb8b3a7c36a67d09de15bb409049d2bffdbd82fe7"
+  "sidecar_sha256": "c202552ff5b4e612e295190b1f8d0e24d4e1479c01534faa2a140e2e633fe227"
  },
  "languages": [
   "en",
@@ -5891,10 +5891,10 @@
     "fr": "Circulateur (registre 466)"
    },
    "description": {
-    "en": "pump, 0 off and 1 on (register 466); which pump is not established",
-    "fr": "circulateur, 0 arrêt et 1 marche (registre 466) ; quel circulateur n'est pas établi",
-    "de": "Pumpe, 0 aus und 1 ein (Register 466); welche Pumpe, ist nicht festgestellt",
-    "nl": "pomp, 0 uit en 1 aan (register 466); welke pomp is niet vastgesteld"
+    "en": "pump, 0 off and 1 on (register 466): the boiler's only pump, on in heating and while hot water is loaded (through the diverter valve), off without demand",
+    "fr": "circulateur, 0 arrêt et 1 marche (registre 466) : seul circulateur de la chaudière, en marche en chauffage et pendant la charge ECS (par la vanne d'inversion), à l'arrêt sans demande",
+    "de": "Pumpe, 0 aus und 1 ein (Register 466): einzige Pumpe des Kessels, ein im Heizbetrieb und während der Warmwasser-Ladung (über das Umschaltventil), aus ohne Anforderung",
+    "nl": "pomp, 0 uit en 1 aan (register 466): enige pomp van de ketel, aan bij verwarming en tijdens de warmwaterlading (via het drie-weg-ventiel), uit zonder vraag"
    },
    "read": true,
    "passive": false,
@@ -14848,7 +14848,7 @@
      "kind": "state"
     },
     {
-     "name": "burnerstatus",
+     "name": "powerrequesttaken",
      "type": "BI1",
      "values": {
       "0": "off",
@@ -14865,16 +14865,17 @@
       }
      },
      "description": {
-      "en": "follows the power request of the cascade manager, not the burner: on from the request to its end, also with the burner off (the name is historical)",
-      "fr": "suit la demande de puissance du manager de cascade, pas le brûleur : actif de la demande à sa fin, même brûleur arrêté (le nom est historique)",
-      "de": "folgt der Leistungsanforderung des Kaskadenmanagers, nicht dem Brenner: ein von der Anforderung bis zu ihrem Ende, auch bei ausgeschaltetem Brenner (der Name ist historisch)",
-      "nl": "volgt de vermogensaanvraag van de cascademanager, niet de brander: aan van de aanvraag tot haar einde, ook bij uitgeschakelde brander (de naam is historisch)"
+      "en": "on while the boiler has a power request of the cascade manager, from the request to its end, whatever the burner does; turns a moment after PowerRequested",
+      "fr": "actif tant que la chaudière a une demande de puissance du manager de cascade, de la demande à sa fin, quoi que fasse le brûleur ; passe un instant après PowerRequested",
+      "de": "ein, solange der Kessel eine Leistungsanforderung des Kaskadenmanagers hat, von der Anforderung bis zu ihrem Ende, unabhängig vom Brenner; schaltet kurz nach PowerRequested",
+      "nl": "aan zolang de ketel een vermogensaanvraag van de cascademanager heeft, van de aanvraag tot haar einde, wat de brander ook doet; schakelt kort na PowerRequested"
      },
      "label": {
       "en": "Power request taken",
       "fr": "Demande de puissance prise en compte"
      },
-     "kind": "state"
+     "kind": "state",
+     "renamed_from": "burnerstatus"
     },
     {
      "name": "ukn3_3",
@@ -14910,7 +14911,7 @@
      "skip": true
     },
     {
-     "name": "fan",
+     "name": "powerrequested",
      "type": "BI5",
      "values": {
       "0": "off",
@@ -14927,16 +14928,17 @@
       }
      },
      "description": {
-      "en": "follows the power request of the cascade manager, not the fan: on before the burner starts, off in post-purge (the name is historical)",
-      "fr": "suit la demande de puissance du manager de cascade, pas le ventilateur : actif avant le démarrage du brûleur, inactif en post-ventilation (le nom est historique)",
-      "de": "folgt der Leistungsanforderung des Kaskadenmanagers, nicht dem Gebläse: ein vor dem Brennerstart, aus in der Nachbelüftung (der Name ist historisch)",
-      "nl": "volgt de vermogensaanvraag van de cascademanager, niet de ventilator: aan vóór de branderstart, uit tijdens de naventilatie (de naam is historisch)"
+      "en": "on while the boiler has a power request of the cascade manager, from the request to its end, whatever the burner and the fan do",
+      "fr": "actif tant que la chaudière a une demande de puissance du manager de cascade, de la demande à sa fin, quoi que fassent le brûleur et le ventilateur",
+      "de": "ein, solange der Kessel eine Leistungsanforderung des Kaskadenmanagers hat, von der Anforderung bis zu ihrem Ende, unabhängig von Brenner und Gebläse",
+      "nl": "aan zolang de ketel een vermogensaanvraag van de cascademanager heeft, van de aanvraag tot haar einde, wat brander en ventilator ook doen"
      },
      "label": {
       "en": "Power requested",
       "fr": "Puissance demandée"
      },
-     "kind": "state"
+     "kind": "state",
+     "renamed_from": "fan"
     },
     {
      "name": "circpump",
@@ -15445,7 +15447,7 @@
      "kind": "state"
     },
     {
-     "name": "burnerstatus",
+     "name": "powerrequesttaken",
      "type": "BI1",
      "values": {
       "0": "off",
@@ -15462,16 +15464,17 @@
       }
      },
      "description": {
-      "en": "follows the power request of the cascade manager, not the burner: on from the request to its end, also with the burner off (the name is historical)",
-      "fr": "suit la demande de puissance du manager de cascade, pas le brûleur : actif de la demande à sa fin, même brûleur arrêté (le nom est historique)",
-      "de": "folgt der Leistungsanforderung des Kaskadenmanagers, nicht dem Brenner: ein von der Anforderung bis zu ihrem Ende, auch bei ausgeschaltetem Brenner (der Name ist historisch)",
-      "nl": "volgt de vermogensaanvraag van de cascademanager, niet de brander: aan van de aanvraag tot haar einde, ook bij uitgeschakelde brander (de naam is historisch)"
+      "en": "on while the boiler has a power request of the cascade manager, from the request to its end, whatever the burner does; turns a moment after PowerRequested",
+      "fr": "actif tant que la chaudière a une demande de puissance du manager de cascade, de la demande à sa fin, quoi que fasse le brûleur ; passe un instant après PowerRequested",
+      "de": "ein, solange der Kessel eine Leistungsanforderung des Kaskadenmanagers hat, von der Anforderung bis zu ihrem Ende, unabhängig vom Brenner; schaltet kurz nach PowerRequested",
+      "nl": "aan zolang de ketel een vermogensaanvraag van de cascademanager heeft, van de aanvraag tot haar einde, wat de brander ook doet; schakelt kort na PowerRequested"
      },
      "label": {
       "en": "Power request taken",
       "fr": "Demande de puissance prise en compte"
      },
-     "kind": "state"
+     "kind": "state",
+     "renamed_from": "burnerstatus"
     },
     {
      "name": "ukn3_3",
@@ -15507,7 +15510,7 @@
      "skip": true
     },
     {
-     "name": "fan",
+     "name": "powerrequested",
      "type": "BI5",
      "values": {
       "0": "off",
@@ -15524,16 +15527,17 @@
       }
      },
      "description": {
-      "en": "follows the power request of the cascade manager, not the fan: on before the burner starts, off in post-purge (the name is historical)",
-      "fr": "suit la demande de puissance du manager de cascade, pas le ventilateur : actif avant le démarrage du brûleur, inactif en post-ventilation (le nom est historique)",
-      "de": "folgt der Leistungsanforderung des Kaskadenmanagers, nicht dem Gebläse: ein vor dem Brennerstart, aus in der Nachbelüftung (der Name ist historisch)",
-      "nl": "volgt de vermogensaanvraag van de cascademanager, niet de ventilator: aan vóór de branderstart, uit tijdens de naventilatie (de naam is historisch)"
+      "en": "on while the boiler has a power request of the cascade manager, from the request to its end, whatever the burner and the fan do",
+      "fr": "actif tant que la chaudière a une demande de puissance du manager de cascade, de la demande à sa fin, quoi que fassent le brûleur et le ventilateur",
+      "de": "ein, solange der Kessel eine Leistungsanforderung des Kaskadenmanagers hat, von der Anforderung bis zu ihrem Ende, unabhängig von Brenner und Gebläse",
+      "nl": "aan zolang de ketel een vermogensaanvraag van de cascademanager heeft, van de aanvraag tot haar einde, wat brander en ventilator ook doen"
      },
      "label": {
       "en": "Power requested",
       "fr": "Puissance demandée"
      },
-     "kind": "state"
+     "kind": "state",
+     "renamed_from": "fan"
     },
     {
      "name": "circpump",
@@ -16049,7 +16053,7 @@
      "kind": "state"
     },
     {
-     "name": "burnerstatus",
+     "name": "powerrequesttaken",
      "type": "BI1",
      "values": {
       "0": "off",
@@ -16064,6 +16068,12 @@
        "en": "On",
        "fr": "Marche"
       }
+     },
+     "description": {
+      "en": "same bit as in the boiler status; never seen set in the manager's broadcast",
+      "fr": "même bit que dans l'état de la chaudière ; jamais vu actif dans le broadcast du manager",
+      "de": "dasselbe Bit wie im Kesselstatus; im Broadcast des Managers nie gesetzt gesehen",
+      "nl": "zelfde bit als in de ketelstatus; nooit gezet gezien in de broadcast van de manager"
      },
      "label": {
       "en": "Power request taken",
@@ -16105,7 +16115,7 @@
      "skip": true
     },
     {
-     "name": "fan",
+     "name": "powerrequested",
      "type": "BI5",
      "values": {
       "0": "off",
@@ -16120,6 +16130,12 @@
        "en": "On",
        "fr": "Marche"
       }
+     },
+     "description": {
+      "en": "same bit as in the boiler status; never seen set in the manager's broadcast",
+      "fr": "même bit que dans l'état de la chaudière ; jamais vu actif dans le broadcast du manager",
+      "de": "dasselbe Bit wie im Kesselstatus; im Broadcast des Managers nie gesetzt gesehen",
+      "nl": "zelfde bit als in de ketelstatus; nooit gezet gezien in de broadcast van de manager"
      },
      "label": {
       "en": "Power requested",
@@ -74175,7 +74191,7 @@
      "kind": "state"
     },
     {
-     "name": "burnerstatus",
+     "name": "powerrequesttaken",
      "type": "BI1",
      "values": {
       "0": "off",
@@ -74192,16 +74208,17 @@
       }
      },
      "description": {
-      "en": "follows the power request of the cascade manager, not the burner: on from the request to its end, also with the burner off (the name is historical)",
-      "fr": "suit la demande de puissance du manager de cascade, pas le brûleur : actif de la demande à sa fin, même brûleur arrêté (le nom est historique)",
-      "de": "folgt der Leistungsanforderung des Kaskadenmanagers, nicht dem Brenner: ein von der Anforderung bis zu ihrem Ende, auch bei ausgeschaltetem Brenner (der Name ist historisch)",
-      "nl": "volgt de vermogensaanvraag van de cascademanager, niet de brander: aan van de aanvraag tot haar einde, ook bij uitgeschakelde brander (de naam is historisch)"
+      "en": "on while the boiler has a power request of the cascade manager, from the request to its end, whatever the burner does; turns a moment after PowerRequested",
+      "fr": "actif tant que la chaudière a une demande de puissance du manager de cascade, de la demande à sa fin, quoi que fasse le brûleur ; passe un instant après PowerRequested",
+      "de": "ein, solange der Kessel eine Leistungsanforderung des Kaskadenmanagers hat, von der Anforderung bis zu ihrem Ende, unabhängig vom Brenner; schaltet kurz nach PowerRequested",
+      "nl": "aan zolang de ketel een vermogensaanvraag van de cascademanager heeft, van de aanvraag tot haar einde, wat de brander ook doet; schakelt kort na PowerRequested"
      },
      "label": {
       "en": "Power request taken",
       "fr": "Demande de puissance prise en compte"
      },
-     "kind": "state"
+     "kind": "state",
+     "renamed_from": "burnerstatus"
     },
     {
      "name": "ukn3_3",
@@ -74237,7 +74254,7 @@
      "skip": true
     },
     {
-     "name": "fan",
+     "name": "powerrequested",
      "type": "BI5",
      "values": {
       "0": "off",
@@ -74254,16 +74271,17 @@
       }
      },
      "description": {
-      "en": "follows the power request of the cascade manager, not the fan: on before the burner starts, off in post-purge (the name is historical)",
-      "fr": "suit la demande de puissance du manager de cascade, pas le ventilateur : actif avant le démarrage du brûleur, inactif en post-ventilation (le nom est historique)",
-      "de": "folgt der Leistungsanforderung des Kaskadenmanagers, nicht dem Gebläse: ein vor dem Brennerstart, aus in der Nachbelüftung (der Name ist historisch)",
-      "nl": "volgt de vermogensaanvraag van de cascademanager, niet de ventilator: aan vóór de branderstart, uit tijdens de naventilatie (de naam is historisch)"
+      "en": "on while the boiler has a power request of the cascade manager, from the request to its end, whatever the burner and the fan do",
+      "fr": "actif tant que la chaudière a une demande de puissance du manager de cascade, de la demande à sa fin, quoi que fassent le brûleur et le ventilateur",
+      "de": "ein, solange der Kessel eine Leistungsanforderung des Kaskadenmanagers hat, von der Anforderung bis zu ihrem Ende, unabhängig von Brenner und Gebläse",
+      "nl": "aan zolang de ketel een vermogensaanvraag van de cascademanager heeft, van de aanvraag tot haar einde, wat brander en ventilator ook doen"
      },
      "label": {
       "en": "Power requested",
       "fr": "Puissance demandée"
      },
-     "kind": "state"
+     "kind": "state",
+     "renamed_from": "fan"
     },
     {
      "name": "circpump",

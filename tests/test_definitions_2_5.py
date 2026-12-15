@@ -42,11 +42,13 @@ def _entities(model: Model) -> dict[str, str]:
 
 
 def _of_3_0(key: str) -> bool:
-    """What definitions 3.0.0 renamed (the holiday years) or added (the status broadcast as `ka/Status` and
-    `ob/Status`): tested in test_definitions_3_0.py."""
-    message = key.split("/")[1]
+    """What definitions 3.0.0 renamed (the holiday years, the two power-request bits of the boiler status) or added
+    (the status broadcast as `ka/Status` and `ob/Status`): tested in test_definitions_3_0.py."""
+    circuit, message, field = key.split("/")
     return message.startswith(("HolidayStartThird", "HolidayEndThird", "HolidayStartYear", "HolidayEndYear")) \
-        or key.startswith(("ka/Status/", "ob/Status/"))
+        or key.startswith(("ka/Status/", "ob/Status/")) \
+        or (f"{circuit}/{message}" in ("broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status")
+            and field in ("fan", "burnerstatus", "powerrequested", "powerrequesttaken"))
 
 
 def test_no_entity_changes_its_key_or_translation_key(before, after):

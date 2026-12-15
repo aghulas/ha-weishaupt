@@ -177,11 +177,15 @@ def test_value_list_labels_come_from_the_metadata(model):
 
 def test_renamed_message(model):
     renamed = [e for e in model.value_entities if e.former_key]
+    # 3.0.0: the two power-request bits of the boiler status, on the manager's view of each boiler and the broadcast
+    bits = [("powerrequesttaken", "burnerstatus"), ("powerrequested", "fan")]
     assert [(e.key, e.former_key) for e in renamed] == [
+        *((f"ka/Boiler{n}Status/{new}", f"ka/Boiler{n}Status/{old}") for n in (1, 2) for new, old in bits),
         ("ka/DHWLoadingPriority/value", "ka/DHWOperationMode/value"),
         ("ka/DHWExcessTemp/value", "ka/DHWExceeded/value"),
         *((f"{room}/Holiday{edge}Year/value", f"{room}/Holiday{edge}Third/value")
-          for room in ("fs1", "fs2", "fs3") for edge in ("Start", "End"))]
+          for room in ("fs1", "fs2", "fs3") for edge in ("Start", "End")),
+        *((f"broadcast/KaStatus/{new}", f"broadcast/KaStatus/{old}") for new, old in bits)]
     assert "ka/DHWOperationMode" not in model.messages and "ka/DHWExceeded" not in model.messages
 
 

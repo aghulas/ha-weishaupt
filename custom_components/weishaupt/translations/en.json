@@ -529,9 +529,6 @@
   },
   "entity": {
     "binary_sensor": {
-      "manager_boiler1status_burnerstatus": {
-        "name": "Boiler 1 status – Power request taken"
-      },
       "manager_boiler1status_circpump": {
         "name": "Boiler 1 status – Circulation pump"
       },
@@ -540,9 +537,6 @@
       },
       "manager_boiler1status_error": {
         "name": "Boiler 1 status – Fault"
-      },
-      "manager_boiler1status_fan": {
-        "name": "Boiler 1 status – Power requested"
       },
       "manager_boiler1status_flame": {
         "name": "Boiler 1 status – Flame"
@@ -556,14 +550,17 @@
       "manager_boiler1status_manualstartup": {
         "name": "Boiler 1 status – Manual start-up"
       },
+      "manager_boiler1status_powerrequested": {
+        "name": "Boiler 1 status – Power requested"
+      },
+      "manager_boiler1status_powerrequesttaken": {
+        "name": "Boiler 1 status – Power request taken"
+      },
       "manager_boiler1status_pump": {
         "name": "Boiler 1 status – Pump"
       },
       "manager_boiler1status_service": {
         "name": "Boiler 1 status – Service"
-      },
-      "manager_boiler2status_burnerstatus": {
-        "name": "Boiler 2 status – Power request taken"
       },
       "manager_boiler2status_circpump": {
         "name": "Boiler 2 status – Circulation pump"
@@ -573,9 +570,6 @@
       },
       "manager_boiler2status_error": {
         "name": "Boiler 2 status – Fault"
-      },
-      "manager_boiler2status_fan": {
-        "name": "Boiler 2 status – Power requested"
       },
       "manager_boiler2status_flame": {
         "name": "Boiler 2 status – Flame"
@@ -588,6 +582,12 @@
       },
       "manager_boiler2status_manualstartup": {
         "name": "Boiler 2 status – Manual start-up"
+      },
+      "manager_boiler2status_powerrequested": {
+        "name": "Boiler 2 status – Power requested"
+      },
+      "manager_boiler2status_powerrequesttaken": {
+        "name": "Boiler 2 status – Power request taken"
       },
       "manager_boiler2status_pump": {
         "name": "Boiler 2 status – Pump"
@@ -624,9 +624,6 @@
       "manager_status_boilerdemand": {
         "name": "Power requested from the boilers"
       },
-      "manager_status_burnerstatus": {
-        "name": "Power request taken"
-      },
       "manager_status_circpump": {
         "name": "Circulation pump"
       },
@@ -636,9 +633,6 @@
       "manager_status_error": {
         "name": "Fault"
       },
-      "manager_status_fan": {
-        "name": "Power requested"
-      },
       "manager_status_gasvalve1": {
         "name": "Gas valve 1"
       },
@@ -647,6 +641,12 @@
       },
       "manager_status_manualstartup": {
         "name": "Manual start-up"
+      },
+      "manager_status_powerrequested": {
+        "name": "Power requested"
+      },
+      "manager_status_powerrequesttaken": {
+        "name": "Power request taken"
       },
       "manager_status_pump": {
         "name": "System manager status – Pump"
@@ -696,9 +696,6 @@
       "oil_boiler_status_solenoidvalve2": {
         "name": "Oil solenoid valve 2"
       },
-      "system_kastatus_burnerstatus": {
-        "name": "Power request taken"
-      },
       "system_kastatus_circpump": {
         "name": "Circulation pump"
       },
@@ -707,9 +704,6 @@
       },
       "system_kastatus_error": {
         "name": "Fault"
-      },
-      "system_kastatus_fan": {
-        "name": "Power requested"
       },
       "system_kastatus_flame": {
         "name": "Flame"
@@ -722,6 +716,12 @@
       },
       "system_kastatus_manualstartup": {
         "name": "Manual start-up"
+      },
+      "system_kastatus_powerrequested": {
+        "name": "Power requested"
+      },
+      "system_kastatus_powerrequesttaken": {
+        "name": "Power request taken"
       },
       "system_kastatus_pump": {
         "name": "Pump"

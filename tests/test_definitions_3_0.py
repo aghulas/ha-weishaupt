@@ -3,8 +3,6 @@ as a value list, the holiday years renamed. The entities follow; an ebusd or a b
 from __future__ import annotations
 
 import asyncio
-import copy
-import hashlib
 import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
@@ -17,7 +15,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.weishaupt.const import CONF_BASE_TOPIC, CONF_TRANSPORT, CONF_WRITES_ENABLED, DOMAIN, \
     TRANSPORT_MQTT
-from custom_components.weishaupt.model import KA_STATUS_FIELDS, METADATA_FILE, Model, moved_from, superseded
+from custom_components.weishaupt.model import KA_STATUS_FIELDS, Model, moved_from, superseded
 from fake_ebusd import FakeEbusd
 from ha_common import make_entry, settled, setup, state_of
 from test_mqtt import _bridge_info, _FakeMqttBus
@@ -82,38 +80,46 @@ async def test_ka_status_entities_move_to_the_manager(hass, fake, entity_registr
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"stale_entities_{entry.entry_id}") is None
 
 
-def _ka_status_field_renamed_beside(hass) -> None:
-    """The shipped metadata as 3.0.1 beside the configuration, with `burnerstatus` of `ka/Status` renamed as the
-    coming release will (`renamed_from`); ebusd still has the former name."""
-    data = copy.deepcopy(json.loads(METADATA_FILE.read_text()))
-    data["definitions"]["version"] = "3.0.1"
-    for fld in data["messages"]["ka/Status"]["fields"]:
-        if fld["name"] == "burnerstatus":
-            fld.update(name="burnerrelease", renamed_from="burnerstatus")
-    folder = Path(hass.config.path("weishaupt"))
-    folder.mkdir(exist_ok=True)
-    text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-3.0.1.json").write_bytes(text)
-    (folder / "sha256sums-3.0.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.0.1.json\n")
-
-
-async def test_a_later_field_rename_follows_from_the_broadcast_and_from_ka_status(
-        hass, fake, entity_registry_enabled_by_default):
-    """A field of `ka/Status` renamed by a later release (`renamed_from`): both an entity of 2.x (`KaStatus`) and
-    one of 3.0.0 (`ka/Status`) continue under the new name."""
-    _ka_status_field_renamed_beside(hass)
+async def test_the_two_power_request_bits_follow_their_rename(hass, fake, entity_registry_enabled_by_default):
+    """3.0.0 renames two status bits, `fan` -> `powerrequested` and `burnerstatus` -> `powerrequesttaken`
+    (`renamed_from`), on the broadcast `KaStatus` and the system manager's `Boiler1Status`/`Boiler2Status`;
+    `ka/Status` has them under the new names. An entity of 1.x continues under the new name: a status bit of a boiler
+    in place, one of `KaStatus` on `ka/Status` (renamed, then moved), with its entity id."""
     entry = make_entry(hass, fake)
     registry = er.async_get(hass)
-    from_broadcast = _former(registry, entry, "binary_sensor", "broadcast/KaStatus/burnerstatus", "status_burner")
-    from_ka = _former(registry, entry, "binary_sensor", "ka/Status/burnerstatus", "manager_burner")
+    former = {
+        ("broadcast/KaStatus/fan", "ka/Status/powerrequested"):
+            _former(registry, entry, "binary_sensor", "broadcast/KaStatus/fan", "boiler_status_fan"),
+        ("broadcast/KaStatus/burnerstatus", "ka/Status/powerrequesttaken"):
+            _former(registry, entry, "binary_sensor", "broadcast/KaStatus/burnerstatus", "boiler_status_burner"),
+        ("ka/Boiler1Status/fan", "ka/Boiler1Status/powerrequested"):
+            _former(registry, entry, "binary_sensor", "ka/Boiler1Status/fan", "boiler_1_status_fan"),
+        ("ka/Boiler2Status/burnerstatus", "ka/Boiler2Status/powerrequesttaken"):
+            _former(registry, entry, "binary_sensor", "ka/Boiler2Status/burnerstatus", "boiler_2_status_burner"),
+    }
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "3.0.1" and hub.mismatches == []
-    state = state_of(hass, entry, "ka/Status/burnerrelease", platform="binary_sensor")
-    # one entity per unique id: the one of the newer release keeps its id, the other moves once it is free
-    assert state.entity_id in (from_broadcast, from_ka)
-    assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_ka/Status/burnerstatus") is None
+    assert hub.model.version == "3.0.0" and hub.mismatches == []
+    for (old, new), entity_id in former.items():
+        assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_{old}") is None, old
+        assert state_of(hass, entry, new, platform="binary_sensor").entity_id == entity_id, new
+
+
+async def test_the_power_request_bits_with_an_ebusd_still_on_2_x(hass, fake_2_4, entity_registry_enabled_by_default):
+    """ebusd 2.4.1 still loads `fan` and `burnerstatus`: the same bits by position, so `KaStatus` and the boiler
+    status of the manager are read under the new names, their entities renamed, nothing moved to `ka/Status`."""
+    entry = make_entry(hass, fake_2_4)
+    registry = er.async_get(hass)
+    fan = _former(registry, entry, "binary_sensor", "broadcast/KaStatus/fan", "boiler_status_fan")
+    burner = _former(registry, entry, "binary_sensor", "ka/Boiler1Status/burnerstatus", "boiler_1_status_burner")
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    found = {m.key: m.reason for m in hub.mismatches}
+    assert "broadcast/KaStatus" not in found and "ka/Boiler1Status" not in found
+    assert state_of(hass, entry, "broadcast/KaStatus/powerrequested", platform="binary_sensor").entity_id == fan
+    assert state_of(hass, entry, "ka/Boiler1Status/powerrequesttaken", platform="binary_sensor").entity_id == burner
 
 
 async def test_holiday_years_follow_their_rename(hass, fake, entity_registry_enabled_by_default):
@@ -215,6 +221,12 @@ async def test_a_bridge_on_2_x_keeps_the_broadcast_and_its_names(hass, entity_re
         await hass.async_block_till_done()
         assert hub.reading("fs1/HolidayStartYear") == ("2026",)
         assert hub.reading("fs1/ControlVariation") == ("Outside",)
+        # the status bits under their names before 3.0.0, read under the new ones
+        bus.emit("weishaupt/broadcast/state", {"KaStatus": {"fan": "on", "burnerstatus": "off", "flame": "on"}})
+        await hass.async_block_till_done()
+        fields = [f.name for f in hub.model.messages["broadcast/KaStatus"].fields]
+        values = dict(zip(fields, hub.reading("broadcast/KaStatus")))
+        assert (values["powerrequested"], values["powerrequesttaken"], values["flame"]) == ("on", "off", "on")
         writer = hub.writer
         assert "fs1/ControlVariation" not in writer.specs
         assert "predate 3.0" in writer.not_writable["fs1/ControlVariation"]

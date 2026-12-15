@@ -529,9 +529,6 @@
   },
   "entity": {
     "binary_sensor": {
-      "manager_boiler1status_burnerstatus": {
-        "name": "État de la chaudière 1 – Demande de puissance prise en compte"
-      },
       "manager_boiler1status_circpump": {
         "name": "État de la chaudière 1 – Pompe de circulation ECS"
       },
@@ -540,9 +537,6 @@
       },
       "manager_boiler1status_error": {
         "name": "État de la chaudière 1 – Défaut"
-      },
-      "manager_boiler1status_fan": {
-        "name": "État de la chaudière 1 – Puissance demandée"
       },
       "manager_boiler1status_flame": {
         "name": "État de la chaudière 1 – Flamme"
@@ -556,14 +550,17 @@
       "manager_boiler1status_manualstartup": {
         "name": "État de la chaudière 1 – Réglage manuel de la puissance"
       },
+      "manager_boiler1status_powerrequested": {
+        "name": "État de la chaudière 1 – Puissance demandée"
+      },
+      "manager_boiler1status_powerrequesttaken": {
+        "name": "État de la chaudière 1 – Demande de puissance prise en compte"
+      },
       "manager_boiler1status_pump": {
         "name": "État de la chaudière 1 – Circulateur"
       },
       "manager_boiler1status_service": {
         "name": "État de la chaudière 1 – Entretien"
-      },
-      "manager_boiler2status_burnerstatus": {
-        "name": "État de la chaudière 2 – Demande de puissance prise en compte"
       },
       "manager_boiler2status_circpump": {
         "name": "État de la chaudière 2 – Pompe de circulation ECS"
@@ -573,9 +570,6 @@
       },
       "manager_boiler2status_error": {
         "name": "État de la chaudière 2 – Défaut"
-      },
-      "manager_boiler2status_fan": {
-        "name": "État de la chaudière 2 – Puissance demandée"
       },
       "manager_boiler2status_flame": {
         "name": "État de la chaudière 2 – Flamme"
@@ -588,6 +582,12 @@
       },
       "manager_boiler2status_manualstartup": {
         "name": "État de la chaudière 2 – Réglage manuel de la puissance"
+      },
+      "manager_boiler2status_powerrequested": {
+        "name": "État de la chaudière 2 – Puissance demandée"
+      },
+      "manager_boiler2status_powerrequesttaken": {
+        "name": "État de la chaudière 2 – Demande de puissance prise en compte"
       },
       "manager_boiler2status_pump": {
         "name": "État de la chaudière 2 – Circulateur"
@@ -624,9 +624,6 @@
       "manager_status_boilerdemand": {
         "name": "Puissance demandée aux chaudières"
       },
-      "manager_status_burnerstatus": {
-        "name": "Demande de puissance prise en compte"
-      },
       "manager_status_circpump": {
         "name": "Pompe de circulation ECS"
       },
@@ -636,9 +633,6 @@
       "manager_status_error": {
         "name": "Défaut"
       },
-      "manager_status_fan": {
-        "name": "Puissance demandée"
-      },
       "manager_status_gasvalve1": {
         "name": "Vanne gaz 1"
       },
@@ -647,6 +641,12 @@
       },
       "manager_status_manualstartup": {
         "name": "Réglage manuel de la puissance"
+      },
+      "manager_status_powerrequested": {
+        "name": "Puissance demandée"
+      },
+      "manager_status_powerrequesttaken": {
+        "name": "Demande de puissance prise en compte"
       },
       "manager_status_pump": {
         "name": "État du manager de cascade – Circulateur"
@@ -696,9 +696,6 @@
       "oil_boiler_status_solenoidvalve2": {
         "name": "Électrovanne 2"
       },
-      "system_kastatus_burnerstatus": {
-        "name": "Demande de puissance prise en compte"
-      },
       "system_kastatus_circpump": {
         "name": "Pompe de circulation ECS"
       },
@@ -707,9 +704,6 @@
       },
       "system_kastatus_error": {
         "name": "Défaut"
-      },
-      "system_kastatus_fan": {
-        "name": "Puissance demandée"
       },
       "system_kastatus_flame": {
         "name": "Flamme"
@@ -722,6 +716,12 @@
       },
       "system_kastatus_manualstartup": {
         "name": "Réglage manuel de la puissance"
+      },
+      "system_kastatus_powerrequested": {
+        "name": "Puissance demandée"
+      },
+      "system_kastatus_powerrequesttaken": {
+        "name": "Demande de puissance prise en compte"
       },
       "system_kastatus_pump": {
         "name": "Circulateur"

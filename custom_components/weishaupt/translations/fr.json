@@ -511,6 +511,9 @@
     "module3": {
       "name": "Module d'extension 3"
     },
+    "oil-boiler": {
+      "name": "Chaudière fioul WTC-OB"
+    },
     "room1": {
       "name": "Commande à distance 1"
     },
@@ -527,7 +530,7 @@
   "entity": {
     "binary_sensor": {
       "manager_boiler1status_burnerstatus": {
-        "name": "État de la chaudière 1 – Brûleur"
+        "name": "État de la chaudière 1 – Demande de puissance prise en compte"
       },
       "manager_boiler1status_circpump": {
         "name": "État de la chaudière 1 – Pompe de circulation ECS"
@@ -539,7 +542,7 @@
         "name": "État de la chaudière 1 – Défaut"
       },
       "manager_boiler1status_fan": {
-        "name": "État de la chaudière 1 – Ventilateur"
+        "name": "État de la chaudière 1 – Puissance demandée"
       },
       "manager_boiler1status_flame": {
         "name": "État de la chaudière 1 – Flamme"
@@ -560,7 +563,7 @@
         "name": "État de la chaudière 1 – Entretien"
       },
       "manager_boiler2status_burnerstatus": {
-        "name": "État de la chaudière 2 – Brûleur"
+        "name": "État de la chaudière 2 – Demande de puissance prise en compte"
       },
       "manager_boiler2status_circpump": {
         "name": "État de la chaudière 2 – Pompe de circulation ECS"
@@ -572,7 +575,7 @@
         "name": "État de la chaudière 2 – Défaut"
       },
       "manager_boiler2status_fan": {
-        "name": "État de la chaudière 2 – Ventilateur"
+        "name": "État de la chaudière 2 – Puissance demandée"
       },
       "manager_boiler2status_flame": {
         "name": "État de la chaudière 2 – Flamme"
@@ -640,7 +643,7 @@
         "name": "Pompe du circuit mélangé"
       },
       "system_kastatus_burnerstatus": {
-        "name": "Brûleur"
+        "name": "Demande de puissance prise en compte"
       },
       "system_kastatus_circpump": {
         "name": "Pompe de circulation ECS"
@@ -652,7 +655,7 @@
         "name": "Défaut"
       },
       "system_kastatus_fan": {
-        "name": "Ventilateur"
+        "name": "Puissance demandée"
       },
       "system_kastatus_flame": {
         "name": "Flamme"
@@ -895,7 +898,15 @@
         }
       },
       "module_gradientcurve": {
-        "name": "Pente de la courbe de chauffe (réglage)"
+        "name": "Pente de la courbe de chauffe (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "module_roomfrostprotectiontemp": {
         "name": "Température ambiante hors-gel (réglage)",
@@ -931,16 +942,48 @@
         }
       },
       "module_summerwinterchangeovertemp": {
-        "name": "Commutation été/hiver (réglage)"
+        "name": "Commutation été/hiver (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "module_supplymaxtemp": {
-        "name": "Température de départ maximale (réglage)"
+        "name": "Température de départ maximale (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "module_supplymintemp": {
-        "name": "Température de départ minimale (réglage)"
+        "name": "Température de départ minimale (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_boilermcboosttemp": {
-        "name": "Surélévation de température chaudière (réglage)"
+        "name": "Surélévation de température chaudière (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_controlvariation": {
         "name": "Variante de régulation (réglage)",
@@ -976,7 +1019,15 @@
         }
       },
       "room_gradientcurve": {
-        "name": "Pente de la courbe de chauffe (réglage)"
+        "name": "Pente de la courbe de chauffe (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_holidayendday": {
         "name": "Jour de fin des vacances (réglage)",
@@ -1001,7 +1052,7 @@
         }
       },
       "room_holidayendthird": {
-        "name": "Fin des vacances, troisième registre (réglage)",
+        "name": "Année de fin des vacances (réglage)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -1034,7 +1085,7 @@
         }
       },
       "room_holidaystartthird": {
-        "name": "Début des vacances, troisième registre (réglage)",
+        "name": "Année de début des vacances (réglage)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -1078,13 +1129,37 @@
         }
       },
       "room_summerwinterchangeovertemp": {
-        "name": "Commutation été/hiver (réglage)"
+        "name": "Commutation été/hiver (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_supplymaxtemp": {
-        "name": "Température de départ maximale (réglage)"
+        "name": "Température de départ maximale (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_supplymintemp": {
-        "name": "Température de départ minimale (réglage)"
+        "name": "Température de départ minimale (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_switchonruntime": {
         "name": "Durée d'anticipation de l'optimisation au démarrage (réglage)",
@@ -1218,7 +1293,15 @@
         "name": "Commande PWM du ventilateur"
       },
       "boiler_fanoperation_fanspeedactual": {
-        "name": "Vitesse réelle du ventilateur"
+        "name": "Vitesse réelle du ventilateur",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "boiler_fanoperation_fanspeedset": {
         "name": "Vitesse de consigne du ventilateur"
@@ -1875,7 +1958,15 @@
         }
       },
       "manager_configstatus": {
-        "name": "État de la configuration"
+        "name": "État de la configuration",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "manager_decoupleexcesstemp": {
         "name": "Surélévation casse-pression",
@@ -2524,7 +2615,15 @@
         }
       },
       "module_boilermcboosttemp": {
-        "name": "Surélévation de température chaudière"
+        "name": "Surélévation de température chaudière",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "module_circulationreturnsettemp": {
         "name": "Consigne retour circulation ECS",
@@ -2541,7 +2640,15 @@
         "name": "Température de séchage de chape"
       },
       "module_gradientcurve": {
-        "name": "Pente de la courbe de chauffe"
+        "name": "Pente de la courbe de chauffe",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "module_hcmode_boilermcboosttemp": {
         "name": "Échange commande à distance / module d'extension – Surélévation de température chaudière"
@@ -2568,7 +2675,15 @@
         "name": "Échange commande à distance / module d'extension – Température de départ"
       },
       "module_mixerparameter": {
-        "name": "Paramètre de la vanne mélangeuse"
+        "name": "Paramètre de la vanne mélangeuse",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "module_operatingmode": {
         "name": "Mode de fonctionnement",
@@ -2619,7 +2734,15 @@
         "name": "Température du thermostat d'ambiance"
       },
       "module_summerwinterchangeovertemp": {
-        "name": "Commutation été/hiver"
+        "name": "Commutation été/hiver",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "module_supplyhcsettemp": {
         "name": "Consigne de température départ"
@@ -2628,10 +2751,26 @@
         "name": "Température de départ"
       },
       "module_supplymaxtemp": {
-        "name": "Température de départ maximale"
+        "name": "Température de départ maximale",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "module_supplymintemp": {
-        "name": "Température de départ minimale"
+        "name": "Température de départ minimale",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "module_versionmajor": {
         "name": "Version du logiciel, partie majeure",
@@ -2654,6 +2793,233 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "oil_boiler_burnerloadstage1": {
+        "name": "Puissance brûleur, allure 1 (P36)"
+      },
+      "oil_boiler_burnerloadstage2": {
+        "name": "Puissance brûleur, allure 2 (P37)"
+      },
+      "oil_boiler_fanspeedstage1": {
+        "name": "Vitesse du ventilateur, allure 1 (P78)"
+      },
+      "oil_boiler_fanspeedstage2": {
+        "name": "Vitesse du ventilateur, allure 2 (P77)"
+      },
+      "oil_boiler_fault_history": {
+        "name": "Mémoire de défauts",
+        "state_attributes": {
+          "entries": {
+            "name": "Entrées"
+          },
+          "ordered": {
+            "name": "Plus récente en premier"
+          },
+          "fault": {
+            "name": "Dernier défaut"
+          }
+        }
+      },
+      "oil_boiler_faultcounters12_fault": {
+        "name": "Compteur du défaut F12"
+      },
+      "oil_boiler_faultcounters12_warning": {
+        "name": "Compteur de l'alarme W12"
+      },
+      "oil_boiler_faulthistorypointer": {
+        "name": "Mémoire de défauts, entrée la plus récente"
+      },
+      "oil_boiler_fluegassafetytemp": {
+        "name": "Température de sécurité des fumées (P33)"
+      },
+      "oil_boiler_ignitionthreshold": {
+        "name": "Seuil du point d'allumage (P63)"
+      },
+      "oil_boiler_installerparameters1": {
+        "name": "Clapet de fumées"
+      },
+      "oil_boiler_installerparameters2_configuration": {
+        "name": "Configuration (P10)"
+      },
+      "oil_boiler_installerparameters2_dhwpumpafterseparator": {
+        "name": "Pompe ECS après la bouteille casse-pression (P19)"
+      },
+      "oil_boiler_installerparameters2_ebussupply": {
+        "name": "Alimentation eBUS (P71)"
+      },
+      "oil_boiler_installerparameters2_functionh1": {
+        "name": "Fonction de H1 (P16)"
+      },
+      "oil_boiler_installerparameters2_functionh2": {
+        "name": "Fonction de H2 (P17)"
+      },
+      "oil_boiler_installerparameters2_functionmfa1": {
+        "name": "Fonction de MFA1 (P13)"
+      },
+      "oil_boiler_installerparameters2_functionmfa2": {
+        "name": "Fonction de MFA2 (P14)"
+      },
+      "oil_boiler_installerparameters2_functionva1": {
+        "name": "Fonction de VA1 (P15)"
+      },
+      "oil_boiler_installerparameters2_pumpcontinuous": {
+        "name": "Circulateur en marche continue (P40)"
+      },
+      "oil_boiler_installerparameters2_specialleveltemp": {
+        "name": "Niveau spécial, chauffage (P18)"
+      },
+      "oil_boiler_installerparameters3_buildingtype": {
+        "name": "Type de bâtiment (P21)"
+      },
+      "oil_boiler_installerparameters3_burnerblockingtime": {
+        "name": "Blocage anti-court-cycle du brûleur (P34)"
+      },
+      "oil_boiler_installerparameters3_burnerstagemode": {
+        "name": "Mode des allures du brûleur (P38)"
+      },
+      "oil_boiler_installerparameters3_frostprotectiontemp": {
+        "name": "Protection hors-gel de l'installation (P23)"
+      },
+      "oil_boiler_installerparameters3_gradientcurve": {
+        "name": "Pente de la courbe de chauffe (P22)"
+      },
+      "oil_boiler_installerparameters3_outsidetempcorrection": {
+        "name": "Correction de la sonde extérieure (P20)"
+      },
+      "oil_boiler_installerparameters3_pumpcontrolinertia": {
+        "name": "Inertie de la régulation du circulateur (P49)"
+      },
+      "oil_boiler_installerparameters3_pumpcontrolmode": {
+        "name": "Mode du circulateur modulant (P46)"
+      },
+      "oil_boiler_installerparameters3_pumprunonheating": {
+        "name": "Post-fonctionnement circulateur, chauffage (P41)"
+      },
+      "oil_boiler_installerparameters3_supplymaxtemp": {
+        "name": "Température de départ maximale (P31)"
+      },
+      "oil_boiler_installerparameters3_supplymintemp": {
+        "name": "Température de départ minimale (P30)"
+      },
+      "oil_boiler_installerparameters3_supplyswitchdiff": {
+        "name": "Différentiel de départ (P32)"
+      },
+      "oil_boiler_installerparameters4_circulationpumprunon": {
+        "name": "Post-fonctionnement pompe de bouclage (P54)"
+      },
+      "oil_boiler_installerparameters4_dhwboosttemp": {
+        "name": "Surélévation ECS (P50)"
+      },
+      "oil_boiler_installerparameters4_dhwloadtimemax": {
+        "name": "Durée maximale de charge ECS (P52)"
+      },
+      "oil_boiler_installerparameters4_dhwsetbackreduction": {
+        "name": "Abaissement ECS en réduit (P53)"
+      },
+      "oil_boiler_installerparameters4_dhwswitchdiff": {
+        "name": "Différentiel ECS (P51)"
+      },
+      "oil_boiler_installerparameters4_flowreturndifftemp": {
+        "name": "Écart départ-retour (P48)"
+      },
+      "oil_boiler_installerparameters4_pumploadburneroff": {
+        "name": "Puissance circulateur chauffage, brûleur arrêté (P44)"
+      },
+      "oil_boiler_installerparameters4_pumploaddhw": {
+        "name": "Puissance circulateur ECS (P45)"
+      },
+      "oil_boiler_installerparameters4_pumploadstage1": {
+        "name": "Puissance circulateur chauffage, allure 1 (P42)"
+      },
+      "oil_boiler_installerparameters4_pumploadstage2": {
+        "name": "Puissance circulateur chauffage, allure 2 (P43)"
+      },
+      "oil_boiler_installerparameters4_separatorcontroldiff": {
+        "name": "Écart de régulation de la bouteille casse-pression (P47)"
+      },
+      "oil_boiler_installerparameters4_serviceinterval": {
+        "name": "Intervalle d'entretien (P70)"
+      },
+      "oil_boiler_operatingstatistics1_burnerhours": {
+        "name": "Heures de fonctionnement du brûleur (i42, i43)"
+      },
+      "oil_boiler_operatingstatistics1_failedignitions": {
+        "name": "Allumages ratés"
+      },
+      "oil_boiler_operatingstatistics1_flamelosses": {
+        "name": "Pertes de flamme (selon le symbole)"
+      },
+      "oil_boiler_operatingstatistics1_oilconsumption": {
+        "name": "Consommation de fioul (i46, i47)"
+      },
+      "oil_boiler_operatingstatistics1_servicecounter": {
+        "name": "Depuis le dernier entretien (i45)"
+      },
+      "oil_boiler_operatingstatistics2_burnerstarts": {
+        "name": "Démarrages brûleur (i40, i41)"
+      },
+      "oil_boiler_operatingstatistics2_operatinghours": {
+        "name": "Heures sous tension"
+      },
+      "oil_boiler_operatingstatistics2_poweroncount": {
+        "name": "Mises sous tension"
+      },
+      "oil_boiler_parametera17": {
+        "name": "Paramètre constructeur A17"
+      },
+      "oil_boiler_parametera23": {
+        "name": "Paramètre constructeur A23"
+      },
+      "oil_boiler_parametera24": {
+        "name": "Paramètre constructeur A24"
+      },
+      "oil_boiler_parametera25": {
+        "name": "Paramètre constructeur A25"
+      },
+      "oil_boiler_parametera26": {
+        "name": "Paramètre constructeur A26"
+      },
+      "oil_boiler_parametera27": {
+        "name": "Paramètre constructeur A27"
+      },
+      "oil_boiler_parametera28": {
+        "name": "Paramètre constructeur A28"
+      },
+      "oil_boiler_parametera32": {
+        "name": "Paramètre constructeur A32"
+      },
+      "oil_boiler_parametera35": {
+        "name": "Paramètre constructeur A35"
+      },
+      "oil_boiler_parametera36": {
+        "name": "Paramètre constructeur A36"
+      },
+      "oil_boiler_parametera37": {
+        "name": "Paramètre constructeur A37"
+      },
+      "oil_boiler_parametera38": {
+        "name": "Paramètre constructeur A38"
+      },
+      "oil_boiler_parametera39": {
+        "name": "Paramètre constructeur A39"
+      },
+      "oil_boiler_parametera41": {
+        "name": "Paramètre constructeur A41"
+      },
+      "oil_boiler_parametera43": {
+        "name": "Paramètre constructeur A43"
+      },
+      "oil_boiler_postpurgetime": {
+        "name": "Durée de post-ventilation (P62)"
+      },
+      "oil_boiler_returntemp": {
+        "name": "Température retour (i36)"
+      },
+      "oil_boiler_supplytemp": {
+        "name": "Température de départ (i30)"
+      },
+      "oil_boiler_systempressuremin": {
+        "name": "Pression minimale de l'installation (P39)"
       },
       "program_circulation": {
         "name": "Programme de circulation ECS",
@@ -2859,7 +3225,15 @@
         }
       },
       "room_boilermcboosttemp": {
-        "name": "Surélévation de température chaudière"
+        "name": "Surélévation de température chaudière",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_controlvariation": {
         "name": "Variante de régulation",
@@ -2899,6 +3273,14 @@
           "priority": "Priorité",
           "sliding": "Mobile",
           "parallel": "Parallèle"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
         }
       },
       "room_dhwmaxtemp": {
@@ -3060,7 +3442,15 @@
         }
       },
       "room_gradientcurve": {
-        "name": "Pente de la courbe de chauffe"
+        "name": "Pente de la courbe de chauffe",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_heatdemandtemp": {
         "name": "Température de départ demandée"
@@ -3074,6 +3464,14 @@
           "radiator70": "Radiateurs 70",
           "convector": "Convecteurs",
           "universal": "Universel"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
         }
       },
       "room_holidayendday": {
@@ -3099,7 +3497,7 @@
         }
       },
       "room_holidayendthird": {
-        "name": "Fin des vacances, troisième registre",
+        "name": "Année de fin des vacances",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -3132,7 +3530,7 @@
         }
       },
       "room_holidaystartthird": {
-        "name": "Début des vacances, troisième registre",
+        "name": "Année de début des vacances",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -3353,16 +3751,48 @@
         }
       },
       "room_summerwinterchangeovertemp": {
-        "name": "Commutation été/hiver"
+        "name": "Commutation été/hiver",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_supplyhcsettemp": {
-        "name": "Consigne de température départ"
+        "name": "Consigne de température départ",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_supplymaxtemp": {
-        "name": "Température de départ maximale"
+        "name": "Température de départ maximale",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_supplymintemp": {
-        "name": "Température de départ minimale"
+        "name": "Température de départ minimale",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "room_switchonruntime": {
         "name": "Durée d'anticipation de l'optimisation au démarrage",
@@ -3374,6 +3804,35 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "room_systemday": {
+        "name": "Horloge, jour du mois"
+      },
+      "room_systemhour": {
+        "name": "Horloge, heure"
+      },
+      "room_systemminute": {
+        "name": "Horloge, minute"
+      },
+      "room_systemmonth": {
+        "name": "Horloge, mois",
+        "state": {
+          "january": "Janvier",
+          "february": "Février",
+          "march": "Mars",
+          "april": "Avril",
+          "may": "Mai",
+          "june": "Juin",
+          "july": "Juillet",
+          "august": "Août",
+          "september": "Septembre",
+          "october": "Octobre",
+          "november": "Novembre",
+          "december": "Décembre"
+        }
+      },
+      "room_systemyear": {
+        "name": "Horloge, année"
       },
       "room_versionmajor": {
         "name": "Version du logiciel, partie majeure",

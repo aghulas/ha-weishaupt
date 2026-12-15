@@ -40,7 +40,7 @@ def test_codes_of_the_release():
     assert model.vendor_codes(counters, counters.field("operatinghours")) == ()
     on_messages = [m for m in model.messages.values() if m.vendor_codes]
     on_fields = [(m, f) for m in model.messages.values() for f in m.fields if f.vendor_codes]
-    assert (len(on_messages), len(on_fields)) == (197, 46)
+    assert (len(on_messages), len(on_fields)) == (221, 48)  # 2.x: 24 settings of the controllers, fan speed
     assert not any(m.vendor_codes and any(f.vendor_codes for f in m.fields) for m in model.messages.values())
     # every code names a scheme of the release; from 1.6.0 `wcm` numbers the fault codes of a code list only
     assert {c.scheme for m in on_messages for c in m.vendor_codes} | {

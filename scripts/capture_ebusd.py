@@ -27,8 +27,11 @@ import argparse
 import csv
 import io
 import json
+import re
+import shutil
 import socket
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -76,6 +79,22 @@ def run(ebusd: Path | None, config: Path, inject: list[str], scanconfig: bool = 
         except OSError:
             continue
     raise SystemExit("ebusd did not come up")
+
+
+def scanned_config(config: Path, info: str) -> Path:
+    """A copy of `config` with, at an address that has several device files, only the one the scan loaded.
+
+    Without --scanconfig ebusd loads every file at start-up, and two files of one address (definitions 2.4.0 and
+    later: the gas boiler `08.w.bc1` and the oil boiler `08.w.ob`) stop the load with a duplicate ID."""
+    loaded = dict(re.findall(r'address ([0-9a-f]{2}): .*loaded "([^"]+)"', info))
+    copy = Path(tempfile.mkdtemp(prefix="weishaupt-capture-", dir=Path.home()))
+    shutil.copytree(config, copy, dirs_exist_ok=True)
+    for path in copy.rglob("*.csv"):
+        address = path.name[:2]
+        relative = path.relative_to(copy).as_posix()
+        if path.name[2:5] == ".w." and address in loaded and loaded[address] != relative:
+            path.unlink()
+    return copy
 
 
 def crc(data: bytes) -> int:
@@ -161,7 +180,8 @@ def main() -> None:
 
     # Second run without --scanconfig: every file is loaded at start-up, before the telegrams are injected
     # (with --scanconfig the files are loaded after the scan answers, too late for the injected telegrams).
-    run(args.ebusd.resolve(), args.config.resolve(), inject, scanconfig=False)
+    config = scanned_config(args.config.resolve(), info)
+    run(args.ebusd.resolve(), config, inject, scanconfig=False)
     reads, differ = {}, []
     for key, reading in chosen.items():
         circuit, name = key.split("/")
@@ -178,6 +198,7 @@ def main() -> None:
     reads.update(written_only)
     clock = command(CLOCK_FIND)
     subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True, check=False)
+    shutil.rmtree(config)
 
     version = info.splitlines()[0].removeprefix("version: ")
     args.out.write_text(json.dumps({
@@ -192,7 +213,8 @@ def main() -> None:
           f"{len(differ)} answers that differ from the fixtures")
     for key, got, expected in differ[:10]:
         print(" ", key, repr(got), "fixtures:", repr(expected))
-    readable = [k for k, m in metadata["messages"].items() if m.get("read") or m.get("passive")]
+    # the messages of a device whose file the scan did not load (the oil boiler beside the gas boiler 1) are not read
+    readable = [k for k, m in metadata["messages"].items() if (m.get("read") or m.get("passive")) and k in lines]
     if differ or set(reads) != set(readable):  # a write-only message (the date and time broadcast) has no read
         raise SystemExit(1)
 

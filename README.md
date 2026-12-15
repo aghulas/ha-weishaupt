@@ -735,7 +735,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 | Device | Bus address(es) | Read | Written (run-time checksum build, or stock ebusd with *Allow writes on a stock ebusd* for the non-boiler controllers) |
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler) | 08, 18 | live values, statistics and counters, fault memory and fault counters | — |
-| WTC oil boiler WTC-OB (definitions 2.4.0 and later, metadata file beside the configuration) | 08 | live values, parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
+| WTC oil boiler WTC-OB (definitions 2.4.0 and later) | 08 | live values, parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
@@ -767,8 +767,7 @@ register they do not describe is not shown. Limits a second installation should 
   unit has selected.
 - **Oil boiler WTC-OB**: read only, never written (no number, select or button for it, and the writer refuses
   its address). Not tested on an installation with one yet: built from the definitions 2.4.0 and readings published
-  by another owner. Its entities are named from the labels of the metadata (English, French) until a release of the
-  integration ships names for them; its fault codes have no vendor labels yet (the definitions hold no oil-boiler
+  by another owner. Its entities take their names from the definitions shipped (English, French); its fault codes have no vendor labels yet (the definitions hold no oil-boiler
   code list), and a sensor it does not have reads −40.0 °C as a number (the definitions do not mark that value on
   its fields yet; the panel shows "no sensor").
 - **One request at a time** on the bus, at the gap set in the options (2 s by default): see
@@ -785,7 +784,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 1.7 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.5 | 1.6.0 | 0.6.0 to 1.x |
 | 1.2 – 1.4 | 1.3.0 | 0.6.0 to 1.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -794,8 +793,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 1.6.0 (`weishaupt-metadata-1.6.0.json`: 692 messages, of
-which 691 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 2.4.1 (`weishaupt-metadata-2.4.1.json`: 772 messages, of
+which 771 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -892,9 +891,17 @@ The release notes on GitHub give each version in full; here only what changed wh
   with the 2.4.0 metadata a gas installation no longer gets an oil-boiler device. With the bridge Weishaupt2MQTT, the
   fault memory of the boilers is read from `<circuit>/faults`: the fault-history sensors of `bc1` and `bc2`, unknown
   with the bridge until now, show the most recent fault, and so do the fault tables of the panel. The definitions
-  shipped are still 1.6.0: an oil boiler needs the 2.4.0 metadata file beside the configuration (see
-  [Newer definitions](#newer-definitions-without-a-new-release-of-the-integration)) and, in the MQTT mode, the bridge
-  0.1.12 or later.
+  shipped are 2.4.1 (1.6.0 before): an oil boiler needs no file beside the configuration, and in the MQTT mode the
+  bridge 0.1.12 or later. With ebusd, load the definitions 2.4.1 in ebusd too: an ebusd still on a release before
+  2.2.0 loaded `Operation` and `FanOperation` of the boilers without the units 2.2.0 added (`µA`, `1/s`) and
+  `SwitchOnRuntime` of the room units without its divisor (2.0.0), so these messages get no entity and the repair
+  names them, as it names the clock messages of the room units that release lacks. Six live sensors of the boilers
+  (ionisation, fan speed set and actual) now have a unit, and Home Assistant reports the change of unit of their long-term
+  statistics (*Developer tools → Statistics*); some entities have new names from the definitions (status bits of the boilers in the system manager and
+  the broadcast: *Power requested*, *Power request taken*; the holiday registers of the room units: *year*), their
+  entity ids unchanged. A metadata file 2.4.1 or older beside the configuration (put there for the oil boiler) is
+  now refused as not newer, with a repair: remove it. In the MQTT mode the bridge must run definitions 2.x (the
+  add-on Weishaupt2MQTT 0.1.6 or later): the values it publishes are taken as the shipped definitions describe them.
 
 - 1.6.0: definitions 2.0 supported (the accepted range is now `0.6.0` to `2.x`). Definitions 2.0.0 publishes
   `SwitchOnRuntime` (optimised switch-on lead time of the room units) in **minutes**, 0 to 240 in steps of 15,

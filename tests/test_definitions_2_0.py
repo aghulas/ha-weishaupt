@@ -106,15 +106,18 @@ def test_the_default_step():
     assert default_step(1) == 1.0 and default_step(10) == 0.1 and default_step(-15) == 15.0
 
 
-def test_ebusd_with_definitions_1_x_is_still_matched_by_the_1_6_0_field(golden):
-    """The bundled 1.6.0 field (no divisor) and the 1.6.0 CSV (no divisor) are as before: raw is the value."""
+def test_an_ebusd_still_on_definitions_1_x_is_not_written_by_the_bundled_field(golden):
+    """The bundled field (2.x: minutes, divisor -15) and the CSV of the same release: 45 minutes is register 3.
+    The same field against the 1.x CSV (no divisor) that an ebusd not updated still loads: not written (the CSV
+    differs), never a wrong write."""
     model = Model.load()
     loaded = {c: parse_definitions(t) for c, t in golden["write_definitions"].items()}
     spec = write_specs(model, loaded)[0]["fs1/SwitchOnRuntime"]
-    assert (spec.divisor, spec.maximum, spec.step) == (1, 10.0, 1.0)
-    assert spec.raw(3) == 3 and spec.value_of(3) == 3.0
-    # a 2.0.0 metadata against the 1.x CSV that ebusd loaded: not written (the CSV differs), never a wrong write
-    mixed = write_specs(Model.from_dict(as_2_0_0(BUNDLED)), loaded)
+    assert (spec.divisor, spec.maximum, spec.step) == (-15, 240.0, 15.0)
+    assert spec.raw(45) == 3 and spec.value_of(3) == 45.0
+    old = {c: parse_definitions("\n".join(line.replace(",UIN,-15,min,", ",UIN,,min,") for line in t.splitlines()))
+           for c, t in golden["write_definitions"].items()}
+    mixed = write_specs(model, old)
     assert "fs1/SwitchOnRuntime" not in mixed[0]
     assert {r.key: r.reason for r in mixed[1]}["fs1/SwitchOnRuntime"] == "ebusd loaded another write definition"
 
@@ -162,9 +165,11 @@ def _folder(tmp_path, version):
 
 
 @real
-def test_the_real_2_0_0_file_is_taken_by_the_loader(tmp_path):
+def test_the_real_2_0_0_file_is_older_than_the_bundled_one(tmp_path):
+    """From 1.7.0 the integration ships 2.4.1: the 2.0.0 file beside the configuration is refused as not newer,
+    and the bundled field is the one 2.0.0 introduced."""
     choice = choose(_folder(tmp_path, "2.0.0"))
-    assert choice.source == "weishaupt-metadata-2.0.0.json" and not choice.refused, choice.refused
+    assert choice.source == "bundled" and "not newer" in choice.refused["weishaupt-metadata-2.0.0.json"]
     for room in ROOMS:
         fld = choice.model.messages[f"{room}/SwitchOnRuntime"].fields[0]
         assert (fld.divisor, fld.minimum, fld.maximum, fld.step, fld.unit) == (-15, 0, 240, 15, "min")

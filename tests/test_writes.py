@@ -128,7 +128,7 @@ def test_the_changes_of_the_telegram_log(specs):
            "ka/DHWSwitchDiff": (-5.5, "774001c9ff"), "ka/DHWLoadTime": (10, "7080010a00"),
            "ka/LegionellaSetpoint": (60.5, "0287055d02"), "ka/LegionellaCirculationTime": (660, "bab1099402"),
            "ka/RegulationP": (101, "c49f026500"), "ka/RegulationI": (101, "cc9e026500"),
-           "fs1/SwitchOnRuntime": (4, "1010010400"), "fs1/FrostProtectionLimitTemp": (-0.5, "e3be02fbff"),
+           "fs1/SwitchOnRuntime": (60, "1010010400"),  # register 4: 60 minutes from 2.0.0 "fs1/FrostProtectionLimitTemp": (-0.5, "e3be02fbff"),
            "fs1/BoilerMCBoostTemp": (2.5, "8011011900"), "fs1/RoomFrostProtectionTemp": (8.5, "ac140a5500"),
            "em2/RoomNormalTemp": (22, "640500dc00"), "em2/RoomSetbackTemp": (21, "c00800d200"),
            "em2/RoomFrostProtectionTemp": (10.5, "54140a6900"), "em2/GradientCurve": (10.5, "8c0e016900"),

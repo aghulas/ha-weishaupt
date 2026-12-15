@@ -111,6 +111,9 @@
       "clock_offset": {
         "default": "mdi:clock-alert-outline"
       },
+      "oil_boiler_fault_history": {
+        "default": "mdi:alert-circle-outline"
+      },
       "program_circulation": {
         "default": "mdi:calendar-week"
       },

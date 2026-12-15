@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from weishaupt_core.ebusd import parse_definitions, parse_info
-from weishaupt_core.model import ON_OFF, Model, single_setting, slug
+from weishaupt_core.model import ON_OFF, Model, loaded_circuits, single_setting, slug
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent / "data"
@@ -24,10 +24,10 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "1.6.0"
-    assert len(model.messages) == 692
-    assert sorted(model.devices) == ["boiler1", "boiler2", "manager", "module2", "module3", "room1", "room2",
-                                     "room3", "system"]
+    assert model.version == "2.4.1"
+    assert len(model.messages) == 772
+    assert sorted(model.devices) == ["boiler1", "boiler2", "manager", "module2", "module3", "oil-boiler", "room1",
+                                     "room2", "room3", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
     # 0.8.0 group metadata: stored_only on room-unit DHW/circulation programs and pointer on boiler fault histories
     assert model.groups["fs1/dhw_stored"].stored_only is True
@@ -39,8 +39,11 @@ def test_model_of_the_release(model):
 
 
 def test_real_ebusd_loaded_what_the_metadata_describes(model, loaded):
-    """Every message of the metadata, compared with the release as a real ebusd loaded it: no difference."""
-    assert model.compare(set(loaded), loaded) == []
+    """Every message of the metadata, compared with the release as a real ebusd loaded it: no difference. The
+    recorded ebusd scanned gas boilers, so it holds no file of the oil boiler, whose address is that of boiler 1."""
+    circuits = {circuit for circuit, definitions in loaded.items() if definitions}
+    assert "ob" not in circuits and len(circuits) == 10
+    assert model.compare(circuits, loaded) == []
 
 
 def test_missing_and_different_definitions_are_found(model, fake):
@@ -51,7 +54,7 @@ def test_missing_and_different_definitions_are_found(model, fake):
     fake.edit_message("fs1/RoomTemp", "°C", "K")
     fake.edit_message("ka/DHWLoadingPriority", "2=Parallel", "2=Other")
     loaded = {circuit: parse_definitions(text) for circuit, text in fake.definitions.items()}
-    found = {m.key: (m.reason, m.detail) for m in model.compare(set(loaded), loaded)}
+    found = {m.key: (m.reason, m.detail) for m in model.compare({c for c, d in loaded.items() if d}, loaded)}
     assert sorted(found) == ["bc1/Counters", "bc1/ReturnTemp", "bc1/SupplyTemp", "fs1/RoomTemp",
                              "ka/BlockingTime", "ka/DHWLoadingPriority"]
     assert found["ka/BlockingTime"] == ("missing", "")
@@ -67,8 +70,10 @@ def test_a_circuit_ebusd_did_not_load_is_all_missing(model):
 def test_present_devices(model, golden):
     info = parse_info(golden["info"])
     slaves = {a.address for a in info.addresses.values() if a.role == "slave" and not a.own}
-    assert len(model.present_devices(slaves)) == 9
-    assert sorted(model.present_devices({"08", "15"})) == ["boiler1", "manager", "system"]
+    loaded = loaded_circuits({a.address: a.files for a in info.addresses.values() if a.address in slaves})
+    assert sorted(model.present_devices(slaves, loaded)) == ["boiler1", "boiler2", "manager", "module2", "module3",
+                                                             "room1", "room2", "room3", "system"]
+    assert sorted(model.present_devices({"08", "15"}, {"08": {"bc1"}})) == ["boiler1", "manager", "system"]
     assert sorted(model.present_devices({"50"})) == ["manager", "system"]  # the manager's own circuit alone
     assert model.present_devices({"03", "99"}) == {}
 
@@ -91,11 +96,12 @@ def test_entities(model):
     assert not [k for k in keys if k.endswith("/firstbyte") or "/ukn" in k or "HCProgram" in k]
     assert "em1/RoomNormalTemp/value" not in by_key and "ka/RoomNormalTemp/value" in by_key
     groups = {e.key: e for e in model.group_entities}
-    assert len(groups) == 19  # 17 weekly programs, 2 fault histories
+    assert len(groups) == 20  # 17 weekly programs, 3 fault histories (the oil boiler's from 2.4.0)
     assert not groups["fs1/group/heating1"].enabled_default and groups["bc1/group/fault_history"].enabled_default
     assert not by_key["ka/BlockingTime/value"].enabled_default and by_key["bc1/Counters/burnerstarts"].enabled_default
     enabled = [e for e in list(model.value_entities) + list(model.group_entities) if e.enabled_default]
-    assert len(enabled) == 196  # of 541: live values, states, operating counters, fault histories
+    assert len(enabled) == 209  # of 633: live values, states, operating counters, fault histories
+    assert len([e for e in enabled if e.key.startswith("ob/")]) == 13  # the oil boiler's, from 2.4.0
 
 
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
@@ -181,8 +187,11 @@ def test_fixtures_of_the_release(model, golden):
     readings = fixtures["readings"]
     read = {k for k, m in model.messages.items() if m.read or m.passive}  # the date and time broadcast has no read
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
-    assert len(readings) == 1026 and len(captured) == 691
-    assert read - captured == set()
+    assert len(readings) == 1092 and len(captured) == 728
+    # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
+    # were not captured; every other readable message was
+    uncaptured = read - captured
+    assert len(uncaptured) == 43 and {key.split("/")[0] for key in uncaptured} == {"ob"}
     texts: dict[str, set[str]] = {}
     for reading in readings:
         key = f"{reading['circuit']}/{reading['message']}"

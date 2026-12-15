@@ -20,7 +20,7 @@ from .const import DEFAULT_BASE_TOPIC, DOMAIN
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused
 from .hub import Hub, WeishauptConfigEntry
-from .model import Message, Model, single_setting
+from .model import MESSAGES_SINCE_3, VALUES_SINCE_3, Message, Model, single_setting, superseded
 from .programs import (
     SLOTS,
     DayError,
@@ -105,11 +105,17 @@ def _decode_mqtt_message(message: Message, val: Any) -> tuple[str, ...]:
             if len(usable) == 1 and not isinstance(val, dict):
                 raw_v = val
             elif isinstance(val, dict):
+                # a bridge on older definitions publishes a renamed field under its former name
                 raw_v = val.get(fld.name)
+                if raw_v is None and fld.renamed_from:
+                    raw_v = val.get(fld.renamed_from)
             else:
                 raw_v = None
             if raw_v is None:
                 out.append(str(fld.absent) if fld.absent is not None else "-")
+            elif fld.values and not isinstance(raw_v, (str, bool)) and str(raw_v) in fld.values:
+                # a bridge on definitions without this value list publishes the bare number: its name, as ebusd
+                out.append(fld.values[str(raw_v)])
             else:
                 out.append(str(raw_v))
     return tuple(out)
@@ -135,8 +141,10 @@ def _fault_values(message: Message, entry: dict[str, Any] | None, *, member: boo
     return tuple(out)
 
 
-def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str]) -> tuple[dict[str, WriteSpec], dict[str, str]]:
-    """Build `WriteSpec` objects purely from metadata for circuits present on the MQTT bridge."""
+def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str],
+                      bridge_major: int | None = None) -> tuple[dict[str, WriteSpec], dict[str, str]]:
+    """Build `WriteSpec` objects purely from metadata for circuits present on the MQTT bridge. A bridge on
+    definitions before 3.0 (`bridge_major`) would send a name of a value list it does not have: not written."""
     specs: dict[str, WriteSpec] = {}
     not_writable: dict[str, str] = {}
     for message in model.messages.values():
@@ -149,6 +157,9 @@ def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str]) -> tup
             continue
         if message.key not in usable:
             not_writable[message.key] = "not usable"
+            continue
+        if message.name in VALUES_SINCE_3 and (bridge_major is None or bridge_major < 3):
+            not_writable[message.key] = "the bridge's definitions predate 3.0: a bare number there"
             continue
         conditions = message.write
         if conditions.risk not in RISKS or conditions.source not in ("ff", "31"):
@@ -244,6 +255,7 @@ class MqttHub(Hub):
         self._bridge_state: str | None = None
         self._started_up = False
         self._stop_event = asyncio.Event()
+        self._former_keys = {m.renamed_from: key for key, m in model.messages.items() if m.renamed_from}
 
     async def async_setup(self, expected: set[str] | None = None) -> None:
         """Subscribe to `weishaupt2mqtt` topics and wait for the retained `bridge/info` message."""
@@ -268,6 +280,14 @@ class MqttHub(Hub):
 
         self.available = self._bridge_state != "offline"
         self._started_up = True
+
+    @property
+    def bridge_major(self) -> int | None:
+        """The first number of the definitions the bridge runs (`bridge/info`), None when it does not say."""
+        try:
+            return int(str(self.bridge_info.get("definitions_version", "")).split(".")[0])
+        except ValueError:
+            return None
 
     def _apply_bridge_info(self, data: dict[str, Any]) -> None:
         self.bridge_info = data
@@ -308,6 +328,9 @@ class MqttHub(Hub):
                 key for key, message in self.model.messages.items()
                 if message.circuit in circuits_set and (message.read or message.passive)
             }
+            if (self.bridge_major or 0) < 3:  # the bridge decodes the status broadcast as `broadcast/KaStatus`
+                self.usable -= MESSAGES_SINCE_3
+            self.usable -= superseded(self.usable)
             self._info_event.set()
         else:
             new_devices = set(present) - set(self.devices)
@@ -351,6 +374,9 @@ class MqttHub(Hub):
                 continue
             key = f"{circuit}/{msg_name}"
             message = self.model.messages.get(key)
+            if message is None:  # a bridge on older definitions publishes a renamed message under its former name
+                key = self._former_keys.get(key, key)
+                message = self.model.messages.get(key)
             if message is None:
                 continue
             self.store(key, _decode_mqtt_message(message, val))
@@ -466,7 +492,8 @@ class MqttWriter(Writer):
 
     async def async_setup(self) -> None:
         self.guard.restore(await self._store.async_load())
-        self.specs, self.not_writable = _mqtt_write_specs(self.hub.model, self.hub.circuits, self.hub.usable)
+        self.specs, self.not_writable = _mqtt_write_specs(self.hub.model, self.hub.circuits, self.hub.usable,
+                                                          self._mqtt_hub.bridge_major)
         self.programs, self.slot_specs = _mqtt_program_specs(self.hub.model, self.hub.circuits, self.hub.usable)
         self.clock_writable = False
         self.capability = self.hub.build_capability

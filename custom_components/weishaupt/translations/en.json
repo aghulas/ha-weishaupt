@@ -613,13 +613,46 @@
         "name": "Heating"
       },
       "manager_hcmode_pump": {
-        "name": "Pump"
+        "name": "Room unit / circuit exchange – Pump"
       },
       "manager_hcmode_valveclosing": {
         "name": "Mixer closing"
       },
       "manager_hcmode_valveopening": {
         "name": "Mixer opening"
+      },
+      "manager_status_boilerdemand": {
+        "name": "Power requested from the boilers"
+      },
+      "manager_status_burnerstatus": {
+        "name": "Power request taken"
+      },
+      "manager_status_circpump": {
+        "name": "Circulation pump"
+      },
+      "manager_status_dhwload": {
+        "name": "Hot-water load"
+      },
+      "manager_status_error": {
+        "name": "Fault"
+      },
+      "manager_status_fan": {
+        "name": "Power requested"
+      },
+      "manager_status_gasvalve1": {
+        "name": "Gas valve 1"
+      },
+      "manager_status_gasvalve2": {
+        "name": "Gas valve 2"
+      },
+      "manager_status_manualstartup": {
+        "name": "Manual start-up"
+      },
+      "manager_status_pump": {
+        "name": "System manager status – Pump"
+      },
+      "manager_status_service": {
+        "name": "Service"
       },
       "module_h1status": {
         "name": "H1 input"
@@ -641,6 +674,27 @@
       },
       "module_mixerpump": {
         "name": "Mixer circuit pump"
+      },
+      "oil_boiler_status_cutoff": {
+        "name": "Cutoff (W12)"
+      },
+      "oil_boiler_status_diverterdhw": {
+        "name": "Diverter valve on hot water"
+      },
+      "oil_boiler_status_diverterheating": {
+        "name": "Diverter valve on heating"
+      },
+      "oil_boiler_status_flame": {
+        "name": "Flame"
+      },
+      "oil_boiler_status_heatingrelease": {
+        "name": "Heating release (H1)"
+      },
+      "oil_boiler_status_solenoidvalve1": {
+        "name": "Oil solenoid valve 1"
+      },
+      "oil_boiler_status_solenoidvalve2": {
+        "name": "Oil solenoid valve 2"
       },
       "system_kastatus_burnerstatus": {
         "name": "Power request taken"
@@ -985,17 +1039,6 @@
           }
         }
       },
-      "room_controlvariation": {
-        "name": "Control variation (setting)",
-        "state_attributes": {
-          "vendor_code": {
-            "name": "Vendor code"
-          },
-          "vendor_scheme": {
-            "name": "Vendor code scheme"
-          }
-        }
-      },
       "room_dhwsetpoint": {
         "name": "Hot water setpoint (setting)",
         "state_attributes": {
@@ -1051,7 +1094,7 @@
           }
         }
       },
-      "room_holidayendthird": {
+      "room_holidayendyear": {
         "name": "Holiday end year (setting)",
         "state_attributes": {
           "vendor_code": {
@@ -1084,7 +1127,7 @@
           }
         }
       },
-      "room_holidaystartthird": {
+      "room_holidaystartyear": {
         "name": "Holiday start year (setting)",
         "state_attributes": {
           "vendor_code": {
@@ -1200,6 +1243,23 @@
           "friday": "Friday",
           "saturday": "Saturday",
           "sunday": "Sunday"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_controlvariation": {
+        "name": "Control variation (setting)",
+        "state": {
+          "constant_flow": "Constant flow temperature",
+          "outside": "Outside temperature",
+          "outside_and_room": "Outside and room temperature",
+          "room": "Room temperature"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2443,6 +2503,45 @@
           }
         }
       },
+      "manager_status_decoupletemp": {
+        "name": "De-couple temperature (B22)"
+      },
+      "manager_status_dhwtemp": {
+        "name": "System manager status – Hot water temperature"
+      },
+      "manager_status_fluegastemp": {
+        "name": "Flue gas temperature"
+      },
+      "manager_status_heatdemandtemp": {
+        "name": "System manager status – Heat demand"
+      },
+      "manager_status_load": {
+        "name": "Burner load"
+      },
+      "manager_status_operatingphase": {
+        "name": "Operating phase",
+        "state": {
+          "burner_off": "Burner off",
+          "standby_check_fan": "Standby check fan",
+          "prepurge_speed_achieved": "Prepurge speed achieved",
+          "prepurge": "Prepurge",
+          "ignition_speed_achieved": "Ignition speed achieved",
+          "ignition": "Ignition",
+          "burner_in_operation": "Burner in operation",
+          "gas_valve_check": "Gas valve check",
+          "post_purge": "Post purge",
+          "forced_venting": "Forced venting"
+        }
+      },
+      "manager_status_outsidetemp": {
+        "name": "System manager status – Outside temperature"
+      },
+      "manager_status_outsideweightedtemp": {
+        "name": "System manager status – Weighted outside temperature"
+      },
+      "manager_status_status1": {
+        "name": "Status byte"
+      },
       "manager_summertimeendday": {
         "name": "Summer time end, day",
         "state_attributes": {
@@ -3039,6 +3138,46 @@
       "oil_boiler_returntemp": {
         "name": "Return temperature (i36)"
       },
+      "oil_boiler_status_dhwtemp": {
+        "name": "Hot water temperature"
+      },
+      "oil_boiler_status_fluegastemp": {
+        "name": "Flue gas temperature"
+      },
+      "oil_boiler_status_load": {
+        "name": "Burner load"
+      },
+      "oil_boiler_status_operatingphase": {
+        "name": "Operating phase",
+        "state": {
+          "burner_off": "Burner off",
+          "standby_check_fan": "Standby check fan",
+          "oil_preheating": "Oil preheating",
+          "prepurge_preignition": "Prepurge / pre-ignition",
+          "safety_time": "Safety time",
+          "post_ignition": "Post-ignition",
+          "flame_stabilisation": "Flame stabilisation",
+          "control_release": "Control release (burner in operation)",
+          "post_purge": "Post purge",
+          "forced_venting": "Forced venting",
+          "cutoff": "Cutoff"
+        }
+      },
+      "oil_boiler_status_outsidetemp": {
+        "name": "Outside temperature"
+      },
+      "oil_boiler_status_outsideweightedtemp": {
+        "name": "Weighted outside temperature"
+      },
+      "oil_boiler_status_status1": {
+        "name": "Status byte"
+      },
+      "oil_boiler_status_supplysettemp": {
+        "name": "Flow setpoint"
+      },
+      "oil_boiler_status_supplytemp": {
+        "name": "Flow temperature"
+      },
       "oil_boiler_supplymaxtemp": {
         "name": "Maximum flow temperature (P31)"
       },
@@ -3264,6 +3403,12 @@
       },
       "room_controlvariation": {
         "name": "Control variation",
+        "state": {
+          "constant_flow": "Constant flow temperature",
+          "outside": "Outside temperature",
+          "outside_and_room": "Outside and room temperature",
+          "room": "Room temperature"
+        },
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -3523,7 +3668,7 @@
           }
         }
       },
-      "room_holidayendthird": {
+      "room_holidayendyear": {
         "name": "Holiday end year",
         "state_attributes": {
           "vendor_code": {
@@ -3556,7 +3701,7 @@
           }
         }
       },
-      "room_holidaystartthird": {
+      "room_holidaystartyear": {
         "name": "Holiday start year",
         "state_attributes": {
           "vendor_code": {

@@ -167,7 +167,7 @@ async def test_reference_installation_with_the_bridge_has_no_oil_boiler(hass):
     entry, _, patches = await _mqtt_entry(hass, REFERENCE)
     try:
         hub = entry.runtime_data
-        assert hub.model.version == "2.5.1"  # the bundled metadata
+        assert hub.model.version == "3.0.0"  # the bundled metadata
         assert "oil-boiler" not in hub.devices
         assert {"boiler1", "boiler2", "manager", "module2", "module3", "room1", "room2", "room3",
                 "system"} == set(hub.devices)
@@ -271,7 +271,7 @@ async def test_gas_boiler_fault_memory_from_the_bridge(hass):
 
 
 async def test_a_boiler_not_scanned_yet_is_not_taken_for_the_oil_boiler(hass, fake, monkeypatch):
-    """ebusd mode, the bundled metadata (2.5.1, with the oil boiler), ebusd lists 08 before it has loaded a file for it (its
+    """ebusd mode, the bundled metadata (3.0.0, with the oil boiler), ebusd lists 08 before it has loaded a file for it (its
     scan of the boiler has not succeeded) and the entry stops waiting: no oil-boiler device is made, which would
     stay in the registry of an installation that has none."""
     fake.info = "\n".join("address 08: slave" if line.startswith("address 08:") else line
@@ -281,7 +281,7 @@ async def test_a_boiler_not_scanned_yet_is_not_taken_for_the_oil_boiler(hass, fa
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "2.5.1"  # the bundled metadata
+    assert hub.model.version == "3.0.0"  # the bundled metadata
     assert "oil-boiler" not in hub.devices and "boiler1" not in hub.devices
     assert "boiler2" in hub.devices
     device, entities = _entities_of(hass, entry, "oil-boiler")
@@ -293,7 +293,7 @@ async def test_reference_installation_through_ebusd_has_no_oil_boiler(hass, fake
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "2.5.1"  # the bundled metadata
+    assert hub.model.version == "3.0.0"  # the bundled metadata
     assert "oil-boiler" not in hub.devices and "boiler1" in hub.devices
     keys = [e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)]
     assert keys and not [k for k in keys if "_ob/" in k]
@@ -301,7 +301,7 @@ async def test_reference_installation_through_ebusd_has_no_oil_boiler(hass, fake
 
 
 async def test_oil_boiler_topics_on_a_gas_installation_are_ignored(hass):
-    """The bundled metadata (2.5.1) has `ob`; a bridge on a gas installation does not read it. What would appear
+    """The bundled metadata (3.0.0) has `ob`; a bridge on a gas installation does not read it. What would appear
     under `ob` there (a stray message) makes no device and no entity, and raises no error."""
     from test_mqtt import _setup_mqtt_entry
     bus = _FakeMqttBus()

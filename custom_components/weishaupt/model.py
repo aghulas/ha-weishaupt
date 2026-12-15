@@ -35,7 +35,27 @@ METADATA_FILE = Path(__file__).parent / "metadata.json"
 # 2.0.0 is the first breaking one: SwitchOnRuntime is published in minutes (CSV divisor -15, a multiplier: raw x 15,
 # range 0 to 240, step 15). The writes and the entities handle a negative divisor as a multiplier (writes.py), so
 # the range now reaches 3.0.
-ACCEPTED_DEFINITIONS = ">=0.6.0, <3.0"
+# 3.0.0 makes ControlVariation of the room units a value list, decodes the status broadcast as `ka/Status` under a
+# system manager and as `ob/Status` on an oil boiler, and renames the holiday years (`renamed_from`). The entities
+# follow (see `superseded`, `KA_STATUS_FIELDS` and `_follow_renames` in __init__.py); an ebusd still on 2.x keeps
+# the messages it loads, and the comparison names those that differ.
+ACCEPTED_DEFINITIONS = ">=0.6.0, <4.0"
+
+# The status broadcast of a boiler (`50 0a` from its master address) as a device's own file decodes it, from
+# definitions 3.0.0: `ka/Status` under a system manager (it sends it every 10 s), `ob/Status` from the oil boiler
+# WTC-OB. ebusd then no longer gives it to `broadcast/KaStatus`, which stays the status of a gas boiler without a
+# manager. Message -> the message it replaces, where it is read as the metadata describes it (`superseded`).
+SUPERSEDES = {"ka/Status": "broadcast/KaStatus", "ob/Status": "broadcast/KaStatus"}
+# Fields of `ka/Status` whose name is not the one of the `broadcast/KaStatus` field they continue (same bit or byte
+# of the same telegram, a meaning established under a manager). No `renamed_from` can say it: `KaStatus` keeps its
+# names for a boiler without a manager. The entities of `KaStatus` under a manager move to these (`moved_from`).
+KA_STATUS_FIELDS = {"boilerdemand": "flame", "dhwload": "dhwpump", "decoupletemp": "supplytemp",
+                    "heatdemandtemp": "supplysettemp"}
+MOVES_FROM = {"ka/Status": ("broadcast/KaStatus", KA_STATUS_FIELDS)}
+# What a `weishaupt2mqtt` bridge on definitions before 3.0 does not have: it never publishes the messages added in
+# 3.0 (`SUPERSEDES`), and it reads and writes ControlVariation as a bare number, not as a name of its value list.
+MESSAGES_SINCE_3 = frozenset(SUPERSEDES)
+VALUES_SINCE_3 = frozenset({"ControlVariation"})
 
 ON_OFF = {"0": "off", "1": "on"}
 NAME_SEPARATOR = " – "
@@ -311,6 +331,12 @@ class ValueEntity:
     def former_key(self) -> str | None:
         """Key the entity had before its message or its field was renamed, None when neither was."""
         return former_key(self.message, self.field)
+
+    @property
+    def moved_from(self) -> str | None:
+        """Key of the entity of another message this one continues (`MOVES_FROM`: `broadcast/KaStatus/flame` for
+        `ka/Status/boilerdemand`); a field renamed since (`renamed_from`) is looked for under its former name."""
+        return moved_from(self.message, self.field)
 
     @property
     def diagnostic(self) -> bool:
@@ -613,6 +639,22 @@ def former_key(message: Message, fld: Field) -> str | None:
     if not message.renamed_from and not fld.renamed_from:
         return None
     return f"{message.renamed_from or message.key}/{fld.renamed_from or fld.name}"
+
+
+def moved_from(message: Message, fld: Field) -> str | None:
+    """`<message>/<field>` of the entity a field of a message of `MOVES_FROM` continues, None for any other."""
+    move = MOVES_FROM.get(message.key)
+    if move is None:
+        return None
+    other, names = move
+    return f"{other}/{names.get(fld.name) or fld.renamed_from or fld.name}"
+
+
+def superseded(usable: set[str]) -> set[str]:
+    """The messages another one replaces (`SUPERSEDES`) where that one is usable, that is loaded as the metadata
+    describes it: with an ebusd (or a bridge) still on definitions 2.x, `ka/Status` is missing and `KaStatus`
+    stays."""
+    return {old for new, old in SUPERSEDES.items() if new in usable}
 
 
 def _difference(message: Message, definition) -> str:

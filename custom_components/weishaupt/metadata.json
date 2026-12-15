@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "2.5.1",
-  "commit": "3fea758",
-  "messages": 781,
-  "csv_lines": 1133,
-  "loaded_by_ebusd": 1193,
-  "sidecar_sha256": "b1d9286b184a3a0e2f2448d1c04349ec47679378eea7a3a8dbe5282b69c1b074"
+  "version": "3.0.0",
+  "commit": "6d100ed",
+  "messages": 783,
+  "csv_lines": 1135,
+  "loaded_by_ebusd": 1195,
+  "sidecar_sha256": "05d3851fee4d00a07efc4d9eb8b3a7c36a67d09de15bb409049d2bffdbd82fe7"
  },
  "languages": [
   "en",
@@ -5891,10 +5891,10 @@
     "fr": "Circulateur (registre 466)"
    },
    "description": {
-    "en": "pump, 0 off and 1 on (register 466): the boiler's only pump, on in heating and while hot water is loaded (through the diverter valve), off without demand",
-    "fr": "circulateur, 0 arrêt et 1 marche (registre 466) : seul circulateur de la chaudière, en marche en chauffage et pendant la charge ECS (par la vanne d'inversion), à l'arrêt sans demande",
-    "de": "Pumpe, 0 aus und 1 ein (Register 466): einzige Pumpe des Kessels, ein im Heizbetrieb und während der Warmwasser-Ladung (über das Umschaltventil), aus ohne Anforderung",
-    "nl": "pomp, 0 uit en 1 aan (register 466): enige pomp van de ketel, aan bij verwarming en tijdens de warmwaterlading (via het drie-weg-ventiel), uit zonder vraag"
+    "en": "pump, 0 off and 1 on (register 466); which pump is not established",
+    "fr": "circulateur, 0 arrêt et 1 marche (registre 466) ; quel circulateur n'est pas établi",
+    "de": "Pumpe, 0 aus und 1 ein (Register 466); welche Pumpe, ist nicht festgestellt",
+    "nl": "pomp, 0 uit en 1 aan (register 466); welke pomp is niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -5977,6 +5977,459 @@
       "de": "Temperatur",
       "nl": "temperatuur"
      }
+    }
+   ]
+  },
+  "ob/Status": {
+   "circuit": "ob",
+   "name": "Status",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info",
+   "kind": "state",
+   "label": {
+    "en": "Boiler status",
+    "fr": "État de la chaudière"
+   },
+   "description": {
+    "en": "status the oil boiler broadcasts every 30 s",
+    "fr": "état que la chaudière fioul diffuse toutes les 30 s",
+    "de": "Status, den der Ölkessel alle 30 s sendet",
+    "nl": "status die de stookolieketel elke 30 s uitzendt"
+   },
+   "read": false,
+   "passive": true,
+   "poll": "passive",
+   "poll_basis": "passive",
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "status1",
+     "type": "UCH",
+     "description": {
+      "en": "status byte",
+      "fr": "octet d'état",
+      "de": "Statusbyte",
+      "nl": "statusbyte"
+     },
+     "label": {
+      "en": "Status byte",
+      "fr": "Octet d'état"
+     },
+     "kind": "diagnostic"
+    },
+    {
+     "name": "operatingphase",
+     "type": "UCH",
+     "values": {
+      "0": "BurnerOff",
+      "1": "StandbyCheckFan",
+      "2": "OilPreheating",
+      "3": "PrepurgePreignition",
+      "4": "SafetyTime",
+      "5": "PostIgnition",
+      "6": "FlameStabilisation",
+      "7": "ControlRelease",
+      "8": "PostPurge",
+      "9": "ForcedVenting",
+      "12": "Cutoff"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Burner off",
+       "fr": "Brûleur arrêté"
+      },
+      "1": {
+       "en": "Standby check fan",
+       "fr": "Contrôle du ventilateur à l'arrêt"
+      },
+      "2": {
+       "en": "Oil preheating",
+       "fr": "Préchauffage fioul"
+      },
+      "3": {
+       "en": "Prepurge / pre-ignition",
+       "fr": "Préventilation / Préallumage"
+      },
+      "4": {
+       "en": "Safety time",
+       "fr": "Temps de sécurité"
+      },
+      "5": {
+       "en": "Post-ignition",
+       "fr": "Post-allumage"
+      },
+      "6": {
+       "en": "Flame stabilisation",
+       "fr": "Stabilisation de flamme"
+      },
+      "7": {
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
+      },
+      "8": {
+       "en": "Post purge",
+       "fr": "Post-ventilation"
+      },
+      "9": {
+       "en": "Forced venting",
+       "fr": "Ventilation forcée"
+      },
+      "12": {
+       "en": "Cutoff",
+       "fr": "Coupure"
+      }
+     },
+     "description": {
+      "en": "operating phase (info value i10)",
+      "fr": "phase de fonctionnement (valeur d'information i10)",
+      "de": "Betriebsphase (Anlagenwert i10)",
+      "nl": "bedrijfsfase (installatiewaarde i10)"
+     },
+     "label": {
+      "en": "Operating phase",
+      "fr": "Phase de fonctionnement"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "ukn2_1",
+     "type": "BI0",
+     "skip": true
+    },
+    {
+     "name": "ukn2_2",
+     "type": "BI1",
+     "skip": true
+    },
+    {
+     "name": "ukn2_3",
+     "type": "BI2",
+     "skip": true
+    },
+    {
+     "name": "flame",
+     "type": "BI3",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Flame",
+      "fr": "Flamme"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "solenoidvalve1",
+     "type": "BI4",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Oil solenoid valve 1",
+      "fr": "Électrovanne 1"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "solenoidvalve2",
+     "type": "BI5",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Oil solenoid valve 2",
+      "fr": "Électrovanne 2"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "ukn2_7",
+     "type": "BI6",
+     "skip": true
+    },
+    {
+     "name": "cutoff",
+     "type": "BI7",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "description": {
+      "en": "set during the cutoff of a warning W12 (phase 12), seen once",
+      "fr": "actif pendant la coupure d'une alarme W12 (phase 12), vu une fois",
+      "de": "gesetzt während der Abschaltung einer Warnung W12 (Phase 12), einmal gesehen",
+      "nl": "gezet tijdens de uitschakeling bij een waarschuwing W12 (fase 12), één keer gezien"
+     },
+     "label": {
+      "en": "Cutoff (W12)",
+      "fr": "Coupure (W12)"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "ukn3_1",
+     "type": "BI0",
+     "skip": true
+    },
+    {
+     "name": "heatingrelease",
+     "type": "BI1",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "description": {
+      "en": "heating release from input H1",
+      "fr": "libération chauffage par l'entrée H1",
+      "de": "Heizungsfreigabe über den Eingang H1",
+      "nl": "vrijgave verwarming via ingang H1"
+     },
+     "label": {
+      "en": "Heating release (H1)",
+      "fr": "Libération chauffage (H1)"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "ukn3_3",
+     "type": "BI2",
+     "skip": true
+    },
+    {
+     "name": "ukn3_4",
+     "type": "BI3",
+     "skip": true
+    },
+    {
+     "name": "ukn3_5",
+     "type": "BI4",
+     "skip": true
+    },
+    {
+     "name": "ukn3_6",
+     "type": "BI5",
+     "skip": true
+    },
+    {
+     "name": "diverterheating",
+     "type": "BI6",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Diverter valve on heating",
+      "fr": "Vanne 3 voies sur chauffage"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "diverterdhw",
+     "type": "BI7",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Diverter valve on hot water",
+      "fr": "Vanne 3 voies sur ECS"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "load",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "burner load",
+      "fr": "puissance du brûleur",
+      "de": "Brennerleistung",
+      "nl": "brandervermogen"
+     },
+     "label": {
+      "en": "Burner load",
+      "fr": "Puissance du brûleur"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "supplytemp",
+     "type": "D1C",
+     "unit": "°C",
+     "description": {
+      "en": "boiler flow temperature",
+      "fr": "température de départ de la chaudière",
+      "de": "Vorlauftemperatur des Kessels",
+      "nl": "vertrektemperatuur van de ketel"
+     },
+     "label": {
+      "en": "Flow temperature",
+      "fr": "Température de départ"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "fluegastemp",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "flue gas temperature",
+      "fr": "température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "rookgastemperatuur"
+     },
+     "label": {
+      "en": "Flue gas temperature",
+      "fr": "Température des fumées"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "dhwtemp",
+     "type": "D1C",
+     "unit": "°C",
+     "description": {
+      "en": "domestic hot water temperature",
+      "fr": "température ECS",
+      "de": "Warmwassertemperatur",
+      "nl": "warmwatertemperatuur"
+     },
+     "label": {
+      "en": "Hot water temperature",
+      "fr": "Température ECS"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "outsidetemp",
+     "type": "D2B",
+     "unit": "°C",
+     "min": -50,
+     "max": 127,
+     "step": 0.5,
+     "description": {
+      "en": "outside temperature",
+      "fr": "température extérieure",
+      "de": "Außentemperatur",
+      "nl": "buitentemperatuur"
+     },
+     "label": {
+      "en": "Outside temperature",
+      "fr": "Température extérieure"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "outsideweightedtemp",
+     "type": "D2B",
+     "unit": "°C",
+     "min": -50,
+     "max": 127,
+     "step": 0.5,
+     "description": {
+      "en": "outside temperature, weighted over time",
+      "fr": "température extérieure pondérée",
+      "de": "gedämpfte Außentemperatur",
+      "nl": "gedempte buitentemperatuur"
+     },
+     "label": {
+      "en": "Weighted outside temperature",
+      "fr": "Température extérieure pondérée"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "supplysettemp",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "boiler flow setpoint",
+      "fr": "consigne de température départ de la chaudière",
+      "de": "Vorlaufsollwert des Kessels",
+      "nl": "gewenste vertrektemperatuur van de ketel"
+     },
+     "label": {
+      "en": "Flow setpoint",
+      "fr": "Consigne de température départ"
+     },
+     "kind": "live"
     }
    ]
   },
@@ -15324,6 +15777,528 @@
     }
    ]
   },
+  "ka/Status": {
+   "circuit": "ka",
+   "name": "Status",
+   "address": "15",
+   "device": "manager",
+   "menu": "process",
+   "kind": "state",
+   "label": {
+    "en": "System manager status",
+    "fr": "État du manager de cascade"
+   },
+   "description": {
+    "en": "status the system manager broadcasts every 10 s",
+    "fr": "état que le manager de cascade diffuse toutes les 10 s",
+    "de": "Status, den der Kaskadenmanager alle 10 s sendet",
+    "nl": "status die de cascademanager elke 10 s uitzendt"
+   },
+   "read": false,
+   "passive": true,
+   "poll": "passive",
+   "poll_basis": "passive",
+   "evidence": [
+    "kastatus-manager-fields",
+    "bridge-reads-2026-12-01",
+    "broadcast-kastatus"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "status1",
+     "type": "UCH",
+     "description": {
+      "en": "status byte",
+      "fr": "octet d'état",
+      "de": "Statusbyte",
+      "nl": "statusbyte"
+     },
+     "label": {
+      "en": "Status byte",
+      "fr": "Octet d'état"
+     },
+     "kind": "diagnostic"
+    },
+    {
+     "name": "operatingphase",
+     "type": "UCH",
+     "values": {
+      "0": "BurnerOff",
+      "1": "StandbyCheckFan",
+      "2": "PrepurgeSpeedAchieved",
+      "3": "Prepurge",
+      "4": "IgnitionSpeedAchieved",
+      "5": "Ignition",
+      "6": "BurnerInOperation",
+      "7": "GasValveCheck",
+      "8": "PostPurge",
+      "9": "ForcedVenting"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Burner off",
+       "fr": "Brûleur arrêté"
+      },
+      "1": {
+       "en": "Standby check fan",
+       "fr": "Contrôle du ventilateur à l'arrêt"
+      },
+      "2": {
+       "en": "Prepurge speed achieved",
+       "fr": "Atteindre vitesse de préventilation"
+      },
+      "3": {
+       "en": "Prepurge",
+       "fr": "Préventilation"
+      },
+      "4": {
+       "en": "Ignition speed achieved",
+       "fr": "Atteindre vitesse d'allumage"
+      },
+      "5": {
+       "en": "Ignition",
+       "fr": "Allumage"
+      },
+      "6": {
+       "en": "Burner in operation",
+       "fr": "Brûleur en service"
+      },
+      "7": {
+       "en": "Gas valve check",
+       "fr": "Contrôle vannes gaz"
+      },
+      "8": {
+       "en": "Post purge",
+       "fr": "Post-ventilation"
+      },
+      "9": {
+       "en": "Forced venting",
+       "fr": "Ventilation forcée"
+      }
+     },
+     "description": {
+      "en": "burner operating phase",
+      "fr": "phase de fonctionnement du brûleur",
+      "de": "Betriebsphase des Brenners",
+      "nl": "bedrijfsfase van de brander"
+     },
+     "label": {
+      "en": "Operating phase",
+      "fr": "Phase de fonctionnement"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "ukn2_1",
+     "type": "BI0",
+     "skip": true
+    },
+    {
+     "name": "ukn2_2",
+     "type": "BI1",
+     "skip": true
+    },
+    {
+     "name": "ukn2_3",
+     "type": "BI2",
+     "skip": true
+    },
+    {
+     "name": "boilerdemand",
+     "type": "BI3",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "description": {
+      "en": "the manager requests power from at least one boiler",
+      "fr": "le manager demande de la puissance à au moins une chaudière",
+      "de": "der Manager fordert von mindestens einem Kessel Leistung an",
+      "nl": "de manager vraagt vermogen aan minstens één ketel"
+     },
+     "label": {
+      "en": "Power requested from the boilers",
+      "fr": "Puissance demandée aux chaudières"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "gasvalve1",
+     "type": "BI4",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Gas valve 1",
+      "fr": "Vanne gaz 1"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "gasvalve2",
+     "type": "BI5",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Gas valve 2",
+      "fr": "Vanne gaz 2"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "pump",
+     "type": "BI6",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Pump",
+      "fr": "Circulateur"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "error",
+     "type": "BI7",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Fault",
+      "fr": "Défaut"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "manualstartup",
+     "type": "BI0",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Manual start-up",
+      "fr": "Réglage manuel de la puissance"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "burnerstatus",
+     "type": "BI1",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Power request taken",
+      "fr": "Demande de puissance prise en compte"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "ukn3_3",
+     "type": "BI2",
+     "skip": true
+    },
+    {
+     "name": "service",
+     "type": "BI3",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Service",
+      "fr": "Entretien"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "ukn3_5",
+     "type": "BI4",
+     "skip": true
+    },
+    {
+     "name": "fan",
+     "type": "BI5",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Power requested",
+      "fr": "Puissance demandée"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "circpump",
+     "type": "BI6",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "label": {
+      "en": "Circulation pump",
+      "fr": "Pompe de circulation ECS"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "dhwload",
+     "type": "BI7",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche"
+      }
+     },
+     "description": {
+      "en": "hot-water load of the manager",
+      "fr": "charge ECS du manager",
+      "de": "Warmwasserladung des Managers",
+      "nl": "warmwaterlading van de manager"
+     },
+     "label": {
+      "en": "Hot-water load",
+      "fr": "Charge ECS"
+     },
+     "kind": "state"
+    },
+    {
+     "name": "load",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "burner load",
+      "fr": "puissance du brûleur",
+      "de": "Brennerleistung",
+      "nl": "brandervermogen"
+     },
+     "label": {
+      "en": "Burner load",
+      "fr": "Puissance du brûleur"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "decoupletemp",
+     "type": "D1C",
+     "unit": "°C",
+     "description": {
+      "en": "de-couple sensor B22 (hydraulic separator or plate exchanger, secondary side)",
+      "fr": "sonde B22 (bouteille casse-pression ou échangeur à plaques, côté secondaire)",
+      "de": "Fühler B22 (Weichenfühler oder Plattenwärmetauscher sekundär)",
+      "nl": "voeler B22 (evenwichtsflesvoeler of voeler platenwarmtewisselaar secundair)"
+     },
+     "label": {
+      "en": "De-couple temperature (B22)",
+      "fr": "Température de bouteille casse-pression (B22)"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "fluegastemp",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "flue gas temperature",
+      "fr": "température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "rookgastemperatuur"
+     },
+     "label": {
+      "en": "Flue gas temperature",
+      "fr": "Température des fumées"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "dhwtemp",
+     "type": "D1C",
+     "unit": "°C",
+     "description": {
+      "en": "domestic hot water temperature",
+      "fr": "température ECS",
+      "de": "Warmwassertemperatur",
+      "nl": "warmwatertemperatuur"
+     },
+     "label": {
+      "en": "Hot water temperature",
+      "fr": "Température ECS"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "outsidetemp",
+     "type": "D2B",
+     "unit": "°C",
+     "min": -50,
+     "max": 127,
+     "step": 0.5,
+     "description": {
+      "en": "outside temperature",
+      "fr": "température extérieure",
+      "de": "Außentemperatur",
+      "nl": "buitentemperatuur"
+     },
+     "label": {
+      "en": "Outside temperature",
+      "fr": "Température extérieure"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "outsideweightedtemp",
+     "type": "D2B",
+     "unit": "°C",
+     "min": -50,
+     "max": 127,
+     "step": 0.5,
+     "description": {
+      "en": "outside temperature, weighted over time",
+      "fr": "température extérieure pondérée",
+      "de": "gedämpfte Außentemperatur",
+      "nl": "gedempte buitentemperatuur"
+     },
+     "label": {
+      "en": "Weighted outside temperature",
+      "fr": "Température extérieure pondérée"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "heatdemandtemp",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "heat demand of the heating circuit",
+      "fr": "demande de chaleur du circuit de chauffage",
+      "de": "Wärmeanforderung des Heizkreises",
+      "nl": "warmtevraag van de stookkring"
+     },
+     "label": {
+      "en": "Heat demand",
+      "fr": "Demande de chaleur"
+     },
+     "kind": "live"
+    }
+   ]
+  },
   "ka/ErrorStatus": {
    "circuit": "ka",
    "name": "ErrorStatus",
@@ -24642,10 +25617,10 @@
     "fr": "Variante de régulation"
    },
    "description": {
-    "en": "control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature, 2 outside and room temperature, 3 room temperature",
-    "fr": "variante de régulation du circuit de chauffage (paramètre 315) : 0 départ constant, 1 extérieur, 2 extérieur et ambiance, 3 ambiance",
-    "de": "Regelvariante des Heizkreises (Parameter 315): 0 konstante Vorlauftemperatur, 1 außentemperaturgeführt, 2 außentemperatur- und raumgeführt, 3 raumgeführt",
-    "nl": "regelvariante van de stookkring (parameter 315): 0 constante vertrektemperatuur, 1 weersafhankelijk, 2 weersafhankelijk en ruimtegestuurd, 3 ruimtegestuurd"
+    "en": "control variation of the heating circuit (parameter 315)",
+    "fr": "variante de régulation du circuit de chauffage (paramètre 315)",
+    "de": "Regelvariante des Heizkreises (Parameter 315)",
+    "nl": "regelvariante van de stookkring (parameter 315)"
    },
    "read": true,
    "passive": false,
@@ -24673,7 +25648,37 @@
    "fields": [
     {
      "name": "value",
-     "type": "UIN"
+     "type": "UIN",
+     "values": {
+      "0": "ConstantFlow",
+      "1": "Outside",
+      "2": "OutsideAndRoom",
+      "3": "Room"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Constant flow temperature",
+       "fr": "Départ constant"
+      },
+      "1": {
+       "en": "Outside temperature",
+       "fr": "Extérieur"
+      },
+      "2": {
+       "en": "Outside and room temperature",
+       "fr": "Extérieur et ambiance"
+      },
+      "3": {
+       "en": "Room temperature",
+       "fr": "Ambiance"
+      }
+     },
+     "description": {
+      "en": "control variation of a heating circuit",
+      "fr": "variante de régulation d'un circuit de chauffage",
+      "de": "Regelvariante eines Heizkreises",
+      "nl": "regelvariante van een stookkring"
+     }
     }
    ]
   },
@@ -24773,9 +25778,9 @@
     }
    ]
   },
-  "fs1/HolidayStartThird": {
+  "fs1/HolidayStartYear": {
    "circuit": "fs1",
-   "name": "HolidayStartThird",
+   "name": "HolidayStartYear",
    "address": "35",
    "device": "room1",
    "menu": "settings",
@@ -24799,6 +25804,7 @@
     "on-site-displays-2026-11-29",
     "vendor-codes"
    ],
+   "renamed_from": "fs1/HolidayStartThird",
    "write": {
     "source": "ff",
     "runtime_checksum": true,
@@ -24916,9 +25922,9 @@
     }
    ]
   },
-  "fs1/HolidayEndThird": {
+  "fs1/HolidayEndYear": {
    "circuit": "fs1",
-   "name": "HolidayEndThird",
+   "name": "HolidayEndYear",
    "address": "35",
    "device": "room1",
    "menu": "settings",
@@ -24942,6 +25948,7 @@
     "on-site-displays-2026-11-29",
     "vendor-codes"
    ],
+   "renamed_from": "fs1/HolidayEndThird",
    "write": {
     "source": "ff",
     "runtime_checksum": true,
@@ -47594,10 +48601,10 @@
     "fr": "Variante de régulation"
    },
    "description": {
-    "en": "control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature, 2 outside and room temperature, 3 room temperature",
-    "fr": "variante de régulation du circuit de chauffage (paramètre 315) : 0 départ constant, 1 extérieur, 2 extérieur et ambiance, 3 ambiance",
-    "de": "Regelvariante des Heizkreises (Parameter 315): 0 konstante Vorlauftemperatur, 1 außentemperaturgeführt, 2 außentemperatur- und raumgeführt, 3 raumgeführt",
-    "nl": "regelvariante van de stookkring (parameter 315): 0 constante vertrektemperatuur, 1 weersafhankelijk, 2 weersafhankelijk en ruimtegestuurd, 3 ruimtegestuurd"
+    "en": "control variation of the heating circuit (parameter 315)",
+    "fr": "variante de régulation du circuit de chauffage (paramètre 315)",
+    "de": "Regelvariante des Heizkreises (Parameter 315)",
+    "nl": "regelvariante van de stookkring (parameter 315)"
    },
    "read": true,
    "passive": false,
@@ -47625,7 +48632,37 @@
    "fields": [
     {
      "name": "value",
-     "type": "UIN"
+     "type": "UIN",
+     "values": {
+      "0": "ConstantFlow",
+      "1": "Outside",
+      "2": "OutsideAndRoom",
+      "3": "Room"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Constant flow temperature",
+       "fr": "Départ constant"
+      },
+      "1": {
+       "en": "Outside temperature",
+       "fr": "Extérieur"
+      },
+      "2": {
+       "en": "Outside and room temperature",
+       "fr": "Extérieur et ambiance"
+      },
+      "3": {
+       "en": "Room temperature",
+       "fr": "Ambiance"
+      }
+     },
+     "description": {
+      "en": "control variation of a heating circuit",
+      "fr": "variante de régulation d'un circuit de chauffage",
+      "de": "Regelvariante eines Heizkreises",
+      "nl": "regelvariante van een stookkring"
+     }
     }
    ]
   },
@@ -47725,9 +48762,9 @@
     }
    ]
   },
-  "fs2/HolidayStartThird": {
+  "fs2/HolidayStartYear": {
    "circuit": "fs2",
-   "name": "HolidayStartThird",
+   "name": "HolidayStartYear",
    "address": "75",
    "device": "room2",
    "menu": "settings",
@@ -47751,6 +48788,7 @@
     "on-site-displays-2026-11-29",
     "vendor-codes"
    ],
+   "renamed_from": "fs2/HolidayStartThird",
    "write": {
     "source": "ff",
     "runtime_checksum": true,
@@ -47868,9 +48906,9 @@
     }
    ]
   },
-  "fs2/HolidayEndThird": {
+  "fs2/HolidayEndYear": {
    "circuit": "fs2",
-   "name": "HolidayEndThird",
+   "name": "HolidayEndYear",
    "address": "75",
    "device": "room2",
    "menu": "settings",
@@ -47894,6 +48932,7 @@
     "on-site-displays-2026-11-29",
     "vendor-codes"
    ],
+   "renamed_from": "fs2/HolidayEndThird",
    "write": {
     "source": "ff",
     "runtime_checksum": true,
@@ -61106,10 +62145,10 @@
     "fr": "Variante de régulation"
    },
    "description": {
-    "en": "control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature, 2 outside and room temperature, 3 room temperature",
-    "fr": "variante de régulation du circuit de chauffage (paramètre 315) : 0 départ constant, 1 extérieur, 2 extérieur et ambiance, 3 ambiance",
-    "de": "Regelvariante des Heizkreises (Parameter 315): 0 konstante Vorlauftemperatur, 1 außentemperaturgeführt, 2 außentemperatur- und raumgeführt, 3 raumgeführt",
-    "nl": "regelvariante van de stookkring (parameter 315): 0 constante vertrektemperatuur, 1 weersafhankelijk, 2 weersafhankelijk en ruimtegestuurd, 3 ruimtegestuurd"
+    "en": "control variation of the heating circuit (parameter 315)",
+    "fr": "variante de régulation du circuit de chauffage (paramètre 315)",
+    "de": "Regelvariante des Heizkreises (Parameter 315)",
+    "nl": "regelvariante van de stookkring (parameter 315)"
    },
    "read": true,
    "passive": false,
@@ -61137,7 +62176,37 @@
    "fields": [
     {
      "name": "value",
-     "type": "UIN"
+     "type": "UIN",
+     "values": {
+      "0": "ConstantFlow",
+      "1": "Outside",
+      "2": "OutsideAndRoom",
+      "3": "Room"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Constant flow temperature",
+       "fr": "Départ constant"
+      },
+      "1": {
+       "en": "Outside temperature",
+       "fr": "Extérieur"
+      },
+      "2": {
+       "en": "Outside and room temperature",
+       "fr": "Extérieur et ambiance"
+      },
+      "3": {
+       "en": "Room temperature",
+       "fr": "Ambiance"
+      }
+     },
+     "description": {
+      "en": "control variation of a heating circuit",
+      "fr": "variante de régulation d'un circuit de chauffage",
+      "de": "Regelvariante eines Heizkreises",
+      "nl": "regelvariante van een stookkring"
+     }
     }
    ]
   },
@@ -61237,9 +62306,9 @@
     }
    ]
   },
-  "fs3/HolidayStartThird": {
+  "fs3/HolidayStartYear": {
    "circuit": "fs3",
-   "name": "HolidayStartThird",
+   "name": "HolidayStartYear",
    "address": "f5",
    "device": "room3",
    "menu": "settings",
@@ -61263,6 +62332,7 @@
     "on-site-displays-2026-11-29",
     "vendor-codes"
    ],
+   "renamed_from": "fs3/HolidayStartThird",
    "write": {
     "source": "ff",
     "runtime_checksum": true,
@@ -61380,9 +62450,9 @@
     }
    ]
   },
-  "fs3/HolidayEndThird": {
+  "fs3/HolidayEndYear": {
    "circuit": "fs3",
-   "name": "HolidayEndThird",
+   "name": "HolidayEndYear",
    "address": "f5",
    "device": "room3",
    "menu": "settings",
@@ -61406,6 +62476,7 @@
     "on-site-displays-2026-11-29",
     "vendor-codes"
    ],
+   "renamed_from": "fs3/HolidayEndThird",
    "write": {
     "source": "ff",
     "runtime_checksum": true,
@@ -74150,16 +75221,16 @@
    "ka/CircWithLegionella",
    "fs1/HolidayTempLevel",
    "fs1/ControlVariation",
-   "fs1/HolidayStartThird",
-   "fs1/HolidayEndThird",
+   "fs1/HolidayStartYear",
+   "fs1/HolidayEndYear",
    "fs2/HolidayTempLevel",
    "fs2/ControlVariation",
-   "fs2/HolidayStartThird",
-   "fs2/HolidayEndThird",
+   "fs2/HolidayStartYear",
+   "fs2/HolidayEndYear",
    "fs3/HolidayTempLevel",
    "fs3/ControlVariation",
-   "fs3/HolidayStartThird",
-   "fs3/HolidayEndThird"
+   "fs3/HolidayStartYear",
+   "fs3/HolidayEndYear"
   ],
   "step": [
    "ka/BlockingTime",
@@ -74174,26 +75245,26 @@
    "fs1/ControlVariation",
    "fs1/HolidayStartDay",
    "fs1/HolidayStartMonth",
-   "fs1/HolidayStartThird",
+   "fs1/HolidayStartYear",
    "fs1/HolidayEndDay",
    "fs1/HolidayEndMonth",
-   "fs1/HolidayEndThird",
+   "fs1/HolidayEndYear",
    "fs2/HolidayTempLevel",
    "fs2/ControlVariation",
    "fs2/HolidayStartDay",
    "fs2/HolidayStartMonth",
-   "fs2/HolidayStartThird",
+   "fs2/HolidayStartYear",
    "fs2/HolidayEndDay",
    "fs2/HolidayEndMonth",
-   "fs2/HolidayEndThird",
+   "fs2/HolidayEndYear",
    "fs3/HolidayTempLevel",
    "fs3/ControlVariation",
    "fs3/HolidayStartDay",
    "fs3/HolidayStartMonth",
-   "fs3/HolidayStartThird",
+   "fs3/HolidayStartYear",
    "fs3/HolidayEndDay",
    "fs3/HolidayEndMonth",
-   "fs3/HolidayEndThird"
+   "fs3/HolidayEndYear"
   ],
   "value_labels": [],
   "vendor_codes": [

@@ -24,8 +24,8 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "2.5.1"
-    assert len(model.messages) == 781  # 2.5.0: nine read-only messages of the oil boiler
+    assert model.version == "3.0.0"
+    assert len(model.messages) == 783
     assert sorted(model.devices) == ["boiler1", "boiler2", "manager", "module2", "module3", "oil-boiler", "room1",
                                      "room2", "room3", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
@@ -100,8 +100,9 @@ def test_entities(model):
     assert not groups["fs1/group/heating1"].enabled_default and groups["bc1/group/fault_history"].enabled_default
     assert not by_key["ka/BlockingTime/value"].enabled_default and by_key["bc1/Counters/burnerstarts"].enabled_default
     enabled = [e for e in list(model.value_entities) + list(model.group_entities) if e.enabled_default]
-    assert len(enabled) == 217  # of 642: live values, states, operating counters, fault histories
-    assert len([e for e in enabled if e.key.startswith("ob/")]) == 21  # the oil boiler's: 13 from 2.4.0, 8 live values and states from 2.5.0
+    assert len(enabled) == 251  # of 678: live values, states, operating counters, fault histories
+    # the oil boiler's: 21 values of its own messages and 15 of its status broadcast `ob/Status` (3.0.0)
+    assert len([e for e in enabled if e.key.startswith("ob/")]) == 36
 
 
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
@@ -121,7 +122,12 @@ def test_one_number_per_writable_register(model):
     writable = {k for k, m in model.messages.items() if m.writable and single_setting(m) is not None}
     numbers = {n.message.key: n for n in model.number_entities}
     selects = {n.message.key: n for n in model.select_entities}
-    assert len(writable) == 92 and len(numbers) == 86 and len(selects) == 5
+    # from 3.0.0 the control variation of the three room units is a value list: three selects, not numbers
+    assert len(writable) == 92 and len(numbers) == 83 and len(selects) == 8
+    assert {"fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"} <= set(selects)
+    variation = selects["fs1/ControlVariation"]
+    assert variation.options == {"constant_flow": "0", "outside": "1", "outside_and_room": "2", "room": "3"}
+    assert variation.option_labels("fr")["outside_and_room"] == "Extérieur et ambiance"
     assert writable - set(numbers) - set(selects) == {"em1/SupplyMaxTemp"}
     day = selects["ka/DHWLegionellaDay"]
     assert day.options["monday"] == "1" and day.option_labels("fr")["off"] == "Arrêt"
@@ -173,7 +179,9 @@ def test_renamed_message(model):
     renamed = [e for e in model.value_entities if e.former_key]
     assert [(e.key, e.former_key) for e in renamed] == [
         ("ka/DHWLoadingPriority/value", "ka/DHWOperationMode/value"),
-        ("ka/DHWExcessTemp/value", "ka/DHWExceeded/value")]
+        ("ka/DHWExcessTemp/value", "ka/DHWExceeded/value"),
+        *((f"{room}/Holiday{edge}Year/value", f"{room}/Holiday{edge}Third/value")
+          for room in ("fs1", "fs2", "fs3") for edge in ("Start", "End"))]
     assert "ka/DHWOperationMode" not in model.messages and "ka/DHWExceeded" not in model.messages
 
 
@@ -187,7 +195,7 @@ def test_fixtures_of_the_release(model, golden):
     readings = fixtures["readings"]
     read = {k for k, m in model.messages.items() if m.read or m.passive}  # the date and time broadcast has no read
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
-    assert len(readings) == 1101 and len(captured) == 737  # 2.5.1: one telegram for each of the nine
+    assert len(readings) == 1127 and len(captured) == 739
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured; every other readable message was
     uncaptured = read - captured

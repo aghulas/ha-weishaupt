@@ -58,16 +58,16 @@ async def test_labels_follow_the_language_of_the_server(hass, fake, entity_regis
 async def test_without_lists_in_the_metadata_nothing_changes(hass, fake, entity_registry_enabled_by_default):
     """A metadata without code lists (1.5.0 and older) beside the configuration: numbers only."""
     data = _without_lists(json.loads(METADATA_FILE.read_text()))
-    data["definitions"]["version"] = "2.5.2"
+    data["definitions"]["version"] = "3.0.1"
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-2.5.2.json").write_bytes(text)
-    (folder / "sha256sums-2.5.2.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-2.5.2.json\n")
+    (folder / "weishaupt-metadata-3.0.1.json").write_bytes(text)
+    (folder / "sha256sums-3.0.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.0.1.json\n")
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     await settled(hass, entry)
-    assert entry.runtime_data.model.version == "2.5.2"
+    assert entry.runtime_data.model.version == "3.0.1"
     entry.runtime_data.store("ka/ErrorStatus", ("36",))
     await hass.async_block_till_done()
     pending = state_of(hass, entry, "ka/ErrorStatus/value")

@@ -38,7 +38,7 @@ from .ebusd import EbusdClient, EbusdError
 from .entity import device_identifier, hub_identifier
 from .hub import Hub, WeishauptConfigEntry
 from .metadata_file import FOLDER as METADATA_FOLDER, choose
-from .model import ACCEPTED_DEFINITIONS, WEEKDAYS
+from .model import ACCEPTED_DEFINITIONS, WEEKDAYS, superseded
 from .mqtt_bridge import MqttHub, MqttWriter
 from .panel import async_setup_panel
 from .services import async_register_services
@@ -233,7 +233,9 @@ def yielded(hub: Hub) -> set[tuple[str, str]]:
     """(platform, key) of every entity the metadata in use can yield, whatever the options and the devices on the
     bus: what is not in it was created from an older metadata and is gone for good."""
     model = hub.model
-    found = {(d.platform, d.key) for d in model.value_entities}
+    # not the status broadcast a device's own message replaces on this bus (`ka/Status`, `ob/Status`, 3.0.0)
+    replaced = superseded(hub.usable)
+    found = {(d.platform, d.key) for d in model.value_entities if d.message.key not in replaced}
     found |= {("sensor", d.key) for d in model.group_entities}
     found |= {(d.platform, d.key) for d in model.setting_entities}
     found |= {("text", f"{group.key}/{day}") for group in model.writable_programs for day in WEEKDAYS}
@@ -328,12 +330,19 @@ def update_older_issue(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 def _follow_renames(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
     """A definitions release renamed a message or a field: its entity keeps its registry entry (entity id, history,
-    settings of the user) and gets the unique id built from the new name. Sensors and settings alike."""
+    settings of the user, automations that name it) and gets the unique id built from the new name. Sensors and
+    settings alike. The entity id is not changed: renaming it would break the automations that name it.
+
+    The same for the status broadcast a device's own file decodes from definitions 3.0.0 (`MOVES_FROM`): under a
+    system manager, the entities of `broadcast/KaStatus` become those of `ka/Status`, four of them under another
+    field name, once `ka/Status` is read as described (an ebusd still on 2.x keeps `KaStatus`)."""
     registry = er.async_get(hass)
-    for description in [*hub.model.value_entities, *hub.model.setting_entities]:
-        if description.former_key is None:
+    moves = [(d, d.former_key) for d in [*hub.model.value_entities, *hub.model.setting_entities]]
+    moves += [(d, d.moved_from) for d in hub.model.value_entities if d.message.key in hub.usable]
+    for description, former in moves:
+        if former is None:
             continue
-        old, new = (f"{entry.entry_id}_{key}" for key in (description.former_key, description.key))
+        old, new = (f"{entry.entry_id}_{key}" for key in (former, description.key))
         entity_id = registry.async_get_entity_id(description.platform, DOMAIN, old)
         if entity_id is not None and registry.async_get_entity_id(description.platform, DOMAIN, new) is None:
             registry.async_update_entity(entity_id, new_unique_id=new)

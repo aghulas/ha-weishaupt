@@ -613,13 +613,46 @@
         "name": "Chauffage"
       },
       "manager_hcmode_pump": {
-        "name": "Pompe"
+        "name": "Échange commande à distance / circuit – Pompe"
       },
       "manager_hcmode_valveclosing": {
         "name": "Vanne mélangeuse, fermeture"
       },
       "manager_hcmode_valveopening": {
         "name": "Vanne mélangeuse, ouverture"
+      },
+      "manager_status_boilerdemand": {
+        "name": "Puissance demandée aux chaudières"
+      },
+      "manager_status_burnerstatus": {
+        "name": "Demande de puissance prise en compte"
+      },
+      "manager_status_circpump": {
+        "name": "Pompe de circulation ECS"
+      },
+      "manager_status_dhwload": {
+        "name": "Charge ECS"
+      },
+      "manager_status_error": {
+        "name": "Défaut"
+      },
+      "manager_status_fan": {
+        "name": "Puissance demandée"
+      },
+      "manager_status_gasvalve1": {
+        "name": "Vanne gaz 1"
+      },
+      "manager_status_gasvalve2": {
+        "name": "Vanne gaz 2"
+      },
+      "manager_status_manualstartup": {
+        "name": "Réglage manuel de la puissance"
+      },
+      "manager_status_pump": {
+        "name": "État du manager de cascade – Circulateur"
+      },
+      "manager_status_service": {
+        "name": "Entretien"
       },
       "module_h1status": {
         "name": "Entrée H1"
@@ -641,6 +674,27 @@
       },
       "module_mixerpump": {
         "name": "Pompe du circuit mélangé"
+      },
+      "oil_boiler_status_cutoff": {
+        "name": "Coupure (W12)"
+      },
+      "oil_boiler_status_diverterdhw": {
+        "name": "Vanne 3 voies sur ECS"
+      },
+      "oil_boiler_status_diverterheating": {
+        "name": "Vanne 3 voies sur chauffage"
+      },
+      "oil_boiler_status_flame": {
+        "name": "Flamme"
+      },
+      "oil_boiler_status_heatingrelease": {
+        "name": "Libération chauffage (H1)"
+      },
+      "oil_boiler_status_solenoidvalve1": {
+        "name": "Électrovanne 1"
+      },
+      "oil_boiler_status_solenoidvalve2": {
+        "name": "Électrovanne 2"
       },
       "system_kastatus_burnerstatus": {
         "name": "Demande de puissance prise en compte"
@@ -985,17 +1039,6 @@
           }
         }
       },
-      "room_controlvariation": {
-        "name": "Variante de régulation (réglage)",
-        "state_attributes": {
-          "vendor_code": {
-            "name": "Code constructeur"
-          },
-          "vendor_scheme": {
-            "name": "Numérotation du code constructeur"
-          }
-        }
-      },
       "room_dhwsetpoint": {
         "name": "Consigne de température ECS (réglage)",
         "state_attributes": {
@@ -1051,7 +1094,7 @@
           }
         }
       },
-      "room_holidayendthird": {
+      "room_holidayendyear": {
         "name": "Année de fin des vacances (réglage)",
         "state_attributes": {
           "vendor_code": {
@@ -1084,7 +1127,7 @@
           }
         }
       },
-      "room_holidaystartthird": {
+      "room_holidaystartyear": {
         "name": "Année de début des vacances (réglage)",
         "state_attributes": {
           "vendor_code": {
@@ -1200,6 +1243,23 @@
           "friday": "Vendredi",
           "saturday": "Samedi",
           "sunday": "Dimanche"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_controlvariation": {
+        "name": "Variante de régulation (réglage)",
+        "state": {
+          "constant_flow": "Départ constant",
+          "outside": "Extérieur",
+          "outside_and_room": "Extérieur et ambiance",
+          "room": "Ambiance"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2443,6 +2503,45 @@
           }
         }
       },
+      "manager_status_decoupletemp": {
+        "name": "Température de bouteille casse-pression (B22)"
+      },
+      "manager_status_dhwtemp": {
+        "name": "État du manager de cascade – Température ECS"
+      },
+      "manager_status_fluegastemp": {
+        "name": "Température des fumées"
+      },
+      "manager_status_heatdemandtemp": {
+        "name": "État du manager de cascade – Demande de chaleur"
+      },
+      "manager_status_load": {
+        "name": "Puissance du brûleur"
+      },
+      "manager_status_operatingphase": {
+        "name": "Phase de fonctionnement",
+        "state": {
+          "burner_off": "Brûleur arrêté",
+          "standby_check_fan": "Contrôle du ventilateur à l'arrêt",
+          "prepurge_speed_achieved": "Atteindre vitesse de préventilation",
+          "prepurge": "Préventilation",
+          "ignition_speed_achieved": "Atteindre vitesse d'allumage",
+          "ignition": "Allumage",
+          "burner_in_operation": "Brûleur en service",
+          "gas_valve_check": "Contrôle vannes gaz",
+          "post_purge": "Post-ventilation",
+          "forced_venting": "Ventilation forcée"
+        }
+      },
+      "manager_status_outsidetemp": {
+        "name": "État du manager de cascade – Température extérieure"
+      },
+      "manager_status_outsideweightedtemp": {
+        "name": "État du manager de cascade – Température extérieure pondérée"
+      },
+      "manager_status_status1": {
+        "name": "Octet d'état"
+      },
       "manager_summertimeendday": {
         "name": "Fin heure d'été, jour",
         "state_attributes": {
@@ -3039,6 +3138,46 @@
       "oil_boiler_returntemp": {
         "name": "Température retour (i36)"
       },
+      "oil_boiler_status_dhwtemp": {
+        "name": "Température ECS"
+      },
+      "oil_boiler_status_fluegastemp": {
+        "name": "Température des fumées"
+      },
+      "oil_boiler_status_load": {
+        "name": "Puissance du brûleur"
+      },
+      "oil_boiler_status_operatingphase": {
+        "name": "Phase de fonctionnement",
+        "state": {
+          "burner_off": "Brûleur arrêté",
+          "standby_check_fan": "Contrôle du ventilateur à l'arrêt",
+          "oil_preheating": "Préchauffage fioul",
+          "prepurge_preignition": "Préventilation / Préallumage",
+          "safety_time": "Temps de sécurité",
+          "post_ignition": "Post-allumage",
+          "flame_stabilisation": "Stabilisation de flamme",
+          "control_release": "Libération du régulateur (brûleur en service)",
+          "post_purge": "Post-ventilation",
+          "forced_venting": "Ventilation forcée",
+          "cutoff": "Coupure"
+        }
+      },
+      "oil_boiler_status_outsidetemp": {
+        "name": "Température extérieure"
+      },
+      "oil_boiler_status_outsideweightedtemp": {
+        "name": "Température extérieure pondérée"
+      },
+      "oil_boiler_status_status1": {
+        "name": "Octet d'état"
+      },
+      "oil_boiler_status_supplysettemp": {
+        "name": "Consigne de température départ"
+      },
+      "oil_boiler_status_supplytemp": {
+        "name": "Température de départ"
+      },
       "oil_boiler_supplymaxtemp": {
         "name": "Température de départ maximale (P31)"
       },
@@ -3264,6 +3403,12 @@
       },
       "room_controlvariation": {
         "name": "Variante de régulation",
+        "state": {
+          "constant_flow": "Départ constant",
+          "outside": "Extérieur",
+          "outside_and_room": "Extérieur et ambiance",
+          "room": "Ambiance"
+        },
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -3523,7 +3668,7 @@
           }
         }
       },
-      "room_holidayendthird": {
+      "room_holidayendyear": {
         "name": "Année de fin des vacances",
         "state_attributes": {
           "vendor_code": {
@@ -3556,7 +3701,7 @@
           }
         }
       },
-      "room_holidaystartthird": {
+      "room_holidaystartyear": {
         "name": "Année de début des vacances",
         "state_attributes": {
           "vendor_code": {

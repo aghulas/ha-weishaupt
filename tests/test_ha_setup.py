@@ -29,7 +29,10 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     await setup(hass, entry)
     hub = entry.runtime_data
     assert entry.state is ConfigEntryState.LOADED
-    assert hub.mismatches == [] and len(hub.usable) == 706  # 771 readable, less the 65 of the oil boiler
+    # 782 readable, less the 75 of the oil boiler and `broadcast/KaStatus`, which `ka/Status` replaces under the
+    # system manager from definitions 3.0.0
+    assert hub.mismatches == [] and len(hub.usable) == 706
+    assert "ka/Status" in hub.usable and "broadcast/KaStatus" not in hub.usable
     assert not ir.async_get(hass).issues
 
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
@@ -45,7 +48,7 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     registry = er.async_get(hass)
     entities = er.async_entries_for_config_entry(registry, entry.entry_id)
     # every entity of the devices on the bus (not the oil boiler's: the scan found gas boilers), and the clock offset
-    present = ([e for e in hub.model.value_entities if e.message.circuit in hub.circuits]
+    present = ([e for e in hub.model.value_entities if e.message.key in hub.usable]
                + [g for g in hub.model.group_entities if g.group.circuit in hub.circuits])
     assert "ob" not in hub.circuits and len(entities) == len(present) + 1 == 562
     assert {e.domain for e in entities} == {"sensor", "binary_sensor"}  # nothing that can be set
@@ -73,7 +76,12 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     assert state_of(hass, entry, "ka/Boiler1Status/flame", "binary_sensor").state == STATE_ON
     assert state_of(hass, entry, "ka/Boiler2Status/flame", "binary_sensor").state == STATE_OFF
     assert state_of(hass, entry, "ka/Boiler1Power/currentload").state == "54"
-    assert state_of(hass, entry, "broadcast/KaStatus/dhwtemp").state == "25.5"
+    # the status broadcast as the manager's file decodes it (3.0.0), and no entity of `broadcast/KaStatus`
+    assert state_of(hass, entry, "ka/Status/operatingphase").state == "burner_off"
+    assert state_of(hass, entry, "ka/Status/boilerdemand", "binary_sensor").state == STATE_OFF
+    assert state_of(hass, entry, "ka/Status/decoupletemp").attributes["unit_of_measurement"] == "°C"
+    assert not [e for e in entities if "/broadcast/KaStatus/" in f"/{e.unique_id.split('_', 1)[1]}"]
+    assert state_of(hass, entry, "ka/Status/dhwtemp").state == "25.5"
     # the replacement value of ebusd ("-") is no value
     assert state_of(hass, entry, "ka/Boiler2Status/outsidetemp").state == STATE_UNKNOWN
     assert state_of(hass, entry, "em1/HcMode/dhw", "binary_sensor").state == STATE_ON
@@ -182,7 +190,7 @@ async def test_definitions_mismatch_raises_a_repair_issue(hass, fake):
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
     assert issue is not None and issue.severity is ir.IssueSeverity.WARNING and not issue.is_fixable
     assert issue.translation_placeholders == {
-        "count": "2", "missing": "1", "different": "1", "version": "2.5.1", "accepted": ">=0.6.0, <3.0",
+        "count": "2", "missing": "1", "different": "1", "version": "3.0.0", "accepted": ">=0.6.0, <4.0",
         "messages": "bc1/SupplyTemp, ka/BlockingTime"}
     registry = er.async_get(hass)
     # no broken entity for the two messages, the others are there
@@ -205,7 +213,7 @@ async def test_ebusd_with_other_definitions(hass, fake):
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
-    assert issue.severity is ir.IssueSeverity.ERROR and issue.translation_placeholders["count"] == "706"
+    assert issue.severity is ir.IssueSeverity.ERROR and issue.translation_placeholders["count"] == "707"
     assert er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id) == []
     assert fake.reads_of() == []
 
@@ -291,7 +299,7 @@ async def test_diagnostics_hold_nothing_of_the_site(hass, fake):
     text = json.dumps(data, default=str)
     assert "127.0.0.1" not in text and str(fake.port) in text  # the host is redacted, the port is not a secret
     assert data["entry"]["data"]["host"] == "**REDACTED**"
-    assert data["definitions"]["metadata_version"] == "2.5.1" and data["definitions"]["mismatches"] == []
+    assert data["definitions"]["metadata_version"] == "3.0.0" and data["definitions"]["mismatches"] == []
     assert not [key for key in data["readings"] if "Program" in key or key == "ka/BlockingTime"]  # disabled, not read
     assert data["ebusd"]["commands_sent"]["info"] == 1 and data["ebusd"]["commands_sent"]["find"] == 19
     # ten circuits, the clock, and the write definitions of eight circuits for the probe of the build

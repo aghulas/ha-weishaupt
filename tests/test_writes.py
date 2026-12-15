@@ -26,10 +26,12 @@ def loaded(golden):
 @pytest.fixture(scope="module")
 def specs(model, loaded):
     specs, refused, placeholders = write_specs(model, loaded)
-    # settings whose meaning is not established carry no range (since definitions 0.5.11): read only
+    # settings the definitions give no range: read only. From 3.0.0 ControlVariation is a value list (a select);
+    # the holiday years keep no range
     assert sorted((r.key, r.reason) for r in refused if r.exposed) == sorted(
         (f"{room}/{name}", "no range") for room in ("fs1", "fs2", "fs3")
-        for name in ("ControlVariation", "HolidayStartThird", "HolidayEndThird"))
+        for name in ("HolidayStartYear", "HolidayEndYear"))
+    assert specs["fs1/ControlVariation"].values == {0: "ConstantFlow", 1: "Outside", 2: "OutsideAndRoom", 3: "Room"}
     # program slots and the date and time broadcast: writable in the definitions, not offered here
     assert len([r for r in refused if not r.exposed]) == 253
     return specs
@@ -42,20 +44,20 @@ def captured():
 
 
 def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
-    """83 settings of one value: 78 numbers and 5 choices (legionella day and circulation of ka, holiday
-    temperature level of the three room units). Nine more are marked writable but carry no range, their meaning not
-    established: read only. From definitions 0.6.0 the setback and frost protection temperatures of room unit 2
+    """86 settings of one value: 78 numbers and 8 choices (legionella day and circulation of ka, holiday
+    temperature level and, from definitions 3.0.0, control variation of the three room units). Six more, the holiday
+    years, are marked writable but carry no range: read only. From definitions 0.6.0 the setback and frost protection temperatures of room unit 2
     have no write line (the room unit shares the store of em1). The program slots and the date and time broadcast
     are writable in the definitions and not offered by this version."""
     marked = {key for key, message in model.messages.items() if single_setting(message) is not None}
-    assert set(specs) == {key for key in marked if not key.endswith(("ControlVariation", "Third"))}
-    assert len(specs) == 83 and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
+    assert set(specs) == {key for key in marked if not key.endswith(("HolidayStartYear", "HolidayEndYear"))}
+    assert len(specs) == 86 and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
     assert {key for key, spec in specs.items() if spec.values} == {
         "ka/DHWLegionellaDay", "ka/CircWithLegionella", "fs1/HolidayTempLevel", "fs2/HolidayTempLevel",
-        "fs3/HolidayTempLevel"}
+        "fs3/HolidayTempLevel", "fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"}
     # the classes of the metadata, as they are: normal and setback room temperature and hot-water setpoint are
     # comfort on every device that has a write (15), the rest regulation
-    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 68, "comfort": 15}
+    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 71, "comfort": 15}
     assert {key.split("/")[1] for key, spec in specs.items() if spec.risk == "comfort"} == {
         "RoomNormalTemp", "RoomSetbackTemp", "DHWSetpoint"}
     for key, spec in specs.items():
@@ -118,7 +120,8 @@ def test_every_captured_write_telegram_is_built_byte_for_byte(specs, captured):
         assert spec.on_step(value)
         covered.add(key)
     assert covered == set(specs)
-    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 146
+    # from 3.0.0 the six captured writes of the control variation too, by the name of the entry
+    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 152
 
 
 def test_the_changes_of_the_telegram_log(specs):

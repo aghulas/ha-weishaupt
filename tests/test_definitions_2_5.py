@@ -41,11 +41,20 @@ def _entities(model: Model) -> dict[str, str]:
     return out
 
 
+def _of_3_0(key: str) -> bool:
+    """What definitions 3.0.0 renamed (the holiday years) or added (the status broadcast as `ka/Status` and
+    `ob/Status`): tested in test_definitions_3_0.py."""
+    message = key.split("/")[1]
+    return message.startswith(("HolidayStartThird", "HolidayEndThird", "HolidayStartYear", "HolidayEndYear")) \
+        or key.startswith(("ka/Status/", "ob/Status/"))
+
+
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert after.version == "2.5.1"
+    assert after.version == "3.0.0"  # the bundled metadata: 2.5.x and what 3.0.0 changed
     old, new = _entities(before), _entities(after)
+    old = {key: value for key, value in old.items() if not _of_3_0(key)}
     assert {key: new.get(key) for key in old} == old  # gas installations and existing oil boilers alike
-    assert set(new) - set(old) == {f"ob/{name}/value" for name in NEW}
+    assert {key for key in set(new) - set(old) if not _of_3_0(key)} == {f"ob/{name}/value" for name in NEW}
     assert set(before.devices) == set(after.devices)
     assert {d: [c.circuit for c in device.circuits] for d, device in before.devices.items()} == {
         d: [c.circuit for c in device.circuits] for d, device in after.devices.items()}

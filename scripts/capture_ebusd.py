@@ -38,6 +38,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 METADATA = ROOT / "custom_components" / "weishaupt" / "metadata.json"
 CONTAINER = "weishaupt-capture"
+# messages a device's own file decodes in place of a broadcast one (custom_components/weishaupt/model.py)
+SUPERSEDES = {"ka/Status": "broadcast/KaStatus", "ob/Status": "broadcast/KaStatus"}
 PORT = 18888
 # Scan answer of every device: manufacturer 0x50, identification "W", software 11.04 as the scan of the test
 # installation reports; the hardware version is made up (the scan answer is all the simulated ebusd needs).
@@ -173,6 +175,11 @@ def main() -> None:
         if reading["type"] == "write" or reading.get("case") == "first-byte-not-zero" or key not in lines:
             continue
         chosen.setdefault(key, reading)
+    # the status broadcast a device's own file decodes (definitions 3.0.0: `ka/Status` with the manager's file):
+    # ebusd gives `broadcast/KaStatus` nothing then, and its telegram would only overwrite the other's
+    superseded = {old for new, old in SUPERSEDES.items() if new in lines}
+    for key in superseded:
+        chosen.pop(key, None)
     # a date and time broadcast of the clock master f1 (evidence record choice-date-program-writes, 2026-11-18
     # 14:48:04): ebusd keeps it in the passive Datetime of the general broadcast file, with its source and the time
     # of receipt, which `find -p -h -vvv` gives without a bus request
@@ -214,7 +221,8 @@ def main() -> None:
     for key, got, expected in differ[:10]:
         print(" ", key, repr(got), "fixtures:", repr(expected))
     # the messages of a device whose file the scan did not load (the oil boiler beside the gas boiler 1) are not read
-    readable = [k for k, m in metadata["messages"].items() if (m.get("read") or m.get("passive")) and k in lines]
+    readable = [k for k, m in metadata["messages"].items()
+                if (m.get("read") or m.get("passive")) and k in lines and k not in superseded]
     if differ or set(reads) != set(readable):  # a write-only message (the date and time broadcast) has no read
         raise SystemExit(1)
 

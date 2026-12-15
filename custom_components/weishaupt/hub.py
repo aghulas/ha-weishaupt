@@ -44,7 +44,7 @@ from .ebusd import (
     EbusdNoSignal,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import Device, Message, Mismatch, Model, loaded_circuits
+from .model import Device, Message, Mismatch, Model, loaded_circuits, superseded
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -192,6 +192,9 @@ class Hub:
         self.circuits = circuits
         self.usable = {key for key, message in self.model.messages.items()
                        if message.circuit in circuits and key not in bad and (message.read or message.passive)}
+        # the status broadcast as the manager's or the oil boiler's own file decodes it (definitions 3.0.0):
+        # `broadcast/KaStatus` no longer gets it there, and is not read
+        self.usable -= superseded(self.usable)
 
     def named(self, platform: str, key: str, device: str | None = None,
               name: dict[str, str] | None = None) -> bool:

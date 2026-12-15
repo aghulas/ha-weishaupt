@@ -16,12 +16,13 @@ The translation files are built from two sources: `scripts/translations/<lang>.j
 integration itself: configuration, repair issues, day names, names of attributes) and the metadata (device names,
 entity names, value lists; the number entities of the writable settings take the names of their sensors; the names
 of the vendor-code attributes on the entities whose value has a code, and of the fault-code attributes on the
-entities of a fault number). Only `scripts/translations/`
-is edited by hand.
+entities of a fault number). A label the metadata lacks in a language (definitions 3.0.0 label in English and
+French only) is written in English. Only `scripts/translations/` is edited by hand.
 """
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import importlib.util
 import json
@@ -68,10 +69,10 @@ def translations(model_module, language: str) -> dict:
     fault_names = {key: {"name": text} for key, text in source.pop("fault_attributes").items()}
     switch_name = source.pop("switch_name")
     number_suffix = source.pop("number_suffix")
-    clock_names = {"en": "Clock offset of the installation", "fr": "Écart de l'horloge de l'installation"}
-    button_names = {"en": "Set the clock from Home Assistant", "fr": "Régler l'horloge sur Home Assistant"}
+    clock_name, button_name, edited_on = (source.pop(key) for key in ("clock_name", "clock_button_name", "edited_on"))
+    named = functools.partial(model_module.in_language, language=language)  # English where a label lacks it
     result = dict(source)
-    result["device"] = {key: {"name": device.label[language]} for key, device in sorted(model.devices.items())}
+    result["device"] = {key: {"name": named(device.label)} for key, device in sorted(model.devices.items())}
     entity: dict[str, dict] = {"binary_sensor": {}, "number": {}, "select": {}, "sensor": {},
                                "switch": {"writes": {"name": switch_name}}}
     # the attributes of the vendor code on the entities of a translation key whose value has one on some device
@@ -80,7 +81,7 @@ def translations(model_module, language: str) -> dict:
     # the attributes of the fault code on the entities of a field read in a code list (definitions 1.6.0 and later)
     faulted = {(d.platform, d.translation_key) for d in model.value_entities if d.field.code_lists}
     for description in model.value_entities:
-        item = {"name": description.name[language]}
+        item = {"name": named(description.name)}
         if description.options:
             item["state"] = description.option_labels(language)
         if (description.platform, description.translation_key) in coded:
@@ -92,21 +93,21 @@ def translations(model_module, language: str) -> dict:
     for group in model.writable_programs:  # one text entity per program and day
         for number, day in enumerate(model_module.WEEKDAYS, 1):
             entity["text"][f"program_{group.id}_{day}"] = {
-                "name": f"{group.label[language]} – {weekdays[day]}{number_suffix}"}
-    entity["sensor"]["clock_offset"] = {"name": clock_names[language]}
-    entity["button"] = {"set_clock": {"name": button_names[language]}}
+                "name": f"{named(group.label)} – {weekdays[day]}{number_suffix}"}
+    entity["sensor"]["clock_offset"] = {"name": clock_name}
+    entity["button"] = {"set_clock": {"name": button_name}}
     for description in model.setting_entities:  # the name of the sensor of its register, marked as the setting
-        item = {"name": description.name[language] + number_suffix}
+        item = {"name": named(description.name) + number_suffix}
         if description.platform == "select":
             item["state"] = description.option_labels(language)
         if (description.platform, description.translation_key) in coded:
             item["state_attributes"] = dict(code_names)
         entity[description.platform][description.translation_key] = item
     for description in model.group_entities:
-        item = {"name": description.name[language]}
+        item = {"name": named(description.name)}
         if description.group.family == "program":
             item["state_attributes"] = {day: {"name": weekdays[day]} for day in model_module.WEEKDAYS}
-            item["state_attributes"]["edited_on"] = {"name": {"en": "Edited on", "fr": "Modifié sur"}[language]}
+            item["state_attributes"]["edited_on"] = {"name": edited_on}
         else:
             item["state_attributes"] = {key: {"name": text} for key, text in attributes.items()}
         entity["sensor"][description.translation_key] = item

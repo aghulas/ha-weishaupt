@@ -45,7 +45,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry,
 
 # What the shipped translations add to the name of a setting (scripts/translations, `number_suffix`), for a setting
 # named from the metadata.
-SETTING_SUFFIX = {"en": " (setting)", "fr": " (réglage)"}
+SETTING_SUFFIX = {"en": " (setting)", "fr": " (réglage)", "de": " (Einstellung)", "nl": " (instelling)"}
 
 
 class SettingEntity(WeishauptEntity):

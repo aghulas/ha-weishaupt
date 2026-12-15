@@ -20,7 +20,7 @@ from homeassistant.helpers import entity_registry as er
 from . import endpoints
 from .const import DOMAIN
 from .hub import Hub
-from .model import SUPERSEDES, Field, Message
+from .model import SUPERSEDES, Field, Message, joined, language_of
 
 PANEL_URL = DOMAIN  # /weishaupt
 PANEL_ELEMENT = "weishaupt-panel"
@@ -230,8 +230,7 @@ def _writer_or_error(hass: HomeAssistant, connection, msg: dict[str, Any]):
 
 
 def _language(hass: HomeAssistant, msg: dict[str, Any]) -> str:
-    language = (msg.get("language") or hass.config.language or "en").split("-")[0]
-    return language if language in ("en", "fr") else "en"
+    return language_of(msg.get("language") or hass.config.language)
 
 
 @websocket_api.require_admin
@@ -644,8 +643,7 @@ def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]
          device_type: str) -> dict[str, Any]:
     key = f"{message.key}/{fld.name}"
     shown = len([f for f in message.fields if f.shown]) == 1
-    label = message.label if shown or fld.label is None else {
-        lang: f"{message.label[lang]} – {text}" for lang, text in fld.label.items()}
+    label = message.label if shown or fld.label is None else joined(message.label, fld.label)
     # a register also read by another message of the device: the value of whichever is read, the write conditions
     # of the writable one, and its entity, where the change is made
     writable = next((m for m in [message, *twins] if m.write is not None), None)

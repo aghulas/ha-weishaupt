@@ -59,6 +59,10 @@ VALUES_SINCE_3 = frozenset({"ControlVariation"})
 
 ON_OFF = {"0": "off", "1": "on"}
 NAME_SEPARATOR = " – "
+# The languages of the integration's own texts (translations, panel, notifications). A label of the metadata in
+# another language, or missing in one of these (the labels of definitions 3.0.0 are in English and French only),
+# is shown in English.
+LANGUAGES = ("en", "fr", "de", "nl")
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
@@ -325,7 +329,7 @@ class ValueEntity:
     def option_labels(self, language: str) -> dict[str, str]:
         """State key -> label of the value-list entry, for the translations."""
         values, labels = self.field.values or {}, self.field.value_labels or {}
-        return {slug(name): labels[raw][language] for raw, name in values.items()}
+        return {slug(name): in_language(labels[raw], language) for raw, name in values.items()}
 
     @property
     def former_key(self) -> str | None:
@@ -382,7 +386,7 @@ class NumberDescription:
 
     def option_labels(self, language: str) -> dict[str, str]:
         values, labels = self.field.values or {}, self.field.value_labels or {}
-        return {slug(name): labels[raw][language] for raw, name in values.items()}
+        return {slug(name): in_language(labels[raw], language) for raw, name in values.items()}
 
 
 @dataclass(frozen=True)
@@ -624,8 +628,24 @@ def _message(key: str, data: dict[str, Any]) -> Message:
                    data.get("shared_with"), _vendor_codes(data.get("vendor_codes")), data.get("part_of"))
 
 
-def _in(labels: dict[str, str], language: str) -> str:
+def language_of(code: str | None) -> str:
+    """`de-CH` -> `de`; a language the integration has no texts in -> `en`."""
+    base = (code or "en").split("-")[0].lower()
+    return base if base in LANGUAGES else "en"
+
+
+def in_language(labels: dict[str, str], language: str) -> str:
+    """A label of the metadata in `language`, in English when it has none in that language."""
     return labels.get(language) or labels.get("en") or next(iter(labels.values()), "")
+
+
+def joined(first: dict[str, str], second: dict[str, str]) -> dict[str, str]:
+    """`<first> – <second>` in every language either has, each part in English where it lacks that language."""
+    return {lang: f"{in_language(first, lang)}{NAME_SEPARATOR}{in_language(second, lang)}"
+            for lang in sorted({*first, *second}, key=lambda lang: (lang not in LANGUAGES, lang))}
+
+
+_in = in_language
 
 
 def _base_type(name: str) -> str:
@@ -694,7 +714,7 @@ def _value_entities(model: Model) -> tuple[ValueEntity, ...]:
         for fld in shown:  # a time of day (TTQ, LegionellaStartTime from 0.6.0) is shown as its text, 08:30
             single = len(shown) == 1
             label = message.label if single or fld.label is None else fld.label
-            composed = {lang: f"{message.label[lang]}{NAME_SEPARATOR}{text}" for lang, text in label.items()}
+            composed = joined(message.label, label)
             name = label if single or not message.compose else composed
             drafts.append([message, fld, single, name, composed])
     device_type = {m.key: model.device_of(m).type for m in model.messages.values()}

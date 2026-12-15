@@ -66,6 +66,7 @@ from . import clock
 from .ebusd import EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, ServiceToolState, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
+from .model import language_of
 from .writes import WriteSpec, capability, linked, write_specs
 
 _LOGGER = logging.getLogger(__name__)
@@ -125,6 +126,18 @@ RESULT_TEXT = {
            "nothing to write": "inchangé, rien envoyé", "not taken": "non repris par l'appareil",
            "different": "l'appareil a une autre valeur", "not sent": "non envoyé", "connection lost": "non envoyé",
            "no read-back": "envoyé, non relu", "sent": "envoyé", "given up": "abandonné, rien envoyé"},
+    "de": {"ok": "korrekt zurückgelesen", "read back ok": "korrekt zurückgelesen",
+           "unchanged": "unverändert, nichts gesendet", "nothing to write": "unverändert, nichts gesendet",
+           "not taken": "vom Gerät nicht übernommen", "different": "das Gerät hat einen anderen Wert",
+           "not sent": "nicht gesendet", "connection lost": "nicht gesendet",
+           "no read-back": "gesendet, nicht zurückgelesen", "sent": "gesendet",
+           "given up": "abgebrochen, nichts gesendet"},
+    "nl": {"ok": "teruggelezen, in orde", "read back ok": "teruggelezen, in orde",
+           "unchanged": "ongewijzigd, niets verstuurd", "nothing to write": "ongewijzigd, niets verstuurd",
+           "not taken": "niet overgenomen door het apparaat", "different": "het apparaat heeft een andere waarde",
+           "not sent": "niet verstuurd", "connection lost": "niet verstuurd",
+           "no read-back": "verstuurd, niet teruggelezen", "sent": "verstuurd",
+           "given up": "opgegeven, niets verstuurd"},
 }
 
 
@@ -132,16 +145,40 @@ RESULT_TEXT = {
 SOURCE_TEXT = {
     "en": {"ff": "address of the vendor service tool", "31": "ebusd's own address"},
     "fr": {"ff": "adresse de l'outil de service du fabricant", "31": "adresse propre d'ebusd"},
+    "de": {"ff": "Adresse des Service-Werkzeugs des Herstellers", "31": "eigene Adresse von ebusd"},
+    "nl": {"ff": "adres van de servicetool van de fabrikant", "31": "eigen adres van ebusd"},
 }
 DAY_NAMES = {
     "en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
     "fr": ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"),
+    "de": ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"),
+    "nl": ("maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"),
 }
 PROGRAM_FAILURE = {
     "en": ("Weekly program not written", "{program} of {device}: {written} of {total} slots written, then the "
            "write stopped: {reason}. Check the days of the program before trying again."),
     "fr": ("Programme hebdomadaire non écrit", "{program} de {device} : {written} plages écrites sur {total}, puis "
            "l'écriture s'est arrêtée : {reason}. Vérifiez les jours du programme avant de réessayer."),
+    "de": ("Wochenprogramm nicht geschrieben",
+           "{program} von {device}: {written} von {total} Zeitfenstern geschrieben, dann wurde das Schreiben "
+           "abgebrochen: {reason}. Prüfen Sie die Tage des Programms, bevor Sie es erneut versuchen."),
+    "nl": ("Weekprogramma niet geschreven",
+           "{program} van {device}: {written} van {total} tijdvensters geschreven, daarna stopte het schrijven: "
+           "{reason}. Controleer de dagen van het programma voordat u het opnieuw probeert."),
+}
+# The words of a range in a confirmation: "0 to 30, step 1".
+RANGE_WORDS = {
+    "en": ("to", "step"),
+    "fr": ("à", "pas de"),
+    "de": ("bis", "Schrittweite"),
+    "nl": ("tot", "stap"),
+}
+# What the clock is set to, in the confirmation of the clock.
+CLOCK_TIME = {
+    "en": "Home Assistant's time",
+    "fr": "l'heure de Home Assistant",
+    "de": "die Uhrzeit von Home Assistant",
+    "nl": "de tijd van Home Assistant",
 }
 NOTIFICATION = {
     "en": ("Confirmation needed", "{setting} of {device}: change from {current} to {requested} waits for your "
@@ -150,6 +187,14 @@ NOTIFICATION = {
     "fr": ("Confirmation demandée", "{setting} de {device} : la modification de {current} à {requested} attend "
            "votre confirmation dans [Paramètres → Réparations](/config/repairs). Rien n'a été écrit. La demande "
            "expire après {minutes} minutes."),
+    "de": ("Bestätigung erforderlich",
+           "{setting} von {device}: Die Änderung von {current} auf {requested} wartet auf Ihre Bestätigung unter "
+           "[Einstellungen → Reparaturen](/config/repairs). Es wurde nichts geschrieben. Die Anfrage läuft nach "
+           "{minutes} Minuten ab."),
+    "nl": ("Bevestiging nodig",
+           "{setting} van {device}: de wijziging van {current} naar {requested} wacht op uw bevestiging in "
+           "[Instellingen → Reparaties](/config/repairs). Er is niets geschreven. De aanvraag verloopt na "
+           "{minutes} minuten."),
 }
 
 
@@ -408,12 +453,11 @@ class Writer:
         """The values the setting takes: its range and step, or the entries of its value list."""
         if spec.values is not None:
             return ", ".join(_text(spec, raw, language) for raw in sorted(spec.values))
-        word = {"en": "to", "fr": "à"}[language]
-        step = {"en": "step", "fr": "pas de"}[language]
+        word, step = RANGE_WORDS[language]
         return f"{_text(spec, spec.minimum)} {word} {_text(spec, spec.maximum)}, {step} {spec.step:g}"
 
     def _language(self) -> str:
-        return "fr" if self.hass.config.language.startswith("fr") else "en"
+        return language_of(self.hass.config.language)
 
     def _notification_id(self, key: str) -> str:
         return f"{DOMAIN}_confirm_{self.hub.entry.entry_id}_{key.replace('/', '_')}"
@@ -671,7 +715,7 @@ class Writer:
             "setting": message.label.get(language, message.label["en"]),
             "device": device.label.get(language, device.label["en"]),
             "current": "-" if offset is None else f"{offset:+.0f} s",
-            "requested": {"en": "Home Assistant's time", "fr": "l'heure de Home Assistant"}[language],
+            "requested": CLOCK_TIME[language],
             "address": "fe", "register": "07 00", "source": "31",
             "source_text": SOURCE_TEXT[language]["31"], "late": f"{clock.LATE:g}",
             "minutes": str(PENDING_TTL // 60)}

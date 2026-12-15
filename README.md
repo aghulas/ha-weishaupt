@@ -339,8 +339,15 @@ no name and no entity id; values without a code, and definitions before 1.4.0, h
 
 ### Names, languages and entity ids
 
-The interface is in English and French; names of devices and entities come from the metadata of
-the definitions (`translations/*.json` are generated, see [Development](#development)).
+The interface is in English, French, German and Dutch (German and Dutch since 2.0.0, proposed translations not yet
+reviewed by native speakers), English for any other language of Home Assistant. Names of devices and entities come
+from the metadata of the definitions (`translations/*.json` are generated, see [Development](#development)), in
+English where the definitions have no label in the language of the server: definitions 3.0.0 label in English and
+French only, so on a German or Dutch server the integration's own texts (configuration, options, repairs,
+notifications, the write switch, the panel, the cards) are in that language and the names of devices, entities and
+states in English. They become German or Dutch with a release of the integration that ships definitions labelled
+in those languages; a newer definitions file beside the configuration only names what the shipped translations do
+not name yet.
 
 This is the normal behaviour of Home Assistant, not a choice of this integration: it builds an
 entity id from the name **in the language of the server** when the entity
@@ -427,7 +434,7 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   setting, value as read or why it is not, unit, range and step or the entries of a choice,
   writable and its class, vendor code) in a page the browser prints, with page margins and the table header
   repeated on each page, and under each device the numbering its codes belong to; *Export CSV* saves the same
-  rows, comma-separated in English and semicolon-separated in French, with the vendor code and its numbering in
+  rows, comma-separated in English and semicolon-separated in French, German and Dutch, with the vendor code and its numbering in
   the last two columns. The definitions carry no factory values yet; a value not read when the report is made
   is empty.
 
@@ -456,7 +463,8 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   and the state of writes (switch, run-time checksum, writes this hour).
 - The offset of the clock master in the header.
 
-The panel follows the language (English, French) and the theme of Home Assistant, and becomes one
+The panel follows the language (English, French, German, Dutch; English for any other) and the theme of Home
+Assistant, and becomes one
 choice list on a phone. Its file is served by the integration; nothing is added to the dashboards
 and nothing has to be installed apart from the integration.
 
@@ -901,8 +909,8 @@ says why; a file that is used raises none. The definitions in use go to an info 
 (`definitions in use: …`) and to the diagnostics download.
 
 Names: the translations shipped with the integration name an entity first. A message added in a
-newer release, which they do not name yet, gets the label of the definitions (English and French,
-in the language of Home Assistant, English otherwise), so that it has an entity with no new release
+newer release, which they do not name yet, gets the label of the definitions (in the
+language of Home Assistant where the definitions have it, English otherwise), so that it has an entity with no new release
 of the integration; a setting gets the suffix " (setting)" as the others. Unnamed fields of the
 definitions (`ukn…`, marked skip) have no entity, as with the shipped definitions. The states of a
 new value list are shown by their keys until a release of the integration translates them. The
@@ -955,12 +963,15 @@ The release notes on GitHub give each version in full; here only what changed wh
   the room units (`HolidayStartThird`, `HolidayEndThird`) are `HolidayStartYear` and `HolidayEndYear`, and the two
   power-request bits of the boiler status (`fan`, `burnerstatus`) are `powerrequested` and `powerrequesttaken`, on the
   broadcast `KaStatus`, on the system manager's status of each boiler and on `ka/Status`: their entities are
-  unchanged, entity ids and history kept. Nothing moves with an ebusd or a bridge still on 2.x; load the definitions 3.0.0 in ebusd too, since
-  on 2.x `ControlVariation` has no entity and the repair names it. The panel opens on an overview of the installation,
+  unchanged, entity ids and history kept. Nothing moves with an ebusd or a bridge still on 2.x; load the
+  definitions 3.0.0 in ebusd too, since on 2.x `ControlVariation` has no entity and the repair names it. The panel opens on an overview of the installation,
   shows a fault banner under its header, draws 24-hour sparklines of the followed values, copies a weekly program to
   another device or circuit, keeps a write journal and settings snapshots to compare; a second dashboard card,
   *Weishaupt installation*, shows the overview to users who are not administrators. A change made through the
-  bridge's program write now has its logbook entry too.
+  bridge's program write now has its logbook entry too. The integration, the panel and the cards are also in German
+  and Dutch (proposed translations, to be reviewed by native speakers), with English where a text or a label of the
+  definitions is missing in a language; the names from the definitions stay English on such a server until a
+  release of the integration ships definitions labelled in German and Dutch.
 
 - 1.8.0: the definitions shipped are 2.5.1 (2.4.1 before). The oil boiler WTC-OB gets nine read-only entities:
   *Burner load (i11)* (kW), *Weighted outside temperature (i12)*, *Flow setpoint (i13)*, *Flue gas temperature

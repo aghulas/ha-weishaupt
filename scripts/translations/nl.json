@@ -1,0 +1,525 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Weishaupt",
+        "description": "Hoe bereikt deze Home Assistant de verwarmingsinstallatie? Via de bridge Weishaupt2MQTT (een add-on die ebusd, de Weishaupt-definities en de schrijfbeveiligingen bevat en op MQTT publiceert), of via een ebusd die u zelf draait.",
+        "menu_options": {
+          "bridge": "Weishaupt2MQTT (MQTT-bridge)",
+          "ebusd": "ebusd (add-on of adres)"
+        }
+      },
+      "bridge": {
+        "title": "Weishaupt2MQTT (MQTT)",
+        "description": "Basistopic van de bridge Weishaupt2MQTT. De bridge moet draaien en de MQTT-integratie van Home Assistant moet op dezelfde broker ingesteld zijn: de bridge wordt op dit topic gezocht voordat het item wordt aangemaakt. Er wordt niets gepubliceerd, en er wordt niets naar de verwarmingsinstallatie geschreven tenzij schrijven later in de opties wordt ingeschakeld.",
+        "data": {
+          "base_topic": "MQTT-basistopic"
+        },
+        "data_description": {
+          "base_topic": "Basistopic ingesteld in Weishaupt2MQTT (standaard: weishaupt)."
+        }
+      },
+      "manual": {
+        "title": "ebusd",
+        "description": "Adres van de ebusd die met de verwarmingsinstallatie verbonden is. ebusd moet een release van de Weishaupt-definities geladen hebben. Er wordt niets naar de verwarmingsinstallatie geschreven tenzij schrijven later in de opties wordt ingeschakeld.",
+        "data": {
+          "host": "Host",
+          "port": "Poort"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van ebusd.",
+          "port": "TCP-commandopoort van ebusd, 8888 tenzij die gewijzigd werd."
+        }
+      },
+      "reconfigure": {
+        "title": "Weishaupt",
+        "description": "Wijzig wat de knop Configureren (die het paneel opent) niet wijzigt: MQTT-bridge (Weishaupt2MQTT), de ebusd die dit item gebruikt, de belasting die het op de bus legt en het schrijven, en het telegramlogboek van elke ebusd.",
+        "menu_options": {
+          "mqtt": "Weishaupt2MQTT (MQTT-bridge)",
+          "endpoints": "ebusd (de lijst, en welke gebruikt wordt)",
+          "settings": "Busbelasting en schrijven",
+          "telegram_log": "Telegramlogboek van elke ebusd"
+        }
+      },
+      "mqtt": {
+        "title": "Weishaupt2MQTT (MQTT)",
+        "description": "Verbind met de verwarmingsinstallatie via Weishaupt2MQTT met de MQTT-integratie van Home Assistant. Bestaande apparaten, entiteiten, geschiedenis en opties blijven behouden.",
+        "data": {
+          "base_topic": "MQTT-basistopic"
+        },
+        "data_description": {
+          "base_topic": "Basistopic ingesteld in Weishaupt2MQTT (standaard: weishaupt)."
+        }
+      },
+      "endpoints": {
+        "title": "ebusd",
+        "description": "Nieuw adres van de gebruikte ebusd. Het item, zijn apparaten, entiteiten, geschiedenis en opties blijven behouden.",
+        "data": {
+          "host": "Host",
+          "port": "Poort"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van ebusd.",
+          "port": "TCP-commandopoort van ebusd, 8888 tenzij die gewijzigd werd."
+        }
+      },
+      "addons": {
+        "title": "ebusd",
+        "description": "De ebusd-add-ons die op deze Home Assistant gevonden zijn. Vink elke add-on aan die deze integratie mag gebruiken: ze draaien één tegelijk (één adapter), en de integratie gebruikt de add-on die draait. Een gestopte add-on wordt behouden zonder getest te worden. U kunt ook het adres van een ebusd elders ingeven. Er wordt niets naar de verwarmingsinstallatie geschreven tenzij schrijven later in de opties wordt ingeschakeld.",
+        "data": {
+          "addons": "ebusd-add-ons",
+          "host": "Andere ebusd: host",
+          "port": "Andere ebusd: poort"
+        },
+        "data_description": {
+          "addons": "Naam, hostnaam en toestand van elke ebusd-add-on.",
+          "host": "Optioneel: hostnaam of IP-adres van een ebusd die geen add-on van deze Home Assistant is.",
+          "port": "TCP-commandopoort van die ebusd, 8888 tenzij die gewijzigd werd."
+        }
+      },
+      "reconfigure_addons": {
+        "title": "ebusd",
+        "description": "De ebusd-add-ons en de andere ebusd die deze integratie mag gebruiken. Het item, zijn apparaten, entiteiten, geschiedenis en opties blijven behouden.",
+        "data": {
+          "addons": "ebusd-add-ons",
+          "host": "Andere ebusd: host",
+          "port": "Andere ebusd: poort"
+        },
+        "data_description": {
+          "addons": "Naam, hostnaam en toestand van elke ebusd-add-on.",
+          "host": "Optioneel: hostnaam of IP-adres van een ebusd die geen add-on van deze Home Assistant is. Leeg: geen.",
+          "port": "TCP-commandopoort van die ebusd, 8888 tenzij die gewijzigd werd."
+        }
+      },
+      "reconfigure_use": {
+        "title": "Welke ebusd",
+        "description": "De draaiende ebusd volgen: de integratie gebruikt de ebusd die met een signaal op de bus antwoordt, en schakelt over naar een andere bekende ebusd wanneer de gebruikte niet meer antwoordt. Vastgezet: ze gebruikt alleen die ene. Het item wordt herladen: entiteiten en geschiedenis blijven behouden, de schrijfschakelaar staat uit, de build wordt opnieuw gecontroleerd.",
+        "data": {
+          "use": "Te gebruiken ebusd"
+        }
+      },
+      "settings": {
+        "title": "Busbelasting en schrijven",
+        "data": {
+          "request_gap": "Tijd tussen twee aanvragen",
+          "cyclic_interval": "Interval van de actuele waarden",
+          "writes_enabled": "Schrijven van de bewezen instellingen inschakelen",
+          "allow_stock_writes": "Schrijven toestaan op een standaard-ebusd (regelaars buiten de ketels)",
+          "max_writes_per_hour": "Maximaal aantal schrijfbewerkingen per uur"
+        },
+        "data_description": {
+          "request_gap": "De integratie stuurt twee aanvragen nooit dichter op elkaar dan dit.",
+          "cyclic_interval": "Hoe vaak temperaturen en andere actuele waarden gelezen worden. Instellingen, tellers en programma's worden veel minder vaak gelezen.",
+          "writes_enabled": "Maakt een getalentiteit aan voor elke instelling die volgens een release van de definities bewezen beschrijfbaar is, en de schrijfschakelaar (uit). Standaard vereist schrijven een ebusd-build die de runtime-checksum berekent (john30/ebusd#1825), gecontroleerd zonder iets naar de bus te sturen; de optie hieronder heft dat op voor de regelaars buiten de ketels. Regelinstellingen worden pas geschreven na een bevestiging in Instellingen > Reparaties.",
+          "allow_stock_writes": "Staat schrijven naar de regelaars buiten de ketels (cascademanager, uitbreidingsmodules, afstandsbedieningseenheden) toe op een standaard-ebusd die de runtime-checksum niet berekent. Een validatie ter plaatse op 2026-11-23 toonde dat een standaard-ebusd 26.1 elke gepubliceerde instelling van deze regelaars van begin tot eind schrijft; de schrijfbewerking draagt dan de checksumbyte van de definitie, die de regelaars aanvaarden. De ketelelektronica wordt nooit beschreven met een standaard-ebusd, en de build blijft daarvoor vereist. Laat uit als u de build met de runtime-checksum gebruikt (john30/ebusd#1825).",
+          "max_writes_per_hour": "Schrijfbewerkingen aanvaard binnen elk glijdend uur (1 tot 200, standaard 30). De limiet beschermt het geheugen van de regelaars tegen slijtage: houd 30 aan in normale werking. Een hogere waarde is alleen voor een testcampagne onder toezicht; zet ze terug op 30 wanneer de campagne afloopt. Een wijziging herlaadt de integratie, wat de telling herstart."
+        },
+        "description": "Belasting van de bus, en schrijven. Schrijven staat uit tenzij het hier wordt ingeschakeld; daarna schakelt een schrijfschakelaar op het ebusd-apparaat het in en uit, en kunnen alleen de instellingen worden ingesteld die volgens de definities bewezen beschrijfbaar zijn. Een wijziging hier herlaadt de integratie."
+      },
+      "telegram_log": {
+        "title": "Telegramlogboek",
+        "description": "Elke ebusd-add-on houdt zijn eigen telegramlogboek bij (zijn optie sqlite_db). Kies de ebusd waarvan u het pad van het logboek wilt instellen.",
+        "data": {
+          "endpoint": "ebusd"
+        }
+      },
+      "telegram_log_path": {
+        "title": "Telegramlogboek van {label}",
+        "description": "Pad van het SQLite-telegramlogboek dat deze ebusd bijhoudt. Een schrijfbewerking vanaf het adres van de servicetool van de fabrikant (ff) wordt geweigerd zolang de tool verbonden kan zijn, en wanneer dit logboek niet gelezen kan worden of niet gevoed wordt. Een wijziging hier herlaadt de integratie.",
+        "data": {
+          "telegram_db": "Telegramlogboek"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Geen enkele ebusd antwoordt op dit adres.",
+      "no_endpoint": "Kies minstens één ebusd.",
+      "mqtt_not_available": "De MQTT-integratie van Home Assistant is niet ingesteld. Voeg ze toe (Instellingen > Apparaten & diensten > Integratie toevoegen > MQTT) op de broker waarop de bridge publiceert, en probeer het dan opnieuw.",
+      "no_bridge": "Er is geen Weishaupt2MQTT-bridge gevonden op dit basistopic: bridge/state gaf geen online, of bridge/info kwam niet binnen 5 seconden aan. Controleer of de bridge gestart is, zijn basistopic, en of hij dezelfde broker gebruikt als Home Assistant.",
+      "bridge_offline": "De Weishaupt2MQTT-bridge op dit basistopic is offline (bridge/state geeft offline). Start hem en probeer het dan opnieuw.",
+      "invalid_topic": "Geen basistopic: geen +, geen # en geen leeg niveau."
+    },
+    "abort": {
+      "already_configured": "Deze ebusd is al geconfigureerd.",
+      "bridge_already_configured": "De bridge op dit basistopic is al geconfigureerd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties",
+        "menu_options": {
+          "settings": "Busbelasting en schrijven",
+          "mqtt": "Weishaupt2MQTT (MQTT-bridge)",
+          "ebusd": "Welke ebusd",
+          "telegram_log": "Telegramlogboek van elke ebusd"
+        }
+      },
+      "mqtt": {
+        "title": "Weishaupt2MQTT (MQTT)",
+        "description": "Schakel dit item over naar Weishaupt2MQTT via MQTT, of wijzig het MQTT-basistopic.",
+        "data": {
+          "base_topic": "MQTT-basistopic"
+        }
+      },
+      "settings": {
+        "title": "Busbelasting en schrijven",
+        "data": {
+          "request_gap": "Tijd tussen twee aanvragen",
+          "cyclic_interval": "Interval van de actuele waarden",
+          "writes_enabled": "Schrijven van de bewezen instellingen inschakelen",
+          "allow_stock_writes": "Schrijven toestaan op een standaard-ebusd (regelaars buiten de ketels)",
+          "max_writes_per_hour": "Maximaal aantal schrijfbewerkingen per uur"
+        },
+        "data_description": {
+          "request_gap": "De integratie stuurt twee aanvragen nooit dichter op elkaar dan dit.",
+          "cyclic_interval": "Hoe vaak temperaturen en andere actuele waarden gelezen worden. Instellingen, tellers en programma's worden veel minder vaak gelezen.",
+          "writes_enabled": "Maakt een getalentiteit aan voor elke instelling die volgens een release van de definities bewezen beschrijfbaar is, en de schrijfschakelaar (uit). Standaard vereist schrijven een ebusd-build die de runtime-checksum berekent (john30/ebusd#1825), gecontroleerd zonder iets naar de bus te sturen; de optie hieronder heft dat op voor de regelaars buiten de ketels. Regelinstellingen worden pas geschreven na een bevestiging in Instellingen > Reparaties.",
+          "allow_stock_writes": "Staat schrijven naar de regelaars buiten de ketels (cascademanager, uitbreidingsmodules, afstandsbedieningseenheden) toe op een standaard-ebusd die de runtime-checksum niet berekent. Een validatie ter plaatse op 2026-11-23 toonde dat een standaard-ebusd 26.1 elke gepubliceerde instelling van deze regelaars van begin tot eind schrijft; de schrijfbewerking draagt dan de checksumbyte van de definitie, die de regelaars aanvaarden. De ketelelektronica wordt nooit beschreven met een standaard-ebusd, en de build blijft daarvoor vereist. Laat uit als u de build met de runtime-checksum gebruikt (john30/ebusd#1825).",
+          "max_writes_per_hour": "Schrijfbewerkingen aanvaard binnen elk glijdend uur (1 tot 200, standaard 30). De limiet beschermt het geheugen van de regelaars tegen slijtage: houd 30 aan in normale werking. Een hogere waarde is alleen voor een testcampagne onder toezicht; zet ze terug op 30 wanneer de campagne afloopt. Een wijziging herlaadt de integratie, wat de telling herstart."
+        },
+        "description": "Belasting van de bus, en schrijven. Schrijven staat uit tenzij het hier wordt ingeschakeld; daarna schakelt een schrijfschakelaar op het ebusd-apparaat het in en uit, en kunnen alleen de instellingen worden ingesteld die volgens de definities bewezen beschrijfbaar zijn."
+      },
+      "ebusd": {
+        "title": "Welke ebusd",
+        "description": "Nu in gebruik: {label}. De draaiende ebusd volgen: de integratie gebruikt de ebusd die met een signaal op de bus antwoordt, en schakelt over naar een andere bekende ebusd wanneer de gebruikte niet meer antwoordt. Vastgezet: ze gebruikt alleen die ene. Een wijziging herlaadt de integratie: entiteiten en geschiedenis blijven behouden, de schrijfschakelaar staat uit, de build wordt opnieuw gecontroleerd. Er wordt geen add-on gestart of gestopt.",
+        "data": {
+          "use": "Te gebruiken ebusd"
+        }
+      },
+      "telegram_log": {
+        "title": "Telegramlogboek",
+        "description": "Elke ebusd-add-on houdt zijn eigen telegramlogboek bij (zijn optie sqlite_db). Kies de ebusd waarvan u het pad van het logboek wilt instellen.",
+        "data": {
+          "endpoint": "ebusd"
+        }
+      },
+      "telegram_log_path": {
+        "title": "Telegramlogboek van {label}",
+        "description": "Pad van het SQLite-telegramlogboek dat deze ebusd bijhoudt. Een schrijfbewerking vanaf het adres van de servicetool van de fabrikant (ff) wordt geweigerd zolang de tool verbonden kan zijn, en wanneer dit logboek niet gelezen kan worden of niet gevoed wordt.",
+        "data": {
+          "telegram_db": "Telegramlogboek"
+        }
+      }
+    }
+  },
+  "issues": {
+    "definitions_mismatch": {
+      "title": "De definities die ebusd geladen heeft, zijn niet die welke deze integratie verwacht",
+      "description": "{count} berichten van de Weishaupt-definities {version} ontbreken in ebusd ({missing}) of zijn anders gedefinieerd ({different}): {messages}.\n\nDeze waarden worden niet getoond. Laad een release van de definities in het bereik {accepted} in ebusd (met `--scanconfig`) en herlaad dan de integratie."
+    },
+    "no_devices": {
+      "title": "Geen Weishaupt-apparaat gevonden op de bus",
+      "description": "ebusd antwoordt, maar geen enkel adres dat de Weishaupt-definities beschrijven, staat op zijn bus. Andere geziene adressen: {addresses}.\n\nControleer of ebusd een signaal heeft en de bus gescand heeft, en herlaad dan de integratie."
+    },
+    "confirm_write": {
+      "title": "Bevestigen: {setting} van {device} op {requested}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{setting} — {device}",
+            "description": "- Huidige waarde: {current}\n- Nieuwe waarde: **{requested}**\n- Toegelaten: {allowed}\n- Geschreven naar busadres `{address}`, register `{register}`, vanaf bronadres `{source}` ({source_text})\n\nDe regelaar wordt direct na het schrijven teruggelezen. Deze instelling wijzigt hoe de verwarming geregeld wordt.",
+            "submit": "Naar de regelaar schrijven"
+          }
+        },
+        "abort": {
+          "expired": "Deze aanvraag is verlopen of ingetrokken: er werd niets geschreven. Stel de waarde opnieuw in om een nieuwe aan te maken.",
+          "refused": "Er werd niets geschreven: {reason}",
+          "not_taken": "{setting} van {device}: {requested} werd verstuurd en bevestigd, maar de regelaar geeft bij teruglezen {read_back}. De waarde werd niet overgenomen.",
+          "write_failed": "{setting} van {device}: de schrijfbewerking werd niet verstuurd ({reason}).",
+          "no_read_back": "{setting} van {device}: {requested} werd verstuurd, maar kon niet worden teruggelezen ({reason}). Controleer de waarde voordat u het opnieuw probeert."
+        },
+        "create_entry": {
+          "written": "Klaar. {setting} van {device}: {requested} geschreven en teruggelezen uit de regelaar ({read_back}). Telegram `{telegram}`.",
+          "unchanged": "{setting} van {device} heeft al de waarde {requested}: er werd niets geschreven."
+        }
+      }
+    },
+    "confirm_clock": {
+      "title": "Bevestigen: de klok van de installatie instellen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "De klok instellen — {device}",
+            "description": "- Klokmaster nu: {current} ten opzichte van de klok van de host van ebusd\n- Zal **{send_at}** versturen om precies {send_at} ({requested}, op seconde 00 van de volgende minuut). Als u bevestigt nadat die minuut begonnen is, wordt de volgende minuut gebruikt\n- Uitgezonden naar busadres `{address}`, commando `{register}`, vanaf bronadres `{source}` ({source_text})\n\nElke regelaar neemt de tijd over, seconden inbegrepen. Als de bus niet binnen {late} s na seconde 00 vrij is, wordt er niets verstuurd.",
+            "submit": "De tijd versturen"
+          }
+        },
+        "abort": {
+          "expired": "Deze aanvraag is verlopen of ingetrokken: er werd niets geschreven. Stel de waarde opnieuw in om een nieuwe aan te maken.",
+          "refused": "Er werd niets geschreven: {reason}",
+          "write_failed": "{setting} van {device}: de schrijfbewerking werd niet verstuurd ({reason}).",
+          "clock_late": "De verbinding met ebusd was niet binnen {late} s na seconde 00 vrij: de tijd werd niet verstuurd, liever dan te laat verstuurd."
+        },
+        "create_entry": {
+          "sent": "Klaar. De tijd {sent} werd uitgezonden op seconde 00 ({late_ms} ms erna). Telegram `{telegram}`. De afwijkingssensor toont het resultaat na de volgende uitzending van de klokmaster."
+        }
+      }
+    },
+    "stale_entities": {
+      "title": "Entiteiten die niet meer in de definities staan",
+      "description": "De gebruikte definities ({version}) bevatten deze entiteiten niet meer: {entities}.\n\nZe werden behouden omdat u ze gewijzigd hebt (naam, pictogram, ruimte, labels, aliassen, verborgen of uitgeschakeld, weergaveopties). Ze krijgen geen waarden meer. Verwijder ze in Instellingen → Apparaten & diensten → Entiteiten wanneer u ze niet meer nodig hebt; deze reparatie verdwijnt dan bij de volgende herlading."
+    },
+    "definitions_file": {
+      "title": "Definitiebestand naast de configuratie: niet gebruikt",
+      "description": "Gebruikte definities: {version} ({source}).\n\nBestanden van de map `weishaupt` van de configuratie die niet gebruikt werden, en waarom: {refused}.\n\nEen definitiebestand wordt alleen gebruikt als zijn sha256 overeenkomt met het bestand `sha256sums` van dezelfde release ernaast, zijn schema het schema is dat deze versie leest, en zijn versie nieuwer is dan de meegeleverde en binnen het aanvaarde bereik valt. Corrigeer of verwijder het bestand en herlaad dan de integratie."
+    },
+    "old_entities": {
+      "title": "Entiteiten achtergelaten door versie 0.1 van de integratie ({count})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "De entiteiten van versie 0.1 verwijderen",
+            "description": "{count} entiteiten van deze integratie werden aangemaakt door versie 0.1, met identificatoren die deze versie niet gebruikt. Ze krijgen geen waarden. Verwijderen wist ze uit het entiteitenregister: hun instellingen (namen, ruimtes) verdwijnen mee; hun geschiedenis blijft in de recorder tot ze wordt opgeschoond.\n\n{entities}\n\nEr wordt niets verwijderd zolang u hier niet bevestigt.",
+            "submit": "Deze entiteiten verwijderen"
+          }
+        },
+        "abort": {
+          "no_entry": "Het integratie-item is niet geladen: er werd niets verwijderd.",
+          "nothing_left": "Er blijft geen entiteit van versie 0.1 over: niets te verwijderen."
+        },
+        "create_entry": {
+          "removed": "{count} entiteiten van versie 0.1 werden uit het register verwijderd."
+        }
+      }
+    },
+    "device_absent": {
+      "title": "{device} is al {days} dagen niet op de bus",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device} verwijderen",
+            "description": "{device} antwoordt al dagen niet op de bus. Als het uit de installatie verwijderd werd, verwijder het dan uit Home Assistant: het apparaat en zijn entiteiten worden uit de registers gewist, hun geschiedenis blijft in de recorder tot ze wordt opgeschoond.\n\nAls het alleen uitgeschakeld is, laat het dan staan: het komt vanzelf terug wanneer het opnieuw antwoordt, en deze reparatie verdwijnt.\n\nEr wordt niets verwijderd zolang u hier niet bevestigt.",
+            "submit": "Het apparaat verwijderen"
+          }
+        },
+        "abort": {
+          "no_entry": "Het integratie-item is niet geladen: er werd niets verwijderd.",
+          "device_back": "Het apparaat antwoordt opnieuw of werd al verwijderd: niets te doen."
+        },
+        "create_entry": {
+          "removed": "{device} en zijn entiteiten werden verwijderd."
+        }
+      }
+    },
+    "ebusd_not_running": {
+      "title": "ebusd {label} antwoordt niet",
+      "description": "De ebusd die deze integratie gebruikt, antwoordt niet, en ook geen andere bekende ebusd. Zijn entiteiten zijn niet beschikbaar tot er een antwoordt. Start de ebusd-add-on die u gebruikt (Instellingen > Add-ons), of controleer het adres onder Apparaten & diensten > Weishaupt > Opnieuw configureren.\n\n{endpoints}"
+    },
+    "ebusd_not_running_fixable": {
+      "title": "ebusd {label} antwoordt niet",
+      "fix_flow": {
+        "step": {
+          "choose": {
+            "title": "Een andere ebusd gebruiken",
+            "description": "{label} antwoordt niet, en een andere bekende ebusd wel. Kies die, of laat de integratie de draaiende ebusd volgen. De integratie wordt herladen; er wordt geen add-on gestart of gestopt en er wordt niets naar de bus gestuurd.",
+            "data": {
+              "use": "Te gebruiken ebusd"
+            }
+          }
+        },
+        "abort": {
+          "no_entry": "Het integratie-item bestaat niet meer: er werd niets gewijzigd.",
+          "none_answers": "Geen andere ebusd antwoordt nu: er werd niets gewijzigd."
+        },
+        "create_entry": {
+          "switched": "De integratie gebruikt nu de ebusd die u gekozen hebt."
+        }
+      }
+    },
+    "ebusd_several": {
+      "title": "Meerdere ebusd antwoorden met een signaal",
+      "description": "{labels} antwoorden met een signaal op de bus. Eén adapter hoort één ebusd tegelijk te bedienen. De integratie houdt {label} aan en schakelt niet tussen hen. Stop de ebusd-add-on die u niet gebruikt, of zet er één vast in de opties (Welke ebusd)."
+    }
+  },
+  "exceptions": {
+    "scan_incomplete": {
+      "message": "ebusd is nog niet klaar met het scannen van de bus ({missing}): de integratie wacht erop en probeert het opnieuw."
+    },
+    "cannot_connect": {
+      "message": "ebusd kan niet bevraagd worden: {error}"
+    },
+    "program_shared": {
+      "message": "Dit programma wordt gelezen uit het geheugen van {device}: een wijziging die naar dit apparaat gestuurd wordt, zou bevestigd worden en verloren gaan. Wijzig {program} van {device}."
+    },
+    "switch_off": {
+      "message": "De schrijfschakelaar staat uit: zet hem aan om te schrijven (hij staat uit na elke herstart van Home Assistant of herlading van de integratie)."
+    },
+    "writes_disabled": {
+      "message": "Schrijven is niet ingeschakeld in de opties van de integratie: schakel het daar in en zet dan de schrijfschakelaar aan."
+    },
+    "not_writable": {
+      "message": "{setting} is niet beschrijfbaar: {reason}"
+    },
+    "capability_absent": {
+      "message": "Deze ebusd berekent de runtime-checksum niet (john30/ebusd#1825). Schakel \"Schrijven toestaan op een standaard-ebusd\" in de opties in om er de regelaars buiten de ketels mee te beschrijven; de ketelelektronica wordt nooit beschreven met een standaard-ebusd."
+    },
+    "capability_unknown": {
+      "message": "Of ebusd de runtime-checksum berekent, is niet bekend ({reason}): schrijven geweigerd."
+    },
+    "source_not_own": {
+      "message": "{setting} is alleen bewezen geschreven vanaf adres 31, en het adres van deze ebusd is {own}."
+    },
+    "off_step": {
+      "message": "{value} ligt niet op een stap van {step} vanaf {minimum}."
+    },
+    "out_of_bounds": {
+      "message": "{value} ligt buiten het toegelaten bereik {minimum} tot {maximum}."
+    },
+    "linked_unknown": {
+      "message": "{other} kon niet gelezen worden: schrijven geweigerd."
+    },
+    "hourly_limit": {
+      "message": "Meer dan {limit} schrijfbewerkingen binnen het uur: schrijven geweigerd."
+    },
+    "register_interval": {
+      "message": "Deze instelling werd minder dan {seconds} s geleden geschreven."
+    },
+    "log_unreadable": {
+      "message": "Het telegramlogboek kan niet gelezen worden ({reason}): schrijven vanaf ff geweigerd."
+    },
+    "log_stale": {
+      "message": "Het telegramlogboek wordt niet gevoed: schrijven vanaf ff geweigerd."
+    },
+    "service_tool_active": {
+      "message": "De servicetool van de fabrikant lijkt verbonden (recent telegram van ff): schrijven geweigerd."
+    },
+    "read_failed": {
+      "message": "{setting} kon vóór het schrijven niet gelezen worden ({reason}): schrijven geweigerd."
+    },
+    "unavailable": {
+      "message": "ebusd is niet bereikbaar: schrijven geweigerd."
+    },
+    "write_failed": {
+      "message": "Het schrijven van {setting} is mislukt: {reason}"
+    },
+    "no_read_back": {
+      "message": "{setting} werd geschreven maar kon niet worden teruggelezen ({reason})."
+    },
+    "not_taken": {
+      "message": "{setting}: {requested} werd verstuurd, de regelaar geeft bij teruglezen {read_back}. De waarde werd niet overgenomen."
+    },
+    "expired": {
+      "message": "De aanvraag is na {minutes} minuten verlopen."
+    },
+    "program_limit": {
+      "message": "{needed} tijdvensters zouden wijzigen en er blijven slechts {left} schrijfbewerkingen over binnen het uur (limiet {limit}): er werd niets geschreven. Probeer het later opnieuw, of verhoog de limiet voor een campagne onder toezicht."
+    },
+    "program_partial": {
+      "message": "Het programma werd gedeeltelijk geschreven: {written} van {total} tijdvensters, daarna: {reason}"
+    },
+    "clock_late": {
+      "message": "De verbinding met ebusd was niet binnen {late} s na seconde 00 vrij: de tijd werd niet verstuurd, liever dan te laat verstuurd."
+    },
+    "unknown_device": {
+      "message": "Dit apparaat hoort niet bij deze integratie."
+    },
+    "bad_day_format": {
+      "message": "{day}: “{part}” is geen tijdvak. Verwacht: tot 3 tijdvakken in kwartieren, zoals 06:30-18:00, 19:00-21:00, of - voor geen."
+    },
+    "bad_day_quarter": {
+      "message": "{day}: “{part}”: tijden moeten kwartieren zijn (:00, :15, :30, :45), van 00:00 tot 24:00."
+    },
+    "bad_day_order": {
+      "message": "{day}: “{part}”: het begin moet vóór het einde liggen, zoals 06:30-18:00."
+    },
+    "bad_day_too_many": {
+      "message": "{day}: hoogstens 3 tijdvakken per dag, zoals 06:00-08:00, 11:30-13:30, 17:00-22:00."
+    },
+    "bad_day_overlap": {
+      "message": "{day}: de tijdvakken overlappen. Verwacht: tijdvakken na elkaar, zoals 06:30-12:00, 13:00-18:00."
+    },
+    "no_ebusd": {
+      "message": "Geen van de {count} ebusd van dit item antwoordt."
+    }
+  },
+  "weekdays": {
+    "monday": "Maandag",
+    "tuesday": "Dinsdag",
+    "wednesday": "Woensdag",
+    "thursday": "Donderdag",
+    "friday": "Vrijdag",
+    "saturday": "Zaterdag",
+    "sunday": "Zondag"
+  },
+  "attributes": {
+    "entries": "Vermeldingen",
+    "ordered": "Meest recente eerst",
+    "fault": "Meest recente storing"
+  },
+  "fault_attributes": {
+    "fault_code": "Storingscode",
+    "fault": "Storing"
+  },
+  "code_attributes": {
+    "vendor_code": "Fabrikantcode",
+    "vendor_scheme": "Codeschema van de fabrikant"
+  },
+  "switch_name": "Schrijven",
+  "number_suffix": " (instelling)",
+  "clock_name": "Klokafwijking van de installatie",
+  "clock_button_name": "De klok instellen vanuit Home Assistant",
+  "edited_on": "Gewijzigd op",
+  "services": {
+    "set_program": {
+      "name": "Een weekprogramma instellen",
+      "description": "Schrijft dagen van een weekprogramma van een afstandsbedieningseenheid in één keer: alleen de tijdvensters die wijzigen, hoogstens drie per dag (21 voor een hele week), binnen de limiet van schrijfbewerkingen per uur. Wanneer meer tijdvensters zouden wijzigen dan er schrijfbewerkingen overblijven binnen het uur, wordt er niets geschreven.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De afstandsbedieningseenheid."
+        },
+        "program": {
+          "name": "Programma",
+          "description": "Welk programma van het apparaat."
+        },
+        "monday": {
+          "name": "Maandag",
+          "description": "Tot drie tijdvakken in kwartieren, zoals 06:30-18:00, 19:00-21:00; - voor geen. Leeg gelaten: ongewijzigd."
+        },
+        "tuesday": {
+          "name": "Dinsdag",
+          "description": "Tot drie tijdvakken in kwartieren, zoals 06:30-18:00, 19:00-21:00; - voor geen. Leeg gelaten: ongewijzigd."
+        },
+        "wednesday": {
+          "name": "Woensdag",
+          "description": "Tot drie tijdvakken in kwartieren, zoals 06:30-18:00, 19:00-21:00; - voor geen. Leeg gelaten: ongewijzigd."
+        },
+        "thursday": {
+          "name": "Donderdag",
+          "description": "Tot drie tijdvakken in kwartieren, zoals 06:30-18:00, 19:00-21:00; - voor geen. Leeg gelaten: ongewijzigd."
+        },
+        "friday": {
+          "name": "Vrijdag",
+          "description": "Tot drie tijdvakken in kwartieren, zoals 06:30-18:00, 19:00-21:00; - voor geen. Leeg gelaten: ongewijzigd."
+        },
+        "saturday": {
+          "name": "Zaterdag",
+          "description": "Tot drie tijdvakken in kwartieren, zoals 06:30-18:00, 19:00-21:00; - voor geen. Leeg gelaten: ongewijzigd."
+        },
+        "sunday": {
+          "name": "Zondag",
+          "description": "Tot drie tijdvakken in kwartieren, zoals 06:30-18:00, 19:00-21:00; - voor geen. Leeg gelaten: ongewijzigd."
+        }
+      }
+    }
+  },
+  "selector": {
+    "program": {
+      "options": {
+        "heating1": "Stookprogramma 1",
+        "heating2": "Stookprogramma 2",
+        "heating3": "Stookprogramma 3",
+        "dhw_stored": "Warmwaterprogramma",
+        "circulation_stored": "Circulatieprogramma",
+        "dhw": "Warmwaterprogramma (cascademanager)",
+        "circulation": "Circulatieprogramma (cascademanager)"
+      }
+    },
+    "ebusd_choice": {
+      "options": {
+        "follow": "De draaiende ebusd volgen"
+      }
+    }
+  }
+}

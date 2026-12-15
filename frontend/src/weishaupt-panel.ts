@@ -20,6 +20,7 @@ import {
   journalLine,
   label,
   languageOf,
+  localeOf,
   addDragged,
   matchesRow,
   codeText,
@@ -298,7 +299,7 @@ export class WeishauptPanel extends LitElement {
     const tree = this._tree!;
     const lang = this._lang;
     const rows = reportRows(tree, this._readings, lang);
-    const date = new Date().toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");
+    const date = new Date().toLocaleString(localeOf(lang));
     const page = reportHtml(rows, lang, {
       title: t(lang, "report_title"),
       subtitle: t(lang, "report_subtitle", { date, version: tree.definitions.version }),
@@ -1755,7 +1756,7 @@ export class WeishauptPanel extends LitElement {
     if (!path) return nothing;
     const unit = row.unit ? ` ${row.unit}` : "";
     const url = historyUrl([id], new Date(start * 1000));
-    const shown = (v: number) => `${v.toLocaleString(this._lang, { maximumFractionDigits: 2 })}${unit}`;
+    const shown = (v: number) => `${v.toLocaleString(localeOf(this._lang), { maximumFractionDigits: 2 })}${unit}`;
     const title = t(this._lang, "spark_title", { min: shown(path.min), max: shown(path.max) });
     return html`<a class="spark" href=${url} title=${title} aria-label=${title}
       @click=${(event: MouseEvent) => this._navigate(event, url)}>
@@ -1838,7 +1839,7 @@ export class WeishauptPanel extends LitElement {
     const report = reportRows(tree, this._readings, lang);
     const read = report.filter((r) => r.raw !== null).length;
     const list = this._snapshots;
-    const when = (time: number) => new Date(time * 1000).toLocaleString(lang);
+    const when = (time: number) => new Date(time * 1000).toLocaleString(localeOf(lang));
     const title = (s: SnapshotSummary) => s.name || when(s.time);
     return html`<h2>${t(lang, "snapshots")}</h2>
       <p class="secondary">${t(lang, "snapshots_hint", { read, total: report.length })}</p>
@@ -1959,7 +1960,7 @@ export class WeishauptPanel extends LitElement {
                   ${entries.map((entry) => {
                     const line = journalLine(entry, lang);
                     return html`<tr>
-                      <td class="nowrap">${new Date(entry.time * 1000).toLocaleString(lang)}</td>
+                      <td class="nowrap">${new Date(entry.time * 1000).toLocaleString(localeOf(lang))}</td>
                       <td>${line.user}</td>
                       <td>${line.what}</td>
                       <td>${line.change}</td>

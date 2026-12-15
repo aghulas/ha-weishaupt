@@ -457,6 +457,9 @@
   },
   "switch_name": "Writes",
   "number_suffix": " (setting)",
+  "clock_name": "Clock offset of the installation",
+  "clock_button_name": "Set the clock from Home Assistant",
+  "edited_on": "Edited on",
   "services": {
     "set_program": {
       "name": "Set a weekly program",

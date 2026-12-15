@@ -457,6 +457,9 @@
   },
   "switch_name": "Écritures",
   "number_suffix": " (réglage)",
+  "clock_name": "Écart de l'horloge de l'installation",
+  "clock_button_name": "Régler l'horloge sur Home Assistant",
+  "edited_on": "Modifié sur",
   "services": {
     "set_program": {
       "name": "Régler un programme hebdomadaire",

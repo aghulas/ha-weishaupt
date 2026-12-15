@@ -44,7 +44,7 @@ from .ebusd import (
     EbusdNoSignal,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import Device, Message, Mismatch, Model, loaded_circuits, superseded
+from .model import Device, Message, Mismatch, Model, in_language, language_of, loaded_circuits, superseded
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -218,7 +218,7 @@ class Hub:
 
     def label(self, text: dict[str, str]) -> str:
         """A label of the metadata in the language of Home Assistant, English when it has none in that language."""
-        return text.get(self.hass.config.language.split("-")[0]) or text["en"]
+        return in_language(text, language_of(self.hass.config.language))
 
     @property
     def capability(self) -> str:

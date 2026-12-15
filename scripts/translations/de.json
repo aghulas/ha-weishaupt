@@ -1,0 +1,525 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Weishaupt",
+        "description": "Wie erreicht dieses Home Assistant die Heizungsanlage? Über die Bridge Weishaupt2MQTT (ein Add-on, das ebusd, die Weishaupt-Definitionen und die Schreibsperren enthält und über MQTT veröffentlicht) oder über ein ebusd, das Sie selbst betreiben.",
+        "menu_options": {
+          "bridge": "Weishaupt2MQTT (MQTT-Bridge)",
+          "ebusd": "ebusd (Add-on oder Adresse)"
+        }
+      },
+      "bridge": {
+        "title": "Weishaupt2MQTT (MQTT)",
+        "description": "Basis-Topic der Bridge Weishaupt2MQTT. Die Bridge muss laufen, und die MQTT-Integration von Home Assistant muss auf demselben Broker eingerichtet sein: Die Bridge wird auf diesem Topic gesucht, bevor der Eintrag angelegt wird. Es wird nichts veröffentlicht, und nichts wird in die Heizungsanlage geschrieben, solange das Schreiben nicht später in den Optionen aktiviert wird.",
+        "data": {
+          "base_topic": "MQTT-Basis-Topic"
+        },
+        "data_description": {
+          "base_topic": "In Weishaupt2MQTT eingestelltes Basis-Topic (Standard: weishaupt)."
+        }
+      },
+      "manual": {
+        "title": "ebusd",
+        "description": "Adresse des ebusd, das mit der Heizungsanlage verbunden ist. ebusd muss eine Version der Weishaupt-Definitionen geladen haben. Nichts wird in die Heizungsanlage geschrieben, solange das Schreiben nicht später in den Optionen aktiviert wird.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse von ebusd.",
+          "port": "TCP-Befehlsport von ebusd, 8888, sofern nicht geändert."
+        }
+      },
+      "reconfigure": {
+        "title": "Weishaupt",
+        "description": "Ändern Sie hier, was die Schaltfläche Konfigurieren (die das Panel öffnet) nicht ändert: MQTT-Bridge (Weishaupt2MQTT), das von diesem Eintrag genutzte ebusd, die Buslast und das Schreiben sowie das Telegrammprotokoll jedes ebusd.",
+        "menu_options": {
+          "mqtt": "Weishaupt2MQTT (MQTT-Bridge)",
+          "endpoints": "ebusd (die Liste und welches genutzt wird)",
+          "settings": "Buslast und Schreiben",
+          "telegram_log": "Telegrammprotokoll jedes ebusd"
+        }
+      },
+      "mqtt": {
+        "title": "Weishaupt2MQTT (MQTT)",
+        "description": "Verbindung zur Heizungsanlage über Weishaupt2MQTT mit der MQTT-Integration von Home Assistant. Vorhandene Geräte, Entitäten, Verlauf und Optionen bleiben erhalten.",
+        "data": {
+          "base_topic": "MQTT-Basis-Topic"
+        },
+        "data_description": {
+          "base_topic": "In Weishaupt2MQTT eingestelltes Basis-Topic (Standard: weishaupt)."
+        }
+      },
+      "endpoints": {
+        "title": "ebusd",
+        "description": "Neue Adresse des genutzten ebusd. Der Eintrag, seine Geräte, Entitäten, Verlauf und Optionen bleiben erhalten.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse von ebusd.",
+          "port": "TCP-Befehlsport von ebusd, 8888, sofern nicht geändert."
+        }
+      },
+      "addons": {
+        "title": "ebusd",
+        "description": "Die auf diesem Home Assistant gefundenen ebusd-Add-ons. Haken Sie jedes an, das diese Integration nutzen darf: Sie laufen jeweils einzeln (ein Adapter), und die Integration nutzt das laufende. Ein angehaltenes Add-on wird übernommen, ohne getestet zu werden. Sie können auch die Adresse eines ebusd an anderer Stelle eingeben. Nichts wird in die Heizungsanlage geschrieben, solange das Schreiben nicht später in den Optionen aktiviert wird.",
+        "data": {
+          "addons": "ebusd-Add-ons",
+          "host": "Anderes ebusd: Host",
+          "port": "Anderes ebusd: Port"
+        },
+        "data_description": {
+          "addons": "Name, Hostname und Zustand jedes ebusd-Add-ons.",
+          "host": "Optional: Hostname oder IP-Adresse eines ebusd, das kein Add-on dieses Home Assistant ist.",
+          "port": "TCP-Befehlsport dieses ebusd, 8888, sofern nicht geändert."
+        }
+      },
+      "reconfigure_addons": {
+        "title": "ebusd",
+        "description": "Die ebusd-Add-ons und das andere ebusd, die diese Integration nutzen darf. Der Eintrag, seine Geräte, Entitäten, Verlauf und Optionen bleiben erhalten.",
+        "data": {
+          "addons": "ebusd-Add-ons",
+          "host": "Anderes ebusd: Host",
+          "port": "Anderes ebusd: Port"
+        },
+        "data_description": {
+          "addons": "Name, Hostname und Zustand jedes ebusd-Add-ons.",
+          "host": "Optional: Hostname oder IP-Adresse eines ebusd, das kein Add-on dieses Home Assistant ist. Leer: keines.",
+          "port": "TCP-Befehlsport dieses ebusd, 8888, sofern nicht geändert."
+        }
+      },
+      "reconfigure_use": {
+        "title": "Welches ebusd",
+        "description": "Dem laufenden ebusd folgen: Die Integration nutzt dasjenige, das mit Signal auf dem Bus antwortet, und wechselt zu einem anderen bekannten, wenn das genutzte nicht mehr antwortet. Fest gewählt: Die Integration nutzt nur dieses. Der Eintrag wird neu geladen: Entitäten und Verlauf bleiben erhalten, der Schreibschalter ist aus, der Build wird erneut geprüft.",
+        "data": {
+          "use": "Zu nutzendes ebusd"
+        }
+      },
+      "settings": {
+        "title": "Buslast und Schreiben",
+        "data": {
+          "request_gap": "Zeit zwischen zwei Anfragen",
+          "cyclic_interval": "Intervall der Live-Werte",
+          "writes_enabled": "Schreiben der nachgewiesenen Einstellungen aktivieren",
+          "allow_stock_writes": "Schreiben über ein Standard-ebusd erlauben (Regler außer Kesseln)",
+          "max_writes_per_hour": "Maximale Schreibvorgänge pro Stunde"
+        },
+        "data_description": {
+          "request_gap": "Die Integration sendet zwei Anfragen nie in kürzerem Abstand als diesem.",
+          "cyclic_interval": "Wie oft Temperaturen und andere Live-Werte gelesen werden. Einstellungen, Zähler und Programme werden weit seltener gelesen.",
+          "writes_enabled": "Legt für jede Einstellung, die eine Version der Definitionen als beschreibbar nachweist, eine Zahl-Entität an, dazu den Schreibschalter (aus). Standardmäßig erfordert ein Schreibvorgang einen ebusd-Build, der die Laufzeit-Prüfsumme berechnet (john30/ebusd#1825); geprüft wird das, ohne etwas auf den Bus zu senden. Die Option darunter hebt dies für die Regler außer Kesseln auf. Regelungseinstellungen werden erst nach einer Bestätigung unter Einstellungen > Reparaturen geschrieben.",
+          "allow_stock_writes": "Schreiben an die Regler außer Kesseln (Kaskadenmanager, Erweiterungsmodule, Fernbedienstationen) über ein Standard-ebusd erlauben, das die Laufzeit-Prüfsumme nicht berechnet. Eine Prüfung vor Ort am 2026-11-23 hat gezeigt, dass ein Standard-ebusd 26.1 jede veröffentlichte Einstellung dieser Regler vollständig schreibt; der Schreibvorgang trägt dann das Prüfbyte der Definition, das die Regler annehmen. Die Kesselelektroniken werden nie über ein Standard-ebusd beschrieben; für sie ist der Build weiterhin erforderlich. Lassen Sie dies aus, wenn Sie den Build mit Laufzeit-Prüfsumme betreiben (john30/ebusd#1825).",
+          "max_writes_per_hour": "Innerhalb einer beliebigen gleitenden Stunde angenommene Schreibvorgänge (1 bis 200, Standard 30). Die Grenze schützt den Speicher der Regler vor Verschleiß: Behalten Sie im Normalbetrieb 30 bei. Ein höherer Wert ist nur für eine beaufsichtigte Testreihe gedacht; setzen Sie ihn nach deren Ende wieder auf 30. Eine Änderung lädt die Integration neu, wodurch die Zählung neu beginnt."
+        },
+        "description": "Buslast und Schreiben. Das Schreiben ist aus, solange es hier nicht aktiviert ist; dann schaltet ein Schreibschalter am ebusd-Gerät es ein und aus, und nur die Einstellungen, die die Definitionen als beschreibbar nachweisen, können gesetzt werden. Eine Änderung hier lädt die Integration neu."
+      },
+      "telegram_log": {
+        "title": "Telegrammprotokoll",
+        "description": "Jedes ebusd-Add-on führt sein eigenes Telegrammprotokoll (seine Option sqlite_db). Wählen Sie das ebusd, dessen Protokollpfad Sie festlegen möchten.",
+        "data": {
+          "endpoint": "ebusd"
+        }
+      },
+      "telegram_log_path": {
+        "title": "Telegrammprotokoll von {label}",
+        "description": "Pfad des SQLite-Telegrammprotokolls, das dieses ebusd führt. Ein Schreibvorgang von der Adresse des Service-Werkzeugs des Herstellers (ff) wird abgelehnt, solange das Werkzeug angeschlossen sein könnte, und wenn dieses Protokoll nicht lesbar ist oder nicht gespeist wird. Eine Änderung hier lädt die Integration neu.",
+        "data": {
+          "telegram_db": "Telegrammprotokoll"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unter dieser Adresse antwortet kein ebusd.",
+      "no_endpoint": "Wählen Sie mindestens ein ebusd.",
+      "mqtt_not_available": "Die MQTT-Integration von Home Assistant ist nicht eingerichtet. Fügen Sie sie hinzu (Einstellungen > Geräte & Dienste > Integration hinzufügen > MQTT), auf dem Broker, auf dem die Bridge veröffentlicht, und versuchen Sie es dann erneut.",
+      "no_bridge": "Auf diesem Basis-Topic wurde keine Weishaupt2MQTT-Bridge gefunden: bridge/state zeigte nicht online an, oder bridge/info kam nicht innerhalb von 5 Sekunden an. Prüfen Sie, ob die Bridge gestartet ist, ihr Basis-Topic und ob sie denselben Broker wie Home Assistant nutzt.",
+      "bridge_offline": "Die Weishaupt2MQTT-Bridge auf diesem Basis-Topic ist offline (bridge/state zeigt offline). Starten Sie sie und versuchen Sie es dann erneut.",
+      "invalid_topic": "Kein Basis-Topic: kein +, kein # und keine leere Ebene."
+    },
+    "abort": {
+      "already_configured": "Dieses ebusd ist bereits eingerichtet.",
+      "bridge_already_configured": "Die Bridge auf diesem Basis-Topic ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "menu_options": {
+          "settings": "Buslast und Schreiben",
+          "mqtt": "Weishaupt2MQTT (MQTT-Bridge)",
+          "ebusd": "Welches ebusd",
+          "telegram_log": "Telegrammprotokoll jedes ebusd"
+        }
+      },
+      "mqtt": {
+        "title": "Weishaupt2MQTT (MQTT)",
+        "description": "Stellen Sie diesen Eintrag auf Weishaupt2MQTT über MQTT um, oder ändern Sie das MQTT-Basis-Topic.",
+        "data": {
+          "base_topic": "MQTT-Basis-Topic"
+        }
+      },
+      "settings": {
+        "title": "Buslast und Schreiben",
+        "data": {
+          "request_gap": "Zeit zwischen zwei Anfragen",
+          "cyclic_interval": "Intervall der Live-Werte",
+          "writes_enabled": "Schreiben der nachgewiesenen Einstellungen aktivieren",
+          "allow_stock_writes": "Schreiben über ein Standard-ebusd erlauben (Regler außer Kesseln)",
+          "max_writes_per_hour": "Maximale Schreibvorgänge pro Stunde"
+        },
+        "data_description": {
+          "request_gap": "Die Integration sendet zwei Anfragen nie in kürzerem Abstand als diesem.",
+          "cyclic_interval": "Wie oft Temperaturen und andere Live-Werte gelesen werden. Einstellungen, Zähler und Programme werden weit seltener gelesen.",
+          "writes_enabled": "Legt für jede Einstellung, die eine Version der Definitionen als beschreibbar nachweist, eine Zahl-Entität an, dazu den Schreibschalter (aus). Standardmäßig erfordert ein Schreibvorgang einen ebusd-Build, der die Laufzeit-Prüfsumme berechnet (john30/ebusd#1825); geprüft wird das, ohne etwas auf den Bus zu senden. Die Option darunter hebt dies für die Regler außer Kesseln auf. Regelungseinstellungen werden erst nach einer Bestätigung unter Einstellungen > Reparaturen geschrieben.",
+          "allow_stock_writes": "Schreiben an die Regler außer Kesseln (Kaskadenmanager, Erweiterungsmodule, Fernbedienstationen) über ein Standard-ebusd erlauben, das die Laufzeit-Prüfsumme nicht berechnet. Eine Prüfung vor Ort am 2026-11-23 hat gezeigt, dass ein Standard-ebusd 26.1 jede veröffentlichte Einstellung dieser Regler vollständig schreibt; der Schreibvorgang trägt dann das Prüfbyte der Definition, das die Regler annehmen. Die Kesselelektroniken werden nie über ein Standard-ebusd beschrieben; für sie ist der Build weiterhin erforderlich. Lassen Sie dies aus, wenn Sie den Build mit Laufzeit-Prüfsumme betreiben (john30/ebusd#1825).",
+          "max_writes_per_hour": "Innerhalb einer beliebigen gleitenden Stunde angenommene Schreibvorgänge (1 bis 200, Standard 30). Die Grenze schützt den Speicher der Regler vor Verschleiß: Behalten Sie im Normalbetrieb 30 bei. Ein höherer Wert ist nur für eine beaufsichtigte Testreihe gedacht; setzen Sie ihn nach deren Ende wieder auf 30. Eine Änderung lädt die Integration neu, wodurch die Zählung neu beginnt."
+        },
+        "description": "Buslast und Schreiben. Das Schreiben ist aus, solange es hier nicht aktiviert ist; dann schaltet ein Schreibschalter am ebusd-Gerät es ein und aus, und nur die Einstellungen, die die Definitionen als beschreibbar nachweisen, können gesetzt werden."
+      },
+      "ebusd": {
+        "title": "Welches ebusd",
+        "description": "Derzeit genutzt: {label}. Dem laufenden ebusd folgen: Die Integration nutzt dasjenige, das mit Signal auf dem Bus antwortet, und wechselt zu einem anderen bekannten, wenn das genutzte nicht mehr antwortet. Fest gewählt: Die Integration nutzt nur dieses. Eine Änderung lädt die Integration neu: Entitäten und Verlauf bleiben erhalten, der Schreibschalter ist aus, der Build wird erneut geprüft. Kein Add-on wird gestartet oder angehalten.",
+        "data": {
+          "use": "Zu nutzendes ebusd"
+        }
+      },
+      "telegram_log": {
+        "title": "Telegrammprotokoll",
+        "description": "Jedes ebusd-Add-on führt sein eigenes Telegrammprotokoll (seine Option sqlite_db). Wählen Sie das ebusd, dessen Protokollpfad Sie festlegen möchten.",
+        "data": {
+          "endpoint": "ebusd"
+        }
+      },
+      "telegram_log_path": {
+        "title": "Telegrammprotokoll von {label}",
+        "description": "Pfad des SQLite-Telegrammprotokolls, das dieses ebusd führt. Ein Schreibvorgang von der Adresse des Service-Werkzeugs des Herstellers (ff) wird abgelehnt, solange das Werkzeug angeschlossen sein könnte, und wenn dieses Protokoll nicht lesbar ist oder nicht gespeist wird.",
+        "data": {
+          "telegram_db": "Telegrammprotokoll"
+        }
+      }
+    }
+  },
+  "issues": {
+    "definitions_mismatch": {
+      "title": "Die von ebusd geladenen Definitionen sind nicht die, die diese Integration erwartet",
+      "description": "{count} Nachrichten der Weishaupt-Definitionen {version} fehlen in ebusd ({missing}) oder sind anders definiert ({different}): {messages}.\n\nDiese Werte werden nicht angezeigt. Laden Sie in ebusd eine Version der Definitionen im Bereich {accepted} (mit `--scanconfig`) und laden Sie dann die Integration neu."
+    },
+    "no_devices": {
+      "title": "Kein Weishaupt-Gerät auf dem Bus gefunden",
+      "description": "ebusd antwortet, aber keine der Adressen, die die Weishaupt-Definitionen beschreiben, ist auf seinem Bus. Andere gesehene Adressen: {addresses}.\n\nPrüfen Sie, ob ebusd ein Signal hat und den Bus durchsucht hat, und laden Sie dann die Integration neu."
+    },
+    "confirm_write": {
+      "title": "Bestätigen: {setting} von {device} auf {requested}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{setting} — {device}",
+            "description": "- Aktueller Wert: {current}\n- Neuer Wert: **{requested}**\n- Zulässig: {allowed}\n- Geschrieben an Busadresse `{address}`, Register `{register}`, von Quelladresse `{source}` ({source_text})\n\nDer Regler wird direkt nach dem Schreiben zurückgelesen. Diese Einstellung ändert, wie die Heizung geregelt wird.",
+            "submit": "In den Regler schreiben"
+          }
+        },
+        "abort": {
+          "expired": "Diese Anfrage ist abgelaufen oder wurde zurückgezogen: Es wurde nichts geschrieben. Setzen Sie den Wert erneut, um eine neue anzulegen.",
+          "refused": "Es wurde nichts geschrieben: {reason}",
+          "not_taken": "{setting} von {device}: {requested} wurde gesendet und quittiert, aber der Regler liest {read_back} zurück. Der Wert wurde nicht übernommen.",
+          "write_failed": "{setting} von {device}: Der Schreibvorgang wurde nicht gesendet ({reason}).",
+          "no_read_back": "{setting} von {device}: {requested} wurde gesendet, konnte aber nicht zurückgelesen werden ({reason}). Prüfen Sie den Wert, bevor Sie es erneut versuchen."
+        },
+        "create_entry": {
+          "written": "Erledigt. {setting} von {device}: {requested} geschrieben und vom Regler zurückgelesen ({read_back}). Telegramm `{telegram}`.",
+          "unchanged": "{setting} von {device} hat bereits den Wert {requested}: Es wurde nichts geschrieben."
+        }
+      }
+    },
+    "confirm_clock": {
+      "title": "Bestätigen: Uhr der Anlage stellen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Uhr stellen — {device}",
+            "description": "- Uhrzeit-Master jetzt: {current} gegenüber der Uhr des ebusd-Hosts\n- Sendet **{send_at}** genau um {send_at} ({requested}, bei Sekunde 00 der nächsten Minute). Wenn Sie nach Beginn dieser Minute bestätigen, wird die nächste Minute verwendet\n- Broadcast an Busadresse `{address}`, Befehl `{register}`, von Quelladresse `{source}` ({source_text})\n\nJeder Regler übernimmt die Uhrzeit einschließlich der Sekunden. Ist der Bus nicht innerhalb von {late} s nach Sekunde 00 frei, wird nichts gesendet.",
+            "submit": "Uhrzeit senden"
+          }
+        },
+        "abort": {
+          "expired": "Diese Anfrage ist abgelaufen oder wurde zurückgezogen: Es wurde nichts geschrieben. Setzen Sie den Wert erneut, um eine neue anzulegen.",
+          "refused": "Es wurde nichts geschrieben: {reason}",
+          "write_failed": "{setting} von {device}: Der Schreibvorgang wurde nicht gesendet ({reason}).",
+          "clock_late": "Die Verbindung zu ebusd war nicht innerhalb von {late} s nach Sekunde 00 frei: Die Uhrzeit wurde nicht gesendet, statt verspätet gesendet zu werden."
+        },
+        "create_entry": {
+          "sent": "Erledigt. Die Uhrzeit {sent} wurde bei Sekunde 00 per Broadcast gesendet ({late_ms} ms danach). Telegramm `{telegram}`. Der Sensor für die Abweichung zeigt das Ergebnis nach dem nächsten Broadcast des Uhrzeit-Masters."
+        }
+      }
+    },
+    "stale_entities": {
+      "title": "Entitäten, die nicht mehr in den Definitionen stehen",
+      "description": "Die genutzten Definitionen ({version}) enthalten diese Entitäten nicht mehr: {entities}.\n\nSie wurden behalten, weil Sie sie geändert haben (Name, Symbol, Bereich, Labels, Aliasse, ausgeblendet oder deaktiviert, Anzeigeoptionen). Sie erhalten keine Werte mehr. Entfernen Sie sie unter Einstellungen → Geräte & Dienste → Entitäten, wenn Sie sie nicht mehr brauchen; diese Reparatur verschwindet dann beim nächsten Neuladen."
+    },
+    "definitions_file": {
+      "title": "Definitionsdatei neben der Konfiguration: nicht genutzt",
+      "description": "Genutzte Definitionen: {version} ({source}).\n\nNicht genutzte Dateien des Ordners `weishaupt` der Konfiguration und warum: {refused}.\n\nEine Definitionsdatei wird nur genutzt, wenn ihre sha256 mit der danebenliegenden Datei `sha256sums` derselben Version übereinstimmt, ihr Schema das ist, das diese Version liest, und ihre Version neuer als die mitgelieferte ist und im zulässigen Bereich liegt. Korrigieren oder entfernen Sie die Datei und laden Sie dann die Integration neu."
+    },
+    "old_entities": {
+      "title": "Von Version 0.1 der Integration hinterlassene Entitäten ({count})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Von Version 0.1 hinterlassene Entitäten entfernen",
+            "description": "{count} Entitäten dieser Integration wurden von Version 0.1 angelegt, mit Kennungen, die diese Version nicht verwendet. Sie erhalten keine Werte. Beim Entfernen werden sie aus dem Entitätsregister gelöscht: Ihre Einstellungen (Namen, Bereiche) gehen mit; ihr Verlauf bleibt im Recorder, bis er bereinigt wird.\n\n{entities}\n\nEs wird nichts entfernt, bevor Sie hier bestätigen.",
+            "submit": "Diese Entitäten entfernen"
+          }
+        },
+        "abort": {
+          "no_entry": "Der Integrationseintrag ist nicht geladen: Es wurde nichts entfernt.",
+          "nothing_left": "Es ist keine Entität von Version 0.1 mehr vorhanden: nichts zu entfernen."
+        },
+        "create_entry": {
+          "removed": "{count} Entitäten von Version 0.1 wurden aus dem Register entfernt."
+        }
+      }
+    },
+    "device_absent": {
+      "title": "{device} ist seit {days} Tagen nicht auf dem Bus",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device} entfernen",
+            "description": "{device} hat seit Tagen nicht auf dem Bus geantwortet. Wenn es aus der Anlage entfernt wurde, entfernen Sie es aus Home Assistant: Das Gerät und seine Entitäten werden aus den Registern gelöscht, ihr Verlauf bleibt im Recorder, bis er bereinigt wird.\n\nWenn es nur ausgeschaltet ist, lassen Sie es: Es kommt von selbst zurück, sobald es wieder antwortet, und diese Reparatur verschwindet.\n\nEs wird nichts entfernt, bevor Sie hier bestätigen.",
+            "submit": "Gerät entfernen"
+          }
+        },
+        "abort": {
+          "no_entry": "Der Integrationseintrag ist nicht geladen: Es wurde nichts entfernt.",
+          "device_back": "Das Gerät antwortet wieder oder wurde bereits entfernt: nichts zu tun."
+        },
+        "create_entry": {
+          "removed": "{device} und seine Entitäten wurden entfernt."
+        }
+      }
+    },
+    "ebusd_not_running": {
+      "title": "ebusd {label} antwortet nicht",
+      "description": "Das von dieser Integration genutzte ebusd antwortet nicht, und auch kein anderes bekanntes ebusd antwortet. Seine Entitäten sind nicht verfügbar, bis eines antwortet. Starten Sie das ebusd-Add-on, das Sie nutzen (Einstellungen > Add-ons), oder prüfen Sie die Adresse unter Geräte & Dienste > Weishaupt > Neu konfigurieren.\n\n{endpoints}"
+    },
+    "ebusd_not_running_fixable": {
+      "title": "ebusd {label} antwortet nicht",
+      "fix_flow": {
+        "step": {
+          "choose": {
+            "title": "Anderes ebusd nutzen",
+            "description": "{label} antwortet nicht, ein anderes bekanntes ebusd aber schon. Wählen Sie es, oder lassen Sie die Integration dem laufenden ebusd folgen. Die Integration wird neu geladen; kein Add-on wird gestartet oder angehalten, und nichts wird auf den Bus gesendet.",
+            "data": {
+              "use": "Zu nutzendes ebusd"
+            }
+          }
+        },
+        "abort": {
+          "no_entry": "Der Integrationseintrag ist nicht mehr vorhanden: Es wurde nichts geändert.",
+          "none_answers": "Derzeit antwortet kein anderes ebusd: Es wurde nichts geändert."
+        },
+        "create_entry": {
+          "switched": "Die Integration nutzt jetzt das von Ihnen gewählte ebusd."
+        }
+      }
+    },
+    "ebusd_several": {
+      "title": "Mehrere ebusd antworten mit Signal",
+      "description": "{labels} antworten mit Signal auf dem Bus. Ein Adapter sollte jeweils nur ein ebusd bedienen. Die Integration behält {label} und wechselt nicht zwischen ihnen. Halten Sie das ebusd-Add-on an, das Sie nicht nutzen, oder wählen Sie eines in den Optionen fest (Welches ebusd)."
+    }
+  },
+  "exceptions": {
+    "scan_incomplete": {
+      "message": "ebusd hat den Bus noch nicht fertig durchsucht ({missing}): Die Integration wartet darauf und versucht es erneut."
+    },
+    "cannot_connect": {
+      "message": "ebusd kann nicht abgefragt werden: {error}"
+    },
+    "program_shared": {
+      "message": "Dieses Programm wird aus dem Speicher von {device} gelesen: Eine an dieses Gerät gesendete Änderung würde quittiert und ginge verloren. Ändern Sie {program} von {device}."
+    },
+    "switch_off": {
+      "message": "Der Schreibschalter ist aus: Schalten Sie ihn ein, um zu schreiben (er ist nach jedem Neustart von Home Assistant oder Neuladen der Integration aus)."
+    },
+    "writes_disabled": {
+      "message": "Das Schreiben ist in den Optionen der Integration nicht aktiviert: Aktivieren Sie es dort und schalten Sie dann den Schreibschalter ein."
+    },
+    "not_writable": {
+      "message": "{setting} ist nicht beschreibbar: {reason}"
+    },
+    "capability_absent": {
+      "message": "Dieses ebusd berechnet die Laufzeit-Prüfsumme nicht (john30/ebusd#1825). Aktivieren Sie „Schreiben über ein Standard-ebusd erlauben“ in den Optionen, um die Regler außer Kesseln darüber zu beschreiben; die Kesselelektroniken werden nie über ein Standard-ebusd beschrieben."
+    },
+    "capability_unknown": {
+      "message": "Es ist nicht bekannt, ob ebusd die Laufzeit-Prüfsumme berechnet ({reason}): Schreiben abgelehnt."
+    },
+    "source_not_own": {
+      "message": "{setting} ist nur als von Adresse 31 aus beschreibbar nachgewiesen, und die Adresse dieses ebusd ist {own}."
+    },
+    "off_step": {
+      "message": "{value} liegt nicht auf einer Stufe von {step} ab {minimum}."
+    },
+    "out_of_bounds": {
+      "message": "{value} liegt außerhalb des zulässigen Bereichs {minimum} bis {maximum}."
+    },
+    "linked_unknown": {
+      "message": "{other} konnte nicht gelesen werden: Schreiben abgelehnt."
+    },
+    "hourly_limit": {
+      "message": "Mehr als {limit} Schreibvorgänge innerhalb der Stunde: Schreiben abgelehnt."
+    },
+    "register_interval": {
+      "message": "Diese Einstellung wurde vor weniger als {seconds} s geschrieben."
+    },
+    "log_unreadable": {
+      "message": "Das Telegrammprotokoll ist nicht lesbar ({reason}): Schreiben von ff abgelehnt."
+    },
+    "log_stale": {
+      "message": "Das Telegrammprotokoll wird nicht gespeist: Schreiben von ff abgelehnt."
+    },
+    "service_tool_active": {
+      "message": "Das Service-Werkzeug des Herstellers scheint angeschlossen zu sein (kürzliches Telegramm von ff): Schreiben abgelehnt."
+    },
+    "read_failed": {
+      "message": "{setting} konnte vor dem Schreiben nicht gelesen werden ({reason}): Schreiben abgelehnt."
+    },
+    "unavailable": {
+      "message": "ebusd ist nicht erreichbar: Schreiben abgelehnt."
+    },
+    "write_failed": {
+      "message": "Das Schreiben von {setting} ist fehlgeschlagen: {reason}"
+    },
+    "no_read_back": {
+      "message": "{setting} wurde geschrieben, konnte aber nicht zurückgelesen werden ({reason})."
+    },
+    "not_taken": {
+      "message": "{setting}: {requested} wurde gesendet, der Regler liest {read_back} zurück. Der Wert wurde nicht übernommen."
+    },
+    "expired": {
+      "message": "Die Anfrage ist nach {minutes} Minuten abgelaufen."
+    },
+    "program_limit": {
+      "message": "{needed} Zeitfenster würden sich ändern, und innerhalb der Stunde bleiben nur {left} Schreibvorgänge (Grenze {limit}): Es wurde nichts geschrieben. Versuchen Sie es später erneut, oder erhöhen Sie die Grenze für eine beaufsichtigte Testreihe."
+    },
+    "program_partial": {
+      "message": "Das Programm wurde teilweise geschrieben: {written} von {total} Zeitfenstern, dann: {reason}"
+    },
+    "clock_late": {
+      "message": "Die Verbindung zu ebusd war nicht innerhalb von {late} s nach Sekunde 00 frei: Die Uhrzeit wurde nicht gesendet, statt verspätet gesendet zu werden."
+    },
+    "unknown_device": {
+      "message": "Dieses Gerät gehört nicht zu dieser Integration."
+    },
+    "bad_day_format": {
+      "message": "{day}: „{part}“ ist kein Zeitbereich. Erwartet werden bis zu 3 Zeitbereiche in Viertelstunden, z. B. 06:30-18:00, 19:00-21:00, oder - für keinen."
+    },
+    "bad_day_quarter": {
+      "message": "{day}: „{part}“: Die Zeiten müssen Viertelstunden sein (:00, :15, :30, :45), von 00:00 bis 24:00."
+    },
+    "bad_day_order": {
+      "message": "{day}: „{part}“: Der Beginn muss vor dem Ende liegen, z. B. 06:30-18:00."
+    },
+    "bad_day_too_many": {
+      "message": "{day}: höchstens 3 Zeitbereiche pro Tag, z. B. 06:00-08:00, 11:30-13:30, 17:00-22:00."
+    },
+    "bad_day_overlap": {
+      "message": "{day}: Die Zeitbereiche überschneiden sich. Erwartet werden aufeinanderfolgende Zeitbereiche, z. B. 06:30-12:00, 13:00-18:00."
+    },
+    "no_ebusd": {
+      "message": "Keines der {count} ebusd dieses Eintrags antwortet."
+    }
+  },
+  "weekdays": {
+    "monday": "Montag",
+    "tuesday": "Dienstag",
+    "wednesday": "Mittwoch",
+    "thursday": "Donnerstag",
+    "friday": "Freitag",
+    "saturday": "Samstag",
+    "sunday": "Sonntag"
+  },
+  "attributes": {
+    "entries": "Einträge",
+    "ordered": "Neueste zuerst",
+    "fault": "Neuester Fehler"
+  },
+  "fault_attributes": {
+    "fault_code": "Fehlercode",
+    "fault": "Fehler"
+  },
+  "code_attributes": {
+    "vendor_code": "Herstellercode",
+    "vendor_scheme": "Herstellercode-Schema"
+  },
+  "switch_name": "Schreiben",
+  "number_suffix": " (Einstellung)",
+  "clock_name": "Uhrzeitabweichung der Anlage",
+  "clock_button_name": "Uhr nach Home Assistant stellen",
+  "edited_on": "Geändert an",
+  "services": {
+    "set_program": {
+      "name": "Wochenprogramm setzen",
+      "description": "Schreibt Tage eines Wochenprogramms einer Fernbedienstation in einem Zug: nur die Zeitfenster, die sich ändern, höchstens drei pro Tag (21 für eine ganze Woche), innerhalb der stündlichen Schreibgrenze. Wenn sich mehr Zeitfenster ändern würden, als innerhalb der Stunde Schreibvorgänge übrig sind, wird nichts geschrieben.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Fernbedienstation."
+        },
+        "program": {
+          "name": "Programm",
+          "description": "Welches Programm des Geräts."
+        },
+        "monday": {
+          "name": "Montag",
+          "description": "Bis zu drei Zeitbereiche in Viertelstunden, z. B. 06:30-18:00, 19:00-21:00; - für keinen. Leer gelassen: unverändert."
+        },
+        "tuesday": {
+          "name": "Dienstag",
+          "description": "Bis zu drei Zeitbereiche in Viertelstunden, z. B. 06:30-18:00, 19:00-21:00; - für keinen. Leer gelassen: unverändert."
+        },
+        "wednesday": {
+          "name": "Mittwoch",
+          "description": "Bis zu drei Zeitbereiche in Viertelstunden, z. B. 06:30-18:00, 19:00-21:00; - für keinen. Leer gelassen: unverändert."
+        },
+        "thursday": {
+          "name": "Donnerstag",
+          "description": "Bis zu drei Zeitbereiche in Viertelstunden, z. B. 06:30-18:00, 19:00-21:00; - für keinen. Leer gelassen: unverändert."
+        },
+        "friday": {
+          "name": "Freitag",
+          "description": "Bis zu drei Zeitbereiche in Viertelstunden, z. B. 06:30-18:00, 19:00-21:00; - für keinen. Leer gelassen: unverändert."
+        },
+        "saturday": {
+          "name": "Samstag",
+          "description": "Bis zu drei Zeitbereiche in Viertelstunden, z. B. 06:30-18:00, 19:00-21:00; - für keinen. Leer gelassen: unverändert."
+        },
+        "sunday": {
+          "name": "Sonntag",
+          "description": "Bis zu drei Zeitbereiche in Viertelstunden, z. B. 06:30-18:00, 19:00-21:00; - für keinen. Leer gelassen: unverändert."
+        }
+      }
+    }
+  },
+  "selector": {
+    "program": {
+      "options": {
+        "heating1": "Heizprogramm 1",
+        "heating2": "Heizprogramm 2",
+        "heating3": "Heizprogramm 3",
+        "dhw_stored": "Warmwasserprogramm",
+        "circulation_stored": "Zirkulationsprogramm",
+        "dhw": "Warmwasserprogramm (Kaskadenmanager)",
+        "circulation": "Zirkulationsprogramm (Kaskadenmanager)"
+      }
+    },
+    "ebusd_choice": {
+      "options": {
+        "follow": "Dem laufenden ebusd folgen"
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ from datetime import timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature, UnitOfTime
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfPower, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
@@ -23,6 +23,7 @@ UNITS = {
     "°C": (UnitOfTemperature.CELSIUS, SensorDeviceClass.TEMPERATURE),
     "K": (UnitOfTemperature.KELVIN, SensorDeviceClass.TEMPERATURE_DELTA),
     "%": (PERCENTAGE, None),
+    "kW": (UnitOfPower.KILO_WATT, SensorDeviceClass.POWER),  # the oil boiler's burner load (2.5.0) and ratings
     "h": (UnitOfTime.HOURS, SensorDeviceClass.DURATION),
     "min": (UnitOfTime.MINUTES, SensorDeviceClass.DURATION),
     "s": (UnitOfTime.SECONDS, SensorDeviceClass.DURATION),

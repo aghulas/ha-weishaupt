@@ -44,6 +44,7 @@ import {
   type RowFilter,
 } from "./format.ts";
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
+import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import type {
   Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
   Program, Reading,
@@ -113,6 +114,7 @@ export class WeishauptPanel extends LitElement {
     _dragPreview: { state: true },
     _dragError: { state: true },
     _journal: { state: true },
+    _history: { state: true },
   };
 
   declare hass: Hass;
@@ -147,6 +149,8 @@ export class WeishauptPanel extends LitElement {
   declare _dragPreview: { program: string; day: string; start: number; end: number } | undefined;
   declare _dragError: Record<string, string>; // `${program}|${day}` -> i18n error key
   declare _journal: JournalEntry[] | undefined;
+  declare _history: Record<string, Series>; // entity id -> its last 24 h, from Home Assistant's history
+  private _historyAt: Record<string, number> = {}; // entity id -> when its history was fetched (ms)
   private _faultTimer?: number;
   private _drag?: { program: string; day: string; from: number; element: HTMLElement };
 
@@ -158,6 +162,7 @@ export class WeishauptPanel extends LitElement {
   constructor() {
     super();
     this._readings = {};
+    this._history = {};
     this._programs = {};
     this._available = true;
     this._tick = 0;
@@ -209,6 +214,7 @@ export class WeishauptPanel extends LitElement {
 
   protected updated(changed: PropertyValues): void {
     if (changed.has("_menu") && this._menu === JOURNAL) void this._loadJournal();
+    if (changed.has("_menu") || changed.has("_device") || changed.has("_tree")) void this._loadHistory();
     if (changed.has("_dialog") && this._dialog) {
       this.renderRoot.querySelector<HTMLButtonElement>(".dialog button.cancel")?.focus();
     } else if (changed.has("_editing") && this._editing) {
@@ -224,6 +230,7 @@ export class WeishauptPanel extends LitElement {
       this._menu = undefined;
     }
     this._readings = {};
+    this._history = {};
     this._programs = {};
     this._queued = {};
     try {
@@ -1374,7 +1381,7 @@ export class WeishauptPanel extends LitElement {
                   ${description ? html`<div class="description">${description}</div>` : nothing}
                 </th>
                 ${this._codeCell(row)}
-                <td class="nowrap num">${value ?? html`<span class="secondary">${t(lang, missingReason(row))}</span>`}</td>
+                <td class="nowrap num">${value ?? html`<span class="secondary">${t(lang, missingReason(row))}</span>`}${this._spark(row)}</td>
                 <td class="secondary nowrap">
                   ${reading ? this._age(reading) : ""}${reading?.kept
                     ? html`<div class="kept">${t(lang, "kept")}</div>`
@@ -1581,6 +1588,70 @@ export class WeishauptPanel extends LitElement {
           : nothing}
       </section>`;
     })}`;
+  }
+
+  /** The followed sensors of the table shown, with a number for a state: those that get a sparkline. */
+  private _sparkIds(): string[] {
+    const device = this._tree?.devices.find((d) => d.id === this._device);
+    if (!device || !this._menu) return [];
+    const menus = new Set(device.menus.filter((m) => m.id === this._menu || descends(device.menus, m.id, this._menu!))
+      .map((m) => m.id));
+    const ids = device.rows
+      .filter((row) => menus.has(row.menu) && row.follow?.enabled && !row.follow.blocked)
+      .map((row) => row.follow!.entity_id)
+      .filter((id) => {
+        const state = this.hass.states[id]?.state;
+        return state !== undefined && state !== "" && Number.isFinite(Number(state));
+      });
+    return [...new Set(ids)].slice(0, 60);
+  }
+
+  /** One call to Home Assistant's history for the sensors of the table shown that have none from the last five
+   * minutes. Nothing is asked from the bus; without the recorder the table simply has no sparkline. */
+  private async _loadHistory(): Promise<void> {
+    const now = Date.now();
+    const ids = this._sparkIds().filter((id) => now - (this._historyAt[id] ?? 0) > 5 * 60_000);
+    if (!ids.length) return;
+    for (const id of ids) this._historyAt[id] = now;
+    try {
+      const answer = await this.hass.callWS<Record<string, HistoryState[]>>({
+        type: "history/history_during_period",
+        start_time: new Date(now - SPARK_HOURS * 3600_000).toISOString(),
+        entity_ids: ids,
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: true,
+      });
+      this._history = { ...this._history, ...Object.fromEntries(ids.map((id) => [id, series(answer[id])])) };
+    } catch {
+      // no recorder, or no history for these entities: no sparkline
+    }
+  }
+
+  private _spark(row: Row): TemplateResult | typeof nothing {
+    const id = row.follow?.entity_id;
+    const points = id ? this._history?.[id] : undefined;
+    if (!id || !points?.length) return nothing;
+    const end = Date.now() / 1000;
+    const start = end - SPARK_HOURS * 3600;
+    const path = sparkPath(points, start, end, 80, 18);
+    if (!path) return nothing;
+    const unit = row.unit ? ` ${row.unit}` : "";
+    const url = historyUrl([id], new Date(start * 1000));
+    const shown = (v: number) => `${v.toLocaleString(this._lang, { maximumFractionDigits: 2 })}${unit}`;
+    const title = t(this._lang, "spark_title", { min: shown(path.min), max: shown(path.max) });
+    return html`<a class="spark" href=${url} title=${title} aria-label=${title}
+      @click=${(event: MouseEvent) => this._navigate(event, url)}>
+      <svg viewBox="0 0 80 18" width="80" height="18" aria-hidden="true"><path d=${path.d}></path></svg>
+    </a>`;
+  }
+
+  /** Home Assistant's own navigation, without reloading the frontend; a new tab with a modifier key. */
+  private _navigate(event: MouseEvent, url: string): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    history.pushState(null, "", url);
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
   }
 
   private async _loadJournal(): Promise<void> {
@@ -1951,6 +2022,24 @@ export class WeishauptPanel extends LitElement {
     th button.sort:focus-visible {
       outline: 2px solid var(--primary-color);
       outline-offset: 2px;
+    }
+    a.spark {
+      display: block;
+      margin-top: 2px;
+      line-height: 0;
+    }
+    a.spark svg {
+      overflow: visible;
+    }
+    a.spark path {
+      fill: none;
+      stroke: var(--primary-color, #03a9f4);
+      stroke-width: 1.5;
+      vector-effect: non-scaling-stroke;
+    }
+    a.spark:hover path,
+    a.spark:focus-visible path {
+      stroke-width: 2.5;
     }
     .follow-cell {
       text-align: center;

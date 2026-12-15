@@ -274,6 +274,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     journal_result: "Result",
     journal_frames: "Frames",
     journal_refresh: "Refresh",
+    spark_title: "Last 24 hours: {min} to {max}. Open the history.",
   },
   fr: {
     title: "Weishaupt",
@@ -541,6 +542,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     journal_result: "Résultat",
     journal_frames: "Trames",
     journal_refresh: "Actualiser",
+    spark_title: "Dernières 24 heures : de {min} à {max}. Ouvrir l'historique.",
   },
 };
 

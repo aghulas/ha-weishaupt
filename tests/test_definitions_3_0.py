@@ -164,6 +164,8 @@ async def test_an_ebusd_still_on_2_4_keeps_the_broadcast(hass, fake_2_4, entity_
     hub = entry.runtime_data
     found = {m.key: m.reason for m in hub.mismatches}
     assert found.get("ka/Status") == "missing"
+    # ControlVariation is a number in 2.x: it differs, has no entity, and the repair names it with the rest
+    assert found.get("fs1/ControlVariation") == "differs" and "fs1/ControlVariation" not in hub.usable
     assert "broadcast/KaStatus" in hub.usable and "ka/Status" not in hub.usable
     assert state_of(hass, entry, "broadcast/KaStatus/flame", platform="binary_sensor").entity_id == flame
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")

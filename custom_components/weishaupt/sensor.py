@@ -182,7 +182,10 @@ class FaultHistorySensor(GroupSensor):
         pointer_name = description.group.pointer.message if description.group.pointer else "FaultHistoryPointer"
         pointer = f"{description.group.circuit}/{pointer_name}"
         self._pointer = pointer if pointer in hub.usable else None
-        super().__init__(hub, description, (pointer,) if self._pointer else ())
+        # the messages that continue an entry (`part_of`, the oil boiler's) are read with the members
+        more = tuple(key for key in hub.model.group_keys(description.group)
+                     if key not in description.group.members and key in hub.usable)
+        super().__init__(hub, description, more + ((pointer,) if self._pointer else ()))
 
     def _entries(self) -> list[dict[str, Any]] | None:
         entries = faults.history(self.hub.model, self.hub.reading, self._group, self._pointer)

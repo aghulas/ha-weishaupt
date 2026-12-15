@@ -24,6 +24,7 @@ from homeassistant.helpers.storage import Store
 from .const import DOCUMENTATION_URL, DOMAIN
 from .ebusd import EbusdError, EbusdInfo
 from .hub import Hub
+from .model import loaded_circuits
 
 _LOGGER = logging.getLogger(__name__)
 INTERVAL = timedelta(minutes=10)
@@ -69,7 +70,8 @@ class DeviceWatch:
             except EbusdError:
                 return  # ebusd cannot be asked now: nothing is concluded
         slaves = {a.address for a in info.addresses.values() if a.role == "slave" and not a.own}
-        present = self.hub.model.present_devices(slaves)
+        present = self.hub.model.present_devices(slaves, loaded_circuits(
+            {a.address: a.files for a in info.addresses.values() if a.address in slaves}))
         new = sorted(set(present) - set(self.hub.devices))
         if new and not self._reloading:
             self._reloading = True

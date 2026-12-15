@@ -3,6 +3,8 @@ of their messages. No Home Assistant dependency: the fault-history sensor and th
 
 Boiler fault history: six slots of 8 bytes; the pointer is the address of the last byte written, slot n ends at
 0x0201 + 8 n (evidence record `bc-fault-history` of the definitions). The automat stores no time with an entry.
+Oil boiler (WTC-OB, definitions 2.4.0 and later): sixteen entries, each read as two messages (`part_of`); the
+pointer is the number of the most recent entry. The group's `pointer` gives either mapping.
 Fault counters: one field `code<n>` per fault number, whose description in the definitions is the text of the
 manual's fault list ("W57/F57: …"); that text names the faults of the history too.
 System manager: the fault log entry its operating unit has selected (`em1/Error*`), with its time. Selecting
@@ -42,7 +44,9 @@ def _fields(model: Model, reading: Reading, key: str) -> dict[str, str] | None:
 def history(model: Model, reading: Reading, group: Group, pointer: str | None) -> list[dict[str, Any]] | None:
     """The entries of a fault memory, most recent first when the pointer was read; None while a slot is unread.
     Each entry: slot, code (`F11`, `W12`), the label of its code list (`label`, per language) when the list knows
-    the number, and the values the automat stored with it."""
+    the number, and the values the automat stored with it, those of the messages that continue the entry included
+    when they were read (an unread continuation leaves its values out, it does not make the memory unread)."""
+    more = model.continuations(group)
     slots = []
     for key in group.members:
         fields = _fields(model, reading, key)
@@ -62,6 +66,14 @@ def history(model: Model, reading: Reading, group: Group, pointer: str | None) -
                 if fld.shown and fld.name not in ("number", "kind"):
                     text = fields[fld.name]
                     entry[fld.name] = text if fld.values else number(text)
+            for other in more.get(key, ()):
+                values = _fields(model, reading, other.key)
+                if values is None:
+                    continue
+                for fld in other.fields:
+                    if fld.shown and fld.name in values and fld.name not in entry:
+                        text = values[fld.name]
+                        entry[fld.name] = text if fld.values else number(text)
         slots.append(entry)
     newest = None
     base = group.pointer.base if group.pointer else FAULT_SLOT_BASE

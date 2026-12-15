@@ -1,0 +1,6 @@
+1f53bc6f1fb0ba7ee8f801b80dd321f28341fcfa592f2671f24a60e20add5560  weishaupt-ebusd-config-2.4.0.tar.gz
+73bfe72ba5bf288bc092f5a4a9ea3242afd60309f60b52b1cf0cecfa3178c8e5  weishaupt-ebusd-config-2.4.0-fr.tar.gz
+2827c0a77ea50188efd5678c05c454606de72eb173fb51de1c5eefe4e3b41ff1  weishaupt-ebusd-config-2.4.0-de.tar.gz
+fcbf84c3ee6263d81cce7d3a75273b0242aa7ab5eb941bc827d96bde03485459  weishaupt-ebusd-config-2.4.0-nl.tar.gz
+595d8218eb54255957e230840926df65ab13433244f10a12fd5840283a7bebe9  weishaupt-metadata-2.4.0.json
+46c57697dae46e301c500f480edc3457de47d46d602894f3b66d40040f88bf3e  weishaupt-fixtures-2.4.0.json

@@ -208,6 +208,9 @@ class Message:
     # is acknowledged and not kept; the value is changed there
     shared_with: str | None = None
     vendor_codes: tuple[VendorCode, ...] = ()  # codes of a message of one value (definitions 1.4.0 and later)
+    # key of the member of a family this message continues (definitions 2.4.0 and later): one entry of a fault
+    # history read in two telegrams; the message is not in the group's members, its fields belong to that entry
+    part_of: str | None = None
 
     @property
     def writable(self) -> bool:
@@ -507,11 +510,44 @@ class Model:
     def device_of(self, message: Message) -> Device:
         return self.devices[message.device]
 
-    def present_devices(self, slave_addresses: set[str]) -> dict[str, Device]:
+    def continuations(self, group: Group) -> dict[str, list[Message]]:
+        """Member key -> the messages that continue its entry (`part_of`, definitions 2.4.0 and later: an entry of
+        the oil boiler's fault memory is read as `FaultHistoryEntry<n>` and `FaultHistoryEntry<n>Values`)."""
+        out: dict[str, list[Message]] = {}
+        for message in self.messages.values():
+            if message.part_of and message.part_of in group.members:
+                out.setdefault(message.part_of, []).append(message)
+        return out
+
+    def group_keys(self, group: Group) -> tuple[str, ...]:
+        """The messages read for a group: its members, and the messages that continue them."""
+        more = self.continuations(group)
+        return tuple(key for member in group.members for key in (member, *(m.key for m in more.get(member, ()))))
+
+    def present_devices(self, slave_addresses: set[str],
+                        loaded: dict[str, set[str]] | None = None) -> dict[str, Device]:
         """Devices with at least one circuit whose address answers on the bus. The device of the broadcast
-        messages has no address of its own: it is present as soon as another device is."""
-        present = {key: device for key, device in self.devices.items()
-                   if any(c.address in slave_addresses for c in device.circuits)}
+        messages has no address of its own: it is present as soon as another device is.
+
+        Two devices of the metadata may answer at one address (from 2.4.0 the gas boiler `bc1` and the oil boiler
+        `ob`, both at `08`): ebusd loads the file of one of them, chosen by the identification the device gives.
+        `loaded` maps an address to the circuits ebusd loaded a file of there (`loaded_circuits`), or that the
+        bridge reads there; where it names one of the circuits that share the address, only the device of that
+        circuit is present there. At a shared address with no file loaded yet (ebusd still scanning, or its scan of
+        the device failed) none of them is: which one answers is not known, and a device taken then would stay in
+        the device registry of an installation that does not have it."""
+        shared = Counter(c.address for d in self.devices.values() for c in d.circuits)
+
+        def answers(c: Circuit) -> bool:
+            if c.address not in slave_addresses:
+                return False
+            if shared[c.address] < 2:
+                return True
+            here = (loaded or {}).get(c.address) or set()
+            rivals = {o.circuit for d in self.devices.values() for o in d.circuits if o.address == c.address}
+            return c.circuit in here or (bool(here) and not (here & rivals))
+
+        present = {key: device for key, device in self.devices.items() if any(answers(c) for c in device.circuits)}
         if present:
             present.update({key: device for key, device in self.devices.items()
                             if all(c.address == "fe" for c in device.circuits)})
@@ -559,7 +595,7 @@ def _message(key: str, data: dict[str, Any]) -> Message:
                    data["label"], bool(data["passive"]), data.get("poll"), fields, bool(data.get("compose")),
                    data.get("family"), data.get("group"), data.get("position"), data.get("same_as"),
                    conditions, data.get("renamed_from"), bool(data.get("read", True)), data.get("description"),
-                   data.get("shared_with"), _vendor_codes(data.get("vendor_codes")))
+                   data.get("shared_with"), _vendor_codes(data.get("vendor_codes")), data.get("part_of"))
 
 
 def _in(labels: dict[str, str], language: str) -> str:
@@ -685,3 +721,15 @@ def _check_unique(entities) -> None:
     twice = [key for key, count in per_device.items() if count > 1]
     if twice:
         raise ValueError(f"names used twice on a device: {twice}")
+
+
+def loaded_circuits(files_by_address: dict[str, tuple[str, ...]]) -> dict[str, set[str]]:
+    """Address -> the circuits of the files ebusd loaded for it, from the file names of `info`
+    (`kromschroeder/08.w.bc1.SW1104.csv`: `ZZ.ID.CIRCUIT…`, the circuit is the third part)."""
+    out: dict[str, set[str]] = {}
+    for address, files in files_by_address.items():
+        for name in files:
+            parts = name.rsplit("/", 1)[-1].split(".")
+            if len(parts) > 3:
+                out.setdefault(address.lower(), set()).add(parts[2].lower())
+    return out

@@ -369,7 +369,7 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
 - **Copying a weekly program**: *Copy to another program* on a program whose seven days are read copies its week to a
   program of the same kind (heating, hot water, circulation) on another device or circuit, one this panel may write.
   The panel first shows the target's week now and after the copy, the days that change and the writes they may need
-  against those left this hour; a copy that may not fit is not offered. Only the days that differ are written,
+  against those left this hour; a copy that may not fit is refused with that count, and nothing is written. Only the days that differ are written,
   through the usual program write: the writes switch, the guard, the read-back and the hourly limit apply.
 - **Write journal**: every change asked from Home Assistant (a setting, a day of a program, the clock), newest first:
   time, user, setting and device, before → after, the frames sent, the value read back and the result. Kept across

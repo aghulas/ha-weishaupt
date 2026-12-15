@@ -302,6 +302,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
     snapshot_differences_one: "1 setting differs.",
     snapshot_same: "No setting differs among those read in both.",
     snapshot_absent: "not in it",
+    snapshot_too_many: "{max} snapshots are kept: delete one before taking another.",
+    snapshot_not_found: "This snapshot no longer exists: it was deleted meanwhile.",
     spark_title: "Last 24 hours: {min} to {max}. Open the history.",
   },
   fr: {
@@ -598,6 +600,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
     snapshot_differences_one: "1 réglage diffère.",
     snapshot_same: "Aucun réglage ne diffère parmi ceux lus des deux côtés.",
     snapshot_absent: "absent",
+    snapshot_too_many: "{max} instantanés sont gardés : supprimez-en un avant d'en prendre un autre.",
+    snapshot_not_found: "Cet instantané n'existe plus : il a été supprimé entre-temps.",
     spark_title: "Dernières 24 heures : de {min} à {max}. Ouvrir l'historique.",
   },
 };

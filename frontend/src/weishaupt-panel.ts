@@ -69,6 +69,7 @@ const DEFINITIONS = "__definitions__";
 const OVERVIEW = "__overview__";
 const JOURNAL = "__journal__";
 const SNAPSHOTS = "__snapshots__";
+const SNAPSHOTS_KEEP = 20; // as the integration keeps them (panel.py)
 const NOW = "__now__"; // the settings read now, as the other side of a comparison
 const JOURNAL_KEEP = 500; // as the integration keeps them (writer.py)
 const FAULTS = "__faults__";
@@ -1777,7 +1778,13 @@ export class WeishauptPanel extends LitElement {
       this._snapshotError = undefined;
       return await this.hass.callWS<T>({ ...message, entry_id: this._entryId });
     } catch (err) {
-      this._snapshotError = (err as Error).message ?? String(err);
+      // the integration's refusals in the panel's language; anything else as Home Assistant says it
+      const error = err as { code?: string; message?: string };
+      this._snapshotError = error?.code === "too_many"
+        ? t(this._lang, "snapshot_too_many", { max: SNAPSHOTS_KEEP })
+        : error?.code === "not_found"
+          ? t(this._lang, "snapshot_not_found")
+          : error?.message ?? String(err);
       return undefined;
     }
   }

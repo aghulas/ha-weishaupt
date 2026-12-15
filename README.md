@@ -341,13 +341,10 @@ no name and no entity id; values without a code, and definitions before 1.4.0, h
 
 The interface is in English, French, German and Dutch (German and Dutch since 2.0.0, proposed translations not yet
 reviewed by native speakers), English for any other language of Home Assistant. Names of devices and entities come
-from the metadata of the definitions (`translations/*.json` are generated, see [Development](#development)), in
-English where the definitions have no label in the language of the server: definitions 3.0.0 label in English and
-French only, so on a German or Dutch server the integration's own texts (configuration, options, repairs,
-notifications, the write switch, the panel, the cards) are in that language and the names of devices, entities and
-states in English. They become German or Dutch with a release of the integration that ships definitions labelled
-in those languages; a newer definitions file beside the configuration only names what the shipped translations do
-not name yet.
+from the metadata of the definitions (`translations/*.json` are generated, see [Development](#development)). The
+definitions shipped (3.0.1) label them in all four languages, German and Dutch as proposed translations; a label
+the definitions lack in a language is shown in English. On a server already set up, the names follow the new language but entity ids do not
+change.
 
 This is the normal behaviour of Home Assistant, not a choice of this integration: it builds an
 entity id from the name **in the language of the server** when the entity
@@ -849,7 +846,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.0 | 3.0.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 2.0 | 3.0.1 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -860,7 +857,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.0.0 (`weishaupt-metadata-3.0.0.json`: 783 messages, of
+The integration ships the metadata file of definitions 3.0.1 (`weishaupt-metadata-3.0.1.json`: 783 messages, of
 which 782 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
@@ -955,7 +952,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.0.0: the definitions shipped are 3.0.0 (2.5.1 before), and the accepted range is `0.6.0` to `3.x`. With 3.0 in
+- 2.0.0: the definitions shipped are 3.0.1 (2.5.1 before), and the accepted range is `0.6.0` to `3.x`. With 3.0 in
   ebusd, the boiler status is read as the system manager's `ka/Status` and the oil boiler's `ob/Status`: the sensors
   of the broadcast `KaStatus` move to the system manager with their entity ids and history (unique ids change;
   four have new names from the definitions, see [What you get](#what-you-get)); `KaStatus` is then shown as
@@ -964,14 +961,14 @@ The release notes on GitHub give each version in full; here only what changed wh
   power-request bits of the boiler status (`fan`, `burnerstatus`) are `powerrequested` and `powerrequesttaken`, on the
   broadcast `KaStatus`, on the system manager's status of each boiler and on `ka/Status`: their entities are
   unchanged, entity ids and history kept. Nothing moves with an ebusd or a bridge still on 2.x; load the
-  definitions 3.0.0 in ebusd too, since on 2.x `ControlVariation` has no entity and the repair names it. The panel opens on an overview of the installation,
-  shows a fault banner under its header, draws 24-hour sparklines of the followed values, copies a weekly program to
+  definitions 3.0 in ebusd too (3.0.0 and 3.0.1 load the same files), since on 2.x `ControlVariation` has no
+  entity and the repair names it. The panel opens on an overview of the installation, shows a fault banner under its header, draws 24-hour sparklines of the followed values, copies a weekly program to
   another device or circuit, keeps a write journal and settings snapshots to compare; a second dashboard card,
   *Weishaupt installation*, shows the overview to users who are not administrators. A change made through the
   bridge's program write now has its logbook entry too. The integration, the panel and the cards are also in German
-  and Dutch (proposed translations, to be reviewed by native speakers), with English where a text or a label of the
-  definitions is missing in a language; the names from the definitions stay English on such a server until a
-  release of the integration ships definitions labelled in German and Dutch.
+  and Dutch (proposed translations, to be reviewed by native speakers), and so are the names of devices, entities and
+  states, which the definitions 3.0.1 label in German and Dutch; English where a text or a label is missing in a
+  language.
 
 - 1.8.0: the definitions shipped are 2.5.1 (2.4.1 before). The oil boiler WTC-OB gets nine read-only entities:
   *Burner load (i11)* (kW), *Weighted outside temperature (i12)*, *Flow setpoint (i13)*, *Flue gas temperature

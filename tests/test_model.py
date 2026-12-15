@@ -24,7 +24,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.0.0"
+    assert model.version == "3.0.1"
     assert len(model.messages) == 783
     assert sorted(model.devices) == ["boiler1", "boiler2", "manager", "module2", "module3", "oil-boiler", "room1",
                                      "room2", "room3", "system"]
@@ -87,7 +87,7 @@ def test_entities(model):
     assert flow.translation_key == "boiler_supplytemp" and flow.name["en"] == "Flow temperature (i35)"
     flame = by_key["ka/Boiler1Status/flame"]
     assert flame.platform == "binary_sensor" and flame.field.values == ON_OFF
-    assert flame.name == {"en": "Boiler 1 status – Flame", "fr": "État de la chaudière 1 – Flamme"}
+    assert {k: flame.name[k] for k in ("en", "fr")} == {"en": "Boiler 1 status – Flame", "fr": "État de la chaudière 1 – Flamme"}
     phase = by_key["ka/Boiler1Status/operatingphase"]
     assert phase.options["BurnerInOperation"] == "burner_in_operation"
     assert by_key["ka/BlockingTime/value"].diagnostic  # a setting, shown read-only

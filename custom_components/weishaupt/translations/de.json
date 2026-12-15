@@ -497,106 +497,106 @@
   },
   "device": {
     "boiler1": {
-      "name": "Boiler 1"
+      "name": "Kessel 1"
     },
     "boiler2": {
-      "name": "Boiler 2"
+      "name": "Kessel 2"
     },
     "manager": {
-      "name": "System manager"
+      "name": "Kaskadenmanager"
     },
     "module2": {
-      "name": "Heating module 2"
+      "name": "Erweiterungsmodul 2"
     },
     "module3": {
-      "name": "Heating module 3"
+      "name": "Erweiterungsmodul 3"
     },
     "oil-boiler": {
-      "name": "Oil boiler WTC-OB"
+      "name": "Öl-Brennwertkessel WTC-OB"
     },
     "room1": {
-      "name": "Room unit 1"
+      "name": "Fernbedienstation 1"
     },
     "room2": {
-      "name": "Room unit 2"
+      "name": "Fernbedienstation 2"
     },
     "room3": {
-      "name": "Room unit 3"
+      "name": "Fernbedienstation 3"
     },
     "system": {
-      "name": "Installation"
+      "name": "Anlage"
     }
   },
   "entity": {
     "binary_sensor": {
       "manager_boiler1status_circpump": {
-        "name": "Boiler 1 status – Circulation pump"
+        "name": "Status Kessel 1 – Zirkulationspumpe"
       },
       "manager_boiler1status_dhwpump": {
-        "name": "Boiler 1 status – Hot water pump"
+        "name": "Status Kessel 1 – Warmwasserpumpe"
       },
       "manager_boiler1status_error": {
-        "name": "Boiler 1 status – Fault"
+        "name": "Status Kessel 1 – Fehler"
       },
       "manager_boiler1status_flame": {
-        "name": "Boiler 1 status – Flame"
+        "name": "Status Kessel 1 – Flamme"
       },
       "manager_boiler1status_gasvalve1": {
-        "name": "Boiler 1 status – Gas valve 1"
+        "name": "Status Kessel 1 – Gasventil 1"
       },
       "manager_boiler1status_gasvalve2": {
-        "name": "Boiler 1 status – Gas valve 2"
+        "name": "Status Kessel 1 – Gasventil 2"
       },
       "manager_boiler1status_manualstartup": {
-        "name": "Boiler 1 status – Manual start-up"
+        "name": "Status Kessel 1 – Handbetrieb"
       },
       "manager_boiler1status_powerrequested": {
-        "name": "Boiler 1 status – Power requested"
+        "name": "Status Kessel 1 – Leistung angefordert"
       },
       "manager_boiler1status_powerrequesttaken": {
-        "name": "Boiler 1 status – Power request taken"
+        "name": "Status Kessel 1 – Leistungsanforderung übernommen"
       },
       "manager_boiler1status_pump": {
-        "name": "Boiler 1 status – Pump"
+        "name": "Status Kessel 1 – Pumpe"
       },
       "manager_boiler1status_service": {
-        "name": "Boiler 1 status – Service"
+        "name": "Status Kessel 1 – Wartung"
       },
       "manager_boiler2status_circpump": {
-        "name": "Boiler 2 status – Circulation pump"
+        "name": "Status Kessel 2 – Zirkulationspumpe"
       },
       "manager_boiler2status_dhwpump": {
-        "name": "Boiler 2 status – Hot water pump"
+        "name": "Status Kessel 2 – Warmwasserpumpe"
       },
       "manager_boiler2status_error": {
-        "name": "Boiler 2 status – Fault"
+        "name": "Status Kessel 2 – Fehler"
       },
       "manager_boiler2status_flame": {
-        "name": "Boiler 2 status – Flame"
+        "name": "Status Kessel 2 – Flamme"
       },
       "manager_boiler2status_gasvalve1": {
-        "name": "Boiler 2 status – Gas valve 1"
+        "name": "Status Kessel 2 – Gasventil 1"
       },
       "manager_boiler2status_gasvalve2": {
-        "name": "Boiler 2 status – Gas valve 2"
+        "name": "Status Kessel 2 – Gasventil 2"
       },
       "manager_boiler2status_manualstartup": {
-        "name": "Boiler 2 status – Manual start-up"
+        "name": "Status Kessel 2 – Handbetrieb"
       },
       "manager_boiler2status_powerrequested": {
-        "name": "Boiler 2 status – Power requested"
+        "name": "Status Kessel 2 – Leistung angefordert"
       },
       "manager_boiler2status_powerrequesttaken": {
-        "name": "Boiler 2 status – Power request taken"
+        "name": "Status Kessel 2 – Leistungsanforderung übernommen"
       },
       "manager_boiler2status_pump": {
-        "name": "Boiler 2 status – Pump"
+        "name": "Status Kessel 2 – Pumpe"
       },
       "manager_boiler2status_service": {
-        "name": "Boiler 2 status – Service"
+        "name": "Status Kessel 2 – Wartung"
       },
       "manager_circwithlegionella": {
-        "name": "Circulation during legionella protection",
+        "name": "Zirkulation während der Legionellenschutzfunktion",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -607,132 +607,132 @@
         }
       },
       "manager_hcmode_dhw": {
-        "name": "Hot water"
+        "name": "Warmwasser"
       },
       "manager_hcmode_heating": {
-        "name": "Heating"
+        "name": "Heizbetrieb"
       },
       "manager_hcmode_pump": {
-        "name": "Room unit / circuit exchange – Pump"
+        "name": "Datenaustausch Fernbedienstation / Heizkreis – Pumpe"
       },
       "manager_hcmode_valveclosing": {
-        "name": "Mixer closing"
+        "name": "Mischer zu"
       },
       "manager_hcmode_valveopening": {
-        "name": "Mixer opening"
+        "name": "Mischer auf"
       },
       "manager_status_boilerdemand": {
-        "name": "Power requested from the boilers"
+        "name": "Leistungsanforderung an die Kessel"
       },
       "manager_status_circpump": {
-        "name": "Circulation pump"
+        "name": "Zirkulationspumpe"
       },
       "manager_status_dhwload": {
-        "name": "Hot-water load"
+        "name": "Warmwasserladung"
       },
       "manager_status_error": {
-        "name": "Fault"
+        "name": "Fehler"
       },
       "manager_status_gasvalve1": {
-        "name": "Gas valve 1"
+        "name": "Gasventil 1"
       },
       "manager_status_gasvalve2": {
-        "name": "Gas valve 2"
+        "name": "Gasventil 2"
       },
       "manager_status_manualstartup": {
-        "name": "Manual start-up"
+        "name": "Handbetrieb"
       },
       "manager_status_powerrequested": {
-        "name": "Power requested"
+        "name": "Leistung angefordert"
       },
       "manager_status_powerrequesttaken": {
-        "name": "Power request taken"
+        "name": "Leistungsanforderung übernommen"
       },
       "manager_status_pump": {
-        "name": "System manager status – Pump"
+        "name": "Status Kaskadenmanager – Pumpe"
       },
       "manager_status_service": {
-        "name": "Service"
+        "name": "Wartung"
       },
       "module_h1status": {
-        "name": "H1 input"
+        "name": "Eingang H1"
       },
       "module_hcmode_dhw": {
-        "name": "Hot water"
+        "name": "Warmwasser"
       },
       "module_hcmode_heating": {
-        "name": "Heating"
+        "name": "Heizbetrieb"
       },
       "module_hcmode_pump": {
-        "name": "Pump"
+        "name": "Pumpe"
       },
       "module_hcmode_valveclosing": {
-        "name": "Mixer closing"
+        "name": "Mischer zu"
       },
       "module_hcmode_valveopening": {
-        "name": "Mixer opening"
+        "name": "Mischer auf"
       },
       "module_mixerpump": {
-        "name": "Mixer circuit pump"
+        "name": "Mischer-Heizkreispumpe"
       },
       "oil_boiler_status_cutoff": {
-        "name": "Cutoff (W12)"
+        "name": "Abschaltung (W12)"
       },
       "oil_boiler_status_diverterdhw": {
-        "name": "Diverter valve on hot water"
+        "name": "Dreiwegeventil auf Warmwasser"
       },
       "oil_boiler_status_diverterheating": {
-        "name": "Diverter valve on heating"
+        "name": "Dreiwegeventil auf Heizbetrieb"
       },
       "oil_boiler_status_flame": {
-        "name": "Flame"
+        "name": "Flamme"
       },
       "oil_boiler_status_heatingrelease": {
-        "name": "Heating release (H1)"
+        "name": "Heizkreis-Freigabe (H1)"
       },
       "oil_boiler_status_solenoidvalve1": {
-        "name": "Oil solenoid valve 1"
+        "name": "Magnetventil 1"
       },
       "oil_boiler_status_solenoidvalve2": {
-        "name": "Oil solenoid valve 2"
+        "name": "Magnetventil 2"
       },
       "system_kastatus_circpump": {
-        "name": "Circulation pump"
+        "name": "Zirkulationspumpe"
       },
       "system_kastatus_dhwpump": {
-        "name": "Hot water pump"
+        "name": "Warmwasserpumpe"
       },
       "system_kastatus_error": {
-        "name": "Fault"
+        "name": "Fehler"
       },
       "system_kastatus_flame": {
-        "name": "Flame"
+        "name": "Flamme"
       },
       "system_kastatus_gasvalve1": {
-        "name": "Gas valve 1"
+        "name": "Gasventil 1"
       },
       "system_kastatus_gasvalve2": {
-        "name": "Gas valve 2"
+        "name": "Gasventil 2"
       },
       "system_kastatus_manualstartup": {
-        "name": "Manual start-up"
+        "name": "Handbetrieb"
       },
       "system_kastatus_powerrequested": {
-        "name": "Power requested"
+        "name": "Leistung angefordert"
       },
       "system_kastatus_powerrequesttaken": {
-        "name": "Power request taken"
+        "name": "Leistungsanforderung übernommen"
       },
       "system_kastatus_pump": {
-        "name": "Pump"
+        "name": "Pumpe"
       },
       "system_kastatus_service": {
-        "name": "Service"
+        "name": "Wartung"
       }
     },
     "number": {
       "manager_blockingtime": {
-        "name": "Blocking time (Einstellung)",
+        "name": "Sperrzeit (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -743,7 +743,7 @@
         }
       },
       "manager_calorifierswitchdiff": {
-        "name": "Calorifier switching differential (Einstellung)",
+        "name": "Pufferschaltdifferenz (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -754,7 +754,7 @@
         }
       },
       "manager_changeovertime": {
-        "name": "Boiler sequence changeover time (Einstellung)",
+        "name": "Folgewechselzeit (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -765,7 +765,7 @@
         }
       },
       "manager_decouplemintemp": {
-        "name": "De-couple minimum temperature (Einstellung)",
+        "name": "Minimale Vorlauftemperatur (Fühler B22) (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -776,7 +776,7 @@
         }
       },
       "manager_dhwloadtime": {
-        "name": "Maximum hot water loading time (Einstellung)",
+        "name": "Maximale Warmwasser-Ladezeit (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -787,7 +787,7 @@
         }
       },
       "manager_dhwsetpoint": {
-        "name": "Hot water setpoint (Einstellung)",
+        "name": "Warmwasser-Solltemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -798,7 +798,7 @@
         }
       },
       "manager_dhwswitchdiff": {
-        "name": "Hot water switching differential (Einstellung)",
+        "name": "Warmwasser-Schaltdifferenz (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -809,7 +809,7 @@
         }
       },
       "manager_gradientcurve": {
-        "name": "Heating curve gradient (Einstellung)",
+        "name": "Steilheit der Heizkennlinie (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -820,7 +820,7 @@
         }
       },
       "manager_legionellacirculationtime": {
-        "name": "Legionella circulation time (Einstellung)",
+        "name": "Laufzeit Zirkulation Legionellenschutz (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -831,7 +831,7 @@
         }
       },
       "manager_legionellasetpoint": {
-        "name": "Legionella protection setpoint (Einstellung)",
+        "name": "Antilegionellen Solltemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -842,7 +842,7 @@
         }
       },
       "manager_modulationmax": {
-        "name": "Maximum modulation (optimal range) (Einstellung)",
+        "name": "Obere Modulationsgrenze (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -853,7 +853,7 @@
         }
       },
       "manager_modulationmin": {
-        "name": "Minimum modulation (optimal range) (Einstellung)",
+        "name": "Untere Modulationsgrenze (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -864,7 +864,7 @@
         }
       },
       "manager_regulationi": {
-        "name": "Power controller, factor I (Einstellung)",
+        "name": "Leistungsregler, I-Faktor (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -875,7 +875,7 @@
         }
       },
       "manager_regulationp": {
-        "name": "Power controller, factor 1/P (Einstellung)",
+        "name": "Leistungsregler, 1/P-Faktor (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -886,7 +886,7 @@
         }
       },
       "manager_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature (Einstellung)",
+        "name": "Raumfrosttemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -897,7 +897,7 @@
         }
       },
       "manager_roomnormaltemp": {
-        "name": "Normal room temperature (Einstellung)",
+        "name": "Normal Raumtemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -908,7 +908,7 @@
         }
       },
       "manager_roomsetbacktemp": {
-        "name": "Setback room temperature (Einstellung)",
+        "name": "Absenk Raumtemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -919,7 +919,7 @@
         }
       },
       "manager_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover (Einstellung)",
+        "name": "Sommer/Winter Umschaltung (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -930,7 +930,7 @@
         }
       },
       "manager_supplymaxtemp": {
-        "name": "Maximum flow temperature (Einstellung)",
+        "name": "Maximale Vorlauftemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -941,7 +941,7 @@
         }
       },
       "manager_supplymintemp": {
-        "name": "Minimum flow temperature (Einstellung)",
+        "name": "Minimale Vorlauftemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -952,7 +952,7 @@
         }
       },
       "module_gradientcurve": {
-        "name": "Heating curve gradient (Einstellung)",
+        "name": "Steilheit der Heizkennlinie (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -963,7 +963,7 @@
         }
       },
       "module_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature (Einstellung)",
+        "name": "Raumfrosttemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -974,7 +974,7 @@
         }
       },
       "module_roomnormaltemp": {
-        "name": "Normal room temperature (Einstellung)",
+        "name": "Normal Raumtemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -985,7 +985,7 @@
         }
       },
       "module_roomsetbacktemp": {
-        "name": "Setback room temperature (Einstellung)",
+        "name": "Absenk Raumtemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -996,7 +996,7 @@
         }
       },
       "module_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover (Einstellung)",
+        "name": "Sommer/Winter Umschaltung (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1007,7 +1007,7 @@
         }
       },
       "module_supplymaxtemp": {
-        "name": "Maximum flow temperature (Einstellung)",
+        "name": "Maximale Vorlauftemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1018,7 +1018,7 @@
         }
       },
       "module_supplymintemp": {
-        "name": "Minimum flow temperature (Einstellung)",
+        "name": "Minimale Vorlauftemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1029,7 +1029,7 @@
         }
       },
       "room_boilermcboosttemp": {
-        "name": "Boiler boost offset (Einstellung)",
+        "name": "Kessel-Mischerkreisüberhöhung (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1040,7 +1040,7 @@
         }
       },
       "room_dhwsetpoint": {
-        "name": "Hot water setpoint (Einstellung)",
+        "name": "Warmwasser-Solltemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1051,7 +1051,7 @@
         }
       },
       "room_frostprotectionlimittemp": {
-        "name": "Frost protection limit (Einstellung)",
+        "name": "Frostgrenze (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1062,7 +1062,7 @@
         }
       },
       "room_gradientcurve": {
-        "name": "Heating curve gradient (Einstellung)",
+        "name": "Steilheit der Heizkennlinie (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1073,7 +1073,7 @@
         }
       },
       "room_holidayendday": {
-        "name": "Holiday end day (Einstellung)",
+        "name": "Urlaubsende, Tag (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1084,7 +1084,7 @@
         }
       },
       "room_holidayendmonth": {
-        "name": "Holiday end month (Einstellung)",
+        "name": "Urlaubsende, Monat (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1095,7 +1095,7 @@
         }
       },
       "room_holidayendyear": {
-        "name": "Holiday end year (Einstellung)",
+        "name": "Urlaubsende, Jahr (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1106,7 +1106,7 @@
         }
       },
       "room_holidaystartday": {
-        "name": "Holiday start day (Einstellung)",
+        "name": "Urlaubsbeginn, Tag (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1117,7 +1117,7 @@
         }
       },
       "room_holidaystartmonth": {
-        "name": "Holiday start month (Einstellung)",
+        "name": "Urlaubsbeginn, Monat (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1128,7 +1128,7 @@
         }
       },
       "room_holidaystartyear": {
-        "name": "Holiday start year (Einstellung)",
+        "name": "Urlaubsbeginn, Jahr (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1139,7 +1139,7 @@
         }
       },
       "room_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature (Einstellung)",
+        "name": "Raumfrosttemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1150,7 +1150,7 @@
         }
       },
       "room_roomnormaltemp": {
-        "name": "Normal room temperature (Einstellung)",
+        "name": "Normal Raumtemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1161,7 +1161,7 @@
         }
       },
       "room_roomsetbacktemp": {
-        "name": "Setback room temperature (Einstellung)",
+        "name": "Absenk Raumtemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1172,7 +1172,7 @@
         }
       },
       "room_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover (Einstellung)",
+        "name": "Sommer/Winter Umschaltung (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1183,7 +1183,7 @@
         }
       },
       "room_supplymaxtemp": {
-        "name": "Maximum flow temperature (Einstellung)",
+        "name": "Maximale Vorlauftemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1194,7 +1194,7 @@
         }
       },
       "room_supplymintemp": {
-        "name": "Minimum flow temperature (Einstellung)",
+        "name": "Minimale Vorlauftemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1205,7 +1205,7 @@
         }
       },
       "room_switchonruntime": {
-        "name": "Optimised switch-on lead time (Einstellung)",
+        "name": "Vorverlegung der Einschaltoptimierung (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1218,10 +1218,10 @@
     },
     "select": {
       "manager_circwithlegionella": {
-        "name": "Circulation during legionella protection (Einstellung)",
+        "name": "Zirkulation während der Legionellenschutzfunktion (Einstellung)",
         "state": {
-          "off": "Off",
-          "on": "On"
+          "off": "Aus",
+          "on": "Ein"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1233,16 +1233,16 @@
         }
       },
       "manager_dhwlegionelladay": {
-        "name": "Legionella protection day (Einstellung)",
+        "name": "Wochentag Legionellenschutzfunktion (Einstellung)",
         "state": {
-          "off": "Off",
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday",
-          "saturday": "Saturday",
-          "sunday": "Sunday"
+          "off": "Aus",
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag",
+          "saturday": "Samstag",
+          "sunday": "Sonntag"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1254,12 +1254,12 @@
         }
       },
       "room_controlvariation": {
-        "name": "Control variation (Einstellung)",
+        "name": "Regelvariante (Einstellung)",
         "state": {
-          "constant_flow": "Constant flow temperature",
-          "outside": "Outside temperature",
-          "outside_and_room": "Outside and room temperature",
-          "room": "Room temperature"
+          "constant_flow": "Konstante Vorlauftemperatur",
+          "outside": "Außentemperaturgeführt",
+          "outside_and_room": "Außentemperatur- und raumgeführt",
+          "room": "Raumgeführt"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1271,10 +1271,10 @@
         }
       },
       "room_holidaytemplevel": {
-        "name": "Holiday temperature level (Einstellung)",
+        "name": "Temperaturniveau Urlaub (Einstellung)",
         "state": {
-          "antifreeze": "Antifreeze",
-          "setback": "Setback"
+          "antifreeze": "Frost",
+          "setback": "Absenk"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1288,7 +1288,7 @@
     },
     "sensor": {
       "boiler_burnerservicehours": {
-        "name": "Burner hours since the last service (i46)",
+        "name": "Brennerstunden seit der letzten Wartung (i46)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1299,7 +1299,7 @@
         }
       },
       "boiler_counters_burnerhours": {
-        "name": "Burner operating hours",
+        "name": "Betriebsstunden Brenner",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1310,7 +1310,7 @@
         }
       },
       "boiler_counters_burnerstarts": {
-        "name": "Burner starts",
+        "name": "Brennerstarts",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1321,10 +1321,10 @@
         }
       },
       "boiler_counters_operatinghours": {
-        "name": "Operating hours"
+        "name": "Betriebsstunden"
       },
       "boiler_dhwtemp": {
-        "name": "Hot water temperature (i34)",
+        "name": "Warmwassertemperatur (i34)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1335,25 +1335,25 @@
         }
       },
       "boiler_eventcounters_burnerhourstoday": {
-        "name": "Burner hours today (by the symbol)"
+        "name": "Brennerstunden heute (nach dem Symbol)"
       },
       "boiler_eventcounters_ignitionstoday": {
-        "name": "Ignitions today (by the symbol)"
+        "name": "Zündungen heute (nach dem Symbol)"
       },
       "boiler_eventcounters_poweroncount": {
-        "name": "Mains switch-ons"
+        "name": "Netz-Einschaltungen"
       },
       "boiler_eventcounters_resetcount": {
         "name": "Resets"
       },
       "boiler_eventcounters_shutoffcount": {
-        "name": "Shut-offs"
+        "name": "Abschaltungen"
       },
       "boiler_fanoperation_fanpwm": {
-        "name": "Fan PWM drive"
+        "name": "PWM-Ansteuerung des Gebläses"
       },
       "boiler_fanoperation_fanspeedactual": {
-        "name": "Fan actual speed",
+        "name": "Aktuelle Gebläsedrehzahl",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1364,10 +1364,10 @@
         }
       },
       "boiler_fanoperation_fanspeedset": {
-        "name": "Fan set speed"
+        "name": "Gebläse-Solldrehzahl"
       },
       "boiler_fault_history": {
-        "name": "Fault history",
+        "name": "Fehlerspeicher",
         "state_attributes": {
           "entries": {
             "name": "Einträge"
@@ -1381,109 +1381,109 @@
         }
       },
       "boiler_faultcounters1_code51": {
-        "name": "Fault 51 counter"
+        "name": "Zähler des Fehlers 51"
       },
       "boiler_faultcounters1_code52": {
-        "name": "Fault 52 counter"
+        "name": "Zähler des Fehlers 52"
       },
       "boiler_faultcounters1_code53": {
-        "name": "Fault 53 counter"
+        "name": "Zähler des Fehlers 53"
       },
       "boiler_faultcounters1_code55": {
-        "name": "Fault 55 counter"
+        "name": "Zähler des Fehlers 55"
       },
       "boiler_faultcounters1_code57": {
-        "name": "Fault 57 counter"
+        "name": "Zähler des Fehlers 57"
       },
       "boiler_faultcounters2_code45": {
-        "name": "Fault 45 counter"
+        "name": "Zähler des Fehlers 45"
       },
       "boiler_faultcounters2_code46": {
-        "name": "Fault 46 counter"
+        "name": "Zähler des Fehlers 46"
       },
       "boiler_faultcounters2_code47": {
-        "name": "Fault 47 counter"
+        "name": "Zähler des Fehlers 47"
       },
       "boiler_faultcounters2_code48": {
-        "name": "Fault 48 counter"
+        "name": "Zähler des Fehlers 48"
       },
       "boiler_faultcounters2_code49": {
-        "name": "Fault 49 counter"
+        "name": "Zähler des Fehlers 49"
       },
       "boiler_faultcounters3_code38": {
-        "name": "Fault 38 counter"
+        "name": "Zähler des Fehlers 38"
       },
       "boiler_faultcounters3_code39": {
-        "name": "Fault 39 counter"
+        "name": "Zähler des Fehlers 39"
       },
       "boiler_faultcounters3_code41": {
-        "name": "Fault 41 counter"
+        "name": "Zähler des Fehlers 41"
       },
       "boiler_faultcounters3_code43": {
-        "name": "Fault 43 counter"
+        "name": "Zähler des Fehlers 43"
       },
       "boiler_faultcounters3_code44": {
-        "name": "Fault 44 counter"
+        "name": "Zähler des Fehlers 44"
       },
       "boiler_faultcounters4_code33": {
-        "name": "Fault 33 counter"
+        "name": "Zähler des Fehlers 33"
       },
       "boiler_faultcounters4_code34": {
-        "name": "Fault 34 counter"
+        "name": "Zähler des Fehlers 34"
       },
       "boiler_faultcounters4_code35": {
-        "name": "Fault 35 counter"
+        "name": "Zähler des Fehlers 35"
       },
       "boiler_faultcounters4_code36": {
-        "name": "Fault 36 counter"
+        "name": "Zähler des Fehlers 36"
       },
       "boiler_faultcounters4_code37": {
-        "name": "Fault 37 counter"
+        "name": "Zähler des Fehlers 37"
       },
       "boiler_faultcounters5_code23": {
-        "name": "Fault 23 counter"
+        "name": "Zähler des Fehlers 23"
       },
       "boiler_faultcounters5_code24": {
-        "name": "Fault 24 counter"
+        "name": "Zähler des Fehlers 24"
       },
       "boiler_faultcounters5_code30": {
-        "name": "Fault 30 counter"
+        "name": "Zähler des Fehlers 30"
       },
       "boiler_faultcounters5_code31": {
-        "name": "Fault 31 counter"
+        "name": "Zähler des Fehlers 31"
       },
       "boiler_faultcounters5_code32": {
-        "name": "Fault 32 counter"
+        "name": "Zähler des Fehlers 32"
       },
       "boiler_faultcounters6_code15": {
-        "name": "Fault 15 counter"
+        "name": "Zähler des Fehlers 15"
       },
       "boiler_faultcounters6_code16": {
-        "name": "Fault 16 counter"
+        "name": "Zähler des Fehlers 16"
       },
       "boiler_faultcounters6_code18": {
-        "name": "Fault 18 counter"
+        "name": "Zähler des Fehlers 18"
       },
       "boiler_faultcounters6_code21": {
-        "name": "Fault 21 counter"
+        "name": "Zähler des Fehlers 21"
       },
       "boiler_faultcounters6_code22": {
-        "name": "Fault 22 counter"
+        "name": "Zähler des Fehlers 22"
       },
       "boiler_faultcounters7_code11": {
-        "name": "Fault 11 counter"
+        "name": "Zähler des Fehlers 11"
       },
       "boiler_faultcounters7_code12": {
-        "name": "Fault 12 counter"
+        "name": "Zähler des Fehlers 12"
       },
       "boiler_faultcounters7_code14": {
-        "name": "Fault 14 counter"
+        "name": "Zähler des Fehlers 14"
       },
       "boiler_faulthistorypointer": {
-        "name": "Fault history pointer"
+        "name": "Fehlerspeicher, Schreibzeiger"
       },
       "boiler_fluegastemp": {
-        "name": "Flue gas temperature (i31)",
+        "name": "Abgastemperatur (i31)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1494,7 +1494,7 @@
         }
       },
       "boiler_hydraulicseparatortemp": {
-        "name": "Hydraulic separator temperature (i39)",
+        "name": "Weichentemperatur (i39)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1505,7 +1505,7 @@
         }
       },
       "boiler_installerparameters1_ignitionload": {
-        "name": "Ignition rating (P35)",
+        "name": "Zünddrehzahl (P35)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1516,7 +1516,7 @@
         }
       },
       "boiler_installerparameters1_serviceinterval": {
-        "name": "Service interval (P70)",
+        "name": "Wartungsintervall (P70)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1527,7 +1527,7 @@
         }
       },
       "boiler_installerparameters1_specialleveltemp": {
-        "name": "Special level, heating (P18)",
+        "name": "Sonderniveau Heizbetrieb (P18)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1538,7 +1538,7 @@
         }
       },
       "boiler_installerparameters1_supplymaxtemp": {
-        "name": "Maximum flow temperature (P31)",
+        "name": "Maximale Vorlauftemperatur (P31)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1549,7 +1549,7 @@
         }
       },
       "boiler_installerparameters1_supplymintemp": {
-        "name": "Minimum flow temperature (P30)",
+        "name": "Minimale Vorlauftemperatur (P30)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1560,7 +1560,7 @@
         }
       },
       "boiler_installerparameters2_fluegassafetytemp": {
-        "name": "Flue gas switch-off temperature (P33)",
+        "name": "Abschalttemperatur Abgasweg (P33)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1571,7 +1571,7 @@
         }
       },
       "boiler_installerparameters2_loadmaxheating": {
-        "name": "Maximum rating, heating (P37)",
+        "name": "Maximale Leistung Heizbetrieb (P37)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1582,7 +1582,7 @@
         }
       },
       "boiler_installerparameters2_loadmin": {
-        "name": "Minimum boiler rating (P36)",
+        "name": "Minimale Leistung (P36)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1593,7 +1593,7 @@
         }
       },
       "boiler_installerparameters2_pumploadmax": {
-        "name": "Maximum pump rating, heating (P45)",
+        "name": "Maximale Pumpenleistung Heizbetrieb (P45)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1604,7 +1604,7 @@
         }
       },
       "boiler_installerparameters2_pumploadmin": {
-        "name": "Minimum pump rating, heating (P44)",
+        "name": "Minimale Pumpenleistung Heizbetrieb (P44)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1615,7 +1615,7 @@
         }
       },
       "boiler_installerparameters3_dhwboosttemp": {
-        "name": "Hot-water excess (P50)",
+        "name": "Vorlaufüberhöhung bei Warmwasserladung (P50)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1626,7 +1626,7 @@
         }
       },
       "boiler_installerparameters3_flowreturndifftemp": {
-        "name": "Flow to return difference (P48)",
+        "name": "Differenztemperatur Vorlauf/Rücklauf (P48)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1637,7 +1637,7 @@
         }
       },
       "boiler_installerparameters3_pumprunonheating": {
-        "name": "Pump run-on, heating (P41)",
+        "name": "Pumpennachlaufzeit Heizbetrieb (P41)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1648,7 +1648,7 @@
         }
       },
       "boiler_installerparameters4_loadmaxdhw": {
-        "name": "Maximum rating, hot water (P38)",
+        "name": "Maximale Leistung Warmwasserbetrieb (P38)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1659,7 +1659,7 @@
         }
       },
       "boiler_installerparameters4_pumploaddhw": {
-        "name": "Pump rating, hot water (P46)",
+        "name": "Pumpenleistung Warmwasserbetrieb (P46)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1670,7 +1670,7 @@
         }
       },
       "boiler_installerparameters4_pumprunondhw": {
-        "name": "Pump run-on, hot water (P42)",
+        "name": "Pumpennachlaufzeit Warmwasser (P42)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1681,7 +1681,7 @@
         }
       },
       "boiler_installerparameters5": {
-        "name": "Boiler address",
+        "name": "Geräteadresse",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1692,7 +1692,7 @@
         }
       },
       "boiler_operation_ionisation": {
-        "name": "Ionisation signal",
+        "name": "Ionisationssignal",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1703,7 +1703,7 @@
         }
       },
       "boiler_operation_load": {
-        "name": "Burner load",
+        "name": "Brennerleistung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1714,7 +1714,7 @@
         }
       },
       "boiler_operation_pumpspeed": {
-        "name": "Pump speed",
+        "name": "Pumpendrehzahl",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1725,7 +1725,7 @@
         }
       },
       "boiler_outsidetemp": {
-        "name": "Outside temperature (i33)",
+        "name": "Außentemperatur (i33)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1736,19 +1736,19 @@
         }
       },
       "boiler_powerdemand_dhwsettemp": {
-        "name": "Hot water setpoint"
+        "name": "Warmwasser-Solltemperatur"
       },
       "boiler_powerdemand_heatdemandtemp": {
-        "name": "Requested flow temperature"
+        "name": "Angeforderte Vorlauftemperatur"
       },
       "boiler_powerdemand_modulation": {
-        "name": "Modulation demand"
+        "name": "Modulationsanforderung"
       },
       "boiler_powerdemand_status": {
-        "name": "Request state"
+        "name": "Anforderungsstatus"
       },
       "boiler_returntemp": {
-        "name": "Return temperature (i37)",
+        "name": "Rücklauftemperatur (i37)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1759,7 +1759,7 @@
         }
       },
       "boiler_softwareversioncpu": {
-        "name": "WCM-CPU software version (i44)",
+        "name": "Softwareversion WCM-CPU (i44)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1770,7 +1770,7 @@
         }
       },
       "boiler_softwareversioncui": {
-        "name": "WCM-CUI software version (i45)",
+        "name": "Softwareversion WCM-CUI (i45)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1781,7 +1781,7 @@
         }
       },
       "boiler_supplytemp": {
-        "name": "Flow temperature (i35)",
+        "name": "Vorlauftemperatur (i35)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1792,7 +1792,7 @@
         }
       },
       "boiler_temperatures_fluegastemp": {
-        "name": "Flue gas temperature",
+        "name": "Abgastemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1803,19 +1803,19 @@
         }
       },
       "boiler_temperatures_outsidetemp": {
-        "name": "Outside temperature"
+        "name": "Außentemperatur"
       },
       "boiler_temperatures_returntemp": {
-        "name": "Return temperature"
+        "name": "Rücklauftemperatur"
       },
       "boiler_temperatures_supplytemp": {
-        "name": "Flow temperature"
+        "name": "Vorlauftemperatur"
       },
       "clock_offset": {
         "name": "Uhrzeitabweichung der Anlage"
       },
       "manager_blockingtime": {
-        "name": "Blocking time",
+        "name": "Sperrzeit",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1826,109 +1826,109 @@
         }
       },
       "manager_boiler1power_currentload": {
-        "name": "Boiler 1 load – Current burner load"
+        "name": "Leistung Kessel 1 – Aktuelle Brennerleistung"
       },
       "manager_boiler1power_maxload": {
-        "name": "Boiler 1 load – Maximum burner load"
+        "name": "Leistung Kessel 1 – Maximale Brennerleistung"
       },
       "manager_boiler1power_minload": {
-        "name": "Boiler 1 load – Minimum burner load"
+        "name": "Leistung Kessel 1 – Minimale Brennerleistung"
       },
       "manager_boiler1status_dhwtemp": {
-        "name": "Boiler 1 status – Hot water temperature"
+        "name": "Status Kessel 1 – Warmwassertemperatur"
       },
       "manager_boiler1status_fluegastemp": {
-        "name": "Boiler 1 status – Flue gas temperature"
+        "name": "Status Kessel 1 – Abgastemperatur"
       },
       "manager_boiler1status_load": {
-        "name": "Boiler 1 status – Burner load"
+        "name": "Status Kessel 1 – Brennerleistung"
       },
       "manager_boiler1status_operatingphase": {
-        "name": "Boiler 1 status – Operating phase",
+        "name": "Status Kessel 1 – Betriebsphase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "prepurge_speed_achieved": "Prepurge speed achieved",
-          "prepurge": "Prepurge",
-          "ignition_speed_achieved": "Ignition speed achieved",
-          "ignition": "Ignition",
-          "burner_in_operation": "Burner in operation",
-          "gas_valve_check": "Gas valve check",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting"
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "prepurge_speed_achieved": "Vorbelüftungsdrehzahl erreichen",
+          "prepurge": "Vorbelüftung",
+          "ignition_speed_achieved": "Zünddrehzahl erreichen",
+          "ignition": "Zündung",
+          "burner_in_operation": "Brenner in Betrieb",
+          "gas_valve_check": "Relaiskontrolle Gasventile",
+          "post_purge": "Nachbelüftung",
+          "forced_venting": "Zwangsbelüftung"
         }
       },
       "manager_boiler1status_outsidetemp": {
-        "name": "Boiler 1 status – Outside temperature"
+        "name": "Status Kessel 1 – Außentemperatur"
       },
       "manager_boiler1status_outsideweightedtemp": {
-        "name": "Boiler 1 status – Weighted outside temperature"
+        "name": "Status Kessel 1 – Gedämpfte Außentemperatur"
       },
       "manager_boiler1status_status1": {
-        "name": "Boiler 1 status – Status byte"
+        "name": "Status Kessel 1 – Statusbyte"
       },
       "manager_boiler1status_supplysettemp": {
-        "name": "Boiler 1 status – Boiler flow setpoint"
+        "name": "Status Kessel 1 – Vorlaufsollwert des Kessels"
       },
       "manager_boiler1status_supplytemp": {
-        "name": "Boiler 1 status – Boiler flow temperature"
+        "name": "Status Kessel 1 – Vorlauftemperatur des Kessels"
       },
       "manager_boiler2power_currentload": {
-        "name": "Boiler 2 load – Current burner load"
+        "name": "Leistung Kessel 2 – Aktuelle Brennerleistung"
       },
       "manager_boiler2power_maxload": {
-        "name": "Boiler 2 load – Maximum burner load"
+        "name": "Leistung Kessel 2 – Maximale Brennerleistung"
       },
       "manager_boiler2power_minload": {
-        "name": "Boiler 2 load – Minimum burner load"
+        "name": "Leistung Kessel 2 – Minimale Brennerleistung"
       },
       "manager_boiler2status_dhwtemp": {
-        "name": "Boiler 2 status – Hot water temperature"
+        "name": "Status Kessel 2 – Warmwassertemperatur"
       },
       "manager_boiler2status_fluegastemp": {
-        "name": "Boiler 2 status – Flue gas temperature"
+        "name": "Status Kessel 2 – Abgastemperatur"
       },
       "manager_boiler2status_load": {
-        "name": "Boiler 2 status – Burner load"
+        "name": "Status Kessel 2 – Brennerleistung"
       },
       "manager_boiler2status_operatingphase": {
-        "name": "Boiler 2 status – Operating phase",
+        "name": "Status Kessel 2 – Betriebsphase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "prepurge_speed_achieved": "Prepurge speed achieved",
-          "prepurge": "Prepurge",
-          "ignition_speed_achieved": "Ignition speed achieved",
-          "ignition": "Ignition",
-          "burner_in_operation": "Burner in operation",
-          "gas_valve_check": "Gas valve check",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting"
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "prepurge_speed_achieved": "Vorbelüftungsdrehzahl erreichen",
+          "prepurge": "Vorbelüftung",
+          "ignition_speed_achieved": "Zünddrehzahl erreichen",
+          "ignition": "Zündung",
+          "burner_in_operation": "Brenner in Betrieb",
+          "gas_valve_check": "Relaiskontrolle Gasventile",
+          "post_purge": "Nachbelüftung",
+          "forced_venting": "Zwangsbelüftung"
         }
       },
       "manager_boiler2status_outsidetemp": {
-        "name": "Boiler 2 status – Outside temperature"
+        "name": "Status Kessel 2 – Außentemperatur"
       },
       "manager_boiler2status_outsideweightedtemp": {
-        "name": "Boiler 2 status – Weighted outside temperature"
+        "name": "Status Kessel 2 – Gedämpfte Außentemperatur"
       },
       "manager_boiler2status_status1": {
-        "name": "Boiler 2 status – Status byte"
+        "name": "Status Kessel 2 – Statusbyte"
       },
       "manager_boiler2status_supplysettemp": {
-        "name": "Boiler 2 status – Boiler flow setpoint"
+        "name": "Status Kessel 2 – Vorlaufsollwert des Kessels"
       },
       "manager_boiler2status_supplytemp": {
-        "name": "Boiler 2 status – Boiler flow temperature"
+        "name": "Status Kessel 2 – Vorlauftemperatur des Kessels"
       },
       "manager_boilermcboosttemp": {
-        "name": "Boiler boost offset"
+        "name": "Kessel-Mischerkreisüberhöhung"
       },
       "manager_boilersequence1first": {
-        "name": "Boiler sequence 1, first",
+        "name": "Kesselfolge 1, erste Stelle",
         "state": {
-          "a": "Boiler A",
-          "b": "Boiler B"
+          "a": "Kessel A",
+          "b": "Kessel B"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1940,10 +1940,10 @@
         }
       },
       "manager_boilersequence1second": {
-        "name": "Boiler sequence 1, second",
+        "name": "Kesselfolge 1, zweite Stelle",
         "state": {
-          "a": "Boiler A",
-          "b": "Boiler B"
+          "a": "Kessel A",
+          "b": "Kessel B"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1955,10 +1955,10 @@
         }
       },
       "manager_boilersequence2first": {
-        "name": "Boiler sequence 2, first",
+        "name": "Kesselfolge 2, erste Stelle",
         "state": {
-          "a": "Boiler A",
-          "b": "Boiler B"
+          "a": "Kessel A",
+          "b": "Kessel B"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1970,10 +1970,10 @@
         }
       },
       "manager_boilersequence2second": {
-        "name": "Boiler sequence 2, second",
+        "name": "Kesselfolge 2, zweite Stelle",
         "state": {
-          "a": "Boiler A",
-          "b": "Boiler B"
+          "a": "Kessel A",
+          "b": "Kessel B"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1985,7 +1985,7 @@
         }
       },
       "manager_calorifierexcesstemp": {
-        "name": "Buffer excess",
+        "name": "Pufferüberhöhung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1996,7 +1996,7 @@
         }
       },
       "manager_calorifierswitchdiff": {
-        "name": "Calorifier switching differential",
+        "name": "Pufferschaltdifferenz",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2007,7 +2007,7 @@
         }
       },
       "manager_changeovertime": {
-        "name": "Boiler sequence changeover time",
+        "name": "Folgewechselzeit",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2018,7 +2018,7 @@
         }
       },
       "manager_configstatus": {
-        "name": "Configuration status",
+        "name": "Konfigurationsstatus",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2029,7 +2029,7 @@
         }
       },
       "manager_decoupleexcesstemp": {
-        "name": "De-couple excess",
+        "name": "Weichenüberhöhung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2040,7 +2040,7 @@
         }
       },
       "manager_decouplemaxtemp": {
-        "name": "De-couple maximum",
+        "name": "Maximale Vorlauftemperatur (Fühler B22)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2051,7 +2051,7 @@
         }
       },
       "manager_decouplemintemp": {
-        "name": "De-couple minimum temperature",
+        "name": "Minimale Vorlauftemperatur (Fühler B22)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2062,7 +2062,7 @@
         }
       },
       "manager_decoupletemp": {
-        "name": "De-couple sensor B22",
+        "name": "Weichenfühler B22",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2073,7 +2073,7 @@
         }
       },
       "manager_dhwexcesstemp": {
-        "name": "Hot water excess",
+        "name": "Warmwasser-Überhöhung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2084,16 +2084,16 @@
         }
       },
       "manager_dhwlegionelladay": {
-        "name": "Legionella protection day",
+        "name": "Wochentag Legionellenschutzfunktion",
         "state": {
-          "off": "Off",
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday",
-          "saturday": "Saturday",
-          "sunday": "Sunday"
+          "off": "Aus",
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag",
+          "saturday": "Samstag",
+          "sunday": "Sonntag"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2105,15 +2105,15 @@
         }
       },
       "manager_dhwloadingpriority": {
-        "name": "Hot water loading priority",
+        "name": "Priorität Warmwasser-Ladung",
         "state": {
-          "priority": "Priority",
-          "sliding": "Sliding",
+          "priority": "Vorrang",
+          "sliding": "Gleitend",
           "parallel": "Parallel"
         }
       },
       "manager_dhwloadtime": {
-        "name": "Maximum hot water loading time",
+        "name": "Maximale Warmwasser-Ladezeit",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2124,7 +2124,7 @@
         }
       },
       "manager_dhwsetbacktemp": {
-        "name": "Reduced hot water setpoint",
+        "name": "Absenk Warmwasser-Solltemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2135,7 +2135,7 @@
         }
       },
       "manager_dhwsetpoint": {
-        "name": "Hot water setpoint",
+        "name": "Warmwasser-Solltemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2146,10 +2146,10 @@
         }
       },
       "manager_dhwsetvalue": {
-        "name": "Current hot water setpoint"
+        "name": "Aktuelle Warmwasser-Solltemperatur"
       },
       "manager_dhwswitchdiff": {
-        "name": "Hot water switching differential",
+        "name": "Warmwasser-Schaltdifferenz",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2160,7 +2160,7 @@
         }
       },
       "manager_dhwtemp": {
-        "name": "Hot water temperature",
+        "name": "Warmwassertemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2171,7 +2171,7 @@
         }
       },
       "manager_errorcode": {
-        "name": "Fault code of the entry",
+        "name": "Fehlercode des Eintrags",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2188,7 +2188,7 @@
         }
       },
       "manager_errorday": {
-        "name": "Fault day of the month",
+        "name": "Tag des Monats des Fehlers",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2199,7 +2199,7 @@
         }
       },
       "manager_errordevice": {
-        "name": "Origin of the entry",
+        "name": "Fehlerquelle des Eintrags",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2210,7 +2210,7 @@
         }
       },
       "manager_errorhour": {
-        "name": "Fault hour",
+        "name": "Stunde des Fehlers",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2221,10 +2221,10 @@
         }
       },
       "manager_errorid": {
-        "name": "Selected fault-log entry"
+        "name": "Ausgewählter Eintrag der Fehlerhistorie"
       },
       "manager_errorminute": {
-        "name": "Fault minute",
+        "name": "Minute des Fehlers",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2235,20 +2235,20 @@
         }
       },
       "manager_errormonth": {
-        "name": "Fault month",
+        "name": "Monat des Fehlers",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
           "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
           "august": "August",
           "september": "September",
-          "october": "October",
+          "october": "Oktober",
           "november": "November",
-          "december": "December"
+          "december": "Dezember"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2260,7 +2260,7 @@
         }
       },
       "manager_errorstatus": {
-        "name": "Fault code",
+        "name": "Fehlercode",
         "state_attributes": {
           "fault_code": {
             "name": "Fehlercode"
@@ -2271,7 +2271,7 @@
         }
       },
       "manager_errortype": {
-        "name": "Fault type of the entry",
+        "name": "Fehlerart des Eintrags",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2282,7 +2282,7 @@
         }
       },
       "manager_erroryear": {
-        "name": "Fault year",
+        "name": "Jahr des Fehlers",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2293,7 +2293,7 @@
         }
       },
       "manager_gradientcurve": {
-        "name": "Heating curve gradient",
+        "name": "Steilheit der Heizkennlinie",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2304,31 +2304,31 @@
         }
       },
       "manager_hcmode_boilermcboosttemp": {
-        "name": "Room unit / circuit exchange – Boiler boost offset"
+        "name": "Datenaustausch Fernbedienstation / Heizkreis – Kessel-Mischerkreisüberhöhung"
       },
       "manager_hcmode_opmode": {
-        "name": "Operating mode"
+        "name": "Betriebsart"
       },
       "manager_hcmode_outsidetemp": {
-        "name": "Room unit / circuit exchange – Outside temperature"
+        "name": "Datenaustausch Fernbedienstation / Heizkreis – Außentemperatur"
       },
       "manager_hcmode_roomtemp": {
-        "name": "Room temperature"
+        "name": "Raumtemperatur"
       },
       "manager_hcmode_supplyhcmaxtemp": {
-        "name": "Room unit / circuit exchange – Maximum flow temperature"
+        "name": "Datenaustausch Fernbedienstation / Heizkreis – Maximale Vorlauftemperatur"
       },
       "manager_hcmode_supplyhcmintemp": {
-        "name": "Room unit / circuit exchange – Minimum flow temperature"
+        "name": "Datenaustausch Fernbedienstation / Heizkreis – Minimale Vorlauftemperatur"
       },
       "manager_hcmode_supplyhcsettemp": {
-        "name": "Requested flow setpoint"
+        "name": "Angeforderter Vorlaufsollwert"
       },
       "manager_hcmode_supplyhctemp": {
-        "name": "Flow temperature"
+        "name": "Vorlauftemperatur"
       },
       "manager_heatdemandtemp": {
-        "name": "Heat demand",
+        "name": "Wärmeanforderung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2339,7 +2339,7 @@
         }
       },
       "manager_legionellacirculationtime": {
-        "name": "Legionella circulation time",
+        "name": "Laufzeit Zirkulation Legionellenschutz",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2350,7 +2350,7 @@
         }
       },
       "manager_legionellasetpoint": {
-        "name": "Legionella protection setpoint",
+        "name": "Antilegionellen Solltemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2361,7 +2361,7 @@
         }
       },
       "manager_legionellastarttime": {
-        "name": "Legionella start time",
+        "name": "Legionellen Zeitpunkt",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2372,7 +2372,7 @@
         }
       },
       "manager_modulationdifftemp": {
-        "name": "Modulation differential",
+        "name": "Abregeldifferenz",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2383,7 +2383,7 @@
         }
       },
       "manager_modulationmax": {
-        "name": "Maximum modulation (optimal range)",
+        "name": "Obere Modulationsgrenze",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2394,7 +2394,7 @@
         }
       },
       "manager_modulationmin": {
-        "name": "Minimum modulation (optimal range)",
+        "name": "Untere Modulationsgrenze",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2405,7 +2405,7 @@
         }
       },
       "manager_modulationstatus": {
-        "name": "Burner modulation",
+        "name": "Modulationsgrad",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2416,7 +2416,7 @@
         }
       },
       "manager_outsidetemp": {
-        "name": "Outside temperature",
+        "name": "Außentemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2427,7 +2427,7 @@
         }
       },
       "manager_outsideweightedtemp": {
-        "name": "Weighted outside temperature",
+        "name": "Gedämpfte Außentemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2438,7 +2438,7 @@
         }
       },
       "manager_plateexchangerprimarytemp": {
-        "name": "Plate exchanger primary B24",
+        "name": "Plattenwärmetauscher primär B24",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2449,7 +2449,7 @@
         }
       },
       "manager_regulationi": {
-        "name": "Power controller, factor I",
+        "name": "Leistungsregler, I-Faktor",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2460,7 +2460,7 @@
         }
       },
       "manager_regulationp": {
-        "name": "Power controller, factor 1/P",
+        "name": "Leistungsregler, 1/P-Faktor",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2471,7 +2471,7 @@
         }
       },
       "manager_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature",
+        "name": "Raumfrosttemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2482,7 +2482,7 @@
         }
       },
       "manager_roomnormaltemp": {
-        "name": "Normal room temperature",
+        "name": "Normal Raumtemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2493,7 +2493,7 @@
         }
       },
       "manager_roomsetbacktemp": {
-        "name": "Setback room temperature",
+        "name": "Absenk Raumtemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2504,46 +2504,46 @@
         }
       },
       "manager_status_decoupletemp": {
-        "name": "De-couple temperature (B22)"
+        "name": "Weichentemperatur (B22)"
       },
       "manager_status_dhwtemp": {
-        "name": "System manager status – Hot water temperature"
+        "name": "Status Kaskadenmanager – Warmwassertemperatur"
       },
       "manager_status_fluegastemp": {
-        "name": "Flue gas temperature"
+        "name": "Abgastemperatur"
       },
       "manager_status_heatdemandtemp": {
-        "name": "System manager status – Heat demand"
+        "name": "Status Kaskadenmanager – Wärmeanforderung"
       },
       "manager_status_load": {
-        "name": "Burner load"
+        "name": "Brennerleistung"
       },
       "manager_status_operatingphase": {
-        "name": "Operating phase",
+        "name": "Betriebsphase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "prepurge_speed_achieved": "Prepurge speed achieved",
-          "prepurge": "Prepurge",
-          "ignition_speed_achieved": "Ignition speed achieved",
-          "ignition": "Ignition",
-          "burner_in_operation": "Burner in operation",
-          "gas_valve_check": "Gas valve check",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting"
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "prepurge_speed_achieved": "Vorbelüftungsdrehzahl erreichen",
+          "prepurge": "Vorbelüftung",
+          "ignition_speed_achieved": "Zünddrehzahl erreichen",
+          "ignition": "Zündung",
+          "burner_in_operation": "Brenner in Betrieb",
+          "gas_valve_check": "Relaiskontrolle Gasventile",
+          "post_purge": "Nachbelüftung",
+          "forced_venting": "Zwangsbelüftung"
         }
       },
       "manager_status_outsidetemp": {
-        "name": "System manager status – Outside temperature"
+        "name": "Status Kaskadenmanager – Außentemperatur"
       },
       "manager_status_outsideweightedtemp": {
-        "name": "System manager status – Weighted outside temperature"
+        "name": "Status Kaskadenmanager – Gedämpfte Außentemperatur"
       },
       "manager_status_status1": {
-        "name": "Status byte"
+        "name": "Statusbyte"
       },
       "manager_summertimeendday": {
-        "name": "Summer time end, day",
+        "name": "Sommerzeit Ende, Tag",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2554,20 +2554,20 @@
         }
       },
       "manager_summertimeendmonth": {
-        "name": "Summer time end, month",
+        "name": "Sommerzeit Ende, Monat",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
           "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
           "august": "August",
           "september": "September",
-          "october": "October",
+          "october": "Oktober",
           "november": "November",
-          "december": "December"
+          "december": "Dezember"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2579,7 +2579,7 @@
         }
       },
       "manager_summertimestartday": {
-        "name": "Summer time start, day",
+        "name": "Sommerzeit Start, Tag",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2590,20 +2590,20 @@
         }
       },
       "manager_summertimestartmonth": {
-        "name": "Summer time start, month",
+        "name": "Sommerzeit Start, Monat",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
           "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
           "august": "August",
           "september": "September",
-          "october": "October",
+          "october": "Oktober",
           "november": "November",
-          "december": "December"
+          "december": "Dezember"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2615,7 +2615,7 @@
         }
       },
       "manager_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover",
+        "name": "Sommer/Winter Umschaltung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2626,7 +2626,7 @@
         }
       },
       "manager_supplymaxtemp": {
-        "name": "Maximum flow temperature",
+        "name": "Maximale Vorlauftemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2637,7 +2637,7 @@
         }
       },
       "manager_supplymintemp": {
-        "name": "Minimum flow temperature",
+        "name": "Minimale Vorlauftemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2648,51 +2648,51 @@
         }
       },
       "manager_systemday": {
-        "name": "Day of the month"
+        "name": "Tag des Monats"
       },
       "manager_systemhour": {
-        "name": "Hour"
+        "name": "Stunde"
       },
       "manager_systemminute": {
         "name": "Minute"
       },
       "manager_systemmonth": {
-        "name": "Month",
+        "name": "Monat",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
           "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
           "august": "August",
           "september": "September",
-          "october": "October",
+          "october": "Oktober",
           "november": "November",
-          "december": "December"
+          "december": "Dezember"
         }
       },
       "manager_systemsecond": {
-        "name": "Second"
+        "name": "Sekunde"
       },
       "manager_systemweekday": {
-        "name": "Day of the week",
+        "name": "Wochentag",
         "state": {
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday",
-          "saturday": "Saturday",
-          "sunday": "Sunday"
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag",
+          "saturday": "Samstag",
+          "sunday": "Sonntag"
         }
       },
       "manager_systemyear": {
-        "name": "Year"
+        "name": "Jahr"
       },
       "manager_versionmajor": {
-        "name": "Software version, major part",
+        "name": "Softwareversion, Hauptteil",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2703,7 +2703,7 @@
         }
       },
       "manager_versionminor": {
-        "name": "Software version, minor part",
+        "name": "Softwareversion, Nebenteil",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2714,7 +2714,7 @@
         }
       },
       "module_boilermcboosttemp": {
-        "name": "Boiler boost offset",
+        "name": "Kessel-Mischerkreisüberhöhung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2725,7 +2725,7 @@
         }
       },
       "module_circulationreturnsettemp": {
-        "name": "Circulation return setpoint",
+        "name": "Rücklauftemperatur Zirkulation",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2736,10 +2736,10 @@
         }
       },
       "module_floordryingtemp": {
-        "name": "Floor-drying temperature"
+        "name": "Estrichtemperatur"
       },
       "module_gradientcurve": {
-        "name": "Heating curve gradient",
+        "name": "Steilheit der Heizkennlinie",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2750,31 +2750,31 @@
         }
       },
       "module_hcmode_boilermcboosttemp": {
-        "name": "Room unit / module exchange – Boiler boost offset"
+        "name": "Datenaustausch Fernbedienstation / Erweiterungsmodul – Kessel-Mischerkreisüberhöhung"
       },
       "module_hcmode_opmode": {
-        "name": "Room unit / module exchange – Operating mode"
+        "name": "Datenaustausch Fernbedienstation / Erweiterungsmodul – Betriebsart"
       },
       "module_hcmode_outsidetemp": {
-        "name": "Outside temperature"
+        "name": "Außentemperatur"
       },
       "module_hcmode_roomtemp": {
-        "name": "Room temperature"
+        "name": "Raumtemperatur"
       },
       "module_hcmode_supplyhcmaxtemp": {
-        "name": "Room unit / module exchange – Maximum flow temperature"
+        "name": "Datenaustausch Fernbedienstation / Erweiterungsmodul – Maximale Vorlauftemperatur"
       },
       "module_hcmode_supplyhcmintemp": {
-        "name": "Room unit / module exchange – Minimum flow temperature"
+        "name": "Datenaustausch Fernbedienstation / Erweiterungsmodul – Minimale Vorlauftemperatur"
       },
       "module_hcmode_supplyhcsettemp": {
-        "name": "Requested flow setpoint"
+        "name": "Angeforderter Vorlaufsollwert"
       },
       "module_hcmode_supplyhctemp": {
-        "name": "Room unit / module exchange – Flow temperature"
+        "name": "Datenaustausch Fernbedienstation / Erweiterungsmodul – Vorlauftemperatur"
       },
       "module_mixerparameter": {
-        "name": "Mixer parameter",
+        "name": "Mischerparameter",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2785,19 +2785,19 @@
         }
       },
       "module_operatingmode": {
-        "name": "Operating mode",
+        "name": "Betriebsart",
         "state": {
           "standby": "Standby",
-          "heating_operation": "Heating",
-          "setback_operation": "Setback",
-          "holiday_summer": "Holiday / summer",
-          "heating_program1": "Heating program 1",
-          "heating_program2": "Heating program 2",
-          "heating_program3": "Heating program 3"
+          "heating_operation": "Heizbetrieb",
+          "setback_operation": "Absenkbetrieb",
+          "holiday_summer": "Urlaub / Sommer",
+          "heating_program1": "Heizprogramm 1",
+          "heating_program2": "Heizprogramm 2",
+          "heating_program3": "Heizprogramm 3"
         }
       },
       "module_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature",
+        "name": "Raumfrosttemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2808,7 +2808,7 @@
         }
       },
       "module_roomnormaltemp": {
-        "name": "Normal room temperature",
+        "name": "Normal Raumtemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2819,7 +2819,7 @@
         }
       },
       "module_roomsetbacktemp": {
-        "name": "Setback room temperature",
+        "name": "Absenk Raumtemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2830,10 +2830,10 @@
         }
       },
       "module_roomthermostattemp": {
-        "name": "Room-thermostat temperature"
+        "name": "Temperatur des Raumthermostats"
       },
       "module_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover",
+        "name": "Sommer/Winter Umschaltung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2844,13 +2844,13 @@
         }
       },
       "module_supplyhcsettemp": {
-        "name": "Flow setpoint"
+        "name": "Vorlaufsollwert"
       },
       "module_supplyhctemp": {
-        "name": "Flow temperature"
+        "name": "Vorlauftemperatur"
       },
       "module_supplymaxtemp": {
-        "name": "Maximum flow temperature",
+        "name": "Maximale Vorlauftemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2861,7 +2861,7 @@
         }
       },
       "module_supplymintemp": {
-        "name": "Minimum flow temperature",
+        "name": "Minimale Vorlauftemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2872,7 +2872,7 @@
         }
       },
       "module_versionmajor": {
-        "name": "Software version, major part",
+        "name": "Softwareversion, Hauptteil",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2883,7 +2883,7 @@
         }
       },
       "module_versionminor": {
-        "name": "Software version, minor part",
+        "name": "Softwareversion, Nebenteil",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -2894,25 +2894,25 @@
         }
       },
       "oil_boiler_burnerloadstage1": {
-        "name": "Burner rating, stage 1 (P36)"
+        "name": "Brennerleistung Stufe 1 (P36)"
       },
       "oil_boiler_burnerloadstage2": {
-        "name": "Burner rating, stage 2 (P37)"
+        "name": "Brennerleistung Stufe 2 (P37)"
       },
       "oil_boiler_dhwtemp": {
-        "name": "Hot-water temperature (i34)"
+        "name": "Warmwassertemperatur (i34)"
       },
       "oil_boiler_errorstatus": {
-        "name": "Fault code"
+        "name": "Fehlercode"
       },
       "oil_boiler_fanspeedstage1": {
-        "name": "Fan speed, stage 1 (P78)"
+        "name": "Gebläsedrehzahl Stufe 1 (P78)"
       },
       "oil_boiler_fanspeedstage2": {
-        "name": "Fan speed, stage 2 (P77)"
+        "name": "Gebläsedrehzahl Stufe 2 (P77)"
       },
       "oil_boiler_fault_history": {
-        "name": "Fault history",
+        "name": "Fehlerspeicher",
         "state_attributes": {
           "entries": {
             "name": "Einträge"
@@ -2926,269 +2926,269 @@
         }
       },
       "oil_boiler_faultcounters12_fault": {
-        "name": "Fault F12 counter"
+        "name": "Zähler des Fehlers F12"
       },
       "oil_boiler_faultcounters12_warning": {
-        "name": "Warning W12 counter"
+        "name": "Zähler der Warnung W12"
       },
       "oil_boiler_faulthistorypointer": {
-        "name": "Fault history, most recent entry"
+        "name": "Fehlerspeicher, neuester Eintrag"
       },
       "oil_boiler_fluegassafetytemp": {
-        "name": "Flue gas safety temperature (P33)"
+        "name": "Abschalttemperatur Abgasweg (P33)"
       },
       "oil_boiler_fluegastemp": {
-        "name": "Flue gas temperature (i31)"
+        "name": "Abgastemperatur (i31)"
       },
       "oil_boiler_heatdemandtemp": {
-        "name": "Flow setpoint (i13)"
+        "name": "Vorlaufsollwert (i13)"
       },
       "oil_boiler_ignitionthreshold": {
-        "name": "Ignition point threshold (P63)"
+        "name": "Zündstromschwelle (P63)"
       },
       "oil_boiler_installerparameters1": {
-        "name": "Flue-gas damper"
+        "name": "Abgasklappe"
       },
       "oil_boiler_installerparameters2_configuration": {
-        "name": "Configuration (P10)"
+        "name": "Gerätekonfiguration (P10)"
       },
       "oil_boiler_installerparameters2_dhwpumpafterseparator": {
-        "name": "Hot-water pump after the separator (P19)"
+        "name": "WW-Ladepumpe nach hydraulischer Weiche (P19)"
       },
       "oil_boiler_installerparameters2_ebussupply": {
-        "name": "eBUS supply (P71)"
+        "name": "eBUS-Speisung (P71)"
       },
       "oil_boiler_installerparameters2_functionh1": {
-        "name": "Function of H1 (P16)"
+        "name": "Funktion Eingang H1 (P16)"
       },
       "oil_boiler_installerparameters2_functionh2": {
-        "name": "Function of H2 (P17)"
+        "name": "Funktion Eingang H2 (P17)"
       },
       "oil_boiler_installerparameters2_functionmfa1": {
-        "name": "Function of MFA1 (P13)"
+        "name": "Funktion variabler Ausgang MFA1 (P13)"
       },
       "oil_boiler_installerparameters2_functionmfa2": {
-        "name": "Function of MFA2 (P14)"
+        "name": "Funktion variabler Ausgang MFA2 (P14)"
       },
       "oil_boiler_installerparameters2_functionva1": {
-        "name": "Function of VA1 (P15)"
+        "name": "Funktion variabler Ausgang VA1 (P15)"
       },
       "oil_boiler_installerparameters2_pumpcontinuous": {
-        "name": "Pump continuous run (P40)"
+        "name": "Pumpendauerlauf (P40)"
       },
       "oil_boiler_installerparameters2_specialleveltemp": {
-        "name": "Special level, heating (P18)"
+        "name": "Sonderniveau Heizbetrieb (P18)"
       },
       "oil_boiler_installerparameters3_buildingtype": {
-        "name": "Building type (P21)"
+        "name": "Bewertung Gebäude (P21)"
       },
       "oil_boiler_installerparameters3_burnerblockingtime": {
-        "name": "Burner short-cycle lock (P34)"
+        "name": "Brennertaktsperre (P34)"
       },
       "oil_boiler_installerparameters3_burnerstagemode": {
-        "name": "Burner stage mode (P38)"
+        "name": "Betriebsweise Brenner (P38)"
       },
       "oil_boiler_installerparameters3_frostprotectiontemp": {
-        "name": "System frost protection (P23)"
+        "name": "Anlagefrostschutz (P23)"
       },
       "oil_boiler_installerparameters3_gradientcurve": {
-        "name": "Heating curve steepness (P22)"
+        "name": "Heizkurven-Steilheit (P22)"
       },
       "oil_boiler_installerparameters3_outsidetempcorrection": {
-        "name": "Outside sensor correction (P20)"
+        "name": "Außenfühler-Korrektur (P20)"
       },
       "oil_boiler_installerparameters3_pumpcontrolinertia": {
-        "name": "Pump control inertia (P49)"
+        "name": "Trägheit Differenztemperaturregelung (P49)"
       },
       "oil_boiler_installerparameters3_pumpcontrolmode": {
-        "name": "Variable-speed pump mode (P46)"
+        "name": "Funktion drehzahlgeregelte Pumpe (P46)"
       },
       "oil_boiler_installerparameters3_pumprunonheating": {
-        "name": "Pump run-on, heating (P41)"
+        "name": "Pumpennachlaufzeit Heizbetrieb (P41)"
       },
       "oil_boiler_installerparameters3_supplymaxtemp": {
-        "name": "Heating curve, flow limits, burner and pump control – Maximum flow temperature (P31)"
+        "name": "Heizkurve, Vorlaufgrenzen, Brenner- und Pumpenregelung – Maximale Vorlauftemperatur (P31)"
       },
       "oil_boiler_installerparameters3_supplymintemp": {
-        "name": "Minimum flow temperature (P30)"
+        "name": "Minimale Vorlauftemperatur (P30)"
       },
       "oil_boiler_installerparameters3_supplyswitchdiff": {
-        "name": "Flow switching difference (P32)"
+        "name": "Schaltdifferenz Vorlauftemperatur (P32)"
       },
       "oil_boiler_installerparameters4_circulationpumprunon": {
-        "name": "Circulation pump run-on (P54)"
+        "name": "Nachlaufzeit Zirkulationspumpe (P54)"
       },
       "oil_boiler_installerparameters4_dhwboosttemp": {
-        "name": "Hot-water excess (P50)"
+        "name": "Vorlaufüberhöhung bei Warmwasserladung (P50)"
       },
       "oil_boiler_installerparameters4_dhwloadtimemax": {
-        "name": "Maximum hot-water load time (P52)"
+        "name": "Maximale Warmwasser-Ladezeit (P52)"
       },
       "oil_boiler_installerparameters4_dhwsetbackreduction": {
-        "name": "Hot-water setback reduction (P53)"
+        "name": "Abzugswert Warmwasser im Absenkbetrieb (P53)"
       },
       "oil_boiler_installerparameters4_dhwswitchdiff": {
-        "name": "Hot-water switching difference (P51)"
+        "name": "Schaltdifferenz Warmwasser (P51)"
       },
       "oil_boiler_installerparameters4_flowreturndifftemp": {
-        "name": "Flow to return difference (P48)"
+        "name": "Differenztemperatur Vorlauf/Rücklauf (P48)"
       },
       "oil_boiler_installerparameters4_pumploadburneroff": {
-        "name": "Heating pump rating, burner off (P44)"
+        "name": "Pumpenleistung Brenner Aus (P44)"
       },
       "oil_boiler_installerparameters4_pumploaddhw": {
-        "name": "Hot-water pump rating (P45)"
+        "name": "Pumpenleistung Warmwasser (P45)"
       },
       "oil_boiler_installerparameters4_pumploadstage1": {
-        "name": "Heating pump rating, stage 1 (P42)"
+        "name": "Pumpenleistung Brenner Stufe 1 (P42)"
       },
       "oil_boiler_installerparameters4_pumploadstage2": {
-        "name": "Heating pump rating, stage 2 (P43)"
+        "name": "Pumpenleistung Brenner Stufe 2 (P43)"
       },
       "oil_boiler_installerparameters4_separatorcontroldiff": {
-        "name": "Separator control difference (P47)"
+        "name": "Optimierung Weichenregelung (P47)"
       },
       "oil_boiler_installerparameters4_serviceinterval": {
-        "name": "Service interval (P70)"
+        "name": "Wartungsintervall (P70)"
       },
       "oil_boiler_load": {
-        "name": "Burner load (i11)"
+        "name": "Leistung (i11)"
       },
       "oil_boiler_operatingstatistics1_burnerhours": {
-        "name": "Burner operating hours (i42, i43)"
+        "name": "Betriebsstunden Brenner (i42, i43)"
       },
       "oil_boiler_operatingstatistics1_failedignitions": {
-        "name": "Failed ignitions"
+        "name": "Fehlzündungen"
       },
       "oil_boiler_operatingstatistics1_flamelosses": {
-        "name": "Flame losses"
+        "name": "Flammenausfälle"
       },
       "oil_boiler_operatingstatistics1_oilconsumption": {
-        "name": "Oil consumption (i46, i47)"
+        "name": "Ölzähler (i46, i47)"
       },
       "oil_boiler_operatingstatistics1_servicecounter": {
-        "name": "Since the last service (i45)"
+        "name": "Zeit seit der letzten Wartung (i45)"
       },
       "oil_boiler_operatingstatistics2_burnerstarts": {
-        "name": "Burner starts (i40, i41)"
+        "name": "Brennerstarts (i40, i41)"
       },
       "oil_boiler_operatingstatistics2_operatinghours": {
-        "name": "Hours with mains on"
+        "name": "Stunden unter Netzspannung"
       },
       "oil_boiler_operatingstatistics2_poweroncount": {
-        "name": "Mains switch-ons"
+        "name": "Netz-Einschaltungen"
       },
       "oil_boiler_outsidetemp": {
-        "name": "Outside temperature (i33)"
+        "name": "Außentemperatur (i33)"
       },
       "oil_boiler_outsideweightedtemp": {
-        "name": "Weighted outside temperature (i12)"
+        "name": "Gemittelte Außentemperatur (i12)"
       },
       "oil_boiler_parametera17": {
-        "name": "Manufacturer parameter A17"
+        "name": "Herstellerparameter A17"
       },
       "oil_boiler_parametera23": {
-        "name": "Manufacturer parameter A23"
+        "name": "Herstellerparameter A23"
       },
       "oil_boiler_parametera24": {
-        "name": "Manufacturer parameter A24"
+        "name": "Herstellerparameter A24"
       },
       "oil_boiler_parametera25": {
-        "name": "Manufacturer parameter A25"
+        "name": "Herstellerparameter A25"
       },
       "oil_boiler_parametera26": {
-        "name": "Manufacturer parameter A26"
+        "name": "Herstellerparameter A26"
       },
       "oil_boiler_parametera27": {
-        "name": "Manufacturer parameter A27"
+        "name": "Herstellerparameter A27"
       },
       "oil_boiler_parametera28": {
-        "name": "Manufacturer parameter A28"
+        "name": "Herstellerparameter A28"
       },
       "oil_boiler_parametera32": {
-        "name": "Manufacturer parameter A32"
+        "name": "Herstellerparameter A32"
       },
       "oil_boiler_parametera35": {
-        "name": "Manufacturer parameter A35"
+        "name": "Herstellerparameter A35"
       },
       "oil_boiler_parametera36": {
-        "name": "Manufacturer parameter A36"
+        "name": "Herstellerparameter A36"
       },
       "oil_boiler_parametera37": {
-        "name": "Manufacturer parameter A37"
+        "name": "Herstellerparameter A37"
       },
       "oil_boiler_parametera38": {
-        "name": "Manufacturer parameter A38"
+        "name": "Herstellerparameter A38"
       },
       "oil_boiler_parametera39": {
-        "name": "Manufacturer parameter A39"
+        "name": "Herstellerparameter A39"
       },
       "oil_boiler_parametera41": {
-        "name": "Manufacturer parameter A41"
+        "name": "Herstellerparameter A41"
       },
       "oil_boiler_parametera43": {
-        "name": "Manufacturer parameter A43"
+        "name": "Herstellerparameter A43"
       },
       "oil_boiler_postpurgetime": {
-        "name": "Post-purge time (P62)"
+        "name": "Zeit Nachbelüftung (P62)"
       },
       "oil_boiler_pumpstatus": {
-        "name": "Pump (register 466)"
+        "name": "Pumpe (Register 466)"
       },
       "oil_boiler_returntemp": {
-        "name": "Return temperature (i36)"
+        "name": "Rücklauftemperatur (i36)"
       },
       "oil_boiler_status_dhwtemp": {
-        "name": "Hot water temperature"
+        "name": "Warmwassertemperatur"
       },
       "oil_boiler_status_fluegastemp": {
-        "name": "Flue gas temperature"
+        "name": "Abgastemperatur"
       },
       "oil_boiler_status_load": {
-        "name": "Burner load"
+        "name": "Brennerleistung"
       },
       "oil_boiler_status_operatingphase": {
-        "name": "Operating phase",
+        "name": "Betriebsphase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "oil_preheating": "Oil preheating",
-          "prepurge_preignition": "Prepurge / pre-ignition",
-          "safety_time": "Safety time",
-          "post_ignition": "Post-ignition",
-          "flame_stabilisation": "Flame stabilisation",
-          "control_release": "Control release (burner in operation)",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting",
-          "cutoff": "Cutoff"
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "oil_preheating": "Ölvorwärmung",
+          "prepurge_preignition": "Vorbelüftung / Vorzündung",
+          "safety_time": "Sicherheitszeit",
+          "post_ignition": "Nachzündung",
+          "flame_stabilisation": "Flammenstabilisierung",
+          "control_release": "Reglerfreigabe (Brenner in Betrieb)",
+          "post_purge": "Nachbelüftung",
+          "forced_venting": "Zwangsbelüftung",
+          "cutoff": "Abschaltung"
         }
       },
       "oil_boiler_status_outsidetemp": {
-        "name": "Outside temperature"
+        "name": "Außentemperatur"
       },
       "oil_boiler_status_outsideweightedtemp": {
-        "name": "Weighted outside temperature"
+        "name": "Gedämpfte Außentemperatur"
       },
       "oil_boiler_status_status1": {
-        "name": "Status byte"
+        "name": "Statusbyte"
       },
       "oil_boiler_status_supplysettemp": {
-        "name": "Flow setpoint"
+        "name": "Vorlaufsollwert"
       },
       "oil_boiler_status_supplytemp": {
-        "name": "Flow temperature"
+        "name": "Vorlauftemperatur"
       },
       "oil_boiler_supplymaxtemp": {
-        "name": "Maximum flow temperature (P31)"
+        "name": "Maximale Vorlauftemperatur (P31)"
       },
       "oil_boiler_supplytemp": {
-        "name": "Flow temperature (i30)"
+        "name": "Vorlauftemperatur (i30)"
       },
       "oil_boiler_systempressuremin": {
-        "name": "Minimum system pressure (P39)"
+        "name": "Minimaler Anlagendruck (P39)"
       },
       "program_circulation": {
-        "name": "Circulation program",
+        "name": "Zirkulationsprogramm",
         "state_attributes": {
           "monday": {
             "name": "Montag"
@@ -3217,7 +3217,7 @@
         }
       },
       "program_circulation_stored": {
-        "name": "Circulation program stored in the room unit",
+        "name": "Zirkulationsprogramm, in der Fernbedienstation gespeichert",
         "state_attributes": {
           "monday": {
             "name": "Montag"
@@ -3246,7 +3246,7 @@
         }
       },
       "program_dhw": {
-        "name": "Hot water program",
+        "name": "Warmwasserprogramm",
         "state_attributes": {
           "monday": {
             "name": "Montag"
@@ -3275,7 +3275,7 @@
         }
       },
       "program_dhw_stored": {
-        "name": "Hot water program stored in the room unit",
+        "name": "Warmwasserprogramm, in der Fernbedienstation gespeichert",
         "state_attributes": {
           "monday": {
             "name": "Montag"
@@ -3304,7 +3304,7 @@
         }
       },
       "program_heating1": {
-        "name": "Heating program 1",
+        "name": "Heizprogramm 1",
         "state_attributes": {
           "monday": {
             "name": "Montag"
@@ -3333,7 +3333,7 @@
         }
       },
       "program_heating2": {
-        "name": "Heating program 2",
+        "name": "Heizprogramm 2",
         "state_attributes": {
           "monday": {
             "name": "Montag"
@@ -3362,7 +3362,7 @@
         }
       },
       "program_heating3": {
-        "name": "Heating program 3",
+        "name": "Heizprogramm 3",
         "state_attributes": {
           "monday": {
             "name": "Montag"
@@ -3391,7 +3391,7 @@
         }
       },
       "room_boilermcboosttemp": {
-        "name": "Boiler boost offset",
+        "name": "Kessel-Mischerkreisüberhöhung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3402,12 +3402,12 @@
         }
       },
       "room_controlvariation": {
-        "name": "Control variation",
+        "name": "Regelvariante",
         "state": {
-          "constant_flow": "Constant flow temperature",
-          "outside": "Outside temperature",
-          "outside_and_room": "Outside and room temperature",
-          "room": "Room temperature"
+          "constant_flow": "Konstante Vorlauftemperatur",
+          "outside": "Außentemperaturgeführt",
+          "outside_and_room": "Außentemperatur- und raumgeführt",
+          "room": "Raumgeführt"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3419,16 +3419,16 @@
         }
       },
       "room_dhwlegionelladay": {
-        "name": "Legionella day (stored)",
+        "name": "Legionellenschutz, Wochentag (gespeichert)",
         "state": {
-          "off": "Off",
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday",
-          "saturday": "Saturday",
-          "sunday": "Sunday"
+          "off": "Aus",
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag",
+          "saturday": "Samstag",
+          "sunday": "Sonntag"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3440,10 +3440,10 @@
         }
       },
       "room_dhwloadingpriority": {
-        "name": "Hot water priority (stored)",
+        "name": "Priorität Warmwasser (gespeichert)",
         "state": {
-          "priority": "Priority",
-          "sliding": "Sliding",
+          "priority": "Vorrang",
+          "sliding": "Gleitend",
           "parallel": "Parallel"
         },
         "state_attributes": {
@@ -3456,7 +3456,7 @@
         }
       },
       "room_dhwmaxtemp": {
-        "name": "Maximum hot water temperature (stored)",
+        "name": "Maximale Warmwassertemperatur (gespeichert)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3467,7 +3467,7 @@
         }
       },
       "room_dhwsetbacktemp": {
-        "name": "Reduced hot water setpoint (stored)",
+        "name": "Absenk Warmwasser-Solltemperatur (gespeichert)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3478,7 +3478,7 @@
         }
       },
       "room_dhwsetpoint": {
-        "name": "Hot water setpoint",
+        "name": "Warmwasser-Solltemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3489,7 +3489,7 @@
         }
       },
       "room_errorcode": {
-        "name": "Fault code of the entry",
+        "name": "Fehlercode des Eintrags",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3506,7 +3506,7 @@
         }
       },
       "room_errorday": {
-        "name": "Fault day of the month",
+        "name": "Tag des Monats des Fehlers",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3517,7 +3517,7 @@
         }
       },
       "room_errordevice": {
-        "name": "Origin of the entry",
+        "name": "Fehlerquelle des Eintrags",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3528,7 +3528,7 @@
         }
       },
       "room_errorhour": {
-        "name": "Fault hour",
+        "name": "Stunde des Fehlers",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3539,10 +3539,10 @@
         }
       },
       "room_errorid": {
-        "name": "Selected fault-log entry"
+        "name": "Ausgewählter Eintrag der Fehlerhistorie"
       },
       "room_errorminute": {
-        "name": "Fault minute",
+        "name": "Minute des Fehlers",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3553,20 +3553,20 @@
         }
       },
       "room_errormonth": {
-        "name": "Fault month",
+        "name": "Monat des Fehlers",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
           "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
           "august": "August",
           "september": "September",
-          "october": "October",
+          "october": "Oktober",
           "november": "November",
-          "december": "December"
+          "december": "Dezember"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3578,7 +3578,7 @@
         }
       },
       "room_errortype": {
-        "name": "Fault type of the entry",
+        "name": "Fehlerart des Eintrags",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3589,7 +3589,7 @@
         }
       },
       "room_erroryear": {
-        "name": "Fault year",
+        "name": "Jahr des Fehlers",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3600,10 +3600,10 @@
         }
       },
       "room_floordryingtemp": {
-        "name": "Floor-drying temperature"
+        "name": "Estrichtemperatur"
       },
       "room_frostprotectionlimittemp": {
-        "name": "Frost protection limit",
+        "name": "Frostgrenze",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3614,7 +3614,7 @@
         }
       },
       "room_gradientcurve": {
-        "name": "Heating curve gradient",
+        "name": "Steilheit der Heizkennlinie",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3625,16 +3625,16 @@
         }
       },
       "room_heatdemandtemp": {
-        "name": "Requested flow temperature"
+        "name": "Angeforderte Vorlauftemperatur"
       },
       "room_heatingcircuittype": {
-        "name": "Heating circuit type",
+        "name": "Heizkreistyp",
         "state": {
-          "floor_base_heating": "Floor base heating",
-          "floor_heating": "Underfloor heating",
-          "radiator60": "Radiators 60 °C",
-          "radiator70": "Radiators 70 °C",
-          "convector": "Convectors",
+          "floor_base_heating": "Fußbodenerwärmung",
+          "floor_heating": "Fußbodenheizung",
+          "radiator60": "Radiator 60 °C",
+          "radiator70": "Radiator 70 °C",
+          "convector": "Konvektor",
           "universal": "Universal"
         },
         "state_attributes": {
@@ -3647,7 +3647,7 @@
         }
       },
       "room_holidayendday": {
-        "name": "Holiday end day",
+        "name": "Urlaubsende, Tag",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3658,7 +3658,7 @@
         }
       },
       "room_holidayendmonth": {
-        "name": "Holiday end month",
+        "name": "Urlaubsende, Monat",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3669,7 +3669,7 @@
         }
       },
       "room_holidayendyear": {
-        "name": "Holiday end year",
+        "name": "Urlaubsende, Jahr",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3680,7 +3680,7 @@
         }
       },
       "room_holidaystartday": {
-        "name": "Holiday start day",
+        "name": "Urlaubsbeginn, Tag",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3691,7 +3691,7 @@
         }
       },
       "room_holidaystartmonth": {
-        "name": "Holiday start month",
+        "name": "Urlaubsbeginn, Monat",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3702,7 +3702,7 @@
         }
       },
       "room_holidaystartyear": {
-        "name": "Holiday start year",
+        "name": "Urlaubsbeginn, Jahr",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3713,10 +3713,10 @@
         }
       },
       "room_holidaytemplevel": {
-        "name": "Holiday temperature level",
+        "name": "Temperaturniveau Urlaub",
         "state": {
-          "antifreeze": "Antifreeze",
-          "setback": "Setback"
+          "antifreeze": "Frost",
+          "setback": "Absenk"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3728,7 +3728,7 @@
         }
       },
       "room_legionellacirculationtime": {
-        "name": "Circulation time with legionella (stored)",
+        "name": "Laufzeit Zirkulation Legionellenschutz (gespeichert)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3739,7 +3739,7 @@
         }
       },
       "room_legionellasetpoint": {
-        "name": "Legionella setpoint (stored)",
+        "name": "Antilegionellen Solltemperatur (gespeichert)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3750,19 +3750,19 @@
         }
       },
       "room_operatingmode": {
-        "name": "Operating mode",
+        "name": "Betriebsart",
         "state": {
           "standby": "Standby",
-          "heating_operation": "Heating",
-          "setback_operation": "Setback",
-          "holiday_summer": "Holiday / summer",
-          "heating_program1": "Heating program 1",
-          "heating_program2": "Heating program 2",
-          "heating_program3": "Heating program 3"
+          "heating_operation": "Heizbetrieb",
+          "setback_operation": "Absenkbetrieb",
+          "holiday_summer": "Urlaub / Sommer",
+          "heating_program1": "Heizprogramm 1",
+          "heating_program2": "Heizprogramm 2",
+          "heating_program3": "Heizprogramm 3"
         }
       },
       "room_outsidemixedtemp": {
-        "name": "Outside temperature, mixed",
+        "name": "Außentemperatur gemischt",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3773,7 +3773,7 @@
         }
       },
       "room_outsidetemp": {
-        "name": "Outside temperature",
+        "name": "Außentemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3784,7 +3784,7 @@
         }
       },
       "room_outsideweightedtemp": {
-        "name": "Weighted outside temperature",
+        "name": "Gedämpfte Außentemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3795,13 +3795,13 @@
         }
       },
       "room_powerdemand_heatdemandtemp": {
-        "name": "Requested flow temperature (sent)"
+        "name": "Angeforderte Vorlauftemperatur (gesendet)"
       },
       "room_powerdemand_status": {
-        "name": "Request state"
+        "name": "Anforderungsstatus"
       },
       "room_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature",
+        "name": "Raumfrosttemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3812,7 +3812,7 @@
         }
       },
       "room_roomnormaltemp": {
-        "name": "Normal room temperature",
+        "name": "Normal Raumtemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3823,7 +3823,7 @@
         }
       },
       "room_roomsetbacktemp": {
-        "name": "Setback room temperature",
+        "name": "Absenk Raumtemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3834,10 +3834,10 @@
         }
       },
       "room_roomsetpointtemp": {
-        "name": "Room setpoint in effect"
+        "name": "Aktuelle Raumsolltemperatur"
       },
       "room_roomtemp": {
-        "name": "Room temperature",
+        "name": "Raumtemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3848,10 +3848,10 @@
         }
       },
       "room_roomthermostattemp": {
-        "name": "Room-thermostat temperature"
+        "name": "Temperatur des Raumthermostats"
       },
       "room_summertimeendday": {
-        "name": "Summer time end, day",
+        "name": "Sommerzeit Ende, Tag",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3862,20 +3862,20 @@
         }
       },
       "room_summertimeendmonth": {
-        "name": "Summer time end, month",
+        "name": "Sommerzeit Ende, Monat",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
           "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
           "august": "August",
           "september": "September",
-          "october": "October",
+          "october": "Oktober",
           "november": "November",
-          "december": "December"
+          "december": "Dezember"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3887,7 +3887,7 @@
         }
       },
       "room_summertimestartday": {
-        "name": "Summer time start, day",
+        "name": "Sommerzeit Start, Tag",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3898,20 +3898,20 @@
         }
       },
       "room_summertimestartmonth": {
-        "name": "Summer time start, month",
+        "name": "Sommerzeit Start, Monat",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
           "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
           "august": "August",
           "september": "September",
-          "october": "October",
+          "october": "Oktober",
           "november": "November",
-          "december": "December"
+          "december": "Dezember"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3923,7 +3923,7 @@
         }
       },
       "room_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover",
+        "name": "Sommer/Winter Umschaltung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3934,7 +3934,7 @@
         }
       },
       "room_supplyhcsettemp": {
-        "name": "Flow setpoint",
+        "name": "Vorlaufsollwert",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3945,7 +3945,7 @@
         }
       },
       "room_supplymaxtemp": {
-        "name": "Maximum flow temperature",
+        "name": "Maximale Vorlauftemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3956,7 +3956,7 @@
         }
       },
       "room_supplymintemp": {
-        "name": "Minimum flow temperature",
+        "name": "Minimale Vorlauftemperatur",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3967,7 +3967,7 @@
         }
       },
       "room_switchonruntime": {
-        "name": "Optimised switch-on lead time",
+        "name": "Vorverlegung der Einschaltoptimierung",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -3978,36 +3978,36 @@
         }
       },
       "room_systemday": {
-        "name": "Clock, day of the month"
+        "name": "Uhr, Tag des Monats"
       },
       "room_systemhour": {
-        "name": "Clock, hour"
+        "name": "Uhr, Stunde"
       },
       "room_systemminute": {
-        "name": "Clock, minute"
+        "name": "Uhr, Minute"
       },
       "room_systemmonth": {
-        "name": "Clock, month",
+        "name": "Uhr, Monat",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
           "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
           "august": "August",
           "september": "September",
-          "october": "October",
+          "october": "Oktober",
           "november": "November",
-          "december": "December"
+          "december": "Dezember"
         }
       },
       "room_systemyear": {
-        "name": "Clock, year"
+        "name": "Uhr, Jahr"
       },
       "room_versionmajor": {
-        "name": "Software version, major part",
+        "name": "Softwareversion, Hauptteil",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -4018,7 +4018,7 @@
         }
       },
       "room_versionminor": {
-        "name": "Software version, minor part",
+        "name": "Softwareversion, Nebenteil",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -4029,43 +4029,43 @@
         }
       },
       "system_kastatus_dhwtemp": {
-        "name": "Hot water temperature"
+        "name": "Warmwassertemperatur"
       },
       "system_kastatus_fluegastemp": {
-        "name": "Flue gas temperature"
+        "name": "Abgastemperatur"
       },
       "system_kastatus_load": {
-        "name": "Burner load"
+        "name": "Brennerleistung"
       },
       "system_kastatus_operatingphase": {
-        "name": "Operating phase",
+        "name": "Betriebsphase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "prepurge_speed_achieved": "Prepurge speed achieved",
-          "prepurge": "Prepurge",
-          "ignition_speed_achieved": "Ignition speed achieved",
-          "ignition": "Ignition",
-          "burner_in_operation": "Burner in operation",
-          "gas_valve_check": "Gas valve check",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting"
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "prepurge_speed_achieved": "Vorbelüftungsdrehzahl erreichen",
+          "prepurge": "Vorbelüftung",
+          "ignition_speed_achieved": "Zünddrehzahl erreichen",
+          "ignition": "Zündung",
+          "burner_in_operation": "Brenner in Betrieb",
+          "gas_valve_check": "Relaiskontrolle Gasventile",
+          "post_purge": "Nachbelüftung",
+          "forced_venting": "Zwangsbelüftung"
         }
       },
       "system_kastatus_outsidetemp": {
-        "name": "Outside temperature"
+        "name": "Außentemperatur"
       },
       "system_kastatus_outsideweightedtemp": {
-        "name": "Weighted outside temperature"
+        "name": "Gedämpfte Außentemperatur"
       },
       "system_kastatus_status1": {
-        "name": "Status byte"
+        "name": "Statusbyte"
       },
       "system_kastatus_supplysettemp": {
-        "name": "Boiler flow setpoint"
+        "name": "Vorlaufsollwert des Kessels"
       },
       "system_kastatus_supplytemp": {
-        "name": "Boiler flow temperature"
+        "name": "Vorlauftemperatur des Kessels"
       }
     },
     "switch": {
@@ -4075,151 +4075,151 @@
     },
     "text": {
       "program_circulation_friday": {
-        "name": "Circulation program – Freitag (Einstellung)"
+        "name": "Zirkulationsprogramm – Freitag (Einstellung)"
       },
       "program_circulation_monday": {
-        "name": "Circulation program – Montag (Einstellung)"
+        "name": "Zirkulationsprogramm – Montag (Einstellung)"
       },
       "program_circulation_saturday": {
-        "name": "Circulation program – Samstag (Einstellung)"
+        "name": "Zirkulationsprogramm – Samstag (Einstellung)"
       },
       "program_circulation_stored_friday": {
-        "name": "Circulation program stored in the room unit – Freitag (Einstellung)"
+        "name": "Zirkulationsprogramm, in der Fernbedienstation gespeichert – Freitag (Einstellung)"
       },
       "program_circulation_stored_monday": {
-        "name": "Circulation program stored in the room unit – Montag (Einstellung)"
+        "name": "Zirkulationsprogramm, in der Fernbedienstation gespeichert – Montag (Einstellung)"
       },
       "program_circulation_stored_saturday": {
-        "name": "Circulation program stored in the room unit – Samstag (Einstellung)"
+        "name": "Zirkulationsprogramm, in der Fernbedienstation gespeichert – Samstag (Einstellung)"
       },
       "program_circulation_stored_sunday": {
-        "name": "Circulation program stored in the room unit – Sonntag (Einstellung)"
+        "name": "Zirkulationsprogramm, in der Fernbedienstation gespeichert – Sonntag (Einstellung)"
       },
       "program_circulation_stored_thursday": {
-        "name": "Circulation program stored in the room unit – Donnerstag (Einstellung)"
+        "name": "Zirkulationsprogramm, in der Fernbedienstation gespeichert – Donnerstag (Einstellung)"
       },
       "program_circulation_stored_tuesday": {
-        "name": "Circulation program stored in the room unit – Dienstag (Einstellung)"
+        "name": "Zirkulationsprogramm, in der Fernbedienstation gespeichert – Dienstag (Einstellung)"
       },
       "program_circulation_stored_wednesday": {
-        "name": "Circulation program stored in the room unit – Mittwoch (Einstellung)"
+        "name": "Zirkulationsprogramm, in der Fernbedienstation gespeichert – Mittwoch (Einstellung)"
       },
       "program_circulation_sunday": {
-        "name": "Circulation program – Sonntag (Einstellung)"
+        "name": "Zirkulationsprogramm – Sonntag (Einstellung)"
       },
       "program_circulation_thursday": {
-        "name": "Circulation program – Donnerstag (Einstellung)"
+        "name": "Zirkulationsprogramm – Donnerstag (Einstellung)"
       },
       "program_circulation_tuesday": {
-        "name": "Circulation program – Dienstag (Einstellung)"
+        "name": "Zirkulationsprogramm – Dienstag (Einstellung)"
       },
       "program_circulation_wednesday": {
-        "name": "Circulation program – Mittwoch (Einstellung)"
+        "name": "Zirkulationsprogramm – Mittwoch (Einstellung)"
       },
       "program_dhw_friday": {
-        "name": "Hot water program – Freitag (Einstellung)"
+        "name": "Warmwasserprogramm – Freitag (Einstellung)"
       },
       "program_dhw_monday": {
-        "name": "Hot water program – Montag (Einstellung)"
+        "name": "Warmwasserprogramm – Montag (Einstellung)"
       },
       "program_dhw_saturday": {
-        "name": "Hot water program – Samstag (Einstellung)"
+        "name": "Warmwasserprogramm – Samstag (Einstellung)"
       },
       "program_dhw_stored_friday": {
-        "name": "Hot water program stored in the room unit – Freitag (Einstellung)"
+        "name": "Warmwasserprogramm, in der Fernbedienstation gespeichert – Freitag (Einstellung)"
       },
       "program_dhw_stored_monday": {
-        "name": "Hot water program stored in the room unit – Montag (Einstellung)"
+        "name": "Warmwasserprogramm, in der Fernbedienstation gespeichert – Montag (Einstellung)"
       },
       "program_dhw_stored_saturday": {
-        "name": "Hot water program stored in the room unit – Samstag (Einstellung)"
+        "name": "Warmwasserprogramm, in der Fernbedienstation gespeichert – Samstag (Einstellung)"
       },
       "program_dhw_stored_sunday": {
-        "name": "Hot water program stored in the room unit – Sonntag (Einstellung)"
+        "name": "Warmwasserprogramm, in der Fernbedienstation gespeichert – Sonntag (Einstellung)"
       },
       "program_dhw_stored_thursday": {
-        "name": "Hot water program stored in the room unit – Donnerstag (Einstellung)"
+        "name": "Warmwasserprogramm, in der Fernbedienstation gespeichert – Donnerstag (Einstellung)"
       },
       "program_dhw_stored_tuesday": {
-        "name": "Hot water program stored in the room unit – Dienstag (Einstellung)"
+        "name": "Warmwasserprogramm, in der Fernbedienstation gespeichert – Dienstag (Einstellung)"
       },
       "program_dhw_stored_wednesday": {
-        "name": "Hot water program stored in the room unit – Mittwoch (Einstellung)"
+        "name": "Warmwasserprogramm, in der Fernbedienstation gespeichert – Mittwoch (Einstellung)"
       },
       "program_dhw_sunday": {
-        "name": "Hot water program – Sonntag (Einstellung)"
+        "name": "Warmwasserprogramm – Sonntag (Einstellung)"
       },
       "program_dhw_thursday": {
-        "name": "Hot water program – Donnerstag (Einstellung)"
+        "name": "Warmwasserprogramm – Donnerstag (Einstellung)"
       },
       "program_dhw_tuesday": {
-        "name": "Hot water program – Dienstag (Einstellung)"
+        "name": "Warmwasserprogramm – Dienstag (Einstellung)"
       },
       "program_dhw_wednesday": {
-        "name": "Hot water program – Mittwoch (Einstellung)"
+        "name": "Warmwasserprogramm – Mittwoch (Einstellung)"
       },
       "program_heating1_friday": {
-        "name": "Heating program 1 – Freitag (Einstellung)"
+        "name": "Heizprogramm 1 – Freitag (Einstellung)"
       },
       "program_heating1_monday": {
-        "name": "Heating program 1 – Montag (Einstellung)"
+        "name": "Heizprogramm 1 – Montag (Einstellung)"
       },
       "program_heating1_saturday": {
-        "name": "Heating program 1 – Samstag (Einstellung)"
+        "name": "Heizprogramm 1 – Samstag (Einstellung)"
       },
       "program_heating1_sunday": {
-        "name": "Heating program 1 – Sonntag (Einstellung)"
+        "name": "Heizprogramm 1 – Sonntag (Einstellung)"
       },
       "program_heating1_thursday": {
-        "name": "Heating program 1 – Donnerstag (Einstellung)"
+        "name": "Heizprogramm 1 – Donnerstag (Einstellung)"
       },
       "program_heating1_tuesday": {
-        "name": "Heating program 1 – Dienstag (Einstellung)"
+        "name": "Heizprogramm 1 – Dienstag (Einstellung)"
       },
       "program_heating1_wednesday": {
-        "name": "Heating program 1 – Mittwoch (Einstellung)"
+        "name": "Heizprogramm 1 – Mittwoch (Einstellung)"
       },
       "program_heating2_friday": {
-        "name": "Heating program 2 – Freitag (Einstellung)"
+        "name": "Heizprogramm 2 – Freitag (Einstellung)"
       },
       "program_heating2_monday": {
-        "name": "Heating program 2 – Montag (Einstellung)"
+        "name": "Heizprogramm 2 – Montag (Einstellung)"
       },
       "program_heating2_saturday": {
-        "name": "Heating program 2 – Samstag (Einstellung)"
+        "name": "Heizprogramm 2 – Samstag (Einstellung)"
       },
       "program_heating2_sunday": {
-        "name": "Heating program 2 – Sonntag (Einstellung)"
+        "name": "Heizprogramm 2 – Sonntag (Einstellung)"
       },
       "program_heating2_thursday": {
-        "name": "Heating program 2 – Donnerstag (Einstellung)"
+        "name": "Heizprogramm 2 – Donnerstag (Einstellung)"
       },
       "program_heating2_tuesday": {
-        "name": "Heating program 2 – Dienstag (Einstellung)"
+        "name": "Heizprogramm 2 – Dienstag (Einstellung)"
       },
       "program_heating2_wednesday": {
-        "name": "Heating program 2 – Mittwoch (Einstellung)"
+        "name": "Heizprogramm 2 – Mittwoch (Einstellung)"
       },
       "program_heating3_friday": {
-        "name": "Heating program 3 – Freitag (Einstellung)"
+        "name": "Heizprogramm 3 – Freitag (Einstellung)"
       },
       "program_heating3_monday": {
-        "name": "Heating program 3 – Montag (Einstellung)"
+        "name": "Heizprogramm 3 – Montag (Einstellung)"
       },
       "program_heating3_saturday": {
-        "name": "Heating program 3 – Samstag (Einstellung)"
+        "name": "Heizprogramm 3 – Samstag (Einstellung)"
       },
       "program_heating3_sunday": {
-        "name": "Heating program 3 – Sonntag (Einstellung)"
+        "name": "Heizprogramm 3 – Sonntag (Einstellung)"
       },
       "program_heating3_thursday": {
-        "name": "Heating program 3 – Donnerstag (Einstellung)"
+        "name": "Heizprogramm 3 – Donnerstag (Einstellung)"
       },
       "program_heating3_tuesday": {
-        "name": "Heating program 3 – Dienstag (Einstellung)"
+        "name": "Heizprogramm 3 – Dienstag (Einstellung)"
       },
       "program_heating3_wednesday": {
-        "name": "Heating program 3 – Mittwoch (Einstellung)"
+        "name": "Heizprogramm 3 – Mittwoch (Einstellung)"
       }
     },
     "button": {

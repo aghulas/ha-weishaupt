@@ -52,7 +52,7 @@ def _of_3_0(key: str) -> bool:
 
 
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert after.version == "3.0.0"  # the bundled metadata: 2.5.x and what 3.0.0 changed
+    assert after.version == "3.0.1"  # the bundled metadata: 2.5.x and what 3.0.x changed
     old, new = _entities(before), _entities(after)
     old = {key: value for key, value in old.items() if not _of_3_0(key)}
     assert {key: new.get(key) for key in old} == old  # gas installations and existing oil boilers alike
@@ -62,9 +62,14 @@ def test_no_entity_changes_its_key_or_translation_key(before, after):
         d: [c.circuit for c in device.circuits] for d, device in after.devices.items()}
 
 
+def _en_fr(labels: dict[str, str]) -> dict[str, str]:
+    """English and French of a label (German and Dutch are proposed translations since 3.0.1)."""
+    return {k: v for k, v in labels.items() if k in ("en", "fr")}
+
+
 def test_the_nine_messages_of_the_oil_boiler(after):
     by_key = {e.key: e for e in after.value_entities}
-    names = {name: by_key[f"ob/{name}/value"].name for name in NEW}
+    names = {name: _en_fr(by_key[f"ob/{name}/value"].name) for name in NEW}
     assert names == {
         "Load": {"en": "Burner load (i11)", "fr": "Puissance du brûleur (i11)"},
         "OutsideWeightedTemp": {"en": "Weighted outside temperature (i12)",
@@ -93,11 +98,11 @@ def test_the_nine_messages_of_the_oil_boiler(after):
 def test_the_two_labels_of_2_5_0(before, after):
     key = "ob/OperatingStatistics1/flamelosses"
     assert {e.key: e for e in before.value_entities}[key].name["en"] == "Flame losses (by the symbol)"
-    assert {e.key: e for e in after.value_entities}[key].name == {"en": "Flame losses", "fr": "Disparitions de flamme"}
+    assert _en_fr({e.key: e for e in after.value_entities}[key].name) == {"en": "Flame losses", "fr": "Disparitions de flamme"}
     fields = {f.name: f for f in after.messages["ob/FaultHistoryEntry5"].fields}
     shown = _fault_entry({"slot": 5, "code": "W12", "number": 12, "operatingphase": "ControlRelease"}, fields, {})
     (phase,) = [v for v in shown["values"] if v["value"] == "ControlRelease"]
-    assert phase["value_labels"] == {"en": "Control release (burner in operation)",
+    assert _en_fr(phase["value_labels"]) == {"en": "Control release (burner in operation)",
                                      "fr": "Libération du régulateur (brûleur en service)"}
 
 

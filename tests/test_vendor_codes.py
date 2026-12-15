@@ -25,7 +25,7 @@ def test_codes_of_the_release():
     model = Model.load()
     assert sorted(model.vendor_schemes) == ["wcm", "wcm-fs-2", "wcm-ka-3", "wtc-gb"]
     boiler = model.vendor_schemes["wtc-gb"]
-    assert boiler.label == {"en": "WTC-GB boiler automat", "fr": "Automate de la chaudière WTC-GB"}
+    assert {k: boiler.label[k] for k in ("en", "fr")} == {"en": "WTC-GB boiler automat", "fr": "Automate de la chaudière WTC-GB"}
     assert boiler.document == "83251704"
     # a message of one value carries its code itself
     hours = model.messages["bc1/BurnerServiceHours"]
@@ -68,7 +68,7 @@ def test_attributes_of_an_entity():
     hours = model.messages["bc1/BurnerServiceHours"]
     assert model.code_attributes(hours, hours.fields[0], "fr") == {
         "vendor_code": "i46", "vendor_scheme": "Automate de la chaudière WTC-GB"}
-    assert model.code_attributes(hours, hours.fields[0], "de")["vendor_scheme"] == "WTC-GB boiler automat"
+    assert model.code_attributes(hours, hours.fields[0], "it")["vendor_scheme"] == "WTC-GB boiler automat"
     counters = model.messages["bc1/Counters"]
     assert model.code_attributes(counters, counters.field("operatinghours"), "en") == {}
 

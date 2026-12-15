@@ -223,7 +223,8 @@ async def test_panel_rows_carry_the_codes(hass, fake, tmp_path):
     entry = await _loaded(hass, fake, tmp_path)
     tree = panel.tree(hass, entry.runtime_data)
     rows = {row["key"]: row for d in tree["devices"] for row in d["rows"]}
-    assert rows["fs1/RoomNormalTemp/value"]["vendor_codes"] == [{
+    assert [c | {"scheme_label": {k: c["scheme_label"][k] for k in ("en", "fr")}}
+            for c in rows["fs1/RoomNormalTemp/value"]["vendor_codes"]] == [{
         "code": "P112", "scheme": "wcm-fs-2", "document": "83277504",
         "scheme_label": {"en": "WCM-FS 2.0 room unit and WCM-EM 2.1 module",
                          "fr": "Commande à distance WCM-FS 2.0 et module WCM-EM 2.1"}}]
@@ -236,13 +237,13 @@ async def test_panel_rows_carry_the_codes(hass, fake, tmp_path):
 async def test_panel_rows_without_codes_in_the_metadata(hass, fake, tmp_path):
     """A metadata without codes (before definitions 1.4.0) beside the configuration: rows with an empty list."""
     data = _without_codes(json.loads(METADATA_FILE.read_text()))
-    data["definitions"]["version"] = "3.0.1"
+    data["definitions"]["version"] = "3.0.2"
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-3.0.1.json").write_bytes(text)
-    (folder / "sha256sums-3.0.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.0.1.json\n")
+    (folder / "weishaupt-metadata-3.0.2.json").write_bytes(text)
+    (folder / "sha256sums-3.0.2.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.0.2.json\n")
     entry = await _loaded(hass, fake, tmp_path)
-    assert entry.runtime_data.model.version == "3.0.1"
+    assert entry.runtime_data.model.version == "3.0.2"
     tree = panel.tree(hass, entry.runtime_data)
     assert all(row["vendor_codes"] == [] for d in tree["devices"] for row in d["rows"])

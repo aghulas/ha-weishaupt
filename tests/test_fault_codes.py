@@ -34,8 +34,9 @@ def test_lists_of_the_release():
     assert (boiler.scheme, len(boiler.entries), min(boiler.entries), max(boiler.entries)) == ("wtc-gb", 44, 11, 89)
     assert (wcm.scheme, len(wcm.entries), min(wcm.entries), max(wcm.entries)) == ("wcm", 36, 130, 202)
     assert not set(boiler.entries) & set(wcm.entries)  # the lists of one field share no number
-    assert boiler.entries[15] == CodeEntry(("W15", "F15"), {"en": "Flow/return difference too large",
-                                                            "fr": "Écart départ/retour trop élevé"})
+    entry = boiler.entries[15]
+    assert CodeEntry(entry.codes, {k: entry.label[k] for k in ("en", "fr")}) == CodeEntry(
+        ("W15", "F15"), {"en": "Flow/return difference too large", "fr": "Écart départ/retour trop élevé"})
     # the fields that read a fault number name their lists, in order
     fields = {f"{m.key}/{f.name}": f.code_lists for m in model.messages.values() for f in m.fields if f.code_lists}
     assert len(fields) == 17
@@ -53,7 +54,7 @@ def test_a_number_is_looked_up_in_each_list_of_its_field():
         "fault_code": "F36", "fault": "F36 – System water pressure too low"}
     assert model.fault_attributes(pending, 36, "fr") == {
         "fault_code": "F36", "fault": "F36 – Pression de l'installation trop faible"}
-    assert model.fault_attributes(pending, 36, "de")["fault"] == "F36 – System water pressure too low"
+    assert model.fault_attributes(pending, 36, "it")["fault"] == "F36 – System water pressure too low"
     # a WCM fault log does not store the letter: a number that is both shows both codes
     assert model.fault_attributes(pending, 15, "en")["fault_code"] == "W15/F15"
     # a boiler slot only reads the boiler list

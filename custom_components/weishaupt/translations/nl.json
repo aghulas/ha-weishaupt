@@ -497,106 +497,106 @@
   },
   "device": {
     "boiler1": {
-      "name": "Boiler 1"
+      "name": "Ketel 1"
     },
     "boiler2": {
-      "name": "Boiler 2"
+      "name": "Ketel 2"
     },
     "manager": {
-      "name": "System manager"
+      "name": "Cascademanager"
     },
     "module2": {
-      "name": "Heating module 2"
+      "name": "Uitbreidingsmodule 2"
     },
     "module3": {
-      "name": "Heating module 3"
+      "name": "Uitbreidingsmodule 3"
     },
     "oil-boiler": {
-      "name": "Oil boiler WTC-OB"
+      "name": "Stookoliecondensatieketel WTC-OB"
     },
     "room1": {
-      "name": "Room unit 1"
+      "name": "Afstandsbedieningseenheid 1"
     },
     "room2": {
-      "name": "Room unit 2"
+      "name": "Afstandsbedieningseenheid 2"
     },
     "room3": {
-      "name": "Room unit 3"
+      "name": "Afstandsbedieningseenheid 3"
     },
     "system": {
-      "name": "Installation"
+      "name": "Installatie"
     }
   },
   "entity": {
     "binary_sensor": {
       "manager_boiler1status_circpump": {
-        "name": "Boiler 1 status – Circulation pump"
+        "name": "Status ketel 1 – Circulatiepomp"
       },
       "manager_boiler1status_dhwpump": {
-        "name": "Boiler 1 status – Hot water pump"
+        "name": "Status ketel 1 – Warmwaterpomp"
       },
       "manager_boiler1status_error": {
-        "name": "Boiler 1 status – Fault"
+        "name": "Status ketel 1 – Fout"
       },
       "manager_boiler1status_flame": {
-        "name": "Boiler 1 status – Flame"
+        "name": "Status ketel 1 – Vlam"
       },
       "manager_boiler1status_gasvalve1": {
-        "name": "Boiler 1 status – Gas valve 1"
+        "name": "Status ketel 1 – Gasventiel 1"
       },
       "manager_boiler1status_gasvalve2": {
-        "name": "Boiler 1 status – Gas valve 2"
+        "name": "Status ketel 1 – Gasventiel 2"
       },
       "manager_boiler1status_manualstartup": {
-        "name": "Boiler 1 status – Manual start-up"
+        "name": "Status ketel 1 – Handbedrijf"
       },
       "manager_boiler1status_powerrequested": {
-        "name": "Boiler 1 status – Power requested"
+        "name": "Status ketel 1 – Vermogen aangevraagd"
       },
       "manager_boiler1status_powerrequesttaken": {
-        "name": "Boiler 1 status – Power request taken"
+        "name": "Status ketel 1 – Vermogensaanvraag overgenomen"
       },
       "manager_boiler1status_pump": {
-        "name": "Boiler 1 status – Pump"
+        "name": "Status ketel 1 – Pomp"
       },
       "manager_boiler1status_service": {
-        "name": "Boiler 1 status – Service"
+        "name": "Status ketel 1 – Onderhoud"
       },
       "manager_boiler2status_circpump": {
-        "name": "Boiler 2 status – Circulation pump"
+        "name": "Status ketel 2 – Circulatiepomp"
       },
       "manager_boiler2status_dhwpump": {
-        "name": "Boiler 2 status – Hot water pump"
+        "name": "Status ketel 2 – Warmwaterpomp"
       },
       "manager_boiler2status_error": {
-        "name": "Boiler 2 status – Fault"
+        "name": "Status ketel 2 – Fout"
       },
       "manager_boiler2status_flame": {
-        "name": "Boiler 2 status – Flame"
+        "name": "Status ketel 2 – Vlam"
       },
       "manager_boiler2status_gasvalve1": {
-        "name": "Boiler 2 status – Gas valve 1"
+        "name": "Status ketel 2 – Gasventiel 1"
       },
       "manager_boiler2status_gasvalve2": {
-        "name": "Boiler 2 status – Gas valve 2"
+        "name": "Status ketel 2 – Gasventiel 2"
       },
       "manager_boiler2status_manualstartup": {
-        "name": "Boiler 2 status – Manual start-up"
+        "name": "Status ketel 2 – Handbedrijf"
       },
       "manager_boiler2status_powerrequested": {
-        "name": "Boiler 2 status – Power requested"
+        "name": "Status ketel 2 – Vermogen aangevraagd"
       },
       "manager_boiler2status_powerrequesttaken": {
-        "name": "Boiler 2 status – Power request taken"
+        "name": "Status ketel 2 – Vermogensaanvraag overgenomen"
       },
       "manager_boiler2status_pump": {
-        "name": "Boiler 2 status – Pump"
+        "name": "Status ketel 2 – Pomp"
       },
       "manager_boiler2status_service": {
-        "name": "Boiler 2 status – Service"
+        "name": "Status ketel 2 – Onderhoud"
       },
       "manager_circwithlegionella": {
-        "name": "Circulation during legionella protection",
+        "name": "Circulatie tijdens de legionellenbeschermingsfunctie",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -607,132 +607,132 @@
         }
       },
       "manager_hcmode_dhw": {
-        "name": "Hot water"
+        "name": "Warm water"
       },
       "manager_hcmode_heating": {
-        "name": "Heating"
+        "name": "Verwarming"
       },
       "manager_hcmode_pump": {
-        "name": "Room unit / circuit exchange – Pump"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / stookkring – Pomp"
       },
       "manager_hcmode_valveclosing": {
-        "name": "Mixer closing"
+        "name": "Mengkraan dicht"
       },
       "manager_hcmode_valveopening": {
-        "name": "Mixer opening"
+        "name": "Mengkraan open"
       },
       "manager_status_boilerdemand": {
-        "name": "Power requested from the boilers"
+        "name": "Vermogensaanvraag aan de ketels"
       },
       "manager_status_circpump": {
-        "name": "Circulation pump"
+        "name": "Circulatiepomp"
       },
       "manager_status_dhwload": {
-        "name": "Hot-water load"
+        "name": "Warmwaterlading"
       },
       "manager_status_error": {
-        "name": "Fault"
+        "name": "Fout"
       },
       "manager_status_gasvalve1": {
-        "name": "Gas valve 1"
+        "name": "Gasventiel 1"
       },
       "manager_status_gasvalve2": {
-        "name": "Gas valve 2"
+        "name": "Gasventiel 2"
       },
       "manager_status_manualstartup": {
-        "name": "Manual start-up"
+        "name": "Handbedrijf"
       },
       "manager_status_powerrequested": {
-        "name": "Power requested"
+        "name": "Vermogen aangevraagd"
       },
       "manager_status_powerrequesttaken": {
-        "name": "Power request taken"
+        "name": "Vermogensaanvraag overgenomen"
       },
       "manager_status_pump": {
-        "name": "System manager status – Pump"
+        "name": "Status cascademanager – Pomp"
       },
       "manager_status_service": {
-        "name": "Service"
+        "name": "Onderhoud"
       },
       "module_h1status": {
-        "name": "H1 input"
+        "name": "Ingang H1"
       },
       "module_hcmode_dhw": {
-        "name": "Hot water"
+        "name": "Warm water"
       },
       "module_hcmode_heating": {
-        "name": "Heating"
+        "name": "Verwarming"
       },
       "module_hcmode_pump": {
-        "name": "Pump"
+        "name": "Pomp"
       },
       "module_hcmode_valveclosing": {
-        "name": "Mixer closing"
+        "name": "Mengkraan dicht"
       },
       "module_hcmode_valveopening": {
-        "name": "Mixer opening"
+        "name": "Mengkraan open"
       },
       "module_mixerpump": {
-        "name": "Mixer circuit pump"
+        "name": "Mengkraan-stookkringpomp"
       },
       "oil_boiler_status_cutoff": {
-        "name": "Cutoff (W12)"
+        "name": "Uitschakeling (W12)"
       },
       "oil_boiler_status_diverterdhw": {
-        "name": "Diverter valve on hot water"
+        "name": "Drie-weg-ventiel op warm water"
       },
       "oil_boiler_status_diverterheating": {
-        "name": "Diverter valve on heating"
+        "name": "Drie-weg-ventiel op verwarmingsmodus"
       },
       "oil_boiler_status_flame": {
-        "name": "Flame"
+        "name": "Vlam"
       },
       "oil_boiler_status_heatingrelease": {
-        "name": "Heating release (H1)"
+        "name": "Stookkring-vrijgave (H1)"
       },
       "oil_boiler_status_solenoidvalve1": {
-        "name": "Oil solenoid valve 1"
+        "name": "Magneetventiel 1"
       },
       "oil_boiler_status_solenoidvalve2": {
-        "name": "Oil solenoid valve 2"
+        "name": "Magneetventiel 2"
       },
       "system_kastatus_circpump": {
-        "name": "Circulation pump"
+        "name": "Circulatiepomp"
       },
       "system_kastatus_dhwpump": {
-        "name": "Hot water pump"
+        "name": "Warmwaterpomp"
       },
       "system_kastatus_error": {
-        "name": "Fault"
+        "name": "Fout"
       },
       "system_kastatus_flame": {
-        "name": "Flame"
+        "name": "Vlam"
       },
       "system_kastatus_gasvalve1": {
-        "name": "Gas valve 1"
+        "name": "Gasventiel 1"
       },
       "system_kastatus_gasvalve2": {
-        "name": "Gas valve 2"
+        "name": "Gasventiel 2"
       },
       "system_kastatus_manualstartup": {
-        "name": "Manual start-up"
+        "name": "Handbedrijf"
       },
       "system_kastatus_powerrequested": {
-        "name": "Power requested"
+        "name": "Vermogen aangevraagd"
       },
       "system_kastatus_powerrequesttaken": {
-        "name": "Power request taken"
+        "name": "Vermogensaanvraag overgenomen"
       },
       "system_kastatus_pump": {
-        "name": "Pump"
+        "name": "Pomp"
       },
       "system_kastatus_service": {
-        "name": "Service"
+        "name": "Onderhoud"
       }
     },
     "number": {
       "manager_blockingtime": {
-        "name": "Blocking time (instelling)",
+        "name": "Spertijd (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -743,7 +743,7 @@
         }
       },
       "manager_calorifierswitchdiff": {
-        "name": "Calorifier switching differential (instelling)",
+        "name": "Bufferschakeldifferentieel (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -754,7 +754,7 @@
         }
       },
       "manager_changeovertime": {
-        "name": "Boiler sequence changeover time (instelling)",
+        "name": "Wisseltijd ketelvolgorde (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -765,7 +765,7 @@
         }
       },
       "manager_decouplemintemp": {
-        "name": "De-couple minimum temperature (instelling)",
+        "name": "Minimale vertrektemperatuur (voeler B22) (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -776,7 +776,7 @@
         }
       },
       "manager_dhwloadtime": {
-        "name": "Maximum hot water loading time (instelling)",
+        "name": "Maximale warmwaterlaadtijd (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -787,7 +787,7 @@
         }
       },
       "manager_dhwsetpoint": {
-        "name": "Hot water setpoint (instelling)",
+        "name": "Gewenste warmwatertemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -798,7 +798,7 @@
         }
       },
       "manager_dhwswitchdiff": {
-        "name": "Hot water switching differential (instelling)",
+        "name": "Warmwater-schakeldifferentieel (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -809,7 +809,7 @@
         }
       },
       "manager_gradientcurve": {
-        "name": "Heating curve gradient (instelling)",
+        "name": "Steilheid van de stookcurve (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -820,7 +820,7 @@
         }
       },
       "manager_legionellacirculationtime": {
-        "name": "Legionella circulation time (instelling)",
+        "name": "Looptijd circulatie legionellenbescherming (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -831,7 +831,7 @@
         }
       },
       "manager_legionellasetpoint": {
-        "name": "Legionella protection setpoint (instelling)",
+        "name": "Gewenste antilegionellen-temperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -842,7 +842,7 @@
         }
       },
       "manager_modulationmax": {
-        "name": "Maximum modulation (optimal range) (instelling)",
+        "name": "Bovenste modulatiegrens (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -853,7 +853,7 @@
         }
       },
       "manager_modulationmin": {
-        "name": "Minimum modulation (optimal range) (instelling)",
+        "name": "Onderste modulatiegrens (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -864,7 +864,7 @@
         }
       },
       "manager_regulationi": {
-        "name": "Power controller, factor I (instelling)",
+        "name": "Vermogenregelaar, I-factor (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -875,7 +875,7 @@
         }
       },
       "manager_regulationp": {
-        "name": "Power controller, factor 1/P (instelling)",
+        "name": "Vermogenregelaar, 1/P-factor (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -886,7 +886,7 @@
         }
       },
       "manager_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature (instelling)",
+        "name": "Ruimtevorsttemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -897,7 +897,7 @@
         }
       },
       "manager_roomnormaltemp": {
-        "name": "Normal room temperature (instelling)",
+        "name": "Normale ruimtetemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -908,7 +908,7 @@
         }
       },
       "manager_roomsetbacktemp": {
-        "name": "Setback room temperature (instelling)",
+        "name": "Verlaagde ruimtetemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -919,7 +919,7 @@
         }
       },
       "manager_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover (instelling)",
+        "name": "Zomer/winter-omschakeling (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -930,7 +930,7 @@
         }
       },
       "manager_supplymaxtemp": {
-        "name": "Maximum flow temperature (instelling)",
+        "name": "Maximale vertrektemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -941,7 +941,7 @@
         }
       },
       "manager_supplymintemp": {
-        "name": "Minimum flow temperature (instelling)",
+        "name": "Minimale vertrektemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -952,7 +952,7 @@
         }
       },
       "module_gradientcurve": {
-        "name": "Heating curve gradient (instelling)",
+        "name": "Steilheid van de stookcurve (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -963,7 +963,7 @@
         }
       },
       "module_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature (instelling)",
+        "name": "Ruimtevorsttemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -974,7 +974,7 @@
         }
       },
       "module_roomnormaltemp": {
-        "name": "Normal room temperature (instelling)",
+        "name": "Normale ruimtetemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -985,7 +985,7 @@
         }
       },
       "module_roomsetbacktemp": {
-        "name": "Setback room temperature (instelling)",
+        "name": "Verlaagde ruimtetemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -996,7 +996,7 @@
         }
       },
       "module_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover (instelling)",
+        "name": "Zomer/winter-omschakeling (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1007,7 +1007,7 @@
         }
       },
       "module_supplymaxtemp": {
-        "name": "Maximum flow temperature (instelling)",
+        "name": "Maximale vertrektemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1018,7 +1018,7 @@
         }
       },
       "module_supplymintemp": {
-        "name": "Minimum flow temperature (instelling)",
+        "name": "Minimale vertrektemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1029,7 +1029,7 @@
         }
       },
       "room_boilermcboosttemp": {
-        "name": "Boiler boost offset (instelling)",
+        "name": "Ketel-mengkringverhoging (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1040,7 +1040,7 @@
         }
       },
       "room_dhwsetpoint": {
-        "name": "Hot water setpoint (instelling)",
+        "name": "Gewenste warmwatertemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1051,7 +1051,7 @@
         }
       },
       "room_frostprotectionlimittemp": {
-        "name": "Frost protection limit (instelling)",
+        "name": "Vorstgrens (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1062,7 +1062,7 @@
         }
       },
       "room_gradientcurve": {
-        "name": "Heating curve gradient (instelling)",
+        "name": "Steilheid van de stookcurve (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1073,7 +1073,7 @@
         }
       },
       "room_holidayendday": {
-        "name": "Holiday end day (instelling)",
+        "name": "Einde vakantie, dag (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1084,7 +1084,7 @@
         }
       },
       "room_holidayendmonth": {
-        "name": "Holiday end month (instelling)",
+        "name": "Einde vakantie, maand (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1095,7 +1095,7 @@
         }
       },
       "room_holidayendyear": {
-        "name": "Holiday end year (instelling)",
+        "name": "Einde vakantie, jaar (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1106,7 +1106,7 @@
         }
       },
       "room_holidaystartday": {
-        "name": "Holiday start day (instelling)",
+        "name": "Begin vakantie, dag (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1117,7 +1117,7 @@
         }
       },
       "room_holidaystartmonth": {
-        "name": "Holiday start month (instelling)",
+        "name": "Begin vakantie, maand (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1128,7 +1128,7 @@
         }
       },
       "room_holidaystartyear": {
-        "name": "Holiday start year (instelling)",
+        "name": "Begin vakantie, jaar (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1139,7 +1139,7 @@
         }
       },
       "room_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature (instelling)",
+        "name": "Ruimtevorsttemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1150,7 +1150,7 @@
         }
       },
       "room_roomnormaltemp": {
-        "name": "Normal room temperature (instelling)",
+        "name": "Normale ruimtetemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1161,7 +1161,7 @@
         }
       },
       "room_roomsetbacktemp": {
-        "name": "Setback room temperature (instelling)",
+        "name": "Verlaagde ruimtetemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1172,7 +1172,7 @@
         }
       },
       "room_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover (instelling)",
+        "name": "Zomer/winter-omschakeling (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1183,7 +1183,7 @@
         }
       },
       "room_supplymaxtemp": {
-        "name": "Maximum flow temperature (instelling)",
+        "name": "Maximale vertrektemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1194,7 +1194,7 @@
         }
       },
       "room_supplymintemp": {
-        "name": "Minimum flow temperature (instelling)",
+        "name": "Minimale vertrektemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1205,7 +1205,7 @@
         }
       },
       "room_switchonruntime": {
-        "name": "Optimised switch-on lead time (instelling)",
+        "name": "Voorprogrammering van de aanschakeloptimalisatie (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1218,10 +1218,10 @@
     },
     "select": {
       "manager_circwithlegionella": {
-        "name": "Circulation during legionella protection (instelling)",
+        "name": "Circulatie tijdens de legionellenbeschermingsfunctie (instelling)",
         "state": {
-          "off": "Off",
-          "on": "On"
+          "off": "Uit",
+          "on": "Aan"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1233,16 +1233,16 @@
         }
       },
       "manager_dhwlegionelladay": {
-        "name": "Legionella protection day (instelling)",
+        "name": "Weekdag legionellenbeschermingsfunctie (instelling)",
         "state": {
-          "off": "Off",
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday",
-          "saturday": "Saturday",
-          "sunday": "Sunday"
+          "off": "Uit",
+          "monday": "Maandag",
+          "tuesday": "Dinsdag",
+          "wednesday": "Woensdag",
+          "thursday": "Donderdag",
+          "friday": "Vrijdag",
+          "saturday": "Zaterdag",
+          "sunday": "Zondag"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1254,12 +1254,12 @@
         }
       },
       "room_controlvariation": {
-        "name": "Control variation (instelling)",
+        "name": "Regelvariante (instelling)",
         "state": {
-          "constant_flow": "Constant flow temperature",
-          "outside": "Outside temperature",
-          "outside_and_room": "Outside and room temperature",
-          "room": "Room temperature"
+          "constant_flow": "Constante vertrektemperatuur",
+          "outside": "Weersafhankelijk",
+          "outside_and_room": "Weersafhankelijk en ruimtegestuurd",
+          "room": "Ruimtegestuurd"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1271,10 +1271,10 @@
         }
       },
       "room_holidaytemplevel": {
-        "name": "Holiday temperature level (instelling)",
+        "name": "Vakantie-temperatuurniveau (instelling)",
         "state": {
-          "antifreeze": "Antifreeze",
-          "setback": "Setback"
+          "antifreeze": "Vorst",
+          "setback": "Verlaagd"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1288,7 +1288,7 @@
     },
     "sensor": {
       "boiler_burnerservicehours": {
-        "name": "Burner hours since the last service (i46)",
+        "name": "Werkingsuren brander sinds het laatste onderhoud (i46)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1299,7 +1299,7 @@
         }
       },
       "boiler_counters_burnerhours": {
-        "name": "Burner operating hours",
+        "name": "Werkingsuren brander",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1310,7 +1310,7 @@
         }
       },
       "boiler_counters_burnerstarts": {
-        "name": "Burner starts",
+        "name": "Branderstarts",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1321,10 +1321,10 @@
         }
       },
       "boiler_counters_operatinghours": {
-        "name": "Operating hours"
+        "name": "Werkingsuren"
       },
       "boiler_dhwtemp": {
-        "name": "Hot water temperature (i34)",
+        "name": "Warmwatertemperatuur (i34)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1335,25 +1335,25 @@
         }
       },
       "boiler_eventcounters_burnerhourstoday": {
-        "name": "Burner hours today (by the symbol)"
+        "name": "Branderuren vandaag (volgens het symbool)"
       },
       "boiler_eventcounters_ignitionstoday": {
-        "name": "Ignitions today (by the symbol)"
+        "name": "Ontstekingen vandaag (volgens het symbool)"
       },
       "boiler_eventcounters_poweroncount": {
-        "name": "Mains switch-ons"
+        "name": "Inschakelingen van de netspanning"
       },
       "boiler_eventcounters_resetcount": {
         "name": "Resets"
       },
       "boiler_eventcounters_shutoffcount": {
-        "name": "Shut-offs"
+        "name": "Uitschakelingen"
       },
       "boiler_fanoperation_fanpwm": {
-        "name": "Fan PWM drive"
+        "name": "PWM-sturing van de ventilator"
       },
       "boiler_fanoperation_fanspeedactual": {
-        "name": "Fan actual speed",
+        "name": "Actueel ventilatortoerental",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1364,10 +1364,10 @@
         }
       },
       "boiler_fanoperation_fanspeedset": {
-        "name": "Fan set speed"
+        "name": "Gewenst ventilatortoerental"
       },
       "boiler_fault_history": {
-        "name": "Fault history",
+        "name": "Foutgeheugen",
         "state_attributes": {
           "entries": {
             "name": "Vermeldingen"
@@ -1381,109 +1381,109 @@
         }
       },
       "boiler_faultcounters1_code51": {
-        "name": "Fault 51 counter"
+        "name": "Teller van fout 51"
       },
       "boiler_faultcounters1_code52": {
-        "name": "Fault 52 counter"
+        "name": "Teller van fout 52"
       },
       "boiler_faultcounters1_code53": {
-        "name": "Fault 53 counter"
+        "name": "Teller van fout 53"
       },
       "boiler_faultcounters1_code55": {
-        "name": "Fault 55 counter"
+        "name": "Teller van fout 55"
       },
       "boiler_faultcounters1_code57": {
-        "name": "Fault 57 counter"
+        "name": "Teller van fout 57"
       },
       "boiler_faultcounters2_code45": {
-        "name": "Fault 45 counter"
+        "name": "Teller van fout 45"
       },
       "boiler_faultcounters2_code46": {
-        "name": "Fault 46 counter"
+        "name": "Teller van fout 46"
       },
       "boiler_faultcounters2_code47": {
-        "name": "Fault 47 counter"
+        "name": "Teller van fout 47"
       },
       "boiler_faultcounters2_code48": {
-        "name": "Fault 48 counter"
+        "name": "Teller van fout 48"
       },
       "boiler_faultcounters2_code49": {
-        "name": "Fault 49 counter"
+        "name": "Teller van fout 49"
       },
       "boiler_faultcounters3_code38": {
-        "name": "Fault 38 counter"
+        "name": "Teller van fout 38"
       },
       "boiler_faultcounters3_code39": {
-        "name": "Fault 39 counter"
+        "name": "Teller van fout 39"
       },
       "boiler_faultcounters3_code41": {
-        "name": "Fault 41 counter"
+        "name": "Teller van fout 41"
       },
       "boiler_faultcounters3_code43": {
-        "name": "Fault 43 counter"
+        "name": "Teller van fout 43"
       },
       "boiler_faultcounters3_code44": {
-        "name": "Fault 44 counter"
+        "name": "Teller van fout 44"
       },
       "boiler_faultcounters4_code33": {
-        "name": "Fault 33 counter"
+        "name": "Teller van fout 33"
       },
       "boiler_faultcounters4_code34": {
-        "name": "Fault 34 counter"
+        "name": "Teller van fout 34"
       },
       "boiler_faultcounters4_code35": {
-        "name": "Fault 35 counter"
+        "name": "Teller van fout 35"
       },
       "boiler_faultcounters4_code36": {
-        "name": "Fault 36 counter"
+        "name": "Teller van fout 36"
       },
       "boiler_faultcounters4_code37": {
-        "name": "Fault 37 counter"
+        "name": "Teller van fout 37"
       },
       "boiler_faultcounters5_code23": {
-        "name": "Fault 23 counter"
+        "name": "Teller van fout 23"
       },
       "boiler_faultcounters5_code24": {
-        "name": "Fault 24 counter"
+        "name": "Teller van fout 24"
       },
       "boiler_faultcounters5_code30": {
-        "name": "Fault 30 counter"
+        "name": "Teller van fout 30"
       },
       "boiler_faultcounters5_code31": {
-        "name": "Fault 31 counter"
+        "name": "Teller van fout 31"
       },
       "boiler_faultcounters5_code32": {
-        "name": "Fault 32 counter"
+        "name": "Teller van fout 32"
       },
       "boiler_faultcounters6_code15": {
-        "name": "Fault 15 counter"
+        "name": "Teller van fout 15"
       },
       "boiler_faultcounters6_code16": {
-        "name": "Fault 16 counter"
+        "name": "Teller van fout 16"
       },
       "boiler_faultcounters6_code18": {
-        "name": "Fault 18 counter"
+        "name": "Teller van fout 18"
       },
       "boiler_faultcounters6_code21": {
-        "name": "Fault 21 counter"
+        "name": "Teller van fout 21"
       },
       "boiler_faultcounters6_code22": {
-        "name": "Fault 22 counter"
+        "name": "Teller van fout 22"
       },
       "boiler_faultcounters7_code11": {
-        "name": "Fault 11 counter"
+        "name": "Teller van fout 11"
       },
       "boiler_faultcounters7_code12": {
-        "name": "Fault 12 counter"
+        "name": "Teller van fout 12"
       },
       "boiler_faultcounters7_code14": {
-        "name": "Fault 14 counter"
+        "name": "Teller van fout 14"
       },
       "boiler_faulthistorypointer": {
-        "name": "Fault history pointer"
+        "name": "Foutgeheugen, schrijfwijzer"
       },
       "boiler_fluegastemp": {
-        "name": "Flue gas temperature (i31)",
+        "name": "Rookgastemperatuur (i31)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1494,7 +1494,7 @@
         }
       },
       "boiler_hydraulicseparatortemp": {
-        "name": "Hydraulic separator temperature (i39)",
+        "name": "Evenwichtsflestemperatuur (i39)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1505,7 +1505,7 @@
         }
       },
       "boiler_installerparameters1_ignitionload": {
-        "name": "Ignition rating (P35)",
+        "name": "Ontstekingstoerental (P35)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1516,7 +1516,7 @@
         }
       },
       "boiler_installerparameters1_serviceinterval": {
-        "name": "Service interval (P70)",
+        "name": "Onderhoudsinterval (P70)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1527,7 +1527,7 @@
         }
       },
       "boiler_installerparameters1_specialleveltemp": {
-        "name": "Special level, heating (P18)",
+        "name": "Speciaal niveau verwarming (P18)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1538,7 +1538,7 @@
         }
       },
       "boiler_installerparameters1_supplymaxtemp": {
-        "name": "Maximum flow temperature (P31)",
+        "name": "Maximale vertrektemperatuur (P31)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1549,7 +1549,7 @@
         }
       },
       "boiler_installerparameters1_supplymintemp": {
-        "name": "Minimum flow temperature (P30)",
+        "name": "Minimale vertrektemperatuur (P30)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1560,7 +1560,7 @@
         }
       },
       "boiler_installerparameters2_fluegassafetytemp": {
-        "name": "Flue gas switch-off temperature (P33)",
+        "name": "Uitschakeltemperatuur rookgasweg (P33)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1571,7 +1571,7 @@
         }
       },
       "boiler_installerparameters2_loadmaxheating": {
-        "name": "Maximum rating, heating (P37)",
+        "name": "Maximaal vermogen verwarming (P37)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1582,7 +1582,7 @@
         }
       },
       "boiler_installerparameters2_loadmin": {
-        "name": "Minimum boiler rating (P36)",
+        "name": "Minimaal vermogen (P36)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1593,7 +1593,7 @@
         }
       },
       "boiler_installerparameters2_pumploadmax": {
-        "name": "Maximum pump rating, heating (P45)",
+        "name": "Maximaal pompvermogen verwarming (P45)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1604,7 +1604,7 @@
         }
       },
       "boiler_installerparameters2_pumploadmin": {
-        "name": "Minimum pump rating, heating (P44)",
+        "name": "Minimaal pompvermogen verwarming (P44)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1615,7 +1615,7 @@
         }
       },
       "boiler_installerparameters3_dhwboosttemp": {
-        "name": "Hot-water excess (P50)",
+        "name": "Temperatuurverhoging vertrek bij warmwaterlading (P50)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1626,7 +1626,7 @@
         }
       },
       "boiler_installerparameters3_flowreturndifftemp": {
-        "name": "Flow to return difference (P48)",
+        "name": "Verschiltemperatuur vertrek/terugloop (P48)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1637,7 +1637,7 @@
         }
       },
       "boiler_installerparameters3_pumprunonheating": {
-        "name": "Pump run-on, heating (P41)",
+        "name": "Pompnalooptijd verwarming (P41)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1648,7 +1648,7 @@
         }
       },
       "boiler_installerparameters4_loadmaxdhw": {
-        "name": "Maximum rating, hot water (P38)",
+        "name": "Maximaal vermogen warm water (P38)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1659,7 +1659,7 @@
         }
       },
       "boiler_installerparameters4_pumploaddhw": {
-        "name": "Pump rating, hot water (P46)",
+        "name": "Pompvermogen warm water (P46)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1670,7 +1670,7 @@
         }
       },
       "boiler_installerparameters4_pumprunondhw": {
-        "name": "Pump run-on, hot water (P42)",
+        "name": "Pompnalooptijd warm water (P42)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1681,7 +1681,7 @@
         }
       },
       "boiler_installerparameters5": {
-        "name": "Boiler address",
+        "name": "Toesteladres",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1692,7 +1692,7 @@
         }
       },
       "boiler_operation_ionisation": {
-        "name": "Ionisation signal",
+        "name": "Ionisatiesignaal",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1703,7 +1703,7 @@
         }
       },
       "boiler_operation_load": {
-        "name": "Burner load",
+        "name": "Brandervermogen",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1714,7 +1714,7 @@
         }
       },
       "boiler_operation_pumpspeed": {
-        "name": "Pump speed",
+        "name": "Pomptoerental",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1725,7 +1725,7 @@
         }
       },
       "boiler_outsidetemp": {
-        "name": "Outside temperature (i33)",
+        "name": "Buitentemperatuur (i33)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1736,19 +1736,19 @@
         }
       },
       "boiler_powerdemand_dhwsettemp": {
-        "name": "Hot water setpoint"
+        "name": "Gewenste warmwatertemperatuur"
       },
       "boiler_powerdemand_heatdemandtemp": {
-        "name": "Requested flow temperature"
+        "name": "Gevraagde vertrektemperatuur"
       },
       "boiler_powerdemand_modulation": {
-        "name": "Modulation demand"
+        "name": "Modulatievraag"
       },
       "boiler_powerdemand_status": {
-        "name": "Request state"
+        "name": "Aanvraagstatus"
       },
       "boiler_returntemp": {
-        "name": "Return temperature (i37)",
+        "name": "Teruglooptemperatuur (i37)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1759,7 +1759,7 @@
         }
       },
       "boiler_softwareversioncpu": {
-        "name": "WCM-CPU software version (i44)",
+        "name": "Softwareversie WCM-CPU (i44)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1770,7 +1770,7 @@
         }
       },
       "boiler_softwareversioncui": {
-        "name": "WCM-CUI software version (i45)",
+        "name": "Softwareversie WCM-CUI (i45)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1781,7 +1781,7 @@
         }
       },
       "boiler_supplytemp": {
-        "name": "Flow temperature (i35)",
+        "name": "Vertrektemperatuur (i35)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1792,7 +1792,7 @@
         }
       },
       "boiler_temperatures_fluegastemp": {
-        "name": "Flue gas temperature",
+        "name": "Rookgastemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1803,19 +1803,19 @@
         }
       },
       "boiler_temperatures_outsidetemp": {
-        "name": "Outside temperature"
+        "name": "Buitentemperatuur"
       },
       "boiler_temperatures_returntemp": {
-        "name": "Return temperature"
+        "name": "Teruglooptemperatuur"
       },
       "boiler_temperatures_supplytemp": {
-        "name": "Flow temperature"
+        "name": "Vertrektemperatuur"
       },
       "clock_offset": {
         "name": "Klokafwijking van de installatie"
       },
       "manager_blockingtime": {
-        "name": "Blocking time",
+        "name": "Spertijd",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1826,109 +1826,109 @@
         }
       },
       "manager_boiler1power_currentload": {
-        "name": "Boiler 1 load – Current burner load"
+        "name": "Vermogen ketel 1 – Actueel brandervermogen"
       },
       "manager_boiler1power_maxload": {
-        "name": "Boiler 1 load – Maximum burner load"
+        "name": "Vermogen ketel 1 – Maximaal brandervermogen"
       },
       "manager_boiler1power_minload": {
-        "name": "Boiler 1 load – Minimum burner load"
+        "name": "Vermogen ketel 1 – Minimaal brandervermogen"
       },
       "manager_boiler1status_dhwtemp": {
-        "name": "Boiler 1 status – Hot water temperature"
+        "name": "Status ketel 1 – Warmwatertemperatuur"
       },
       "manager_boiler1status_fluegastemp": {
-        "name": "Boiler 1 status – Flue gas temperature"
+        "name": "Status ketel 1 – Rookgastemperatuur"
       },
       "manager_boiler1status_load": {
-        "name": "Boiler 1 status – Burner load"
+        "name": "Status ketel 1 – Brandervermogen"
       },
       "manager_boiler1status_operatingphase": {
-        "name": "Boiler 1 status – Operating phase",
+        "name": "Status ketel 1 – Bedrijfsfase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "prepurge_speed_achieved": "Prepurge speed achieved",
-          "prepurge": "Prepurge",
-          "ignition_speed_achieved": "Ignition speed achieved",
-          "ignition": "Ignition",
-          "burner_in_operation": "Burner in operation",
-          "gas_valve_check": "Gas valve check",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting"
+          "burner_off": "Brander uit",
+          "standby_check_fan": "Ruststandscontrole ventilator",
+          "prepurge_speed_achieved": "Voorventilatietoerental bereiken",
+          "prepurge": "Voorventilatie",
+          "ignition_speed_achieved": "Ontstekingstoerental bereiken",
+          "ignition": "Ontsteking",
+          "burner_in_operation": "Brander in werking",
+          "gas_valve_check": "Relaiscontrole gasventielen",
+          "post_purge": "Naventilatie",
+          "forced_venting": "Gedwongen verluchting"
         }
       },
       "manager_boiler1status_outsidetemp": {
-        "name": "Boiler 1 status – Outside temperature"
+        "name": "Status ketel 1 – Buitentemperatuur"
       },
       "manager_boiler1status_outsideweightedtemp": {
-        "name": "Boiler 1 status – Weighted outside temperature"
+        "name": "Status ketel 1 – Gedempte buitentemperatuur"
       },
       "manager_boiler1status_status1": {
-        "name": "Boiler 1 status – Status byte"
+        "name": "Status ketel 1 – Statusbyte"
       },
       "manager_boiler1status_supplysettemp": {
-        "name": "Boiler 1 status – Boiler flow setpoint"
+        "name": "Status ketel 1 – Gewenste vertrektemperatuur van de ketel"
       },
       "manager_boiler1status_supplytemp": {
-        "name": "Boiler 1 status – Boiler flow temperature"
+        "name": "Status ketel 1 – Vertrektemperatuur van de ketel"
       },
       "manager_boiler2power_currentload": {
-        "name": "Boiler 2 load – Current burner load"
+        "name": "Vermogen ketel 2 – Actueel brandervermogen"
       },
       "manager_boiler2power_maxload": {
-        "name": "Boiler 2 load – Maximum burner load"
+        "name": "Vermogen ketel 2 – Maximaal brandervermogen"
       },
       "manager_boiler2power_minload": {
-        "name": "Boiler 2 load – Minimum burner load"
+        "name": "Vermogen ketel 2 – Minimaal brandervermogen"
       },
       "manager_boiler2status_dhwtemp": {
-        "name": "Boiler 2 status – Hot water temperature"
+        "name": "Status ketel 2 – Warmwatertemperatuur"
       },
       "manager_boiler2status_fluegastemp": {
-        "name": "Boiler 2 status – Flue gas temperature"
+        "name": "Status ketel 2 – Rookgastemperatuur"
       },
       "manager_boiler2status_load": {
-        "name": "Boiler 2 status – Burner load"
+        "name": "Status ketel 2 – Brandervermogen"
       },
       "manager_boiler2status_operatingphase": {
-        "name": "Boiler 2 status – Operating phase",
+        "name": "Status ketel 2 – Bedrijfsfase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "prepurge_speed_achieved": "Prepurge speed achieved",
-          "prepurge": "Prepurge",
-          "ignition_speed_achieved": "Ignition speed achieved",
-          "ignition": "Ignition",
-          "burner_in_operation": "Burner in operation",
-          "gas_valve_check": "Gas valve check",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting"
+          "burner_off": "Brander uit",
+          "standby_check_fan": "Ruststandscontrole ventilator",
+          "prepurge_speed_achieved": "Voorventilatietoerental bereiken",
+          "prepurge": "Voorventilatie",
+          "ignition_speed_achieved": "Ontstekingstoerental bereiken",
+          "ignition": "Ontsteking",
+          "burner_in_operation": "Brander in werking",
+          "gas_valve_check": "Relaiscontrole gasventielen",
+          "post_purge": "Naventilatie",
+          "forced_venting": "Gedwongen verluchting"
         }
       },
       "manager_boiler2status_outsidetemp": {
-        "name": "Boiler 2 status – Outside temperature"
+        "name": "Status ketel 2 – Buitentemperatuur"
       },
       "manager_boiler2status_outsideweightedtemp": {
-        "name": "Boiler 2 status – Weighted outside temperature"
+        "name": "Status ketel 2 – Gedempte buitentemperatuur"
       },
       "manager_boiler2status_status1": {
-        "name": "Boiler 2 status – Status byte"
+        "name": "Status ketel 2 – Statusbyte"
       },
       "manager_boiler2status_supplysettemp": {
-        "name": "Boiler 2 status – Boiler flow setpoint"
+        "name": "Status ketel 2 – Gewenste vertrektemperatuur van de ketel"
       },
       "manager_boiler2status_supplytemp": {
-        "name": "Boiler 2 status – Boiler flow temperature"
+        "name": "Status ketel 2 – Vertrektemperatuur van de ketel"
       },
       "manager_boilermcboosttemp": {
-        "name": "Boiler boost offset"
+        "name": "Ketel-mengkringverhoging"
       },
       "manager_boilersequence1first": {
-        "name": "Boiler sequence 1, first",
+        "name": "Ketelvolgorde 1, eerste positie",
         "state": {
-          "a": "Boiler A",
-          "b": "Boiler B"
+          "a": "Ketel A",
+          "b": "Ketel B"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1940,10 +1940,10 @@
         }
       },
       "manager_boilersequence1second": {
-        "name": "Boiler sequence 1, second",
+        "name": "Ketelvolgorde 1, tweede positie",
         "state": {
-          "a": "Boiler A",
-          "b": "Boiler B"
+          "a": "Ketel A",
+          "b": "Ketel B"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1955,10 +1955,10 @@
         }
       },
       "manager_boilersequence2first": {
-        "name": "Boiler sequence 2, first",
+        "name": "Ketelvolgorde 2, eerste positie",
         "state": {
-          "a": "Boiler A",
-          "b": "Boiler B"
+          "a": "Ketel A",
+          "b": "Ketel B"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1970,10 +1970,10 @@
         }
       },
       "manager_boilersequence2second": {
-        "name": "Boiler sequence 2, second",
+        "name": "Ketelvolgorde 2, tweede positie",
         "state": {
-          "a": "Boiler A",
-          "b": "Boiler B"
+          "a": "Ketel A",
+          "b": "Ketel B"
         },
         "state_attributes": {
           "vendor_code": {
@@ -1985,7 +1985,7 @@
         }
       },
       "manager_calorifierexcesstemp": {
-        "name": "Buffer excess",
+        "name": "Temperatuurverhoging buffervat",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1996,7 +1996,7 @@
         }
       },
       "manager_calorifierswitchdiff": {
-        "name": "Calorifier switching differential",
+        "name": "Bufferschakeldifferentieel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2007,7 +2007,7 @@
         }
       },
       "manager_changeovertime": {
-        "name": "Boiler sequence changeover time",
+        "name": "Wisseltijd ketelvolgorde",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2018,7 +2018,7 @@
         }
       },
       "manager_configstatus": {
-        "name": "Configuration status",
+        "name": "Configuratiestatus",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2029,7 +2029,7 @@
         }
       },
       "manager_decoupleexcesstemp": {
-        "name": "De-couple excess",
+        "name": "Temperatuurverhoging evenwichtsfles",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2040,7 +2040,7 @@
         }
       },
       "manager_decouplemaxtemp": {
-        "name": "De-couple maximum",
+        "name": "Maximale vertrektemperatuur (voeler B22)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2051,7 +2051,7 @@
         }
       },
       "manager_decouplemintemp": {
-        "name": "De-couple minimum temperature",
+        "name": "Minimale vertrektemperatuur (voeler B22)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2062,7 +2062,7 @@
         }
       },
       "manager_decoupletemp": {
-        "name": "De-couple sensor B22",
+        "name": "Evenwichtsflesvoeler B22",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2073,7 +2073,7 @@
         }
       },
       "manager_dhwexcesstemp": {
-        "name": "Hot water excess",
+        "name": "Warmwaterverhoging",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2084,16 +2084,16 @@
         }
       },
       "manager_dhwlegionelladay": {
-        "name": "Legionella protection day",
+        "name": "Weekdag legionellenbeschermingsfunctie",
         "state": {
-          "off": "Off",
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday",
-          "saturday": "Saturday",
-          "sunday": "Sunday"
+          "off": "Uit",
+          "monday": "Maandag",
+          "tuesday": "Dinsdag",
+          "wednesday": "Woensdag",
+          "thursday": "Donderdag",
+          "friday": "Vrijdag",
+          "saturday": "Zaterdag",
+          "sunday": "Zondag"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2105,15 +2105,15 @@
         }
       },
       "manager_dhwloadingpriority": {
-        "name": "Hot water loading priority",
+        "name": "Prioriteit warmwaterlading",
         "state": {
-          "priority": "Priority",
-          "sliding": "Sliding",
+          "priority": "Voorrang",
+          "sliding": "Glijdend",
           "parallel": "Parallel"
         }
       },
       "manager_dhwloadtime": {
-        "name": "Maximum hot water loading time",
+        "name": "Maximale warmwaterlaadtijd",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2124,7 +2124,7 @@
         }
       },
       "manager_dhwsetbacktemp": {
-        "name": "Reduced hot water setpoint",
+        "name": "Verlaagde gewenste warmwatertemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2135,7 +2135,7 @@
         }
       },
       "manager_dhwsetpoint": {
-        "name": "Hot water setpoint",
+        "name": "Gewenste warmwatertemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2146,10 +2146,10 @@
         }
       },
       "manager_dhwsetvalue": {
-        "name": "Current hot water setpoint"
+        "name": "Actuele gewenste warmwatertemperatuur"
       },
       "manager_dhwswitchdiff": {
-        "name": "Hot water switching differential",
+        "name": "Warmwater-schakeldifferentieel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2160,7 +2160,7 @@
         }
       },
       "manager_dhwtemp": {
-        "name": "Hot water temperature",
+        "name": "Warmwatertemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2171,7 +2171,7 @@
         }
       },
       "manager_errorcode": {
-        "name": "Fault code of the entry",
+        "name": "Foutcode van de vermelding",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2188,7 +2188,7 @@
         }
       },
       "manager_errorday": {
-        "name": "Fault day of the month",
+        "name": "Dag van de maand van de fout",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2199,7 +2199,7 @@
         }
       },
       "manager_errordevice": {
-        "name": "Origin of the entry",
+        "name": "Foutbron van de vermelding",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2210,7 +2210,7 @@
         }
       },
       "manager_errorhour": {
-        "name": "Fault hour",
+        "name": "Uur van de fout",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2221,10 +2221,10 @@
         }
       },
       "manager_errorid": {
-        "name": "Selected fault-log entry"
+        "name": "Geselecteerde vermelding van de foutenhistoriek"
       },
       "manager_errorminute": {
-        "name": "Fault minute",
+        "name": "Minuut van de fout",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2235,20 +2235,20 @@
         }
       },
       "manager_errormonth": {
-        "name": "Fault month",
+        "name": "Maand van de fout",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
-          "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
-          "august": "August",
-          "september": "September",
-          "october": "October",
-          "november": "November",
-          "december": "December"
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2260,7 +2260,7 @@
         }
       },
       "manager_errorstatus": {
-        "name": "Fault code",
+        "name": "Foutcode",
         "state_attributes": {
           "fault_code": {
             "name": "Storingscode"
@@ -2271,7 +2271,7 @@
         }
       },
       "manager_errortype": {
-        "name": "Fault type of the entry",
+        "name": "Fouttype van de vermelding",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2282,7 +2282,7 @@
         }
       },
       "manager_erroryear": {
-        "name": "Fault year",
+        "name": "Jaar van de fout",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2293,7 +2293,7 @@
         }
       },
       "manager_gradientcurve": {
-        "name": "Heating curve gradient",
+        "name": "Steilheid van de stookcurve",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2304,31 +2304,31 @@
         }
       },
       "manager_hcmode_boilermcboosttemp": {
-        "name": "Room unit / circuit exchange – Boiler boost offset"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / stookkring – Ketel-mengkringverhoging"
       },
       "manager_hcmode_opmode": {
-        "name": "Operating mode"
+        "name": "Werkingsstand"
       },
       "manager_hcmode_outsidetemp": {
-        "name": "Room unit / circuit exchange – Outside temperature"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / stookkring – Buitentemperatuur"
       },
       "manager_hcmode_roomtemp": {
-        "name": "Room temperature"
+        "name": "Ruimtetemperatuur"
       },
       "manager_hcmode_supplyhcmaxtemp": {
-        "name": "Room unit / circuit exchange – Maximum flow temperature"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / stookkring – Maximale vertrektemperatuur"
       },
       "manager_hcmode_supplyhcmintemp": {
-        "name": "Room unit / circuit exchange – Minimum flow temperature"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / stookkring – Minimale vertrektemperatuur"
       },
       "manager_hcmode_supplyhcsettemp": {
-        "name": "Requested flow setpoint"
+        "name": "Gevraagde gewenste vertrektemperatuur"
       },
       "manager_hcmode_supplyhctemp": {
-        "name": "Flow temperature"
+        "name": "Vertrektemperatuur"
       },
       "manager_heatdemandtemp": {
-        "name": "Heat demand",
+        "name": "Warmtevraag",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2339,7 +2339,7 @@
         }
       },
       "manager_legionellacirculationtime": {
-        "name": "Legionella circulation time",
+        "name": "Looptijd circulatie legionellenbescherming",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2350,7 +2350,7 @@
         }
       },
       "manager_legionellasetpoint": {
-        "name": "Legionella protection setpoint",
+        "name": "Gewenste antilegionellen-temperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2361,7 +2361,7 @@
         }
       },
       "manager_legionellastarttime": {
-        "name": "Legionella start time",
+        "name": "Legionellen tijdstip",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2372,7 +2372,7 @@
         }
       },
       "manager_modulationdifftemp": {
-        "name": "Modulation differential",
+        "name": "Regeldifferentieel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2383,7 +2383,7 @@
         }
       },
       "manager_modulationmax": {
-        "name": "Maximum modulation (optimal range)",
+        "name": "Bovenste modulatiegrens",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2394,7 +2394,7 @@
         }
       },
       "manager_modulationmin": {
-        "name": "Minimum modulation (optimal range)",
+        "name": "Onderste modulatiegrens",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2405,7 +2405,7 @@
         }
       },
       "manager_modulationstatus": {
-        "name": "Burner modulation",
+        "name": "Modulatiegraad",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2416,7 +2416,7 @@
         }
       },
       "manager_outsidetemp": {
-        "name": "Outside temperature",
+        "name": "Buitentemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2427,7 +2427,7 @@
         }
       },
       "manager_outsideweightedtemp": {
-        "name": "Weighted outside temperature",
+        "name": "Gedempte buitentemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2438,7 +2438,7 @@
         }
       },
       "manager_plateexchangerprimarytemp": {
-        "name": "Plate exchanger primary B24",
+        "name": "Platenwarmtewisselaar primair B24",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2449,7 +2449,7 @@
         }
       },
       "manager_regulationi": {
-        "name": "Power controller, factor I",
+        "name": "Vermogenregelaar, I-factor",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2460,7 +2460,7 @@
         }
       },
       "manager_regulationp": {
-        "name": "Power controller, factor 1/P",
+        "name": "Vermogenregelaar, 1/P-factor",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2471,7 +2471,7 @@
         }
       },
       "manager_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature",
+        "name": "Ruimtevorsttemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2482,7 +2482,7 @@
         }
       },
       "manager_roomnormaltemp": {
-        "name": "Normal room temperature",
+        "name": "Normale ruimtetemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2493,7 +2493,7 @@
         }
       },
       "manager_roomsetbacktemp": {
-        "name": "Setback room temperature",
+        "name": "Verlaagde ruimtetemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2504,46 +2504,46 @@
         }
       },
       "manager_status_decoupletemp": {
-        "name": "De-couple temperature (B22)"
+        "name": "Evenwichtsflestemperatuur (B22)"
       },
       "manager_status_dhwtemp": {
-        "name": "System manager status – Hot water temperature"
+        "name": "Status cascademanager – Warmwatertemperatuur"
       },
       "manager_status_fluegastemp": {
-        "name": "Flue gas temperature"
+        "name": "Rookgastemperatuur"
       },
       "manager_status_heatdemandtemp": {
-        "name": "System manager status – Heat demand"
+        "name": "Status cascademanager – Warmtevraag"
       },
       "manager_status_load": {
-        "name": "Burner load"
+        "name": "Brandervermogen"
       },
       "manager_status_operatingphase": {
-        "name": "Operating phase",
+        "name": "Bedrijfsfase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "prepurge_speed_achieved": "Prepurge speed achieved",
-          "prepurge": "Prepurge",
-          "ignition_speed_achieved": "Ignition speed achieved",
-          "ignition": "Ignition",
-          "burner_in_operation": "Burner in operation",
-          "gas_valve_check": "Gas valve check",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting"
+          "burner_off": "Brander uit",
+          "standby_check_fan": "Ruststandscontrole ventilator",
+          "prepurge_speed_achieved": "Voorventilatietoerental bereiken",
+          "prepurge": "Voorventilatie",
+          "ignition_speed_achieved": "Ontstekingstoerental bereiken",
+          "ignition": "Ontsteking",
+          "burner_in_operation": "Brander in werking",
+          "gas_valve_check": "Relaiscontrole gasventielen",
+          "post_purge": "Naventilatie",
+          "forced_venting": "Gedwongen verluchting"
         }
       },
       "manager_status_outsidetemp": {
-        "name": "System manager status – Outside temperature"
+        "name": "Status cascademanager – Buitentemperatuur"
       },
       "manager_status_outsideweightedtemp": {
-        "name": "System manager status – Weighted outside temperature"
+        "name": "Status cascademanager – Gedempte buitentemperatuur"
       },
       "manager_status_status1": {
-        "name": "Status byte"
+        "name": "Statusbyte"
       },
       "manager_summertimeendday": {
-        "name": "Summer time end, day",
+        "name": "Zomertijd einde, dag",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2554,20 +2554,20 @@
         }
       },
       "manager_summertimeendmonth": {
-        "name": "Summer time end, month",
+        "name": "Zomertijd einde, maand",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
-          "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
-          "august": "August",
-          "september": "September",
-          "october": "October",
-          "november": "November",
-          "december": "December"
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2579,7 +2579,7 @@
         }
       },
       "manager_summertimestartday": {
-        "name": "Summer time start, day",
+        "name": "Zomertijd start, dag",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2590,20 +2590,20 @@
         }
       },
       "manager_summertimestartmonth": {
-        "name": "Summer time start, month",
+        "name": "Zomertijd start, maand",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
-          "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
-          "august": "August",
-          "september": "September",
-          "october": "October",
-          "november": "November",
-          "december": "December"
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
         },
         "state_attributes": {
           "vendor_code": {
@@ -2615,7 +2615,7 @@
         }
       },
       "manager_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover",
+        "name": "Zomer/winter-omschakeling",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2626,7 +2626,7 @@
         }
       },
       "manager_supplymaxtemp": {
-        "name": "Maximum flow temperature",
+        "name": "Maximale vertrektemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2637,7 +2637,7 @@
         }
       },
       "manager_supplymintemp": {
-        "name": "Minimum flow temperature",
+        "name": "Minimale vertrektemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2648,51 +2648,51 @@
         }
       },
       "manager_systemday": {
-        "name": "Day of the month"
+        "name": "Dag van de maand"
       },
       "manager_systemhour": {
-        "name": "Hour"
+        "name": "Uur"
       },
       "manager_systemminute": {
-        "name": "Minute"
+        "name": "Minuut"
       },
       "manager_systemmonth": {
-        "name": "Month",
+        "name": "Maand",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
-          "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
-          "august": "August",
-          "september": "September",
-          "october": "October",
-          "november": "November",
-          "december": "December"
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
         }
       },
       "manager_systemsecond": {
-        "name": "Second"
+        "name": "Seconde"
       },
       "manager_systemweekday": {
-        "name": "Day of the week",
+        "name": "Weekdag",
         "state": {
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday",
-          "saturday": "Saturday",
-          "sunday": "Sunday"
+          "monday": "Maandag",
+          "tuesday": "Dinsdag",
+          "wednesday": "Woensdag",
+          "thursday": "Donderdag",
+          "friday": "Vrijdag",
+          "saturday": "Zaterdag",
+          "sunday": "Zondag"
         }
       },
       "manager_systemyear": {
-        "name": "Year"
+        "name": "Jaar"
       },
       "manager_versionmajor": {
-        "name": "Software version, major part",
+        "name": "Softwareversie, hoofddeel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2703,7 +2703,7 @@
         }
       },
       "manager_versionminor": {
-        "name": "Software version, minor part",
+        "name": "Softwareversie, subdeel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2714,7 +2714,7 @@
         }
       },
       "module_boilermcboosttemp": {
-        "name": "Boiler boost offset",
+        "name": "Ketel-mengkringverhoging",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2725,7 +2725,7 @@
         }
       },
       "module_circulationreturnsettemp": {
-        "name": "Circulation return setpoint",
+        "name": "Teruglooptemperatuur circulatie",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2736,10 +2736,10 @@
         }
       },
       "module_floordryingtemp": {
-        "name": "Floor-drying temperature"
+        "name": "Dekvloertemperatuur"
       },
       "module_gradientcurve": {
-        "name": "Heating curve gradient",
+        "name": "Steilheid van de stookcurve",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2750,31 +2750,31 @@
         }
       },
       "module_hcmode_boilermcboosttemp": {
-        "name": "Room unit / module exchange – Boiler boost offset"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / uitbreidingsmodule – Ketel-mengkringverhoging"
       },
       "module_hcmode_opmode": {
-        "name": "Room unit / module exchange – Operating mode"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / uitbreidingsmodule – Werkingsstand"
       },
       "module_hcmode_outsidetemp": {
-        "name": "Outside temperature"
+        "name": "Buitentemperatuur"
       },
       "module_hcmode_roomtemp": {
-        "name": "Room temperature"
+        "name": "Ruimtetemperatuur"
       },
       "module_hcmode_supplyhcmaxtemp": {
-        "name": "Room unit / module exchange – Maximum flow temperature"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / uitbreidingsmodule – Maximale vertrektemperatuur"
       },
       "module_hcmode_supplyhcmintemp": {
-        "name": "Room unit / module exchange – Minimum flow temperature"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / uitbreidingsmodule – Minimale vertrektemperatuur"
       },
       "module_hcmode_supplyhcsettemp": {
-        "name": "Requested flow setpoint"
+        "name": "Gevraagde gewenste vertrektemperatuur"
       },
       "module_hcmode_supplyhctemp": {
-        "name": "Room unit / module exchange – Flow temperature"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / uitbreidingsmodule – Vertrektemperatuur"
       },
       "module_mixerparameter": {
-        "name": "Mixer parameter",
+        "name": "Mengkraanparameter",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2785,19 +2785,19 @@
         }
       },
       "module_operatingmode": {
-        "name": "Operating mode",
+        "name": "Werkingsstand",
         "state": {
           "standby": "Standby",
-          "heating_operation": "Heating",
-          "setback_operation": "Setback",
-          "holiday_summer": "Holiday / summer",
-          "heating_program1": "Heating program 1",
-          "heating_program2": "Heating program 2",
-          "heating_program3": "Heating program 3"
+          "heating_operation": "Verwarming",
+          "setback_operation": "Verlaagde werking",
+          "holiday_summer": "Vakantie / zomer",
+          "heating_program1": "Stookprogramma 1",
+          "heating_program2": "Stookprogramma 2",
+          "heating_program3": "Stookprogramma 3"
         }
       },
       "module_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature",
+        "name": "Ruimtevorsttemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2808,7 +2808,7 @@
         }
       },
       "module_roomnormaltemp": {
-        "name": "Normal room temperature",
+        "name": "Normale ruimtetemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2819,7 +2819,7 @@
         }
       },
       "module_roomsetbacktemp": {
-        "name": "Setback room temperature",
+        "name": "Verlaagde ruimtetemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2830,10 +2830,10 @@
         }
       },
       "module_roomthermostattemp": {
-        "name": "Room-thermostat temperature"
+        "name": "Temperatuur van de ruimtethermostaat"
       },
       "module_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover",
+        "name": "Zomer/winter-omschakeling",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2844,13 +2844,13 @@
         }
       },
       "module_supplyhcsettemp": {
-        "name": "Flow setpoint"
+        "name": "Gewenste vertrektemperatuur"
       },
       "module_supplyhctemp": {
-        "name": "Flow temperature"
+        "name": "Vertrektemperatuur"
       },
       "module_supplymaxtemp": {
-        "name": "Maximum flow temperature",
+        "name": "Maximale vertrektemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2861,7 +2861,7 @@
         }
       },
       "module_supplymintemp": {
-        "name": "Minimum flow temperature",
+        "name": "Minimale vertrektemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2872,7 +2872,7 @@
         }
       },
       "module_versionmajor": {
-        "name": "Software version, major part",
+        "name": "Softwareversie, hoofddeel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2883,7 +2883,7 @@
         }
       },
       "module_versionminor": {
-        "name": "Software version, minor part",
+        "name": "Softwareversie, subdeel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -2894,25 +2894,25 @@
         }
       },
       "oil_boiler_burnerloadstage1": {
-        "name": "Burner rating, stage 1 (P36)"
+        "name": "Brandervermogen trap 1 (P36)"
       },
       "oil_boiler_burnerloadstage2": {
-        "name": "Burner rating, stage 2 (P37)"
+        "name": "Brandervermogen trap 2 (P37)"
       },
       "oil_boiler_dhwtemp": {
-        "name": "Hot-water temperature (i34)"
+        "name": "Warmwatertemperatuur (i34)"
       },
       "oil_boiler_errorstatus": {
-        "name": "Fault code"
+        "name": "Foutcode"
       },
       "oil_boiler_fanspeedstage1": {
-        "name": "Fan speed, stage 1 (P78)"
+        "name": "Ventilatortoerental trap 1 (P78)"
       },
       "oil_boiler_fanspeedstage2": {
-        "name": "Fan speed, stage 2 (P77)"
+        "name": "Ventilatortoerental trap 2 (P77)"
       },
       "oil_boiler_fault_history": {
-        "name": "Fault history",
+        "name": "Foutgeheugen",
         "state_attributes": {
           "entries": {
             "name": "Vermeldingen"
@@ -2926,269 +2926,269 @@
         }
       },
       "oil_boiler_faultcounters12_fault": {
-        "name": "Fault F12 counter"
+        "name": "Teller van fout F12"
       },
       "oil_boiler_faultcounters12_warning": {
-        "name": "Warning W12 counter"
+        "name": "Teller van waarschuwing W12"
       },
       "oil_boiler_faulthistorypointer": {
-        "name": "Fault history, most recent entry"
+        "name": "Foutgeheugen, meest recente vermelding"
       },
       "oil_boiler_fluegassafetytemp": {
-        "name": "Flue gas safety temperature (P33)"
+        "name": "Uitschakeltemperatuur rookgasweg (P33)"
       },
       "oil_boiler_fluegastemp": {
-        "name": "Flue gas temperature (i31)"
+        "name": "Rookgastemperatuur (i31)"
       },
       "oil_boiler_heatdemandtemp": {
-        "name": "Flow setpoint (i13)"
+        "name": "Gewenste vertrekwaarde (i13)"
       },
       "oil_boiler_ignitionthreshold": {
-        "name": "Ignition point threshold (P63)"
+        "name": "Hysterese ontsteking (P63)"
       },
       "oil_boiler_installerparameters1": {
-        "name": "Flue-gas damper"
+        "name": "Rookgasklep"
       },
       "oil_boiler_installerparameters2_configuration": {
-        "name": "Configuration (P10)"
+        "name": "Toestelconfiguratie (P10)"
       },
       "oil_boiler_installerparameters2_dhwpumpafterseparator": {
-        "name": "Hot-water pump after the separator (P19)"
+        "name": "WW-laadpomp na hydraulische evenwichtsfles (P19)"
       },
       "oil_boiler_installerparameters2_ebussupply": {
-        "name": "eBUS supply (P71)"
+        "name": "eBus-voeding (P71)"
       },
       "oil_boiler_installerparameters2_functionh1": {
-        "name": "Function of H1 (P16)"
+        "name": "Functie ingang H1 (P16)"
       },
       "oil_boiler_installerparameters2_functionh2": {
-        "name": "Function of H2 (P17)"
+        "name": "Functie ingang H2 (P17)"
       },
       "oil_boiler_installerparameters2_functionmfa1": {
-        "name": "Function of MFA1 (P13)"
+        "name": "Functie variabele uitgang MFA1 (P13)"
       },
       "oil_boiler_installerparameters2_functionmfa2": {
-        "name": "Function of MFA2 (P14)"
+        "name": "Functie variabele uitgang MFA2 (P14)"
       },
       "oil_boiler_installerparameters2_functionva1": {
-        "name": "Function of VA1 (P15)"
+        "name": "Functie variabele uitgang VA1 (P15)"
       },
       "oil_boiler_installerparameters2_pumpcontinuous": {
-        "name": "Pump continuous run (P40)"
+        "name": "Continue werking van de pomp (P40)"
       },
       "oil_boiler_installerparameters2_specialleveltemp": {
-        "name": "Special level, heating (P18)"
+        "name": "Speciaal niveau verwarming (P18)"
       },
       "oil_boiler_installerparameters3_buildingtype": {
-        "name": "Building type (P21)"
+        "name": "Gebouwtype (P21)"
       },
       "oil_boiler_installerparameters3_burnerblockingtime": {
-        "name": "Burner short-cycle lock (P34)"
+        "name": "Uitstel van de branderstart (P34)"
       },
       "oil_boiler_installerparameters3_burnerstagemode": {
-        "name": "Burner stage mode (P38)"
+        "name": "Werkingsmodus brander (P38)"
       },
       "oil_boiler_installerparameters3_frostprotectiontemp": {
-        "name": "System frost protection (P23)"
+        "name": "Installatievorstbeveiliging (P23)"
       },
       "oil_boiler_installerparameters3_gradientcurve": {
-        "name": "Heating curve steepness (P22)"
+        "name": "Stookcurves-steilheid (P22)"
       },
       "oil_boiler_installerparameters3_outsidetempcorrection": {
-        "name": "Outside sensor correction (P20)"
+        "name": "Buitenvoeler-correctie (P20)"
       },
       "oil_boiler_installerparameters3_pumpcontrolinertia": {
-        "name": "Pump control inertia (P49)"
+        "name": "Traagheid verschiltemperatuurregeling (P49)"
       },
       "oil_boiler_installerparameters3_pumpcontrolmode": {
-        "name": "Variable-speed pump mode (P46)"
+        "name": "Werking pomp met toerentalregeling (P46)"
       },
       "oil_boiler_installerparameters3_pumprunonheating": {
-        "name": "Pump run-on, heating (P41)"
+        "name": "Pompnalooptijd verwarming (P41)"
       },
       "oil_boiler_installerparameters3_supplymaxtemp": {
-        "name": "Heating curve, flow limits, burner and pump control – Maximum flow temperature (P31)"
+        "name": "Stookcurve, vertrekgrenzen, brander- en pompregeling – Maximale vertrektemperatuur (P31)"
       },
       "oil_boiler_installerparameters3_supplymintemp": {
-        "name": "Minimum flow temperature (P30)"
+        "name": "Minimale vertrektemperatuur (P30)"
       },
       "oil_boiler_installerparameters3_supplyswitchdiff": {
-        "name": "Flow switching difference (P32)"
+        "name": "Schakeldifferentieel vertrektemperatuur (P32)"
       },
       "oil_boiler_installerparameters4_circulationpumprunon": {
-        "name": "Circulation pump run-on (P54)"
+        "name": "Nalooptijd circulatiepomp (P54)"
       },
       "oil_boiler_installerparameters4_dhwboosttemp": {
-        "name": "Hot-water excess (P50)"
+        "name": "Temperatuurverhoging vertrek bij warmwaterlading (P50)"
       },
       "oil_boiler_installerparameters4_dhwloadtimemax": {
-        "name": "Maximum hot-water load time (P52)"
+        "name": "Maximale warmwater-laadtijd (P52)"
       },
       "oil_boiler_installerparameters4_dhwsetbackreduction": {
-        "name": "Hot-water setback reduction (P53)"
+        "name": "Verlaging warm water in verlaagde werking (P53)"
       },
       "oil_boiler_installerparameters4_dhwswitchdiff": {
-        "name": "Hot-water switching difference (P51)"
+        "name": "Schakeldifferentieel warm water (P51)"
       },
       "oil_boiler_installerparameters4_flowreturndifftemp": {
-        "name": "Flow to return difference (P48)"
+        "name": "Verschiltemperatuur vertrek/terugloop (P48)"
       },
       "oil_boiler_installerparameters4_pumploadburneroff": {
-        "name": "Heating pump rating, burner off (P44)"
+        "name": "Pompvermogen brander uit (P44)"
       },
       "oil_boiler_installerparameters4_pumploaddhw": {
-        "name": "Hot-water pump rating (P45)"
+        "name": "Pompvermogen warm water (P45)"
       },
       "oil_boiler_installerparameters4_pumploadstage1": {
-        "name": "Heating pump rating, stage 1 (P42)"
+        "name": "Pompvermogen brander trap 1 (P42)"
       },
       "oil_boiler_installerparameters4_pumploadstage2": {
-        "name": "Heating pump rating, stage 2 (P43)"
+        "name": "Pompvermogen brander trap 2 (P43)"
       },
       "oil_boiler_installerparameters4_separatorcontroldiff": {
-        "name": "Separator control difference (P47)"
+        "name": "Optimalisatie regeling evenwichtsfles (P47)"
       },
       "oil_boiler_installerparameters4_serviceinterval": {
-        "name": "Service interval (P70)"
+        "name": "Onderhoudsinterval (P70)"
       },
       "oil_boiler_load": {
-        "name": "Burner load (i11)"
+        "name": "Vermogen (i11)"
       },
       "oil_boiler_operatingstatistics1_burnerhours": {
-        "name": "Burner operating hours (i42, i43)"
+        "name": "Werkingsuren brander (i42, i43)"
       },
       "oil_boiler_operatingstatistics1_failedignitions": {
-        "name": "Failed ignitions"
+        "name": "Mislukte ontstekingen"
       },
       "oil_boiler_operatingstatistics1_flamelosses": {
-        "name": "Flame losses"
+        "name": "Vlamuitval"
       },
       "oil_boiler_operatingstatistics1_oilconsumption": {
-        "name": "Oil consumption (i46, i47)"
+        "name": "Stookolieteller (i46, i47)"
       },
       "oil_boiler_operatingstatistics1_servicecounter": {
-        "name": "Since the last service (i45)"
+        "name": "Tijd sinds het laatste onderhoud (i45)"
       },
       "oil_boiler_operatingstatistics2_burnerstarts": {
-        "name": "Burner starts (i40, i41)"
+        "name": "Branderstarts (i40, i41)"
       },
       "oil_boiler_operatingstatistics2_operatinghours": {
-        "name": "Hours with mains on"
+        "name": "Uren onder netspanning"
       },
       "oil_boiler_operatingstatistics2_poweroncount": {
-        "name": "Mains switch-ons"
+        "name": "Inschakelingen van de netspanning"
       },
       "oil_boiler_outsidetemp": {
-        "name": "Outside temperature (i33)"
+        "name": "Buitentemperatuur (i33)"
       },
       "oil_boiler_outsideweightedtemp": {
-        "name": "Weighted outside temperature (i12)"
+        "name": "Gemiddelde buitentemperatuur (i12)"
       },
       "oil_boiler_parametera17": {
-        "name": "Manufacturer parameter A17"
+        "name": "Fabrikantparameter A17"
       },
       "oil_boiler_parametera23": {
-        "name": "Manufacturer parameter A23"
+        "name": "Fabrikantparameter A23"
       },
       "oil_boiler_parametera24": {
-        "name": "Manufacturer parameter A24"
+        "name": "Fabrikantparameter A24"
       },
       "oil_boiler_parametera25": {
-        "name": "Manufacturer parameter A25"
+        "name": "Fabrikantparameter A25"
       },
       "oil_boiler_parametera26": {
-        "name": "Manufacturer parameter A26"
+        "name": "Fabrikantparameter A26"
       },
       "oil_boiler_parametera27": {
-        "name": "Manufacturer parameter A27"
+        "name": "Fabrikantparameter A27"
       },
       "oil_boiler_parametera28": {
-        "name": "Manufacturer parameter A28"
+        "name": "Fabrikantparameter A28"
       },
       "oil_boiler_parametera32": {
-        "name": "Manufacturer parameter A32"
+        "name": "Fabrikantparameter A32"
       },
       "oil_boiler_parametera35": {
-        "name": "Manufacturer parameter A35"
+        "name": "Fabrikantparameter A35"
       },
       "oil_boiler_parametera36": {
-        "name": "Manufacturer parameter A36"
+        "name": "Fabrikantparameter A36"
       },
       "oil_boiler_parametera37": {
-        "name": "Manufacturer parameter A37"
+        "name": "Fabrikantparameter A37"
       },
       "oil_boiler_parametera38": {
-        "name": "Manufacturer parameter A38"
+        "name": "Fabrikantparameter A38"
       },
       "oil_boiler_parametera39": {
-        "name": "Manufacturer parameter A39"
+        "name": "Fabrikantparameter A39"
       },
       "oil_boiler_parametera41": {
-        "name": "Manufacturer parameter A41"
+        "name": "Fabrikantparameter A41"
       },
       "oil_boiler_parametera43": {
-        "name": "Manufacturer parameter A43"
+        "name": "Fabrikantparameter A43"
       },
       "oil_boiler_postpurgetime": {
-        "name": "Post-purge time (P62)"
+        "name": "Tijd naventilatie (P62)"
       },
       "oil_boiler_pumpstatus": {
-        "name": "Pump (register 466)"
+        "name": "Pomp (register 466)"
       },
       "oil_boiler_returntemp": {
-        "name": "Return temperature (i36)"
+        "name": "Teruglooptemperatuur (i36)"
       },
       "oil_boiler_status_dhwtemp": {
-        "name": "Hot water temperature"
+        "name": "Warmwatertemperatuur"
       },
       "oil_boiler_status_fluegastemp": {
-        "name": "Flue gas temperature"
+        "name": "Rookgastemperatuur"
       },
       "oil_boiler_status_load": {
-        "name": "Burner load"
+        "name": "Brandervermogen"
       },
       "oil_boiler_status_operatingphase": {
-        "name": "Operating phase",
+        "name": "Bedrijfsfase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "oil_preheating": "Oil preheating",
-          "prepurge_preignition": "Prepurge / pre-ignition",
-          "safety_time": "Safety time",
-          "post_ignition": "Post-ignition",
-          "flame_stabilisation": "Flame stabilisation",
-          "control_release": "Control release (burner in operation)",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting",
-          "cutoff": "Cutoff"
+          "burner_off": "Brander uit",
+          "standby_check_fan": "Ruststandscontrole ventilator",
+          "oil_preheating": "Stookolievoorverwarming",
+          "prepurge_preignition": "Voorventilatie / voorontsteking",
+          "safety_time": "Veiligheidstijd",
+          "post_ignition": "Naontsteking",
+          "flame_stabilisation": "Vlamstabilisatie",
+          "control_release": "Regelvrijgave (brander in werking)",
+          "post_purge": "Naventilatie",
+          "forced_venting": "Gedwongen verluchting",
+          "cutoff": "Uitschakeling"
         }
       },
       "oil_boiler_status_outsidetemp": {
-        "name": "Outside temperature"
+        "name": "Buitentemperatuur"
       },
       "oil_boiler_status_outsideweightedtemp": {
-        "name": "Weighted outside temperature"
+        "name": "Gedempte buitentemperatuur"
       },
       "oil_boiler_status_status1": {
-        "name": "Status byte"
+        "name": "Statusbyte"
       },
       "oil_boiler_status_supplysettemp": {
-        "name": "Flow setpoint"
+        "name": "Gewenste vertrektemperatuur"
       },
       "oil_boiler_status_supplytemp": {
-        "name": "Flow temperature"
+        "name": "Vertrektemperatuur"
       },
       "oil_boiler_supplymaxtemp": {
-        "name": "Maximum flow temperature (P31)"
+        "name": "Maximale vertrektemperatuur (P31)"
       },
       "oil_boiler_supplytemp": {
-        "name": "Flow temperature (i30)"
+        "name": "Vertrektemperatuur (i30)"
       },
       "oil_boiler_systempressuremin": {
-        "name": "Minimum system pressure (P39)"
+        "name": "Minimale installatiedruk (P39)"
       },
       "program_circulation": {
-        "name": "Circulation program",
+        "name": "Circulatieprogramma",
         "state_attributes": {
           "monday": {
             "name": "Maandag"
@@ -3217,7 +3217,7 @@
         }
       },
       "program_circulation_stored": {
-        "name": "Circulation program stored in the room unit",
+        "name": "Circulatieprogramma, opgeslagen in de afstandsbedieningseenheid",
         "state_attributes": {
           "monday": {
             "name": "Maandag"
@@ -3246,7 +3246,7 @@
         }
       },
       "program_dhw": {
-        "name": "Hot water program",
+        "name": "WW-programma",
         "state_attributes": {
           "monday": {
             "name": "Maandag"
@@ -3275,7 +3275,7 @@
         }
       },
       "program_dhw_stored": {
-        "name": "Hot water program stored in the room unit",
+        "name": "WW-programma, opgeslagen in de afstandsbedieningseenheid",
         "state_attributes": {
           "monday": {
             "name": "Maandag"
@@ -3304,7 +3304,7 @@
         }
       },
       "program_heating1": {
-        "name": "Heating program 1",
+        "name": "Stookprogramma 1",
         "state_attributes": {
           "monday": {
             "name": "Maandag"
@@ -3333,7 +3333,7 @@
         }
       },
       "program_heating2": {
-        "name": "Heating program 2",
+        "name": "Stookprogramma 2",
         "state_attributes": {
           "monday": {
             "name": "Maandag"
@@ -3362,7 +3362,7 @@
         }
       },
       "program_heating3": {
-        "name": "Heating program 3",
+        "name": "Stookprogramma 3",
         "state_attributes": {
           "monday": {
             "name": "Maandag"
@@ -3391,7 +3391,7 @@
         }
       },
       "room_boilermcboosttemp": {
-        "name": "Boiler boost offset",
+        "name": "Ketel-mengkringverhoging",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3402,12 +3402,12 @@
         }
       },
       "room_controlvariation": {
-        "name": "Control variation",
+        "name": "Regelvariante",
         "state": {
-          "constant_flow": "Constant flow temperature",
-          "outside": "Outside temperature",
-          "outside_and_room": "Outside and room temperature",
-          "room": "Room temperature"
+          "constant_flow": "Constante vertrektemperatuur",
+          "outside": "Weersafhankelijk",
+          "outside_and_room": "Weersafhankelijk en ruimtegestuurd",
+          "room": "Ruimtegestuurd"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3419,16 +3419,16 @@
         }
       },
       "room_dhwlegionelladay": {
-        "name": "Legionella day (stored)",
+        "name": "Legionellenbescherming, weekdag (opgeslagen)",
         "state": {
-          "off": "Off",
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday",
-          "saturday": "Saturday",
-          "sunday": "Sunday"
+          "off": "Uit",
+          "monday": "Maandag",
+          "tuesday": "Dinsdag",
+          "wednesday": "Woensdag",
+          "thursday": "Donderdag",
+          "friday": "Vrijdag",
+          "saturday": "Zaterdag",
+          "sunday": "Zondag"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3440,10 +3440,10 @@
         }
       },
       "room_dhwloadingpriority": {
-        "name": "Hot water priority (stored)",
+        "name": "Prioriteit warm water (opgeslagen)",
         "state": {
-          "priority": "Priority",
-          "sliding": "Sliding",
+          "priority": "Voorrang",
+          "sliding": "Glijdend",
           "parallel": "Parallel"
         },
         "state_attributes": {
@@ -3456,7 +3456,7 @@
         }
       },
       "room_dhwmaxtemp": {
-        "name": "Maximum hot water temperature (stored)",
+        "name": "Maximale warmwatertemperatuur (opgeslagen)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3467,7 +3467,7 @@
         }
       },
       "room_dhwsetbacktemp": {
-        "name": "Reduced hot water setpoint (stored)",
+        "name": "Verlaagde gewenste warmwatertemperatuur (opgeslagen)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3478,7 +3478,7 @@
         }
       },
       "room_dhwsetpoint": {
-        "name": "Hot water setpoint",
+        "name": "Gewenste warmwatertemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3489,7 +3489,7 @@
         }
       },
       "room_errorcode": {
-        "name": "Fault code of the entry",
+        "name": "Foutcode van de vermelding",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3506,7 +3506,7 @@
         }
       },
       "room_errorday": {
-        "name": "Fault day of the month",
+        "name": "Dag van de maand van de fout",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3517,7 +3517,7 @@
         }
       },
       "room_errordevice": {
-        "name": "Origin of the entry",
+        "name": "Foutbron van de vermelding",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3528,7 +3528,7 @@
         }
       },
       "room_errorhour": {
-        "name": "Fault hour",
+        "name": "Uur van de fout",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3539,10 +3539,10 @@
         }
       },
       "room_errorid": {
-        "name": "Selected fault-log entry"
+        "name": "Geselecteerde vermelding van de foutenhistoriek"
       },
       "room_errorminute": {
-        "name": "Fault minute",
+        "name": "Minuut van de fout",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3553,20 +3553,20 @@
         }
       },
       "room_errormonth": {
-        "name": "Fault month",
+        "name": "Maand van de fout",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
-          "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
-          "august": "August",
-          "september": "September",
-          "october": "October",
-          "november": "November",
-          "december": "December"
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3578,7 +3578,7 @@
         }
       },
       "room_errortype": {
-        "name": "Fault type of the entry",
+        "name": "Fouttype van de vermelding",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3589,7 +3589,7 @@
         }
       },
       "room_erroryear": {
-        "name": "Fault year",
+        "name": "Jaar van de fout",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3600,10 +3600,10 @@
         }
       },
       "room_floordryingtemp": {
-        "name": "Floor-drying temperature"
+        "name": "Dekvloertemperatuur"
       },
       "room_frostprotectionlimittemp": {
-        "name": "Frost protection limit",
+        "name": "Vorstgrens",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3614,7 +3614,7 @@
         }
       },
       "room_gradientcurve": {
-        "name": "Heating curve gradient",
+        "name": "Steilheid van de stookcurve",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3625,17 +3625,17 @@
         }
       },
       "room_heatdemandtemp": {
-        "name": "Requested flow temperature"
+        "name": "Gevraagde vertrektemperatuur"
       },
       "room_heatingcircuittype": {
-        "name": "Heating circuit type",
+        "name": "Stookkringtype",
         "state": {
-          "floor_base_heating": "Floor base heating",
-          "floor_heating": "Underfloor heating",
-          "radiator60": "Radiators 60 °C",
-          "radiator70": "Radiators 70 °C",
-          "convector": "Convectors",
-          "universal": "Universal"
+          "floor_base_heating": "Vloeropwarming",
+          "floor_heating": "Vloerverwarming",
+          "radiator60": "Radiator 60 °C",
+          "radiator70": "Radiator 70 °C",
+          "convector": "Convector",
+          "universal": "Universeel"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3647,7 +3647,7 @@
         }
       },
       "room_holidayendday": {
-        "name": "Holiday end day",
+        "name": "Einde vakantie, dag",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3658,7 +3658,7 @@
         }
       },
       "room_holidayendmonth": {
-        "name": "Holiday end month",
+        "name": "Einde vakantie, maand",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3669,7 +3669,7 @@
         }
       },
       "room_holidayendyear": {
-        "name": "Holiday end year",
+        "name": "Einde vakantie, jaar",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3680,7 +3680,7 @@
         }
       },
       "room_holidaystartday": {
-        "name": "Holiday start day",
+        "name": "Begin vakantie, dag",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3691,7 +3691,7 @@
         }
       },
       "room_holidaystartmonth": {
-        "name": "Holiday start month",
+        "name": "Begin vakantie, maand",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3702,7 +3702,7 @@
         }
       },
       "room_holidaystartyear": {
-        "name": "Holiday start year",
+        "name": "Begin vakantie, jaar",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3713,10 +3713,10 @@
         }
       },
       "room_holidaytemplevel": {
-        "name": "Holiday temperature level",
+        "name": "Vakantie-temperatuurniveau",
         "state": {
-          "antifreeze": "Antifreeze",
-          "setback": "Setback"
+          "antifreeze": "Vorst",
+          "setback": "Verlaagd"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3728,7 +3728,7 @@
         }
       },
       "room_legionellacirculationtime": {
-        "name": "Circulation time with legionella (stored)",
+        "name": "Looptijd circulatie legionellenbescherming (opgeslagen)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3739,7 +3739,7 @@
         }
       },
       "room_legionellasetpoint": {
-        "name": "Legionella setpoint (stored)",
+        "name": "Gewenste antilegionellen-temperatuur (opgeslagen)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3750,19 +3750,19 @@
         }
       },
       "room_operatingmode": {
-        "name": "Operating mode",
+        "name": "Werkingsstand",
         "state": {
           "standby": "Standby",
-          "heating_operation": "Heating",
-          "setback_operation": "Setback",
-          "holiday_summer": "Holiday / summer",
-          "heating_program1": "Heating program 1",
-          "heating_program2": "Heating program 2",
-          "heating_program3": "Heating program 3"
+          "heating_operation": "Verwarming",
+          "setback_operation": "Verlaagde werking",
+          "holiday_summer": "Vakantie / zomer",
+          "heating_program1": "Stookprogramma 1",
+          "heating_program2": "Stookprogramma 2",
+          "heating_program3": "Stookprogramma 3"
         }
       },
       "room_outsidemixedtemp": {
-        "name": "Outside temperature, mixed",
+        "name": "Buitentemperatuur gemengd",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3773,7 +3773,7 @@
         }
       },
       "room_outsidetemp": {
-        "name": "Outside temperature",
+        "name": "Buitentemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3784,7 +3784,7 @@
         }
       },
       "room_outsideweightedtemp": {
-        "name": "Weighted outside temperature",
+        "name": "Gedempte buitentemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3795,13 +3795,13 @@
         }
       },
       "room_powerdemand_heatdemandtemp": {
-        "name": "Requested flow temperature (sent)"
+        "name": "Gevraagde vertrektemperatuur (verzonden)"
       },
       "room_powerdemand_status": {
-        "name": "Request state"
+        "name": "Aanvraagstatus"
       },
       "room_roomfrostprotectiontemp": {
-        "name": "Frost protection room temperature",
+        "name": "Ruimtevorsttemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3812,7 +3812,7 @@
         }
       },
       "room_roomnormaltemp": {
-        "name": "Normal room temperature",
+        "name": "Normale ruimtetemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3823,7 +3823,7 @@
         }
       },
       "room_roomsetbacktemp": {
-        "name": "Setback room temperature",
+        "name": "Verlaagde ruimtetemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3834,10 +3834,10 @@
         }
       },
       "room_roomsetpointtemp": {
-        "name": "Room setpoint in effect"
+        "name": "Actuele gewenste ruimtetemperatuur"
       },
       "room_roomtemp": {
-        "name": "Room temperature",
+        "name": "Ruimtetemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3848,10 +3848,10 @@
         }
       },
       "room_roomthermostattemp": {
-        "name": "Room-thermostat temperature"
+        "name": "Temperatuur van de ruimtethermostaat"
       },
       "room_summertimeendday": {
-        "name": "Summer time end, day",
+        "name": "Zomertijd einde, dag",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3862,20 +3862,20 @@
         }
       },
       "room_summertimeendmonth": {
-        "name": "Summer time end, month",
+        "name": "Zomertijd einde, maand",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
-          "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
-          "august": "August",
-          "september": "September",
-          "october": "October",
-          "november": "November",
-          "december": "December"
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3887,7 +3887,7 @@
         }
       },
       "room_summertimestartday": {
-        "name": "Summer time start, day",
+        "name": "Zomertijd start, dag",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3898,20 +3898,20 @@
         }
       },
       "room_summertimestartmonth": {
-        "name": "Summer time start, month",
+        "name": "Zomertijd start, maand",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
-          "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
-          "august": "August",
-          "september": "September",
-          "october": "October",
-          "november": "November",
-          "december": "December"
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
         },
         "state_attributes": {
           "vendor_code": {
@@ -3923,7 +3923,7 @@
         }
       },
       "room_summerwinterchangeovertemp": {
-        "name": "Summer / winter changeover",
+        "name": "Zomer/winter-omschakeling",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3934,7 +3934,7 @@
         }
       },
       "room_supplyhcsettemp": {
-        "name": "Flow setpoint",
+        "name": "Gewenste vertrektemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3945,7 +3945,7 @@
         }
       },
       "room_supplymaxtemp": {
-        "name": "Maximum flow temperature",
+        "name": "Maximale vertrektemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3956,7 +3956,7 @@
         }
       },
       "room_supplymintemp": {
-        "name": "Minimum flow temperature",
+        "name": "Minimale vertrektemperatuur",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3967,7 +3967,7 @@
         }
       },
       "room_switchonruntime": {
-        "name": "Optimised switch-on lead time",
+        "name": "Voorprogrammering van de aanschakeloptimalisatie",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -3978,36 +3978,36 @@
         }
       },
       "room_systemday": {
-        "name": "Clock, day of the month"
+        "name": "Klok, dag van de maand"
       },
       "room_systemhour": {
-        "name": "Clock, hour"
+        "name": "Klok, uur"
       },
       "room_systemminute": {
-        "name": "Clock, minute"
+        "name": "Klok, minuut"
       },
       "room_systemmonth": {
-        "name": "Clock, month",
+        "name": "Klok, maand",
         "state": {
-          "january": "January",
-          "february": "February",
-          "march": "March",
-          "april": "April",
-          "may": "May",
-          "june": "June",
-          "july": "July",
-          "august": "August",
-          "september": "September",
-          "october": "October",
-          "november": "November",
-          "december": "December"
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
         }
       },
       "room_systemyear": {
-        "name": "Clock, year"
+        "name": "Klok, jaar"
       },
       "room_versionmajor": {
-        "name": "Software version, major part",
+        "name": "Softwareversie, hoofddeel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -4018,7 +4018,7 @@
         }
       },
       "room_versionminor": {
-        "name": "Software version, minor part",
+        "name": "Softwareversie, subdeel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -4029,43 +4029,43 @@
         }
       },
       "system_kastatus_dhwtemp": {
-        "name": "Hot water temperature"
+        "name": "Warmwatertemperatuur"
       },
       "system_kastatus_fluegastemp": {
-        "name": "Flue gas temperature"
+        "name": "Rookgastemperatuur"
       },
       "system_kastatus_load": {
-        "name": "Burner load"
+        "name": "Brandervermogen"
       },
       "system_kastatus_operatingphase": {
-        "name": "Operating phase",
+        "name": "Bedrijfsfase",
         "state": {
-          "burner_off": "Burner off",
-          "standby_check_fan": "Standby check fan",
-          "prepurge_speed_achieved": "Prepurge speed achieved",
-          "prepurge": "Prepurge",
-          "ignition_speed_achieved": "Ignition speed achieved",
-          "ignition": "Ignition",
-          "burner_in_operation": "Burner in operation",
-          "gas_valve_check": "Gas valve check",
-          "post_purge": "Post purge",
-          "forced_venting": "Forced venting"
+          "burner_off": "Brander uit",
+          "standby_check_fan": "Ruststandscontrole ventilator",
+          "prepurge_speed_achieved": "Voorventilatietoerental bereiken",
+          "prepurge": "Voorventilatie",
+          "ignition_speed_achieved": "Ontstekingstoerental bereiken",
+          "ignition": "Ontsteking",
+          "burner_in_operation": "Brander in werking",
+          "gas_valve_check": "Relaiscontrole gasventielen",
+          "post_purge": "Naventilatie",
+          "forced_venting": "Gedwongen verluchting"
         }
       },
       "system_kastatus_outsidetemp": {
-        "name": "Outside temperature"
+        "name": "Buitentemperatuur"
       },
       "system_kastatus_outsideweightedtemp": {
-        "name": "Weighted outside temperature"
+        "name": "Gedempte buitentemperatuur"
       },
       "system_kastatus_status1": {
-        "name": "Status byte"
+        "name": "Statusbyte"
       },
       "system_kastatus_supplysettemp": {
-        "name": "Boiler flow setpoint"
+        "name": "Gewenste vertrektemperatuur van de ketel"
       },
       "system_kastatus_supplytemp": {
-        "name": "Boiler flow temperature"
+        "name": "Vertrektemperatuur van de ketel"
       }
     },
     "switch": {
@@ -4075,151 +4075,151 @@
     },
     "text": {
       "program_circulation_friday": {
-        "name": "Circulation program – Vrijdag (instelling)"
+        "name": "Circulatieprogramma – Vrijdag (instelling)"
       },
       "program_circulation_monday": {
-        "name": "Circulation program – Maandag (instelling)"
+        "name": "Circulatieprogramma – Maandag (instelling)"
       },
       "program_circulation_saturday": {
-        "name": "Circulation program – Zaterdag (instelling)"
+        "name": "Circulatieprogramma – Zaterdag (instelling)"
       },
       "program_circulation_stored_friday": {
-        "name": "Circulation program stored in the room unit – Vrijdag (instelling)"
+        "name": "Circulatieprogramma, opgeslagen in de afstandsbedieningseenheid – Vrijdag (instelling)"
       },
       "program_circulation_stored_monday": {
-        "name": "Circulation program stored in the room unit – Maandag (instelling)"
+        "name": "Circulatieprogramma, opgeslagen in de afstandsbedieningseenheid – Maandag (instelling)"
       },
       "program_circulation_stored_saturday": {
-        "name": "Circulation program stored in the room unit – Zaterdag (instelling)"
+        "name": "Circulatieprogramma, opgeslagen in de afstandsbedieningseenheid – Zaterdag (instelling)"
       },
       "program_circulation_stored_sunday": {
-        "name": "Circulation program stored in the room unit – Zondag (instelling)"
+        "name": "Circulatieprogramma, opgeslagen in de afstandsbedieningseenheid – Zondag (instelling)"
       },
       "program_circulation_stored_thursday": {
-        "name": "Circulation program stored in the room unit – Donderdag (instelling)"
+        "name": "Circulatieprogramma, opgeslagen in de afstandsbedieningseenheid – Donderdag (instelling)"
       },
       "program_circulation_stored_tuesday": {
-        "name": "Circulation program stored in the room unit – Dinsdag (instelling)"
+        "name": "Circulatieprogramma, opgeslagen in de afstandsbedieningseenheid – Dinsdag (instelling)"
       },
       "program_circulation_stored_wednesday": {
-        "name": "Circulation program stored in the room unit – Woensdag (instelling)"
+        "name": "Circulatieprogramma, opgeslagen in de afstandsbedieningseenheid – Woensdag (instelling)"
       },
       "program_circulation_sunday": {
-        "name": "Circulation program – Zondag (instelling)"
+        "name": "Circulatieprogramma – Zondag (instelling)"
       },
       "program_circulation_thursday": {
-        "name": "Circulation program – Donderdag (instelling)"
+        "name": "Circulatieprogramma – Donderdag (instelling)"
       },
       "program_circulation_tuesday": {
-        "name": "Circulation program – Dinsdag (instelling)"
+        "name": "Circulatieprogramma – Dinsdag (instelling)"
       },
       "program_circulation_wednesday": {
-        "name": "Circulation program – Woensdag (instelling)"
+        "name": "Circulatieprogramma – Woensdag (instelling)"
       },
       "program_dhw_friday": {
-        "name": "Hot water program – Vrijdag (instelling)"
+        "name": "WW-programma – Vrijdag (instelling)"
       },
       "program_dhw_monday": {
-        "name": "Hot water program – Maandag (instelling)"
+        "name": "WW-programma – Maandag (instelling)"
       },
       "program_dhw_saturday": {
-        "name": "Hot water program – Zaterdag (instelling)"
+        "name": "WW-programma – Zaterdag (instelling)"
       },
       "program_dhw_stored_friday": {
-        "name": "Hot water program stored in the room unit – Vrijdag (instelling)"
+        "name": "WW-programma, opgeslagen in de afstandsbedieningseenheid – Vrijdag (instelling)"
       },
       "program_dhw_stored_monday": {
-        "name": "Hot water program stored in the room unit – Maandag (instelling)"
+        "name": "WW-programma, opgeslagen in de afstandsbedieningseenheid – Maandag (instelling)"
       },
       "program_dhw_stored_saturday": {
-        "name": "Hot water program stored in the room unit – Zaterdag (instelling)"
+        "name": "WW-programma, opgeslagen in de afstandsbedieningseenheid – Zaterdag (instelling)"
       },
       "program_dhw_stored_sunday": {
-        "name": "Hot water program stored in the room unit – Zondag (instelling)"
+        "name": "WW-programma, opgeslagen in de afstandsbedieningseenheid – Zondag (instelling)"
       },
       "program_dhw_stored_thursday": {
-        "name": "Hot water program stored in the room unit – Donderdag (instelling)"
+        "name": "WW-programma, opgeslagen in de afstandsbedieningseenheid – Donderdag (instelling)"
       },
       "program_dhw_stored_tuesday": {
-        "name": "Hot water program stored in the room unit – Dinsdag (instelling)"
+        "name": "WW-programma, opgeslagen in de afstandsbedieningseenheid – Dinsdag (instelling)"
       },
       "program_dhw_stored_wednesday": {
-        "name": "Hot water program stored in the room unit – Woensdag (instelling)"
+        "name": "WW-programma, opgeslagen in de afstandsbedieningseenheid – Woensdag (instelling)"
       },
       "program_dhw_sunday": {
-        "name": "Hot water program – Zondag (instelling)"
+        "name": "WW-programma – Zondag (instelling)"
       },
       "program_dhw_thursday": {
-        "name": "Hot water program – Donderdag (instelling)"
+        "name": "WW-programma – Donderdag (instelling)"
       },
       "program_dhw_tuesday": {
-        "name": "Hot water program – Dinsdag (instelling)"
+        "name": "WW-programma – Dinsdag (instelling)"
       },
       "program_dhw_wednesday": {
-        "name": "Hot water program – Woensdag (instelling)"
+        "name": "WW-programma – Woensdag (instelling)"
       },
       "program_heating1_friday": {
-        "name": "Heating program 1 – Vrijdag (instelling)"
+        "name": "Stookprogramma 1 – Vrijdag (instelling)"
       },
       "program_heating1_monday": {
-        "name": "Heating program 1 – Maandag (instelling)"
+        "name": "Stookprogramma 1 – Maandag (instelling)"
       },
       "program_heating1_saturday": {
-        "name": "Heating program 1 – Zaterdag (instelling)"
+        "name": "Stookprogramma 1 – Zaterdag (instelling)"
       },
       "program_heating1_sunday": {
-        "name": "Heating program 1 – Zondag (instelling)"
+        "name": "Stookprogramma 1 – Zondag (instelling)"
       },
       "program_heating1_thursday": {
-        "name": "Heating program 1 – Donderdag (instelling)"
+        "name": "Stookprogramma 1 – Donderdag (instelling)"
       },
       "program_heating1_tuesday": {
-        "name": "Heating program 1 – Dinsdag (instelling)"
+        "name": "Stookprogramma 1 – Dinsdag (instelling)"
       },
       "program_heating1_wednesday": {
-        "name": "Heating program 1 – Woensdag (instelling)"
+        "name": "Stookprogramma 1 – Woensdag (instelling)"
       },
       "program_heating2_friday": {
-        "name": "Heating program 2 – Vrijdag (instelling)"
+        "name": "Stookprogramma 2 – Vrijdag (instelling)"
       },
       "program_heating2_monday": {
-        "name": "Heating program 2 – Maandag (instelling)"
+        "name": "Stookprogramma 2 – Maandag (instelling)"
       },
       "program_heating2_saturday": {
-        "name": "Heating program 2 – Zaterdag (instelling)"
+        "name": "Stookprogramma 2 – Zaterdag (instelling)"
       },
       "program_heating2_sunday": {
-        "name": "Heating program 2 – Zondag (instelling)"
+        "name": "Stookprogramma 2 – Zondag (instelling)"
       },
       "program_heating2_thursday": {
-        "name": "Heating program 2 – Donderdag (instelling)"
+        "name": "Stookprogramma 2 – Donderdag (instelling)"
       },
       "program_heating2_tuesday": {
-        "name": "Heating program 2 – Dinsdag (instelling)"
+        "name": "Stookprogramma 2 – Dinsdag (instelling)"
       },
       "program_heating2_wednesday": {
-        "name": "Heating program 2 – Woensdag (instelling)"
+        "name": "Stookprogramma 2 – Woensdag (instelling)"
       },
       "program_heating3_friday": {
-        "name": "Heating program 3 – Vrijdag (instelling)"
+        "name": "Stookprogramma 3 – Vrijdag (instelling)"
       },
       "program_heating3_monday": {
-        "name": "Heating program 3 – Maandag (instelling)"
+        "name": "Stookprogramma 3 – Maandag (instelling)"
       },
       "program_heating3_saturday": {
-        "name": "Heating program 3 – Zaterdag (instelling)"
+        "name": "Stookprogramma 3 – Zaterdag (instelling)"
       },
       "program_heating3_sunday": {
-        "name": "Heating program 3 – Zondag (instelling)"
+        "name": "Stookprogramma 3 – Zondag (instelling)"
       },
       "program_heating3_thursday": {
-        "name": "Heating program 3 – Donderdag (instelling)"
+        "name": "Stookprogramma 3 – Donderdag (instelling)"
       },
       "program_heating3_tuesday": {
-        "name": "Heating program 3 – Dinsdag (instelling)"
+        "name": "Stookprogramma 3 – Dinsdag (instelling)"
       },
       "program_heating3_wednesday": {
-        "name": "Heating program 3 – Woensdag (instelling)"
+        "name": "Stookprogramma 3 – Woensdag (instelling)"
       }
     },
     "button": {

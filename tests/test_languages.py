@@ -1,6 +1,7 @@
-"""The languages of the integration's own texts: English, French, German and Dutch. A label of the metadata the
-definitions do not have in a language (3.0.0 and 2.x label in English and French only) is shown in English; a
-language the integration has no texts in is English throughout. The assertions read the texts from the files and
+"""The languages of the integration's own texts: English, French, German and Dutch. The definitions label in all
+four from 3.0.1 (German and Dutch proposed); a label the definitions do not have in a language (2.x and 3.0.0 label
+in English and French only) is shown in English, and a language the integration has no texts in is English
+throughout. The assertions read the texts from the files and
 tables, so that a native reviewer can change a word without changing a test."""
 from __future__ import annotations
 
@@ -79,21 +80,22 @@ def test_every_text_in_every_language_with_the_same_placeholders():
     assert all(len(set(writer.DAY_NAMES[language])) == 7 for language in LANGUAGES)
 
 
-def test_labels_of_the_metadata_fall_back_to_english():
-    """Definitions 3.0.0 label in English and French only: the generated German and Dutch name a device and an
-    entity of the metadata in English, and the texts of the integration itself in their language."""
+def test_names_of_the_metadata_in_german_and_dutch():
+    """Definitions 3.0.1 label in German and Dutch: the generated translations name the devices, entities and
+    states in those languages, from the labels of the metadata; the texts of the integration itself too."""
     english, french = _texts(TRANSLATIONS / "en.json"), _texts(TRANSLATIONS / "fr.json")
-    flow = _supply_temp(Model.load()).translation_key
+    model = Model.load()
+    flow = _supply_temp(model)
     for language in ("de", "nl"):
         texts = _texts(TRANSLATIONS / f"{language}.json")
-        assert texts["device"] == english["device"]
-        assert texts["entity"]["sensor"][flow]["name"] == english["entity"]["sensor"][flow]["name"]
+        assert texts["device"] == {key: {"name": device.label[language]} for key, device in sorted(model.devices.items())}
+        assert texts["device"] != english["device"]
+        assert texts["entity"]["sensor"][flow.translation_key]["name"] == flow.name[language] != flow.name["en"]
         assert texts["entity"]["switch"]["writes"]["name"] not in (
             english["entity"]["switch"]["writes"]["name"], french["entity"]["switch"]["writes"]["name"])
         assert texts["config"]["step"]["user"]["description"] != english["config"]["step"]["user"]["description"]
-    model = Model.load()
     choice = next(d for d in model.setting_entities if d.key.startswith("fs1/ControlVariation"))
-    assert choice.option_labels("de") == choice.option_labels("en") != choice.option_labels("fr")
+    assert len({tuple(choice.option_labels(language).values()) for language in LANGUAGES}) == 4
     four = {"en": "Flow temperature", "fr": "Température de départ", "de": "Vorlauftemperatur",
             "nl": "Aanvoertemperatuur"}
     assert [in_language(four, language) for language in LANGUAGES] == list(four.values())
@@ -107,18 +109,18 @@ def _supply_temp(model: Model):
     return next(d for d in model.value_entities if d.key == "bc1/SupplyTemp/value")
 
 
-def test_a_value_list_labelled_in_german_names_its_states_in_german():
-    """A later release labels in German and Dutch (definitions 3.0.1 is planned so): the states take those labels."""
+def test_a_value_list_without_dutch_names_its_states_in_english():
+    """Definitions before 3.0.1 label a value list in English and French only: its states are English in Dutch."""
     choice = next(d for d in Model.load().setting_entities if d.key.startswith("fs1/ControlVariation"))
-    labels = {raw: label | {"de": f"de {label['en']}"} for raw, label in choice.field.value_labels.items()}
-    german = dataclasses.replace(choice, field=dataclasses.replace(choice.field, value_labels=labels))
-    assert german.option_labels("de") == {key: f"de {text}" for key, text in choice.option_labels("en").items()}
-    assert german.option_labels("nl") == choice.option_labels("en")
+    assert set(choice.option_labels("de").values()) == {label["de"] for label in choice.field.value_labels.values()}
+    labels = {raw: {k: v for k, v in label.items() if k in ("en", "fr")} for raw, label in choice.field.value_labels.items()}
+    older = dataclasses.replace(choice, field=dataclasses.replace(choice.field, value_labels=labels))
+    assert older.option_labels("nl") == older.option_labels("en") == choice.option_labels("en")
 
 
 async def test_german_server(hass, fake, log):
-    """The integration's own texts in German (the write switch), the names of the metadata in English (the
-    definitions label in English and French only); entity ids follow the names, unique ids do not."""
+    """The integration's own texts in German (the write switch) and the names of the metadata in German (definitions
+    3.0.1); entity ids follow the names, unique ids do not."""
     hass.config.language = "de"
     entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
     await setup(hass, entry)
@@ -126,13 +128,15 @@ async def test_german_server(hass, fake, log):
     german, english = _texts(TRANSLATIONS / "de.json"), _texts(TRANSLATIONS / "en.json")
     description = _supply_temp(entry.runtime_data.model)
     flow = state_of(hass, entry, "bc1/SupplyTemp/value")
-    assert flow.attributes["friendly_name"] == (f"{english['device'][description.message.device]['name']} "
+    assert flow.attributes["friendly_name"] == (f"{german['device'][description.message.device]['name']} "
+                                                f"{german['entity']['sensor'][description.translation_key]['name']}")
+    assert flow.attributes["friendly_name"] != (f"{english['device'][description.message.device]['name']} "
                                                 f"{english['entity']['sensor'][description.translation_key]['name']}")
     assert flow.state == "50.0"
     switch = state_of(hass, entry, "writes", platform="switch")
     assert switch.attributes["friendly_name"].endswith(german["entity"]["switch"]["writes"]["name"])
     devices = {d.name for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)}
-    assert english["device"]["manager"]["name"] in devices
+    assert german["device"]["manager"]["name"] in devices
 
 
 async def test_dutch_writes(hass, fake, log, hass_ws_client):
@@ -169,8 +173,8 @@ async def test_german_with_an_ebusd_on_definitions_2_x(hass, fake_2_4):
 
 
 async def test_a_value_list_setting_asked_in_dutch(hass, fake, log):
-    """A value-list setting waiting for its confirmation with Home Assistant in Dutch: its entries are labelled in
-    English and French only, so the notification and the repair name them in English."""
+    """A value-list setting waiting for its confirmation with Home Assistant in Dutch: the notification and the
+    repair name the entry in Dutch (definitions 3.0.1)."""
     import pytest
     from homeassistant.helpers import issue_registry as ir
     from custom_components.weishaupt.writer import ConfirmationPending
@@ -181,7 +185,7 @@ async def test_a_value_list_setting_asked_in_dutch(hass, fake, log):
     with pytest.raises(ConfirmationPending):
         await writer_.async_request("fs1/ControlVariation", 3, "user-1")
     await hass.async_block_till_done()
-    room = spec.value_labels[3]["en"]
+    room = spec.value_labels[3]["nl"]
     note = next(iter(_async_get_or_create_notifications(hass).values()))
     assert note["title"] == writer.NOTIFICATION["nl"][0] and room in note["message"]
     issue = next(i for i in ir.async_get(hass).issues.values() if i.translation_key == "confirm_write")
@@ -189,7 +193,7 @@ async def test_a_value_list_setting_asked_in_dutch(hass, fake, log):
 
 
 async def test_a_file_labelled_in_german_beside_the_configuration(hass, fake, log):
-    """A later release labelled in German and Dutch (`status.languages`, planned for 3.0.1) beside the configuration:
+    """A newer release (`status.languages` as in 3.0.1) beside the configuration, with a new message labelled in German:
     it is used, not refused, and a message the shipped translations do not name takes its German label. The
     entities the shipped translations name keep those names until a release of the integration vendors it."""
     import hashlib
@@ -197,16 +201,16 @@ async def test_a_file_labelled_in_german_beside_the_configuration(hass, fake, lo
     hass.config.language = "de"
     _newer_file_with_a_new_message(hass, fake, refused=False)
     folder = Path(hass.config.path("weishaupt"))
-    data = json.loads((folder / "weishaupt-metadata-3.0.1.json").read_text())
+    data = json.loads((folder / "weishaupt-metadata-3.0.2.json").read_text())
     data.setdefault("status", {})["languages"] = {"de": {"status": "proposed"}, "nl": {"status": "proposed"}}
     data["messages"]["ka/BlockingTimeCopy"]["label"].update(de="Sperrzeit Kopie", nl="Blokkeertijd kopie")
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-3.0.1.json").write_bytes(text)
-    (folder / "sha256sums-3.0.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.0.1.json\n")
+    (folder / "weishaupt-metadata-3.0.2.json").write_bytes(text)
+    (folder / "sha256sums-3.0.2.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.0.2.json\n")
     entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
     await setup(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "3.0.1" and hub.metadata_refused == {}
+    assert hub.model.version == "3.0.2" and hub.metadata_refused == {}
     registry = er.async_get(hass)
     entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_ka/BlockingTimeCopy/value")
     assert registry.async_get(entity_id).original_name == "Sperrzeit Kopie"

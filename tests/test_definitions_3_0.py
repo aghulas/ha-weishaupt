@@ -267,9 +267,9 @@ async def test_an_oil_boiler_reads_its_own_status(hass, entity_registry_enabled_
         await _close(hass, entry, patches)
 
 
-async def test_bridge_0_2_status_and_an_empty_state(hass, entity_registry_enabled_by_default):
-    """weishaupt2mqtt 0.2.0 (definitions 3.x): `ka/Status` under a manager, its bits as on/off; `{}` for a circuit
-    it read nothing of after a reconnection: the values it published before go unknown."""
+async def test_bridge_0_2_status(hass, entity_registry_enabled_by_default):
+    """weishaupt2mqtt 0.2.0 (definitions 3.x): `ka/Status` under a manager, its bits as on/off; a state that holds
+    only `_updated` (the broadcast cleaned of `KaStatus` under a manager) takes nothing away."""
     entry, bus, patches = await _mqtt(hass, "3.0.0")
     try:
         hub = entry.runtime_data
@@ -280,11 +280,11 @@ async def test_bridge_0_2_status_and_an_empty_state(hass, entity_registry_enable
         assert state_of(hass, entry, "ka/Status/boilerdemand", platform="binary_sensor").state == "on"
         assert state_of(hass, entry, "ka/Status/decoupletemp").state == "58.5"
         assert hub.reading("fs1/ControlVariation") == ("Room",)
-        bus.emit("weishaupt/fs1/state", {})
+        bus.emit("weishaupt/broadcast/state", {"_updated": "2026-12-15T10:00:00"})
+        bus.emit("weishaupt/fs1/state", {"_updated": "2026-12-15T10:00:00"})
         await hass.async_block_till_done()
-        assert hub.reading("fs1/ControlVariation") is None
-        assert state_of(hass, entry, "fs1/ControlVariation/value").state == "unknown"
-        assert state_of(hass, entry, "ka/Status/decoupletemp").state == "58.5"  # another circuit: kept
+        assert hub.reading("fs1/ControlVariation") == ("Room",)
+        assert state_of(hass, entry, "ka/Status/decoupletemp").state == "58.5"
     finally:
         await _close(hass, entry, patches)
 

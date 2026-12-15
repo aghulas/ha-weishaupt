@@ -243,6 +243,20 @@ def _mqtt_program_specs(model: Model, circuits: set[str], usable: set[str]) -> t
     return programs, slot_specs
 
 
+def _raw_of_name(spec: WriteSpec, value: Any) -> Any:
+    """The raw number of a value-list entry the bridge gives by name (`Outside` -> 1); a number, or a name the list
+    does not have, as it came."""
+    if isinstance(value, str):
+        for raw, name in spec.values.items():
+            if name == value:
+                return raw
+        try:
+            return int(value)
+        except ValueError:
+            return value
+    return value
+
+
 class MqttHub(Hub):
     """Push-based Hub backed by Home Assistant's MQTT integration and `weishaupt2mqtt`."""
 
@@ -254,6 +268,7 @@ class MqttHub(Hub):
         self.bridge_info: dict[str, Any] = {}
         self._bridge_state: str | None = None
         self._started_up = False
+        self._state_keys: dict[str, set[str]] = {}  # circuit -> the messages its `<circuit>/state` gave
         self._stop_event = asyncio.Event()
         self._former_keys = {m.renamed_from: key for key, m in model.messages.items() if m.renamed_from}
 
@@ -369,6 +384,14 @@ class MqttHub(Hub):
             return
         if not isinstance(data, dict):
             return
+        if not any(not name.startswith("_") for name in data):
+            # `{}`: the bridge read nothing of the circuit in its first pass after a (re)connection (from 0.2.0, also
+            # where its reads failed on a noisy bus): what it published before is no longer vouched for. The values
+            # go unknown, as after repeated failed reads with ebusd, until the bridge publishes them again.
+            for key in self._state_keys.pop(circuit, set()):
+                if self.readings.pop(key, None) is not None:
+                    self._notify(key)
+            return
         for msg_name, val in data.items():
             if msg_name.startswith("_"):
                 continue
@@ -379,6 +402,7 @@ class MqttHub(Hub):
                 message = self.model.messages.get(key)
             if message is None:
                 continue
+            self._state_keys.setdefault(circuit, set()).add(key)
             self.store(key, _decode_mqtt_message(message, val))
 
     @callback
@@ -580,6 +604,8 @@ class MqttWriter(Writer):
 
         res = await self._publish_and_wait(topic, payload)
         status = res.get("status", "error")
+        if spec.values is not None:  # a bridge on 3.x gives a value list's before and read-back by name
+            res = res | {k: _raw_of_name(spec, res[k]) for k in ("before", "read_back") if k in res}
         entry: dict[str, Any] = {
             "time": time.time(),
             "key": key,

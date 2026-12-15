@@ -876,7 +876,10 @@ When a message or a field is renamed, its entity keeps its entity id and history
 had. An ebusd still on definitions 2.x keeps working: the boiler status stays on `KaStatus`, and the repair names what
 differs from 3.0, among them `ControlVariation`, a number there, which then has no entity until ebusd loads 3.0.
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
-written. The mixer pump became a binary sensor in 0.10.0; Home Assistant cannot move an entity from one domain to
+written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
+`ob/Status` in the state of their circuits, `ControlVariation` written by name. A circuit whose state the bridge
+publishes empty (`{}`, nothing read in its first pass after a reconnection) shows its values as unknown until it
+publishes them again. The mixer pump became a binary sensor in 0.10.0; Home Assistant cannot move an entity from one domain to
 another, so the former `sensor.…_mixer_circuit_pump` is removed at the first load (kept, with a repair, if you
 changed it) and `binary_sensor.…_mixer_circuit_pump` replaces it; automations or cards using the former id must be
 changed.

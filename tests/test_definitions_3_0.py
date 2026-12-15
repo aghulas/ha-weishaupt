@@ -2,6 +2,7 @@
 as a value list, the holiday years renamed. The entities follow; an ebusd or a bridge still on 2.x keeps working."""
 from __future__ import annotations
 
+import asyncio
 import copy
 import hashlib
 import json
@@ -250,5 +251,71 @@ async def test_an_oil_boiler_reads_its_own_status(hass, entity_registry_enabled_
                                                    "supplytemp": 61.5}})
         await hass.async_block_till_done()
         assert state_of(hass, entry, "ob/Status/supplytemp").state == "61.5"
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_bridge_0_2_status_and_an_empty_state(hass, entity_registry_enabled_by_default):
+    """weishaupt2mqtt 0.2.0 (definitions 3.x): `ka/Status` under a manager, its bits as on/off; `{}` for a circuit
+    it read nothing of after a reconnection: the values it published before go unknown."""
+    entry, bus, patches = await _mqtt(hass, "3.0.0")
+    try:
+        hub = entry.runtime_data
+        bus.emit("weishaupt/ka/state", {"Status": {"boilerdemand": "on", "dhwload": "off", "decoupletemp": 58.5,
+                                                   "heatdemandtemp": 62.0, "operatingphase": "BurnerOn"}})
+        bus.emit("weishaupt/fs1/state", {"ControlVariation": "Room", "_updated": "2026-12-15T10:00:00"})
+        await hass.async_block_till_done()
+        assert state_of(hass, entry, "ka/Status/boilerdemand", platform="binary_sensor").state == "on"
+        assert state_of(hass, entry, "ka/Status/decoupletemp").state == "58.5"
+        assert hub.reading("fs1/ControlVariation") == ("Room",)
+        bus.emit("weishaupt/fs1/state", {})
+        await hass.async_block_till_done()
+        assert hub.reading("fs1/ControlVariation") is None
+        assert state_of(hass, entry, "fs1/ControlVariation/value").state == "unknown"
+        assert state_of(hass, entry, "ka/Status/decoupletemp").state == "58.5"  # another circuit: kept
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_a_boiler_without_a_manager_keeps_the_broadcast(hass, entity_registry_enabled_by_default):
+    """Neither `ka` nor `ob` on the bridge: the bridge keeps publishing `broadcast/KaStatus`, and so it is read."""
+    entry, bus, patches = await _mqtt(hass, "3.0.0", ["bc1", "broadcast"])
+    try:
+        assert "broadcast/KaStatus" in entry.runtime_data.usable
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_control_variation_written_by_name_over_the_bridge(hass, entity_registry_enabled_by_default):
+    """A regulation setting: confirmed first, then sent by name to installer/set; the bridge answers before and
+    read-back by name, taken back as the raw entries of the list."""
+    from custom_components.weishaupt.writer import ConfirmationPending
+    entry, bus, patches = await _mqtt(hass, "3.0.0")
+    try:
+        writer = entry.runtime_data.writer
+        writer.set_switch(True)
+        await hass.async_block_till_done()
+        with pytest.raises(ConfirmationPending) as pending:
+            await writer.async_request("fs1/ControlVariation", 3, "user-1", inline=True)
+
+        async def reply() -> None:
+            for _ in range(50):
+                await asyncio.sleep(0.01)
+                for topic, payload, _, _ in reversed(bus.published):
+                    data = json.loads(payload)
+                    if topic == "weishaupt/fs1/installer/set" and "correlation_id" in data:
+                        bus.emit("weishaupt/fs1/result", {
+                            "status": "ok", "correlation_id": data["correlation_id"], "target": "ControlVariation",
+                            "before": "Outside", "read_back": "Room"})
+                        return
+
+        task = asyncio.create_task(reply())
+        entry_written = await writer.async_confirm(pending.value.pending_id, "user-1")
+        await task
+        sent = next(json.loads(p) for t, p, _, _ in bus.published if t == "weishaupt/fs1/installer/set")
+        assert sent["ControlVariation"] == "Room" and sent["confirm"] is True
+        assert (entry_written["before"], entry_written["read_back"], entry_written["result"]) == (1, 3, "ok")
+        change = writer.changes[-1]
+        assert change["key"] == "fs1/ControlVariation" and change["read_back"] == change["after"]
     finally:
         await _close(hass, entry, patches)

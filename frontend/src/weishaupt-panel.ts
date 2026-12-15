@@ -235,6 +235,7 @@ export class WeishauptPanel extends LitElement {
     }
     this._readings = {};
     this._history = {};
+    this._historyAt = {}; // fetched again for the tables of this installation
     this._programs = {};
     this._queued = {};
     try {

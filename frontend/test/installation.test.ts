@@ -1,7 +1,7 @@
 // The installation overview: only states and registry display entries, as the card sees them.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { factName, faultTarget, overview, stateText, type Fault } from "../src/installation.ts";
+import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "../src/installation.ts";
 import type { Hass } from "../src/types.ts";
 
 /** A Home Assistant with the given entities: entity id -> [translation key, device id, state, attributes]. */
@@ -106,4 +106,13 @@ test("a fault links to the fault tables of its device, else to the row that show
   assert.deepEqual(faultTarget(fault({ device: "oil-boiler", entity_id: "sensor.oil" }), devices, tables),
     { device: "oil-boiler", faults: false, menu: "status" });
   assert.equal(faultTarget(fault({ device: "boiler9", entity_id: "nothing" }), devices, tables), null);
+});
+
+test("box titles: the boiler's number, the device's own name, the kind otherwise", () => {
+  const hass = hassWith({});
+  const unit = { facts: [], n: null, device_id: null };
+  assert.equal(unitTitle(hass, { ...unit, kind: "boiler", id: "boiler2", n: "2" }, "fr"), "Chaudière 2");
+  assert.equal(unitTitle(hass, { ...unit, kind: "room", id: "dr", device_id: "dr" }, "en"), "Room unit 1");
+  assert.equal(unitTitle(hass, { ...unit, kind: "circuit", id: "x", device_id: "unknown" }, "fr"), "Circuit de chauffage");
+  assert.equal(unitTitle(hass, { ...unit, kind: "hot_water", id: "hot_water" }, "en"), "Hot water");
 });

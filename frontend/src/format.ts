@@ -256,6 +256,11 @@ export const STRINGS: Record<string, Record<string, string>> = {
     fault_banner_more: "and {n} more",
     fault_banner_open: "Fault tables",
     fault_banner_value: "Show the value",
+    inst_card_name: "Weishaupt installation",
+    inst_card_description: "The boilers, the system, hot water, circuits and faults pending at a glance, read only.",
+    inst_card_empty: "No value of the Weishaupt integration is shown: its entities are disabled or not loaded.",
+    inst_card_sections: "Boxes shown",
+    inst_card_faults: "Faults pending",
   },
   fr: {
     title: "Weishaupt",
@@ -507,6 +512,11 @@ export const STRINGS: Record<string, Record<string, string>> = {
     fault_banner_more: "et {n} de plus",
     fault_banner_open: "Tables de défauts",
     fault_banner_value: "Voir la valeur",
+    inst_card_name: "Installation Weishaupt",
+    inst_card_description: "Les chaudières, le système, l'eau chaude, les circuits et les défauts en cours d'un coup d'œil, en lecture seule.",
+    inst_card_empty: "Aucune valeur de l'intégration Weishaupt n'est affichée : ses entités sont désactivées ou pas chargées.",
+    inst_card_sections: "Cadres affichés",
+    inst_card_faults: "Défauts en cours",
   },
 };
 

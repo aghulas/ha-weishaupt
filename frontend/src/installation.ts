@@ -3,6 +3,7 @@
 // `device_id`). Nothing is asked from the bus and no command of the panel is called, so that the dashboard card can
 // use it for every user (the panel's WebSocket commands are for administrators). No Lit and no DOM here.
 
+import { t } from "./format.ts";
 import type { Hass, HassEntityState, RegistryEntry } from "./types.ts";
 
 export type UnitKind = "boiler" | "oil_boiler" | "system" | "hot_water" | "circuit" | "room";
@@ -185,4 +186,14 @@ export function faultTarget(
   if (tables.some((t) => t.device === device.id)) return { device: device.id, faults: true, menu: null };
   const row = device.rows.find((r) => r.entity_id === fault.entity_id);
   return { device: device.id, faults: false, menu: row?.menu ?? device.menus[0]?.id ?? null };
+}
+
+/** The title of a box: `Boiler 2`, `Hot water`, the device's own name for a circuit or a room unit. */
+export function unitTitle(hass: Hass, unit: Unit, language: string): string {
+  if (unit.kind === "boiler") return t(language, "ov_boiler", { n: unit.n ?? "" });
+  if (unit.kind === "circuit" || unit.kind === "room") {
+    const device = unit.device_id ? hass.devices?.[unit.device_id] : undefined;
+    return device?.name_by_user ?? device?.name ?? t(language, unit.kind === "circuit" ? "ov_circuit" : "ov_room");
+  }
+  return t(language, `ov_${unit.kind}`);
 }

@@ -7,6 +7,7 @@
 
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import "./week-grid.ts";
+import "./installation-card.ts"; // the installation card rides in the same module, loaded on every dashboard
 import {
   addDragged, clockText, dayTextEntities, dragRange, formatDay, isoWeekday, isProgramSensor, languageOf, parseDay, t,
   weekFromAttributes, WEEKDAYS, writeSwitch,

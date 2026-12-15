@@ -42,7 +42,7 @@ import {
   type CodeSort,
   type RowFilter,
 } from "./format.ts";
-import { factName, faultTarget, overview, stateText, type Fault, type Unit } from "./installation.ts";
+import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
 import type {
   Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, LiveEvent, Program, Reading,
   Row, Tree, WriteAnswer,
@@ -1582,16 +1582,6 @@ export class WeishauptPanel extends LitElement {
     return ids;
   }
 
-  private _unitTitle(unit: Unit): string {
-    const lang = this._lang;
-    if (unit.kind === "boiler") return t(lang, "ov_boiler", { n: unit.n ?? "" });
-    if (unit.kind === "circuit" || unit.kind === "room") {
-      const device = unit.device_id ? this.hass.devices?.[unit.device_id] : undefined;
-      return device?.name_by_user ?? device?.name ?? t(lang, unit.kind === "circuit" ? "ov_circuit" : "ov_room");
-    }
-    return t(lang, `ov_${unit.kind}`);
-  }
-
   /** The device a fault is on, as the tree names it, else the entity's name. */
   private _faultDevice(tree: Tree, fault: Fault): string {
     const target = faultTarget(fault, tree.devices, this._faults ?? []);
@@ -1668,7 +1658,7 @@ export class WeishauptPanel extends LitElement {
         ? html`<div class="overview">
             ${view.units.map(
               (unit) => html`<section class="ov-unit">
-                <h3>${this._unitTitle(unit)}</h3>
+                <h3>${unitTitle(this.hass, unit, lang)}</h3>
                 <dl>
                   ${unit.facts.map(
                     (fact) => html`<dt>${factName(this.hass, fact)}</dt>
@@ -1856,7 +1846,7 @@ export class WeishauptPanel extends LitElement {
     }
     .ov-unit dl {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
       gap: 2px 12px;
       margin: 0;
     }
@@ -1866,6 +1856,7 @@ export class WeishauptPanel extends LitElement {
     .ov-unit dd {
       margin: 0;
       text-align: right;
+      overflow-wrap: anywhere;
     }
     .fault-banner {
       display: grid;

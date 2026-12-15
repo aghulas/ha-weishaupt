@@ -1,0 +1,248 @@
+// The Weishaupt installation card: the overview of the panel on a dashboard, read only and for every user. It
+// reads the states of the integration's entities and their registry display entries only (installation.ts): no
+// command of the panel (those are for administrators), nothing asked from the bus, no write. A value opens the
+// entity's own dialog. Uses only Home Assistant's card contract and its theme variables, no internal element.
+
+import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { languageOf, t } from "./format.ts";
+import { factName, overview, stateText, unitTitle, UNIT_KINDS, type UnitKind } from "./installation.ts";
+import type { Hass } from "./types.ts";
+
+export interface InstallationCardConfig {
+  type: string;
+  title?: string;
+  sections?: UnitKind[]; // the boxes shown, all when absent
+  faults?: boolean; // the faults pending, shown unless false
+}
+
+const CARD = "weishaupt-installation-card";
+const EDITOR = "weishaupt-installation-card-editor";
+
+export class WeishauptInstallationCard extends LitElement {
+  static properties = { hass: { attribute: false }, _config: { state: true } };
+
+  declare hass: Hass;
+  declare _config: InstallationCardConfig;
+
+  setConfig(config: InstallationCardConfig): void {
+    if (!config || typeof config !== "object") throw new Error("Invalid configuration");
+    if (config.sections !== undefined && !Array.isArray(config.sections)) throw new Error("sections: a list");
+    this._config = { ...config };
+  }
+
+  getCardSize(): number {
+    return 6;
+  }
+
+  static getStubConfig(): InstallationCardConfig {
+    return { type: `custom:${CARD}` };
+  }
+
+  static getConfigElement(): HTMLElement {
+    return document.createElement(EDITOR);
+  }
+
+  private _open(entityId: string): void {
+    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
+  }
+
+  render(): TemplateResult {
+    const lang = languageOf(this.hass?.language);
+    const config = this._config ?? { type: CARD };
+    const title = config.title || t(lang, "inst_card_name");
+    if (!this.hass) return html`<div class="card"><h2>${title}</h2></div>`;
+    const view = overview(this.hass);
+    const units = view.units.filter((u) => !config.sections || config.sections.includes(u.kind));
+    const faults = config.faults === false ? [] : view.faults;
+    const faultName = (entityId: string): string => {
+      const state = this.hass.states[entityId];
+      const entry = this.hass.entities?.[entityId];
+      const device = entry?.device_id ? this.hass.devices?.[entry.device_id] : undefined;
+      return device?.name_by_user ?? device?.name ?? (state ? factName(this.hass, { slot: "", entity_id: entityId, state }) : entityId);
+    };
+    return html`<div class="card">
+      <h2>${title}</h2>
+      ${faults.length
+        ? html`<div class="faults" role="alert">
+            ${faults.map(
+              (f) => html`<button class="fault" @click=${() => this._open(f.entity_id)}>
+                ${t(lang, "fault_banner", { device: faultName(f.entity_id), fault: f.text ?? f.code ?? t(lang, "ov_fault_bit") })}
+              </button>`,
+            )}
+          </div>`
+        : nothing}
+      ${units.length
+        ? html`<div class="units">
+            ${units.map(
+              (unit) => html`<section>
+                <h3>${unitTitle(this.hass, unit, lang)}</h3>
+                <dl>
+                  ${unit.facts.map(
+                    (fact) => html`<dt>${factName(this.hass, fact)}</dt>
+                      <dd><button class="value" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></dd>`,
+                  )}
+                </dl>
+              </section>`,
+            )}
+          </div>`
+        : html`<p class="message">${t(lang, "inst_card_empty")}</p>`}
+    </div>`;
+  }
+
+  static styles = css`
+    .card {
+      background: var(--ha-card-background, var(--card-background-color));
+      color: var(--primary-text-color);
+      border-radius: var(--ha-card-border-radius, 12px);
+      border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color));
+      box-shadow: var(--ha-card-box-shadow, none);
+      padding: 12px 16px 16px;
+    }
+    h2 {
+      font-size: var(--ha-card-header-font-size, 20px);
+      font-weight: 400;
+      margin: 0 0 8px;
+    }
+    h3 {
+      font-size: 1em;
+      font-weight: 500;
+      margin: 0 0 4px;
+    }
+    .message {
+      color: var(--secondary-text-color);
+      margin: 0;
+    }
+    .faults {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .fault {
+      text-align: left;
+      font: inherit;
+      color: var(--error-color);
+      background: none;
+      border: 1px solid var(--error-color);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .units {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px 16px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+      gap: 2px 8px;
+      margin: 0;
+    }
+    dt {
+      color: var(--secondary-text-color);
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+    .value {
+      font: inherit;
+      color: var(--primary-text-color);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+  `;
+}
+
+/** The card's visual editor: native elements only (no internal element of Home Assistant). */
+export class WeishauptInstallationCardEditor extends LitElement {
+  static properties = { hass: { attribute: false }, _config: { state: true } };
+
+  declare hass: Hass;
+  declare _config: InstallationCardConfig;
+
+  setConfig(config: InstallationCardConfig): void {
+    this._config = config;
+  }
+
+  private _change(changes: Partial<InstallationCardConfig>): void {
+    this._config = { ...this._config, ...changes };
+    if (this._config.sections && this._config.sections.length === UNIT_KINDS.length) delete this._config.sections;
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+  }
+
+  render(): TemplateResult {
+    const lang = languageOf(this.hass?.language);
+    const config = this._config ?? { type: `custom:${CARD}` };
+    const shown = config.sections ?? UNIT_KINDS;
+    const toggle = (kind: UnitKind, on: boolean): void =>
+      this._change({ sections: UNIT_KINDS.filter((k) => (k === kind ? on : shown.includes(k))) });
+    return html`<div class="editor">
+      <label
+        >${t(lang, "card_editor_title")}
+        <input type="text" .value=${config.title ?? ""}
+          @input=${(e: Event) => this._change({ title: (e.target as HTMLInputElement).value || undefined })} />
+      </label>
+      <fieldset>
+        <legend>${t(lang, "inst_card_sections")}</legend>
+        ${UNIT_KINDS.map(
+          (kind) => html`<label class="check"
+            ><input type="checkbox" .checked=${shown.includes(kind)}
+              @change=${(e: Event) => toggle(kind, (e.target as HTMLInputElement).checked)} />
+            ${t(lang, kind === "boiler" ? "ov_boiler" : `ov_${kind}`, { n: "" }).trim()}</label
+          >`,
+        )}
+      </fieldset>
+      <label class="check"
+        ><input type="checkbox" .checked=${config.faults !== false}
+          @change=${(e: Event) => this._change({ faults: (e.target as HTMLInputElement).checked ? undefined : false })} />
+        ${t(lang, "inst_card_faults")}</label
+      >
+    </div>`;
+  }
+
+  static styles = css`
+    .editor {
+      display: grid;
+      gap: 12px;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+      color: var(--secondary-text-color);
+    }
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    fieldset {
+      border: 1px solid var(--divider-color);
+      border-radius: 6px;
+      display: grid;
+      gap: 4px;
+    }
+    input[type="text"] {
+      font: inherit;
+      padding: 6px;
+      color: var(--primary-text-color);
+      background: var(--card-background-color);
+      border: 1px solid var(--divider-color);
+      border-radius: 6px;
+    }
+  `;
+}
+
+if (!customElements.get(CARD)) customElements.define(CARD, WeishauptInstallationCard);
+if (!customElements.get(EDITOR)) customElements.define(EDITOR, WeishauptInstallationCardEditor);
+
+// listed in the dashboard's card picker
+const known = window as unknown as { customCards?: { type: string; name: string; description: string }[] };
+known.customCards = known.customCards ?? [];
+if (!known.customCards.some((c) => c.type === CARD)) {
+  const lang = languageOf(navigator.language);
+  known.customCards.push({ type: CARD, name: t(lang, "inst_card_name"), description: t(lang, "inst_card_description") });
+}

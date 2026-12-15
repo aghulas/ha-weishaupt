@@ -99,6 +99,8 @@ class ReadJob:
 class Hub:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, client: EbusdClient, model: Model) -> None:
         self.hass, self.entry, self.client, self.model = hass, entry, client, model
+        for where, reason in model.curve_problems.items():
+            _LOGGER.warning("heating curve %s of the definitions left out: %s", where, reason)
         self.request_gap: float = entry.options.get(CONF_REQUEST_GAP, DEFAULT_REQUEST_GAP)
         self.cyclic_interval: int = entry.options.get(CONF_CYCLIC_INTERVAL, DEFAULT_CYCLIC_INTERVAL)
         self.info: EbusdInfo | None = None

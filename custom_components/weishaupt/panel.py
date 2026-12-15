@@ -528,7 +528,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
             "addresses": [c.address for c in device.circuits if c.address != "fe"],
             "software": scan.software if scan else None, "hardware": scan.hardware if scan else None,
             "menus": [menu for menu in menus if menu["id"] in used or _has_child(menu["id"], menus, used)],
-            "rows": rows, "programs": programs})
+            "rows": rows, "programs": programs, "curves": _curves(hub, device.id)})
     clock = links.get("broadcast/Datetime/offset", {}).get("sensor")
     return {
         "entry_id": entry.entry_id, "title": entry.title,
@@ -555,6 +555,23 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
         "unknown_addresses": [a.address for a in hub.unknown_slaves],
         "devices": devices,
     }
+
+
+def _curves(hub: Hub, device_id: str) -> list[dict[str, Any]]:
+    """The heating curves of a device (its room unit's slope is its own): the formula with its ranges, and the row
+    of each input (`<message>/<field>`), whose reading the panel already gets. Nothing is read for them."""
+    model = hub.model
+    found = []
+    for circuit, curve in model.curves.items():
+        if model.messages[curve.inputs["slope"]].device != device_id:
+            continue
+        inputs = {}
+        for role, key in curve.inputs.items():
+            shown = [f for f in model.messages[key].fields if f.shown]
+            if shown:
+                inputs[role] = f"{key}/{shown[0].name}"
+        found.append({"circuit": circuit, "formula": curve.formula.as_dict(), "inputs": inputs})
+    return found
 
 
 def _named(hass: HomeAssistant, hub: Hub) -> list[dict[str, Any]]:

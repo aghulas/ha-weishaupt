@@ -168,6 +168,29 @@ export interface Device {
   menus: Menu[];
   rows: Row[];
   programs: Program[];
+  curves?: Curve[]; // heating curves, definitions that describe them
+}
+
+/** A curve formula of the definitions (model.py `CurveFormula.as_dict`). */
+export interface CurveFormula {
+  id: string;
+  c0_below: number; // offset below slope 10
+  c0_from: number; // offset from slope 10
+  a: number;
+  b: number;
+  c: number;
+  established: { slope: number[]; x: number[] }; // x = room setpoint − outside, K
+  chart: { slope: number[]; x: number[]; flow_max: number | null };
+  status: string;
+  evidence: string[];
+}
+
+/** The heating curve of a room unit: its formula and the row of each input (slope, outside, room, computed, and
+ * those the definitions name of room_normal, room_setback, room_frost, flow_min, flow_max, changeover, boost). */
+export interface Curve {
+  circuit: string;
+  formula: CurveFormula;
+  inputs: Record<string, string>;
 }
 
 export interface Tree {

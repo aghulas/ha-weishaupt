@@ -416,6 +416,109 @@ class Mismatch:
     detail: str = ""
 
 
+# ---- heating curves of the room units ------------------------------------------------------------------------
+# The definitions may give, beside the messages, a table of curve formulas (coefficients, the range the bus
+# established, the range only the vendor chart supports) and one curve per room unit naming the messages of its
+# inputs. The integration evaluates nothing itself: it hands both to the panel, which draws the curve from live
+# readings. A formula is known by its id; its `expression` text is for people and is never evaluated. A curve whose
+# formula is unknown, or whose inputs name no message of the file, is left out with the reason. The key names are
+# those of the proposal of the definitions (`heating-curve.md`): this is the one place to change if the published
+# file names them otherwise.
+
+CURVE_FORMULAS_KEY = "curve_formulas"
+CURVES_KEY = "curves"
+# formulas this version can evaluate (the panel implements them, frontend/src/curve.ts)
+KNOWN_CURVE_FORMULAS = ("wcm_curve_empirical_1",)
+CURVE_INPUTS = ("slope", "outside", "room", "computed")
+CURVE_OPTIONAL_INPUTS = ("room_normal", "room_setback", "room_frost", "flow_min", "flow_max", "changeover", "boost")
+
+
+@dataclass(frozen=True)
+class CurveRange:
+    slope: tuple[float, float]
+    x: tuple[float, float]  # x = room setpoint − outside temperature, K
+
+
+@dataclass(frozen=True)
+class CurveFormula:
+    id: str
+    c0_below: float  # offset below slope 10
+    c0_from: float  # offset from slope 10
+    a: float
+    b: float
+    c: float
+    established: CurveRange  # established on the bus
+    chart: CurveRange  # supported by the vendor chart only
+    flow_max: float | None  # the top of the vendor chart: nothing drawn above
+    status: str
+    evidence: tuple[str, ...]
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"id": self.id, "c0_below": self.c0_below, "c0_from": self.c0_from,
+                "a": self.a, "b": self.b, "c": self.c,
+                "established": {"slope": list(self.established.slope), "x": list(self.established.x)},
+                "chart": {"slope": list(self.chart.slope), "x": list(self.chart.x), "flow_max": self.flow_max},
+                "status": self.status, "evidence": list(self.evidence)}
+
+
+@dataclass(frozen=True)
+class Curve:
+    circuit: str
+    formula: CurveFormula
+    inputs: dict[str, str]  # role -> message key; optional roles only when the file has the message
+
+
+def _curve_range(raw: Any) -> tuple[float, float]:
+    low, high = (float(v) for v in raw)
+    if low > high:
+        raise ValueError("range from high to low")
+    return low, high
+
+
+def _curve_formula(key: str, raw: dict[str, Any]) -> CurveFormula:
+    c0 = raw["c0"]
+    chart = raw["chart"]
+    return CurveFormula(
+        key, float(c0["below_slope_10"]), float(c0["from_slope_10"]),
+        float(raw["a"]), float(raw["b"]), float(raw["c"]),
+        CurveRange(_curve_range(raw["established"]["slope"]), _curve_range(raw["established"]["x"])),
+        CurveRange(_curve_range(chart["slope"]), _curve_range(chart["x"])),
+        float(chart["flow_max"]) if chart.get("flow_max") is not None else None,
+        str(raw.get("status", "")), tuple(str(e) for e in raw.get("evidence") or ()))
+
+
+def parse_curves(data: dict[str, Any], messages: set[str]) -> tuple[dict[str, Curve], dict[str, str]]:
+    """The curves of the metadata whose formula is known and whose inputs exist, and the reason for each left out
+    (`curves.<circuit>` or `curve_formulas.<id>` -> reason). No tables (definitions before them): nothing."""
+    problems: dict[str, str] = {}
+    formulas: dict[str, CurveFormula] = {}
+    for key, raw in (data.get(CURVE_FORMULAS_KEY) or {}).items():
+        if key not in KNOWN_CURVE_FORMULAS:
+            problems[f"{CURVE_FORMULAS_KEY}.{key}"] = "unknown formula"
+            continue
+        try:
+            formulas[key] = _curve_formula(key, raw)
+        except (KeyError, TypeError, ValueError) as err:
+            problems[f"{CURVE_FORMULAS_KEY}.{key}"] = f"malformed: {err!r}"
+    curves: dict[str, Curve] = {}
+    for circuit, raw in (data.get(CURVES_KEY) or {}).items():
+        where = f"{CURVES_KEY}.{circuit}"
+        if not isinstance(raw, dict):
+            problems[where] = "malformed"
+            continue
+        formula = formulas.get(raw.get("formula"))
+        if formula is None:
+            problems[where] = f"formula {raw.get('formula')!r} unknown or malformed"
+            continue
+        missing = [role for role in CURVE_INPUTS if raw.get(role) not in messages]
+        if missing:
+            problems[where] = f"no message for {', '.join(missing)}"
+            continue
+        inputs = {role: raw[role] for role in (*CURVE_INPUTS, *CURVE_OPTIONAL_INPUTS) if raw.get(role) in messages}
+        curves[circuit] = Curve(circuit, formula, inputs)
+    return curves, problems
+
+
 @dataclass
 class Model:
     version: str
@@ -455,6 +558,8 @@ class Model:
     menus: dict[str, tuple[Menu, ...]] = field(default_factory=dict)  # device type -> its menus, in order
     vendor_schemes: dict[str, VendorScheme] = field(default_factory=dict)  # definitions 1.4.0 and later
     code_lists: dict[str, CodeList] = field(default_factory=dict)  # fault code lists, definitions 1.6.0 and later
+    curves: dict[str, Curve] = field(default_factory=dict)  # circuit -> heating curve (definitions with them)
+    curve_problems: dict[str, str] = field(default_factory=dict)  # curves of the file left out, and why
 
     @classmethod
     def load(cls, path: Path = METADATA_FILE) -> Model:
@@ -485,6 +590,7 @@ class Model:
             for key, s in (data.get("vendor_schemes") or {}).items()
             if isinstance(s, dict) and isinstance(s.get("label"), dict) and s["label"].get("en")}
         model.code_lists = _code_lists(data.get("vendor_code_lists"))
+        model.curves, model.curve_problems = parse_curves(data, set(messages))
         model.value_entities = _value_entities(model)
         model.group_entities = _group_entities(model)
         model.setting_entities = _setting_entities(model)

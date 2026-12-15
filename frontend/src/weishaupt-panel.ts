@@ -3,7 +3,7 @@
 // the integration (panel.py); a change is made in the entity a row links to (Home Assistant's own dialog).
 // Uses only the custom-panel contract (hass, narrow) and Home Assistant's theme variables, no internal element.
 
-import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, svg, type PropertyValues, type SVGTemplateResult, type TemplateResult } from "lit";
 import "./week-grid.ts";
 import {
   bars,
@@ -14,6 +14,7 @@ import {
   jobText,
   priceText,
   formatAge,
+  formatNumber,
   formatRange,
   formatValue,
   isoWeekday,
@@ -47,9 +48,10 @@ import {
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
+import { crossesStep, flowAt, gap, roomsToDraw, segments, ticks, type Segment } from "./curve.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import type {
-  Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
+  Curve, Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
   Program, Reading,
   Row, Tree, WriteAnswer,
 } from "./types.ts";
@@ -985,9 +987,187 @@ export class WeishauptPanel extends LitElement {
           ${formatValue(row, reading, lang) ?? "-"} ·
           ${t(lang, "path_short", { address: writable.address ?? "", register: writable.register ?? "", source: writable.source })}
         </div>
+        ${this._curvePreviewLine(row)}
         <div class="secondary">${t(lang, writable.risk === "comfort" ? "comfort_note" : "regulation_note")}</div>
         ${this._tree?.writes && !switchOn ? this._switchOffHint() : nothing}
       </form>`;
+  }
+
+  // ---- heating curve ----------------------------------------------------------------------------------------
+
+  private _rowByKey(key: string | undefined): Row | undefined {
+    if (!key) return undefined;
+    for (const device of this._tree?.devices ?? []) {
+      const found = device.rows.find((row) => row.key === key);
+      if (found) return found;
+    }
+    return undefined;
+  }
+
+  /** The number read for an input of a curve; null while unread, not available or the sensor's "absent" value. */
+  private _curveValue(curve: Curve, role: string): number | null {
+    const row = this._rowByKey(curve.inputs[role]);
+    if (!row) return null;
+    const raw = readingOf(row, this._readings)?.values[row.index];
+    if (raw === undefined || raw === "") return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && value !== row.absent ? value : null;
+  }
+
+  /** The change being edited on an input of the curve that moves it (slope, normal or setback setpoint): the role
+   * and the new value, when the draft is a number within the setting's range. */
+  private _curveDraft(curve: Curve): { role: string; value: number } | null {
+    const role = ["slope", "room_normal", "room_setback"].find((r) => curve.inputs[r] && curve.inputs[r] === this._editing);
+    if (!role || this._draft.trim() === "") return null;
+    const value = Number(this._draft);
+    const writable = this._rowByKey(curve.inputs[role])?.writable;
+    if (!Number.isFinite(value) || !writable) return null;
+    if ((writable.minimum != null && value < writable.minimum) || (writable.maximum != null && value > writable.maximum)) {
+      return null;
+    }
+    return { role, value };
+  }
+
+  /** The room setpoint in force after the change: the changed setpoint where it is the one in force. */
+  private _roomAfter(curve: Curve, room: number, change: { role: string; value: number }): number {
+    if (change.role === "slope") return room;
+    return this._curveValue(curve, change.role) === room ? change.value : room;
+  }
+
+  private _degrees(value: number, unit = "°C"): string {
+    return `${formatNumber(Math.round(value * 10) / 10, this._lang)} ${unit}`;
+  }
+
+  private _curvePreviewLine(row: Row): TemplateResult | typeof nothing {
+    const lang = this._lang;
+    const curve = this._tree?.devices.flatMap((d) => d.curves ?? []).find((c) =>
+      ["slope", "room_normal", "room_setback"].some((r) => c.inputs[r] === row.key));
+    if (!curve) return nothing;
+    const change = this._curveDraft(curve);
+    const slope = this._curveValue(curve, "slope");
+    const room = this._curveValue(curve, "room");
+    const outside = this._curveValue(curve, "outside");
+    if (!change || slope === null || room === null || outside === null) return nothing;
+    const after = flowAt(curve.formula, change.role === "slope" ? change.value : slope,
+      this._roomAfter(curve, room, change), outside);
+    return html`<div class="secondary">
+      ${t(lang, "curve_preview_line", {
+        outside: this._degrees(outside), before: this._degrees(flowAt(curve.formula, slope, room, outside)),
+        after: this._degrees(after)})}
+      ${t(lang, "curve_preview_drawn")}
+      ${change.role === "slope" && crossesStep(slope, change.value) ? html`<div>${t(lang, "curve_step")}</div>` : nothing}
+    </div>`;
+  }
+
+  private _curveView(curve: Curve): TemplateResult {
+    const lang = this._lang;
+    const f = curve.formula;
+    const v = (role: string) => this._curveValue(curve, role);
+    const name = (role: string) => label(this._rowByKey(curve.inputs[role])?.label, lang);
+    const slope = v("slope");
+    const outside = v("outside");
+    const published = v("computed");
+    const room = v("room");
+    const missing = ["slope", "room", "outside", "computed"].filter((r) => v(r) === null).map(name);
+    const intro = html`<p class="secondary">${t(lang, "curve_intro", {
+      status: ["proposed", "accepted"].includes(f.status) ? t(lang, `curve_status_${f.status}`) : f.status || f.id })}</p>`;
+    const heading = html`<h3>${t(lang, "curve_title")}</h3>`;
+    if (slope === null) {
+      return html`<section class="curve">${heading}${intro}<p>${t(lang, "curve_missing", { inputs: missing.join(", ") })}</p></section>`;
+    }
+    // the curves: normal and setback setpoints (the one in force without them), and the change being edited
+    const change = this._curveDraft(curve);
+    const lines: { kind: string; title: string; segments: Segment[] }[] = [];
+    const { rooms, unread } = roomsToDraw(Object.keys(curve.inputs),
+      { room, room_normal: v("room_normal"), room_setback: v("room_setback") });
+    missing.push(...unread.map(name));
+    if (!rooms.length) {
+      return html`<section class="curve">${heading}${intro}<p>${t(lang, "curve_missing", { inputs: missing.join(", ") })}</p></section>`;
+    }
+    for (const [role, value] of rooms) {
+      const kind = role === "room_setback" ? "setback" : "normal";
+      lines.push({ kind, title: `${name(role)} ${this._degrees(value)}`, segments: segments(f, slope, value) });
+      if (change && (change.role === "slope" || change.role === role || (role === "room" && this._roomAfter(curve, value, change) !== value))) {
+        const previewRoom = change.role === "slope" ? value : change.role === role ? change.value : this._roomAfter(curve, value, change);
+        const previewSlope = change.role === "slope" ? change.value : slope;
+        lines.push({
+          kind: "preview", title: `${t(lang, "curve_preview")}: ${name(role)} ${this._degrees(previewRoom)}`,
+          segments: segments(f, previewSlope, previewRoom)});
+      }
+    }
+    const points = lines.flatMap((l) => l.segments.flatMap((s) => s.points));
+    if (!points.length) {
+      return html`<section class="curve">${heading}${intro}
+        <p>${t(lang, "curve_none", { slope: formatNumber(slope, lang) })}</p></section>`;
+    }
+    const flowMin = v("flow_min");
+    const flowMax = v("flow_max");
+    const changeover = v("changeover");
+    const point = outside !== null && published !== null ? [outside, published] : null;
+    const xs = ticks([...points.map((p) => p[0]), ...(point ? [point[0]] : [])], 5);
+    const ys = ticks([...points.map((p) => p[1]), ...(point ? [point[1]] : []),
+      ...[flowMin, flowMax].filter((n): n is number => n !== null)], 10);
+    const W = 640, H = 300, L = 44, R = 16, T = 12, B = 34;
+    // outside temperature falls from left to right, as in the vendor's chart
+    const px = (o: number) => L + ((xs.max - o) / (xs.max - xs.min)) * (W - L - R);
+    const py = (flow: number) => T + ((ys.max - flow) / (ys.max - ys.min)) * (H - T - B);
+    const r = (n: number) => Math.round(n * 10) / 10;
+    const d = (s: Segment) => s.points.map(([o, fl], i) => `${i ? "L" : "M"}${r(px(o))},${r(py(fl))}`).join("");
+    const reference = (value: number | null, role: string, horizontal: boolean): SVGTemplateResult | typeof nothing => {
+      if (value === null) return nothing;
+      const text = `${name(role)} ${this._degrees(value)}`;
+      if (horizontal) {
+        return svg`<g class="reference"><title>${text}</title>
+          <line x1=${L} x2=${W - R} y1=${r(py(value))} y2=${r(py(value))}></line>
+          <text x=${W - R - 2} y=${r(py(value)) - 3} text-anchor="end">${text}</text></g>`;
+      }
+      if (value > xs.max || value < xs.min) return nothing;
+      return svg`<g class="reference"><title>${text}</title>
+        <line x1=${r(px(value))} x2=${r(px(value))} y1=${T} y2=${H - B}></line>
+        <text x=${r(px(value)) + 3} y=${T + 10}>${text}</text></g>`;
+    };
+    const computed = point && room !== null ? flowAt(f, slope, room, point[0]) : null;
+    const difference = computed !== null && published !== null ? gap(computed, published) : null;
+    const title = t(lang, "curve_title");
+    return html`<section class="curve">
+      ${heading}${intro}
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label=${title}>
+        <g class="grid">
+          ${ys.ticks.map((y) => svg`<line x1=${L} x2=${W - R} y1=${r(py(y))} y2=${r(py(y))}></line>
+            <text x=${L - 6} y=${r(py(y)) + 4} text-anchor="end">${formatNumber(y, lang)}</text>`)}
+          ${xs.ticks.map((x) => svg`<text x=${r(px(x))} y=${H - B + 16} text-anchor="middle">${formatNumber(x, lang)}</text>`)}
+          <text x=${(W + L) / 2} y=${H - 2} text-anchor="middle">${name("outside")} (°C)</text>
+          <text x="10" y=${T + (H - T - B) / 2} text-anchor="middle"
+            transform="rotate(-90 10 ${T + (H - T - B) / 2})">${name("computed")} (°C)</text>
+        </g>
+        ${reference(flowMin, "flow_min", true)}${reference(flowMax, "flow_max", true)}
+        ${reference(changeover, "changeover", false)}
+        ${lines.map((line) => line.segments.map((s) => svg`<path class="line ${line.kind} ${s.support}" d=${d(s)}>
+          <title>${line.title} — ${t(lang, s.support === "established" ? "curve_established" : "curve_chart_only")}</title></path>`))}
+        ${point
+          ? svg`<circle class="now" cx=${r(px(point[0]))} cy=${r(py(point[1]))} r="5">
+              <title>${t(lang, "curve_point", { outside: this._degrees(point[0]), published: this._degrees(point[1]) })}</title>
+            </circle>`
+          : nothing}
+      </svg>
+      <ul class="legend">
+        ${lines.map((line) => html`<li><span class="swatch ${line.kind}"></span>${line.title}</li>`)}
+        <li><span class="swatch style established"></span>${t(lang, "curve_established")}</li>
+        <li><span class="swatch style chart"></span>${t(lang, "curve_chart_only")}</li>
+        ${point ? html`<li><span class="swatch dot"></span>${t(lang, "curve_now")}</li>` : nothing}
+      </ul>
+      ${point
+        ? html`<p>${t(lang, "curve_point", { outside: this._degrees(point[0]), published: this._degrees(point[1]) })}
+            ${computed !== null
+              ? difference !== null
+                ? html`<strong>${t(lang, "curve_gap", { computed: this._degrees(computed), room: this._degrees(room!),
+                    difference: formatNumber(Math.round(difference * 10) / 10, lang) })}</strong>`
+                : t(lang, "curve_agrees", { computed: this._degrees(computed) })
+              : nothing}</p>`
+        : nothing}
+      ${missing.length ? html`<p class="secondary">${t(lang, "curve_missing", { inputs: missing.join(", ") })}</p>` : nothing}
+      <p class="secondary">${t(lang, "curve_not_clamped")}</p>
+    </section>`;
   }
 
   private _startEdit(row: Row): void {
@@ -1426,6 +1606,9 @@ export class WeishauptPanel extends LitElement {
       ${info.length ? html`<p class="secondary">${info.join(" · ")}</p>` : nothing}
       ${device.rows.some((r) => !r.listened && r.read && !r.passive) ? this._readBar(device.id) : nothing}
       ${this._menu === PROGRAMS ? this._programs_view(device) : nothing}
+      ${(device.curves ?? [])
+        .filter((curve) => sections.some(([, rows]) => rows.some((row) => row.key === curve.inputs.slope)))
+        .map((curve) => this._curveView(curve))}
       ${sections.length ? html`<p class="secondary">${t(lang, "write_hint")}</p>` : nothing}
       ${sections.map(
         ([m, rows]) => html`${m.id !== this._menu ? html`<h3>${label(m.label, lang)}</h3>` : nothing}
@@ -2325,6 +2508,90 @@ export class WeishauptPanel extends LitElement {
     }
     .copy-preview tr.changed td {
       font-weight: 500;
+    }
+    section.curve {
+      margin: 8px 0 16px;
+      max-width: 720px;
+    }
+    section.curve svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .curve .grid line {
+      stroke: var(--divider-color);
+      stroke-width: 1;
+    }
+    .curve text {
+      fill: var(--secondary-text-color);
+      font-size: 11px;
+    }
+    .curve .reference line {
+      stroke: var(--secondary-text-color);
+      stroke-width: 1;
+      stroke-dasharray: 1 3;
+    }
+    .curve path.line {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    .curve path.normal {
+      stroke: var(--primary-color);
+    }
+    .curve path.setback {
+      stroke: var(--secondary-text-color);
+    }
+    .curve path.preview {
+      stroke: var(--accent-color, var(--primary-color));
+      stroke-width: 2.5;
+    }
+    .curve path.chart {
+      stroke-dasharray: 6 4;
+    }
+    .curve circle.now {
+      fill: var(--primary-text-color);
+      stroke: var(--card-background-color, var(--primary-background-color));
+      stroke-width: 2;
+    }
+    .curve ul.legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      list-style: none;
+      padding: 0;
+      margin: 4px 0;
+      font-size: 0.9em;
+    }
+    .curve .swatch {
+      display: inline-block;
+      width: 22px;
+      height: 0;
+      border-top: 2px solid;
+      vertical-align: middle;
+      margin-inline-end: 6px;
+    }
+    .curve .swatch.normal {
+      border-color: var(--primary-color);
+    }
+    .curve .swatch.setback {
+      border-color: var(--secondary-text-color);
+    }
+    .curve .swatch.preview {
+      border-color: var(--accent-color, var(--primary-color));
+    }
+    .curve .swatch.style {
+      border-color: var(--primary-text-color);
+    }
+    .curve .swatch.chart {
+      border-top-style: dashed;
+    }
+    .curve .swatch.dot {
+      width: 10px;
+      height: 10px;
+      border: none;
+      border-radius: 50%;
+      background: var(--primary-text-color);
     }
     a.spark {
       display: block;

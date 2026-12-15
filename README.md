@@ -786,6 +786,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.5 | 1.6.0 | 0.6.0 to 1.x |
@@ -885,6 +886,22 @@ under the same name. After the update:
 ## History
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
+
+- 1.8.0: the definitions shipped are 2.5.1 (2.4.1 before). The oil boiler WTC-OB gets nine read-only entities:
+  *Burner load (i11)* (kW), *Weighted outside temperature (i12)*, *Flow setpoint (i13)*, *Flue gas temperature
+  (i31)*, *Outside temperature (i33)*, *Hot-water temperature (i34)*, *Pump (register 466)* (0 off, 1 on) and *Fault
+  code* (0 without a fault), enabled, and *Maximum flow temperature (P31)*, disabled like the other parameters. Phase
+  7 of the oil burner reads *Control release (burner in operation)* in the fault memory, and the statistics
+  sensor *Flame losses (by the symbol)* is now *Flame losses*. The P31 field of the parameter block now has the name
+  of its block in front (*Heating curve, flow limits, burner and pump control – Maximum flow temperature (P31)*), the
+  name alone going to the new entity; where the block's sensor already exists, it keeps its entity id and the new
+  one gets the same id followed by `_2` (rename it if you enable it). No entity id or unique id changes, on a gas
+  installation or an oil boiler. A sensor in kW (the burner load and burner ratings of the oil boiler) has the power
+  device class. A gas installation needs nothing in ebusd: its files are those of 2.4.1. With an oil boiler read
+  through ebusd, load the definitions 2.5.1 in ebusd too: an ebusd still on 2.4.x lacks the nine messages, which
+  then get no entity, and a repair names them. In the MQTT mode the nine entities are created and stay unknown
+  until the bridge runs definitions 2.5.0 or later. The meaning of `ControlVariation` (room units) is no longer
+  marked open: its number entity's `open_questions` attribute is empty.
 
 - 1.7.0: the oil boiler WTC-OB of the definitions 2.4.0 (device type `oil_boiler`, circuit `ob`, address `08` in
   place of boiler 1) is a read-only device: live values, parameters, statistics, the F12/W12 counters and its fault

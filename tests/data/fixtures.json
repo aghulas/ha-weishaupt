@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "2.4.1",
-  "commit": "52fbf89",
-  "messages": 772
+  "version": "2.5.1",
+  "commit": "3fea758",
+  "messages": 781
  },
  "verified": {
   "by": "ebusd",
@@ -11,13 +11,13 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 772,
-  "covered": 728,
-  "readings": 1100,
+  "messages": 781,
+  "covered": 737,
+  "readings": 1109,
   "by_kind": {
    "live": {
-    "messages": 64,
-    "covered": 64
+    "messages": 70,
+    "covered": 70
    },
    "counter": {
     "messages": 23,
@@ -28,12 +28,12 @@
     "covered": 94
    },
    "setting": {
-    "messages": 180,
-    "covered": 179
+    "messages": 181,
+    "covered": 180
    },
    "state": {
-    "messages": 11,
-    "covered": 11
+    "messages": 13,
+    "covered": 13
    },
    "program_slot": {
     "messages": 357,
@@ -46,8 +46,8 @@
     "covered": 34
    },
    "oil-boiler": {
-    "messages": 65,
-    "covered": 22
+    "messages": 74,
+    "covered": 31
    },
    "manager": {
     "messages": 117,
@@ -7213,6 +7213,204 @@
    "date": "2026-12-14",
    "case": "not-available",
    "note": "bytes 4-11 of the read of 0x20c and the 4 bytes of the read of 0x218"
+  },
+  {
+   "circuit": "ob",
+   "message": "Load",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "d8 50 10",
+   "slave": "ff 00",
+   "telegram": "3108502203d85010/02ff00",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 25.5
+   },
+   "decoded": {
+    "value": 25.5
+   },
+   "text": "25.5",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-15",
+   "note": "burner at stage 1; the panel read 0 after the burner stopped"
+  },
+  {
+   "circuit": "ob",
+   "message": "OutsideWeightedTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "7e 0c 0a",
+   "slave": "60 00",
+   "telegram": "31085022037e0c0a/026000",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 9.6
+   },
+   "decoded": {
+    "value": 9.6
+   },
+   "text": "9.6",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-15",
+   "note": "panel 9 (whole degrees)"
+  },
+  {
+   "circuit": "ob",
+   "message": "HeatDemandTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "b8 02 00",
+   "slave": "ea 01",
+   "telegram": "3108502203b80200/02ea01",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 49.0
+   },
+   "decoded": {
+    "value": 49.0
+   },
+   "text": "49.0",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-15",
+   "note": "panel 49"
+  },
+  {
+   "circuit": "ob",
+   "message": "FlueGasTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "09 45 01",
+   "slave": "b8 01",
+   "telegram": "3108502203094501/02b801",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 44.0
+   },
+   "decoded": {
+    "value": 44.0
+   },
+   "text": "44.0",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-15",
+   "note": "panel 42, read after the burner stopped"
+  },
+  {
+   "circuit": "ob",
+   "message": "OutsideTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "74 0c 00",
+   "slave": "64 00",
+   "telegram": "3108502203740c00/026400",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 10.0
+   },
+   "decoded": {
+    "value": 10.0
+   },
+   "text": "10.0",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-15",
+   "note": "panel 10"
+  },
+  {
+   "circuit": "ob",
+   "message": "DHWTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "cc 0e 00",
+   "slave": "1c 02",
+   "telegram": "3108502203cc0e00/021c02",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 54.0
+   },
+   "decoded": {
+    "value": 54.0
+   },
+   "text": "54.0",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-15",
+   "note": "panel 54"
+  },
+  {
+   "circuit": "ob",
+   "message": "PumpStatus",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "81 d2 01",
+   "slave": "01 00",
+   "telegram": "310850220381d201/020100",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 1
+   },
+   "decoded": {
+    "value": 1
+   },
+   "text": "1",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-15",
+   "note": "the boiler pump, on"
+  },
+  {
+   "circuit": "ob",
+   "message": "ErrorStatus",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "5c 01 00",
+   "slave": "00 00",
+   "telegram": "31085022035c0100/020000",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 0
+   },
+   "decoded": {
+    "value": 0
+   },
+   "text": "0",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-15",
+   "note": "no fault pending"
+  },
+  {
+   "circuit": "ob",
+   "message": "SupplyMaxTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "f4 27 00",
+   "slave": "ee 02",
+   "telegram": "3108502203f42700/02ee02",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 75.0
+   },
+   "decoded": {
+    "value": 75.0
+   },
+   "text": "75.0",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-15",
+   "note": "panel 75"
   },
   {
    "circuit": "broadcast",

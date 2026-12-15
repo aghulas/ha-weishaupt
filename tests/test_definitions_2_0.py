@@ -166,7 +166,7 @@ def _folder(tmp_path, version):
 
 @real
 def test_the_real_2_0_0_file_is_older_than_the_bundled_one(tmp_path):
-    """From 1.7.0 the integration ships 2.4.1: the 2.0.0 file beside the configuration is refused as not newer,
+    """From 1.7.0 the integration ships 2.4.1, from 1.8.0 2.5.1: the 2.0.0 file beside the configuration is refused as not newer,
     and the bundled field is the one 2.0.0 introduced."""
     choice = choose(_folder(tmp_path, "2.0.0"))
     assert choice.source == "bundled" and "not newer" in choice.refused["weishaupt-metadata-2.0.0.json"]

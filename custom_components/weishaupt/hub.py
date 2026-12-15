@@ -293,10 +293,22 @@ class Hub:
             return None
         return found.values
 
-    def interval(self, message: Message) -> int:
+    @staticmethod
+    def poll_class(message: Message) -> str | None:
+        """How the reader serves a message: `passive`, `cyclic`, or the class of the metadata (`on_demand`, None).
+        A state the definitions give no polling class (pump, fault code, H1 release) is read as a live value: a
+        state read only every few hours says little."""
         if message.passive:
+            return "passive"
+        if message.poll is None and message.kind == "state":
+            return "cyclic"
+        return message.poll
+
+    def interval(self, message: Message) -> int:
+        poll = self.poll_class(message)
+        if poll == "passive":
             return PASSIVE_INTERVAL
-        if message.poll == "cyclic":
+        if poll == "cyclic":
             return self.cyclic_interval
         if message.family == "program":
             return PROGRAM_INTERVAL
@@ -316,7 +328,7 @@ class Hub:
             when = self._due.get(key, 0.0)
             if when <= now:
                 message = self.model.messages[key]
-                poll = "passive" if message.passive else message.poll
+                poll = self.poll_class(message)
                 priority = ONCE_PRIORITY if key in self._once else -1 if key in self._urgent else min(
                     _PRIORITY.get(poll, OTHER_PRIORITY), self._priority.get(key, OTHER_PRIORITY))
                 # during the first pass, what was not asked yet goes before a repeat that is not overdue

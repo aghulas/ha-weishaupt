@@ -316,6 +316,19 @@ Things to know:
 - States of value lists (operating phases, hot-water loading priority) are translated; in
   automations their values are keys in English (`burner_in_operation`, `priority`).
 
+**Boiler status with definitions 3.0.** A boiler broadcasts its status (flame, power requested, hot-water loading,
+temperatures) every few seconds. Definitions 3.0 read it as the system manager's own message *Status* of its boiler
+interface (`ka/Status`), and as *Status* of the oil boiler WTC-OB (`ob/Status`); ebusd then no longer gives it to the
+broadcast message `KaStatus` of the *Installation* device. With 3.0 loaded in ebusd, the sensors of `KaStatus` move
+to the system manager under the names of the definitions (*Power requested from the boilers* in place of *Flame*,
+*Hot-water load* in place of *Hot water pump*, *De-couple temperature (B22)* in place of *Boiler flow temperature*,
+*Heat demand* in place of *Boiler flow setpoint*), with their entity ids, history and automations. With an ebusd still on 2.x nothing moves.
+
+**Control variation of the room units.** With definitions 3.0, `ControlVariation` is a choice: its sensor shows
+*Constant flow temperature*, *Outside temperature*, *Outside and room temperature* or *Room temperature* (P315),
+and with writes enabled a select changes it, as a regulation setting (confirmed first). Its sensor keeps its entity
+id; its state is now the choice's key (`outside`) where it was a number.
+
 **Vendor codes.** The vendor's documents number many values: parameter `535` on the system manager, `P112` on a
 room unit, `P31` or `i35` on a boiler (printed `P 31`, `i 35` in the boiler manual). The definitions give these
 codes from 1.4.0 on, taken from the manuals of the equipment (and the vendor's service tool where it prints them
@@ -342,6 +355,31 @@ An entry **Weishaupt** in the sidebar, for administrators only, shows the instal
 vendor's controllers and service tool organise it, and changes what the definitions prove
 writable, through the same write path and guard as the entities (writes switch, hourly limit,
 ranges and steps, source addresses of the metadata, read-back). *Open* still shows the entity.
+
+- **Overview**: the page the panel opens on. One box per boiler, the oil boiler, the system, hot water, each heating
+  circuit and room unit, with the few values that say how it runs (operating phase, flame, burner load, flow and
+  outside temperatures, setpoints, pumps), taken from the entities' states: it asks nothing from the bus. A value
+  opens its entity. The faults pending are listed first.
+- **Fault banner**: under the header, on every page, while a device reports a fault: the device and its code with
+  its label (*Fault on System manager: F36 – System water pressure too low*) and a link to that device's fault
+  tables; beyond three faults, a link to the overview.
+- **Sparklines**: under the value of each followed row whose sensor holds a number, its last 24 hours, from Home
+  Assistant's history (one request for the table shown, nothing from the bus). Its tooltip gives the lowest and
+  highest values; a click opens Home Assistant's history of that sensor. Without the recorder there is none.
+- **Copying a weekly program**: *Copy to another program* on a program whose seven days are read copies its week to a
+  program of the same kind (heating, hot water, circulation) on another device or circuit, one this panel may write.
+  The panel first shows the target's week now and after the copy, the days that change and the writes they may need
+  against those left this hour; a copy that may not fit is not offered. Only the days that differ are written,
+  through the usual program write: the writes switch, the guard, the read-back and the hourly limit apply.
+- **Write journal**: every change asked from Home Assistant (a setting, a day of a program, the clock), newest first:
+  time, user, setting and device, before → after, the frames sent, the value read back and the result. Kept across
+  restarts (the newest 500), also while writes are disabled, and removed with the entry. The user is stored by id
+  and named when the journal is shown.
+- **Settings snapshots**: *Take a snapshot* keeps the settings as the panel has read them, the rows of the report
+  and the CSV, with a name, the time, the user and the definitions in use; a setting not read is not in it (read the
+  devices once first for a complete one). *Compare* lists the settings that differ between a snapshot and now, or
+  between two snapshots, and those in one only. Up to 20 snapshots per installation, kept by the integration and
+  removed with the entry. Nothing is asked from the bus.
 
 - **Changing a setting**: *Change* on a writable row shows the value as a number (range and step) or
   as a choice (its labels), with the write path in words (bus address, register, source address)
@@ -421,6 +459,23 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
 The panel follows the language (English, French) and the theme of Home Assistant, and becomes one
 choice list on a phone. Its file is served by the integration; nothing is added to the dashboards
 and nothing has to be installed apart from the integration.
+
+## Dashboard card: the installation
+
+*Add card → Weishaupt installation*, or
+
+```yaml
+type: custom:weishaupt-installation-card
+title: Boiler room                  # optional
+sections: [boiler, system, hot_water, circuit]   # optional: the boxes shown, all by default
+faults: true                        # the faults pending first (default)
+```
+
+The overview of the panel on a dashboard, for every user who sees it, administrators or not: the faults pending,
+then a box per boiler (`boiler`), the oil boiler (`oil_boiler`), the system (`system`), hot water (`hot_water`),
+each heating circuit (`circuit`) and room unit (`room`). It reads only the states of the integration's entities
+already in the browser: it calls no command of the integration, asks nothing from the bus and writes nothing. A
+value or a fault opens its entity. The visual editor sets the title, the boxes and the faults.
 
 ## Dashboard card: one weekly program
 
@@ -786,6 +841,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.0 | 3.0.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -796,8 +852,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 2.5.1 (`weishaupt-metadata-2.5.1.json`: 781 messages, of
-which 780 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 3.0.0 (`weishaupt-metadata-3.0.0.json`: 783 messages, of
+which 782 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -817,7 +873,10 @@ entity and one repair names them; everything else works. A metadata file 0.5.x b
 used (outside the accepted range) and a repair says so: remove it.
 
 When a message or a field is renamed, its entity keeps its entity id and history: the metadata says which name it
-had. The mixer pump became a binary sensor in 0.10.0; Home Assistant cannot move an entity from one domain to
+had. An ebusd still on definitions 2.x keeps working: the boiler status stays on `KaStatus`, and the repair names what
+differs from 3.0, among them `ControlVariation`, a number there, which then has no entity until ebusd loads 3.0.
+A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
+written. The mixer pump became a binary sensor in 0.10.0; Home Assistant cannot move an entity from one domain to
 another, so the former `sensor.…_mixer_circuit_pump` is removed at the first load (kept, with a repair, if you
 changed it) and `binary_sensor.…_mixer_circuit_pump` replaces it; automations or cards using the former id must be
 changed.
@@ -886,6 +945,19 @@ under the same name. After the update:
 ## History
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
+
+- 2.0.0: the definitions shipped are 3.0.0 (2.5.1 before), and the accepted range is `0.6.0` to `3.x`. With 3.0 in
+  ebusd, the boiler status is read as the system manager's `ka/Status` and the oil boiler's `ob/Status`: the sensors
+  of the broadcast `KaStatus` move to the system manager with their entity ids and history (unique ids change;
+  four have new names from the definitions, see [What you get](#what-you-get)); `KaStatus` is then shown as
+  superseded in the panel. `ControlVariation` of the room units becomes a choice with a select. The holiday years of
+  the room units (`HolidayStartThird`, `HolidayEndThird`) are `HolidayStartYear` and `HolidayEndYear`, their entities
+  unchanged. Nothing moves with an ebusd or a bridge still on 2.x; load the definitions 3.0.0 in ebusd too, since
+  on 2.x `ControlVariation` has no entity and the repair names it. The panel opens on an overview of the installation,
+  shows a fault banner under its header, draws 24-hour sparklines of the followed values, copies a weekly program to
+  another device or circuit, keeps a write journal and settings snapshots to compare; a second dashboard card,
+  *Weishaupt installation*, shows the overview to users who are not administrators. A change made through the
+  bridge's program write now has its logbook entry too.
 
 - 1.8.0: the definitions shipped are 2.5.1 (2.4.1 before). The oil boiler WTC-OB gets nine read-only entities:
   *Burner load (i11)* (kW), *Weighted outside temperature (i12)*, *Flow setpoint (i13)*, *Flue gas temperature

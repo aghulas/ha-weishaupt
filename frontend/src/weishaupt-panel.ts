@@ -44,6 +44,7 @@ import {
   type RowFilter,
 } from "./format.ts";
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
+import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import type {
   Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
@@ -115,6 +116,7 @@ export class WeishauptPanel extends LitElement {
     _dragError: { state: true },
     _journal: { state: true },
     _history: { state: true },
+    _copy: { state: true },
   };
 
   declare hass: Hass;
@@ -150,7 +152,9 @@ export class WeishauptPanel extends LitElement {
   declare _dragError: Record<string, string>; // `${program}|${day}` -> i18n error key
   declare _journal: JournalEntry[] | undefined;
   declare _history: Record<string, Series>; // entity id -> its last 24 h, from Home Assistant's history
-  private _historyAt: Record<string, number> = {}; // entity id -> when its history was fetched (ms)
+  private _historyAt: Record<string, number> = {};
+  // the copy of a weekly program being prepared: its source, the target chosen, the result of the write
+  declare _copy: { from: string; to: string; result?: { text: string; error: boolean } } | undefined; // entity id -> when its history was fetched (ms)
   private _faultTimer?: number;
   private _drag?: { program: string; day: string; from: number; element: HTMLElement };
 
@@ -1022,22 +1026,105 @@ export class WeishauptPanel extends LitElement {
       this._weekResult = { ...this._weekResult, [program.key]: this._resultText(answer) };
       return;
     }
+    this._weekResult = { ...this._weekResult, [program.key]: { text: this._daysWritten(answer), error: false } };
+    const rest = { ...this._weekDraft };
+    delete rest[program.key];
+    this._weekDraft = rest;
+  }
+
+  /** The days of a program write, in the words of their logbook entries. */
+  private _daysWritten(answer: WriteAnswer): string {
+    const lang = this._lang;
     const names = WEEKDAYS[lang] ?? WEEKDAYS.en;
-    const lines = Object.entries(answer.days ?? {}).map(([day, d]) =>
+    return Object.entries(answer.days ?? {}).map(([day, d]) =>
       t(lang, "written_line", {
         before: `${names[Number(day) - 1]} ${d.before ?? "-"}`,
         after: d.after ?? "",
         frame: d.frames?.length ? ` (${d.frames.join(", ")})` : "",
         result: d.result_text ?? d.result ?? "",
       }),
-    );
-    this._weekResult = { ...this._weekResult, [program.key]: { text: lines.join(" · "), error: false } };
-    const rest = { ...this._weekDraft };
-    delete rest[program.key];
-    this._weekDraft = rest;
+    ).join(" · ");
   }
 
-  private _copy(program: string, from: string, target: string): void {
+  // ---- copy of a weekly program to another device or circuit --------------------------------------------------
+
+  /** Write the source's week to the target, the days that differ only, through the usual program write. */
+  private async _writeCopy(source: Program): Promise<void> {
+    const copy = this._copy;
+    if (!copy?.to) return;
+    const plan = copyPlan(this._programs[source.key], this._programs[copy.to]);
+    if (!plan || !plan.changed.length) return;
+    const days = Object.fromEntries(plan.days.filter((d) => d.changed).map((d) => [d.day, d.after]));
+    this._copy = { ...copy, result: { text: t(this._lang, "writing"), error: false } };
+    const answer = await this._call({ type: "weishaupt/panel/write_days", program: copy.to, days });
+    this._copy = {
+      ...copy,
+      result: answer.status === "refused" ? this._resultText(answer) : { text: this._daysWritten(answer), error: false },
+    };
+  }
+
+  private _copyBox(source: Program): TemplateResult | typeof nothing {
+    const lang = this._lang;
+    const copy = this._copy;
+    const writes = this._tree?.writes;
+    if (!copy || copy.from !== source.key || !this._tree || !writes) return nothing;
+    const targets = copyTargets(this._tree, source);
+    const target = targets.find((c) => c.program.key === copy.to);
+    const plan = target ? copyPlan(this._programs[source.key], this._programs[target.program.key]) : null;
+    const names = WEEKDAYS[lang] ?? WEEKDAYS.en;
+    const fits = plan ? fitsHour(plan, writes.writes_last_hour, writes.max_per_hour) : false;
+    const close = () => (this._copy = undefined);
+    return html`<div class="copy-box" role="group" aria-label=${t(lang, "copy_program")}>
+      <label>${t(lang, "copy_program_to")}
+        <select @change=${(e: Event) => (this._copy = { from: source.key, to: (e.target as HTMLSelectElement).value })}>
+          <option value="" ?selected=${!copy.to}>…</option>
+          ${targets.map((c) => html`<option value=${c.program.key} ?selected=${c.program.key === copy.to}>
+            ${label(c.device, lang)} — ${label(c.program.label, lang)}</option>`)}
+        </select>
+      </label>
+      ${target && plan
+        ? html`<table class="copy-preview">
+              <thead><tr>
+                <th scope="col"><span class="visually-hidden">${t(lang, "programs")}</span></th>
+                <th scope="col">${t(lang, "copy_before")}</th>
+                <th scope="col">${t(lang, "copy_after")}</th>
+              </tr></thead>
+              <tbody>
+                ${plan.days.map((d) => html`<tr class=${d.changed ? "changed" : ""}>
+                  <th scope="row">${names[Number(d.day) - 1]}</th>
+                  <td>${d.before ?? html`<span class="secondary">${t(lang, "day_unread")}</span>`}</td>
+                  <td>${d.changed ? d.after : html`<span class="secondary">${t(lang, "copy_same")}</span>`}</td>
+                </tr>`)}
+              </tbody>
+            </table>
+            <p class="secondary">
+              ${plan.changed.length
+                ? t(lang, plan.changed.length === 1 ? "cost_one" : "cost", {
+                    days: plan.changed.length, writes: plan.writes, used: writes.writes_last_hour, max: writes.max_per_hour,
+                  })
+                : t(lang, "copy_nothing")}
+            </p>
+            ${plan.changed.length && !fits
+              ? html`<p class="error" role="alert">${t(lang, "copy_over_limit", {
+                  writes: plan.writes, left: Math.max(0, writes.max_per_hour - writes.writes_last_hour), max: writes.max_per_hour,
+                })}</p>`
+              : nothing}
+            ${this._switchOn() ? nothing : this._switchOffHint()}`
+        : nothing}
+      <div class="actions">
+        <button class="link" @click=${close}>${t(lang, "cancel")}</button>
+        <button class="primary"
+          ?disabled=${this._busy || !plan || !plan.changed.length || !fits || !this._switchOn()}
+          @click=${() => this._writeCopy(source)}>
+          ${t(lang, plan?.changed.length === 1 ? "copy_write_one" : "copy_write", { n: plan?.changed.length ?? 0 })}</button>
+      </div>
+      ${copy.result
+        ? html`<p class=${copy.result.error ? "error" : "secondary"} role="status">${copy.result.text}</p>`
+        : nothing}
+    </div>`;
+  }
+
+  private _copyDay(program: string, from: string, target: string): void {
     const text = this._weekDraft[program][from];
     const targets = target === "all" ? ["1", "2", "3", "4", "5", "6", "7"]
       : target === "weekdays" ? ["1", "2", "3", "4", "5"]
@@ -1444,9 +1531,15 @@ export class WeishauptPanel extends LitElement {
           ${program.writable && writes && !editing
             ? html`<button class="link" @click=${() => this._startWeek(program)}>${t(lang, "edit_days")}</button>`
             : nothing}
+          ${writes && !editing && this._tree && copyPlan(week, undefined) && copyTargets(this._tree, program).length
+            ? html`<button class="link" aria-expanded=${this._copy?.from === program.key ? "true" : "false"}
+                @click=${() => (this._copy = this._copy?.from === program.key ? undefined : { from: program.key, to: "" })}>
+                ${t(lang, "copy_program")}</button>`
+            : nothing}
           ${this._followCell(program.follow)}
         </h3>
         <p class="secondary">${note}</p>
+        ${this._copyBox(program)}
         ${program.stored_only ? html`<p class="secondary">${t(lang, "stored_only_note")}</p>` : nothing}
         ${program.read && !program.listened
           ? this._queued[program.key] !== undefined
@@ -1540,7 +1633,7 @@ export class WeishauptPanel extends LitElement {
                         <select
                           @change=${(e: Event) => {
                             const select = e.target as HTMLSelectElement;
-                            if (select.value) this._copy(program.key, day, select.value);
+                            if (select.value) this._copyDay(program.key, day, select.value);
                             select.value = "";
                           }}
                         >
@@ -2022,6 +2115,23 @@ export class WeishauptPanel extends LitElement {
     th button.sort:focus-visible {
       outline: 2px solid var(--primary-color);
       outline-offset: 2px;
+    }
+    .copy-box {
+      border: 1px solid var(--divider-color, #e0e0e0);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin: 8px 0;
+    }
+    .copy-preview {
+      margin: 8px 0;
+    }
+    .copy-preview td,
+    .copy-preview th {
+      padding: 2px 12px 2px 0;
+      text-align: left;
+    }
+    .copy-preview tr.changed td {
+      font-weight: 500;
     }
     a.spark {
       display: block;

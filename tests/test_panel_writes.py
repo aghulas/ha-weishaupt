@@ -149,3 +149,26 @@ async def test_writes_are_for_administrators_and_need_writes_enabled(hass, fake,
     answer = await _ask(admin, type="weishaupt/panel/write", entry_id=plain.entry_id, key="em2/RoomNormalTemp",
                         value=22)
     assert not answer["success"] and answer["error"]["code"] == "writes_disabled"
+
+
+async def test_a_week_copied_to_another_room_unit(hass, fake, log, hass_ws_client):
+    """The panel's copy of a weekly program: the days that differ, written to the target through the same program
+    write, read back; past the writes left within the hour, nothing of the copy is written."""
+    entry, writer = await writing(hass, fake, log, max_writes_per_hour=2)
+    await settled(hass, entry)
+    client = await hass_ws_client(hass)
+    source = writer.programs["fs1/heating1"]
+    week = {str(day): writer.program_day(source, day) for day in range(1, 8)}
+    assert None not in week.values()
+    target = writer.programs["fs3/heating1"]
+    before = {str(day): writer.program_day(target, day) for day in range(1, 8)}
+    fake.writes.clear()
+    # three days that differ, one slot each at least: more than the two writes of the hour, refused whole
+    days = {day: "02:00-02:15" for day in ("1", "2")}
+    too_many = (await _ask(client, type="weishaupt/panel/write_days", entry_id=entry.entry_id,
+                           program="fs3/heating1", days=days | {"3": "03:00-03:15"}))["result"]
+    assert too_many["status"] == "refused" and too_many["code"] == "program_limit" and fake.writes == []
+    one = (await _ask(client, type="weishaupt/panel/write_days", entry_id=entry.entry_id, program="fs3/heating1",
+                      days={"7": week["7"]} if week["7"] != before["7"] else {"7": "02:00-02:15"}))["result"]
+    assert one["status"] == "written" and one["days"]["7"]["result_text"] == "read back ok"
+    assert all(w[1] == "fs3" for w in fake.writes)

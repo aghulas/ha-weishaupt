@@ -785,6 +785,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 1.7 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.5 | 1.6.0 | 0.6.0 to 1.x |
 | 1.2 – 1.4 | 1.3.0 | 0.6.0 to 1.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -883,6 +884,17 @@ under the same name. After the update:
 ## History
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
+
+- 1.7.0: the oil boiler WTC-OB of the definitions 2.4.0 (device type `oil_boiler`, circuit `ob`, address `08` in
+  place of boiler 1) is a read-only device: live values, parameters, statistics, the F12/W12 counters and its fault
+  memory of sixteen entries, never written. At `08`, the address two devices now share, the device is the one of the
+  file ebusd loaded there (or of the circuit the bridge reads there), and neither is taken until a file is loaded:
+  with the 2.4.0 metadata a gas installation no longer gets an oil-boiler device. With the bridge Weishaupt2MQTT, the
+  fault memory of the boilers is read from `<circuit>/faults`: the fault-history sensors of `bc1` and `bc2`, unknown
+  with the bridge until now, show the most recent fault, and so do the fault tables of the panel. The definitions
+  shipped are still 1.6.0: an oil boiler needs the 2.4.0 metadata file beside the configuration (see
+  [Newer definitions](#newer-definitions-without-a-new-release-of-the-integration)) and, in the MQTT mode, the bridge
+  0.1.12 or later.
 
 - 1.6.0: definitions 2.0 supported (the accepted range is now `0.6.0` to `2.x`). Definitions 2.0.0 publishes
   `SwitchOnRuntime` (optimised switch-on lead time of the room units) in **minutes**, 0 to 240 in steps of 15,

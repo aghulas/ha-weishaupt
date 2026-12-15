@@ -48,7 +48,7 @@ import {
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
-import { crossesStep, flowAt, gap, roomsToDraw, segments, ticks, type Segment } from "./curve.ts";
+import { crossesStep, flowAt, gap, roomsToDraw, segments, slopeFromChart, ticks, type Segment } from "./curve.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import type {
   Curve, Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
@@ -1071,7 +1071,8 @@ export class WeishauptPanel extends LitElement {
     const missing = ["slope", "room", "outside", "computed"].filter((r) => v(r) === null).map(name);
     const intro = html`<p class="secondary">${t(lang, "curve_intro", {
       status: ["proposed", "accepted"].includes(f.status) ? t(lang, `curve_status_${f.status}`) : f.status || f.id })}</p>`;
-    const heading = html`<h3>${t(lang, "curve_title")}</h3>`;
+    const title = f.label?.en ? label(f.label, lang) : t(lang, "curve_title");
+    const heading = html`<h3>${title}</h3>`;
     if (slope === null) {
       return html`<section class="curve">${heading}${intro}<p>${t(lang, "curve_missing", { inputs: missing.join(", ") })}</p></section>`;
     }
@@ -1091,7 +1092,7 @@ export class WeishauptPanel extends LitElement {
         const previewRoom = change.role === "slope" ? value : change.role === role ? change.value : this._roomAfter(curve, value, change);
         const previewSlope = change.role === "slope" ? change.value : slope;
         lines.push({
-          kind: "preview", title: `${t(lang, "curve_preview")}: ${name(role)} ${this._degrees(previewRoom)}`,
+          kind: "preview", title: t(lang, "curve_preview_of", { name: `${name(role)} ${this._degrees(previewRoom)}` }),
           segments: segments(f, previewSlope, previewRoom)});
       }
     }
@@ -1128,7 +1129,7 @@ export class WeishauptPanel extends LitElement {
     };
     const computed = point && room !== null ? flowAt(f, slope, room, point[0]) : null;
     const difference = computed !== null && published !== null ? gap(computed, published) : null;
-    const title = t(lang, "curve_title");
+    const fromChart = slopeFromChart(f, slope);
     return html`<section class="curve">
       ${heading}${intro}
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label=${title}>
@@ -1166,6 +1167,10 @@ export class WeishauptPanel extends LitElement {
               : nothing}</p>`
         : nothing}
       ${missing.length ? html`<p class="secondary">${t(lang, "curve_missing", { inputs: missing.join(", ") })}</p>` : nothing}
+      ${fromChart
+        ? html`<p>${t(lang, "curve_slope_chart", { slope: formatNumber(slope, lang),
+            low: formatNumber(f.established.slope[0], lang), high: formatNumber(f.established.slope[1], lang) })}</p>`
+        : nothing}
       <p class="secondary">${t(lang, "curve_not_clamped")}</p>
     </section>`;
   }

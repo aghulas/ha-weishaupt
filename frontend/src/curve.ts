@@ -17,13 +17,20 @@ export function flowAt(f: CurveFormula, slope: number, room: number, outside: nu
 
 const within = (v: number, [low, high]: number[]): boolean => v >= low - 1e-9 && v <= high + 1e-9;
 
-/** What supports a point of the curve: established on the bus (slope and x both in its range), the vendor chart
- * only (both in the chart's range, under its top), or nothing (null: not drawn). */
+/** What supports a point of the curve, as the companion contract of the definitions says: within `established.x`
+ * established; from there up to `chart.x` the vendor chart, when the slope is within `chart.slope`; nothing beyond
+ * `chart.x`, nothing above `chart.flow_max` (null: not drawn). A slope outside `established.slope` is from the chart
+ * as a whole: `slopeFromChart` says so. */
 export function support(f: CurveFormula, slope: number, x: number, flow: number): Support | null {
   if (f.chart.flow_max != null && flow > f.chart.flow_max + 1e-9) return null;
-  if (within(slope, f.established.slope) && within(x, f.established.x)) return "established";
+  if (within(x, f.established.x)) return "established";
   if (within(slope, f.chart.slope) && within(x, f.chart.x)) return "chart";
   return null;
+}
+
+/** Whether the slope lies outside the slopes the bus established: the whole curve then rests on the chart. */
+export function slopeFromChart(f: CurveFormula, slope: number): boolean {
+  return !within(slope, f.established.slope);
 }
 
 export interface Segment {

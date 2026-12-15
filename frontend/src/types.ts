@@ -171,7 +171,7 @@ export interface Device {
   curves?: Curve[]; // heating curves, definitions that describe them
 }
 
-/** A curve formula of the definitions (model.py `CurveFormula.as_dict`). */
+/** A curve formula of the definitions (model.py `CurveFormula.as_dict`; definitions 3.0.1, companion contract "Curves"). */
 export interface CurveFormula {
   id: string;
   c0_below: number; // offset below slope 10
@@ -183,6 +183,8 @@ export interface CurveFormula {
   chart: { slope: number[]; x: number[]; flow_max: number | null };
   status: string;
   evidence: string[];
+  label?: Labels; // name of the curve, per language (3.0.1)
+  not_established?: string[];
 }
 
 /** The heating curve of a room unit: its formula and the row of each input (slope, outside, room, computed, and

@@ -301,8 +301,8 @@ system fault log does not store whether a boiler number was a warning or a fault
 both codes (`W15/F15`). 0 (no fault) and numbers the lists do not hold have no such attribute. The boiler list
 is the one of the WTC-GB.
 
-The heating curve of a room unit is no entity: the panel draws it (see [The Weishaupt panel](#the-weishaupt-panel)),
-when the definitions describe it.
+The heating curve of a room unit is no entity: the panel draws it (see [The Weishaupt panel](#the-weishaupt-panel))
+from the formula of the definitions (3.0.1 and later).
 
 Settings and weekly programs are created disabled to keep the list short: enable those you want
 on the device page (*entities not shown*), they are then read like the others. Home Assistant
@@ -396,10 +396,11 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   it. The result shows before → after, the frame sent and the read-back, as the logbook entry. A
   change made from an entity or an automation is still confirmed in *Repairs*.
 - **Heating curve**: on a room unit's page, in the menu that holds its heating curve gradient, the flow setpoint
-  against the mixed outside temperature, for the normal and the setback room temperature, when the definitions
-  describe the curve (a formula and the messages of its inputs; definitions with these tables only, not 3.0.1). The
-  formula is empirical: the part established by readings of the bus is drawn solid, the part only the vendor's
-  chart supports dashed, and nothing beyond the chart. The curve is not limited to the minimum or maximum flow
+  against the mixed outside temperature, for the normal and the setback room temperature, as the definitions
+  describe it (from 3.0.1: a formula and the messages of its inputs, for room units 1 to 3). The formula is
+  empirical: the part within the range the bus established is drawn solid, the part only the vendor's chart supports
+  dashed, nothing beyond the chart, and only the established part for a gradient outside the chart's; a gradient
+  other than those the bus saw (19 to 21) is said to rest on the chart. The curve is not limited to the minimum or maximum flow
   temperature (dotted lines), since the unit publishes setpoints under the minimum. A dot marks the current mixed
   outside temperature and the flow setpoint the unit publishes; when the formula gives more than 0.5 K from it, the
   panel says by how much. While the gradient or the normal or setback room temperature is being changed, the curve
@@ -977,8 +978,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   unchanged, entity ids and history kept. Nothing moves with an ebusd or a bridge still on 2.x; load the
   definitions 3.0 in ebusd too (3.0.0 and 3.0.1 load the same files), since on 2.x `ControlVariation` has no
   entity and the repair names it. The panel opens on an overview of the installation, shows a fault banner under
-  its header, draws 24-hour sparklines of the followed values and, with definitions that describe it, the heating
-  curve of each room unit with a preview of a change of gradient or room temperature, copies a weekly program to
+  its header, draws 24-hour sparklines of the followed values and the heating curve of each room unit (from the
+  formula of the definitions 3.0.1) with a preview of a change of gradient or room temperature, copies a weekly program to
   another device or circuit, keeps a write journal and settings snapshots to compare; a second dashboard card,
   *Weishaupt installation*, shows the overview to users who are not administrators. A change made through the
   bridge's program write now has its logbook entry too. The integration, the panel and the cards are also in German

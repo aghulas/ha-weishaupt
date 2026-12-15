@@ -1,15 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { crossesStep, flowAt, gap, roomsToDraw, segments, support, ticks } from "../src/curve.ts";
+import { crossesStep, flowAt, gap, roomsToDraw, segments, slopeFromChart, support, ticks } from "../src/curve.ts";
 import type { CurveFormula } from "../src/types.ts";
 
-// the formula as the proposal of the definitions gives it (weishaupt-ebus, evidence/heating-curve.md)
+// the formula as definitions 3.0.1 give it (metadata `curve_formulas.wcm_curve_empirical_1`)
 const F: CurveFormula = {
   id: "wcm_curve_empirical_1", c0_below: 0, c0_from: 6.99, a: 0.12704, b: -0.0015740, c: 0.0000105244,
   established: { slope: [19, 21], x: [-3.8, 18.8] },
   chart: { slope: [2.5, 22.5], x: [5, 55], flow_max: 90 },
-  status: "proposed", evidence: ["heating-curve.md"],
+  status: "accepted", evidence: ["heating-curve"],
+  label: { en: "Heating curve", fr: "Courbe de chauffe", de: "Heizkennlinie", nl: "Stookcurve" },
 };
 
 const near = (actual: number, expected: number, within: number) =>
@@ -30,15 +31,23 @@ test("the vendor chart within its reading (±1 K), on both sides of slope 10", (
   near(flowAt(F, 15, 20, 10), 44.4, 1);
 });
 
-test("established only within both bus ranges, the chart within its own, nothing beyond", () => {
+test("as the contract says: established within established.x, the chart up to chart.x, nothing beyond", () => {
   assert.equal(support(F, 20, 10, 50), "established");
   assert.equal(support(F, 20, -3.8, 20), "established");
-  assert.equal(support(F, 20, 25, 70), "chart"); // beyond the bus x range
-  assert.equal(support(F, 10, 10, 50), "chart"); // a slope the bus did not see
-  assert.equal(support(F, 10, 2, 30), null); // under the chart's x range, slope not established
+  assert.equal(support(F, 10, 2, 30), "established"); // within established.x, whatever the slope
+  assert.equal(support(F, 20, 25, 70), "chart"); // beyond established.x
+  assert.equal(support(F, 10, 30, 70), "chart");
   assert.equal(support(F, 20, 56, 80), null); // beyond the chart
-  assert.equal(support(F, 30, 10, 60), null); // a slope outside the chart
+  assert.equal(support(F, 30, 10, 60), "established"); // a slope outside the chart: its established part only
+  assert.equal(support(F, 30, 25, 80), null);
   assert.equal(support(F, 20, 40, 90.5), null); // above the top of the chart
+});
+
+test("a slope outside the slopes the bus established is from the chart as a whole", () => {
+  assert.equal(slopeFromChart(F, 19), false);
+  assert.equal(slopeFromChart(F, 21), false);
+  assert.equal(slopeFromChart(F, 10), true);
+  assert.equal(slopeFromChart(F, 30), true);
 });
 
 test("a curve in established and chart parts, joined, and cut at the top of the chart", () => {
@@ -57,8 +66,10 @@ test("never clamped at the flow minimum: the curve goes under 8 °C at a frost s
   assert.ok(part.points[0][1] < 8, `${part.points[0][1]}`);
 });
 
-test("a slope outside the chart draws nothing", () => {
-  assert.deepEqual(segments(F, 30, 21), []);
+test("a slope outside the chart draws only its established part", () => {
+  const parts = segments(F, 30, 21);
+  assert.deepEqual(parts.map((p) => p.support), ["established"]);
+  for (const [outside] of parts[0].points) assert.ok(21 - outside <= 18.8 + 1e-9);
 });
 
 test("a difference is shown over 0.5 K only", () => {

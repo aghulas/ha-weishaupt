@@ -422,8 +422,7 @@ class Mismatch:
 # inputs. The integration evaluates nothing itself: it hands both to the panel, which draws the curve from live
 # readings. A formula is known by its id; its `expression` text is for people and is never evaluated. A curve whose
 # formula is unknown, or whose inputs name no message of the file, is left out with the reason. The key names are
-# those of the proposal of the definitions (`heating-curve.md`): this is the one place to change if the published
-# file names them otherwise.
+# those of definitions 3.0.1 (their `docs/companion-contract.md`, "Curves"); this is the one place that reads them.
 
 CURVE_FORMULAS_KEY = "curve_formulas"
 CURVES_KEY = "curves"
@@ -452,13 +451,16 @@ class CurveFormula:
     flow_max: float | None  # the top of the vendor chart: nothing drawn above
     status: str
     evidence: tuple[str, ...]
+    label: dict[str, str] = field(default_factory=dict)  # name of the curve, per language (3.0.1)
+    not_established: tuple[str, ...] = ()  # ids of what neither the bus nor the chart shows
 
     def as_dict(self) -> dict[str, Any]:
         return {"id": self.id, "c0_below": self.c0_below, "c0_from": self.c0_from,
                 "a": self.a, "b": self.b, "c": self.c,
                 "established": {"slope": list(self.established.slope), "x": list(self.established.x)},
                 "chart": {"slope": list(self.chart.slope), "x": list(self.chart.x), "flow_max": self.flow_max},
-                "status": self.status, "evidence": list(self.evidence)}
+                "status": self.status, "evidence": list(self.evidence), "label": dict(self.label),
+                "not_established": list(self.not_established)}
 
 
 @dataclass(frozen=True)
@@ -484,7 +486,9 @@ def _curve_formula(key: str, raw: dict[str, Any]) -> CurveFormula:
         CurveRange(_curve_range(raw["established"]["slope"]), _curve_range(raw["established"]["x"])),
         CurveRange(_curve_range(chart["slope"]), _curve_range(chart["x"])),
         float(chart["flow_max"]) if chart.get("flow_max") is not None else None,
-        str(raw.get("status", "")), tuple(str(e) for e in raw.get("evidence") or ()))
+        str(raw.get("status", "")), tuple(str(e) for e in raw.get("evidence") or ()),
+        {str(k): str(v) for k, v in (raw.get("label") or {}).items()},
+        tuple(str(i) for i in raw.get("not_established") or ()))
 
 
 def parse_curves(data: dict[str, Any], messages: set[str]) -> tuple[dict[str, Curve], dict[str, str]]:

@@ -183,6 +183,13 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
   the heating module's (notice of the definitions 1.3.1, *Known limits*; the item *Two copies of a setting*
   further down predates that test).
 - The clock is not offered.
+- *Read this menu once*, *Read this device once* and *Read everything once* in the panel ask the bridge to
+  read now (its command `refresh`, ten messages per command, each answered within 90 s or counted as not
+  answered): every row of the scope, followed by an entity or not, since the bridge's own loop is the only
+  reader. *Stop* sends no further command; the one being read finishes. The panel then lists what the bridge
+  could not read, with its reason (weishaupt2mqtt 0.2.0 and later); an older bridge only says how many. The
+  fault counters' *Read now* asks the same way. Weekly programs and fault memories come on topics of their
+  own at the bridge's pace, which `refresh` does not publish again: they have no *Read now* in this mode.
 - The limits of the bridge apply, in particular: `online` does not prove that values are fresh (its README,
   *Known limits*).
 

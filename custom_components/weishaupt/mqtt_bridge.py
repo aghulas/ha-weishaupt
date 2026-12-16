@@ -6,6 +6,7 @@ import json
 import logging
 import time
 import uuid
+from dataclasses import dataclass, field
 from typing import Any
 
 import voluptuous as vol
@@ -19,7 +20,7 @@ from homeassistant.util import dt as dt_util
 from .const import DEFAULT_BASE_TOPIC, DOMAIN
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused
-from .hub import Hub, WeishauptConfigEntry
+from .hub import Hub, ReadJob, WeishauptConfigEntry
 from .model import MESSAGES_SINCE_3, VALUES_SINCE_3, Message, Model, single_setting, superseded
 from .programs import (
     SLOTS,
@@ -36,6 +37,14 @@ _LOGGER = logging.getLogger(__name__)
 MQTT_STARTUP_TIMEOUT = 8.0
 MQTT_WRITE_TIMEOUT = 20.0
 BRIDGE_PROBE_TIMEOUT = 5.0  # seconds the config flow waits for the retained `bridge/state` and `bridge/info`
+# A read on demand is sent to the bridge as `refresh` commands of a few messages each: the bridge reads them one
+# after another (`read -f`), so that a chunk is answered within seconds, its result moves the panel's progress on,
+# and a stop withdraws the chunks not sent yet.
+REFRESH_CHUNK = 10
+# seconds to wait for the result of one chunk: its reads, behind a clock broadcast the bridge may be waiting for
+# (up to a minute) and behind the chunks of another read on demand
+REFRESH_TIMEOUT = 90.0
+REFRESH_SECONDS_PER_ITEM = 1.0  # rough time of one read by the bridge, for the price the panel shows
 
 
 def valid_base_topic(topic: str) -> bool:
@@ -264,8 +273,24 @@ def _raw_of_name(spec: WriteSpec, value: Any) -> Any:
     return value
 
 
+@dataclass
+class BridgeRead(ReadJob):
+    """A read on demand sent to the bridge as `refresh` commands, a chunk at a time (`MqttHub.async_read_job`)."""
+
+    sent: int = 0  # messages of the chunks published
+    asked: int = 0  # messages of the chunks answered, or given up after `REFRESH_TIMEOUT`
+    read: set[str] = field(default_factory=set)  # keys the bridge says it read (`changed.refreshed`)
+    # what the bridge could not read and why (`not_refreshed`, weishaupt2mqtt 0.2.0 and later); None while no result
+    # carried it: every message was read, or the bridge (before 0.2.0) does not say
+    not_read: list[dict[str, Any]] | None = None
+    no_answer: int = 0  # messages of the chunks the bridge did not answer in time
+    stop: bool = False
+
+
 class MqttHub(Hub):
     """Push-based Hub backed by Home Assistant's MQTT integration and `weishaupt2mqtt`."""
+
+    reads_listened = True  # the bridge's loop is the only reader: a read on demand asks for every row of its scope
 
     def __init__(self, hass: HomeAssistant, entry: WeishauptConfigEntry, base_topic: str, model: Model) -> None:
         super().__init__(hass, entry, None, model)  # type: ignore[arg-type]
@@ -279,6 +304,11 @@ class MqttHub(Hub):
         self._reload_asked = False
         self._stop_event = asyncio.Event()
         self._former_keys = {m.renamed_from: key for key, m in model.messages.items() if m.renamed_from}
+        self._refreshes: dict[str, asyncio.Future[dict[str, Any]]] = {}  # correlation id -> its `bridge/result`
+        # messages the bridge publishes on topics of their own (`<circuit>/program/<id>`, `<circuit>/faults`), which
+        # `refresh` does not publish again: a refresh of them would land in `<circuit>/state`
+        self._own_topics = {key for group in model.groups.values() if group.family in ("program", "fault_history")
+                            for key in model.group_keys(group)}
 
     async def async_setup(self, expected: set[str] | None = None) -> None:
         """Subscribe to `weishaupt2mqtt` topics and wait for the retained `bridge/info` message."""
@@ -484,8 +514,6 @@ class MqttHub(Hub):
 
     @callback
     def _on_result(self, msg: mqtt.ReceiveMessage) -> None:
-        if not isinstance(self.writer, MqttWriter):
-            return
         parts = msg.topic.removeprefix(f"{self.base_topic}/").split("/")
         if len(parts) != 2 or parts[1] != "result":
             return
@@ -493,12 +521,136 @@ class MqttHub(Hub):
             data = json.loads(msg.payload)
         except (ValueError, TypeError):
             return
-        if isinstance(data, dict):
+        if not isinstance(data, dict):
+            return
+        # the result of a read on demand: a read, so whether writes are enabled or not
+        if parts[0] == "bridge" and (waiting := self._refreshes.pop(str(data.get("correlation_id")), None)):
+            if not waiting.done():
+                waiting.set_result(data)
+            return
+        if isinstance(self.writer, MqttWriter):
             self.writer.handle_result(parts[0], data)
 
+    # ---- reads on demand: `refresh` of the bridge -------------------------------------------------------------------
+
+    def _refreshable(self, key: str) -> bool:
+        """Whether `refresh` can read this message: one the bridge reads, published in `<circuit>/state`."""
+        message = self.model.messages.get(key)
+        return (message is not None and key in self.usable and message.read and not message.passive
+                and key not in self._own_topics)
+
+    def to_read_once(self, keys: tuple[str, ...] | list[str]) -> list[str]:
+        """What a read on demand asks the bridge: what it can refresh, not in a read on demand running already."""
+        running = {key for job in self.read_jobs.values() if job.ended is None for key in job.keys}
+        return [key for key in keys if self._refreshable(key) and key not in running]
+
+    def queue_state(self) -> dict[str, Any]:
+        """The bridge reads on demand at once, between the reads of its loop: nothing to wait behind here."""
+        return {"ahead": 0, "first_pass": False, "gap": REFRESH_SECONDS_PER_ITEM}
+
+    @callback
     def async_read_once(self, keys: tuple[str, ...]) -> int:
-        """In MQTT mode, the bridge maintains retained state; nothing needs to be queued on TCP."""
-        return 0
+        """Ask the bridge to read these messages now (the counters of a fault table). The weekly programs and the
+        fault memory come on their own topics, at the bridge's pace: `refresh` does not read them."""
+        return len(self.async_read_job(list(keys)).keys)
+
+    @callback
+    def async_read_job(self, keys: list[str]) -> ReadJob:
+        """Read these messages now through the bridge, as one job the panel follows and can stop."""
+        queued = self.to_read_once(keys)
+        for old in [j.id for j in self.read_jobs.values() if j.ended is not None and time.time() - j.ended > 600]:
+            del self.read_jobs[old]
+        self._job_counter += 1
+        job = BridgeRead(f"read{self._job_counter}", tuple(queued), time.time())
+        self.read_jobs[job.id] = job
+        if queued:
+            self.entry.async_create_background_task(self.hass, self._async_run_job(job), f"weishaupt {job.id}")
+        else:
+            job.ended = time.time()
+        return job
+
+    def job_progress(self, job: ReadJob) -> dict[str, Any]:
+        if not isinstance(job, BridgeRead):
+            return super().job_progress(job)
+        return {"id": job.id, "total": len(job.keys), "done": job.asked, "read": len(job.read),
+                "stopped": job.stopped, "ended": job.ended is not None, "not_read": job.not_read,
+                "no_answer": job.no_answer}
+
+    @callback
+    def async_stop_job(self, job_id: str) -> ReadJob | None:
+        """Send no further chunk; the chunk the bridge is reading finishes, and ends the job."""
+        job = self.read_jobs.get(job_id)
+        if not isinstance(job, BridgeRead):
+            return job
+        if job.ended is None and not job.stop:
+            job.stop = True
+            job.stopped = len(job.keys) - job.sent
+        self._tell()
+        return job
+
+    def _tell(self) -> None:
+        """Tell the panel how the reads on demand stand (it asks for `jobs` with each event)."""
+        for observer in list(self._observers):
+            observer(None)
+
+    def _bridge_name(self, key: str) -> str:
+        """The name the bridge knows a message by: its former name on definitions before 3.0.0 (a bridge before
+        0.2.0 skips a name it does not know)."""
+        message = self.model.messages[key]
+        if (self.bridge_major or 0) < 3 and message.renamed_from:
+            return message.renamed_from
+        return key
+
+    async def _async_run_job(self, job: BridgeRead) -> None:
+        try:
+            for start in range(0, len(job.keys), REFRESH_CHUNK):
+                if job.stop or self._stop_event.is_set():
+                    break
+                chunk = job.keys[start:start + REFRESH_CHUNK]
+                job.sent += len(chunk)
+                await self._async_refresh(job, chunk)
+                job.asked += len(chunk)
+                if start + REFRESH_CHUNK < len(job.keys):
+                    self._tell()
+        finally:
+            job.ended = job.ended or time.time()
+            self._tell()
+
+    async def _async_refresh(self, job: BridgeRead, chunk: tuple[str, ...]) -> None:
+        """One `refresh` command and its result. The values come after the result, in `<circuit>/state`."""
+        sent = {self._bridge_name(key): key for key in chunk}
+        cid = uuid.uuid4().hex[:12]
+        waiting: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
+        self._refreshes[cid] = waiting
+        try:
+            await mqtt.async_publish(self.hass, f"{self.base_topic}/bridge/config/set",
+                                     json.dumps({"refresh": list(sent), "correlation_id": cid}), qos=1, retain=False)
+            result = await asyncio.wait_for(waiting, timeout=REFRESH_TIMEOUT)
+        except TimeoutError:
+            job.no_answer += len(chunk)
+            _LOGGER.warning("MQTT bridge did not answer a refresh of %d message(s) within %.0f s",
+                            len(chunk), REFRESH_TIMEOUT)
+            return
+        finally:
+            self._refreshes.pop(cid, None)
+
+        def key_of(name: Any) -> str | None:
+            name = str(name)
+            found = name if name in chunk else sent.get(name) or self._former_keys.get(name)
+            return found if found in chunk else None
+
+        changed = result.get("changed") if isinstance(result.get("changed"), dict) else {}
+        refreshed = changed.get("refreshed") if isinstance(changed.get("refreshed"), list) else []
+        job.read.update(key for name in refreshed if (key := key_of(name)))
+        if result.get("status") != "ok":  # the whole command refused (it should not be: the payload is ours)
+            job.not_read = [*(job.not_read or ()), *({"key": key, "reason": str(result.get("reason") or "error"),
+                                                      "detail": result.get("detail")}
+                                                     for key in chunk if key not in job.read)]
+        elif isinstance(result.get("not_refreshed"), list):
+            job.not_read = [*(job.not_read or ()), *({"key": key_of(item.get("item")) or str(item.get("item")),
+                                                      "reason": str(item.get("reason") or ""),
+                                                      "detail": item.get("detail")}
+                                                     for item in result["not_refreshed"] if isinstance(item, dict))]
 
     async def async_run(self) -> None:
         """Stay active while MQTT subscriptions push live updates."""
@@ -515,6 +667,9 @@ class MqttHub(Hub):
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
+        for waiting in self._refreshes.values():
+            waiting.cancel()
+        self._refreshes.clear()
         super().async_close()
 
 

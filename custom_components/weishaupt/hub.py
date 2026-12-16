@@ -98,6 +98,10 @@ class ReadJob:
 
 
 class Hub:
+    # whether a read on demand also asks what enabled entities read: not with ebusd, whose reader keeps those up to
+    # date; with the bridge, whose own loop is the only reader (`MqttHub`)
+    reads_listened = False
+
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, client: EbusdClient, model: Model) -> None:
         self.hass, self.entry, self.client, self.model = hass, entry, client, model
         for where, reason in model.curve_problems.items():

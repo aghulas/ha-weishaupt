@@ -535,6 +535,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
         "entry_id": entry.entry_id, "title": entry.title,
         "ebusd": {"version": hub.info.version if hub.info else None, "available": hub.available,
                   "own_address": hub.own_address,
+                  "bridge": hub.reads_listened,  # values come from weishaupt2mqtt: a read on demand asks the bridge
                   "capability": hub.capability,
                   "endpoint": hub.endpoint.label if hub.endpoint is not None else None,
                   "mode": endpoints.mode_of(dict(entry.data)),
@@ -727,13 +728,14 @@ def _row_messages(hub: Hub) -> list[tuple[Any, Message, list[Message]]]:
 
 def scope_keys(hub: Hub, device: str | None = None, menu: str | None = None) -> list[str]:
     """The messages of the rows of a menu (with `device`), a device, or every device, that no enabled entity reads:
-    what a read on demand asks. A row read through another message of its register counts as read."""
+    what a read on demand asks. A row read through another message of its register counts as read. With the bridge
+    (`reads_listened`), every row of the scope: its own loop is the only reader, whatever entities are enabled."""
     listened = hub.listened()
     keys: list[str] = []
     for found, message, twins in _row_messages(hub):
         if device is not None and found.id != device or menu is not None and message.menu != menu:
             continue
-        if any(m.key in listened for m in [message, *twins]):
+        if not hub.reads_listened and any(m.key in listened for m in [message, *twins]):
             continue
         if message.key not in keys:
             keys.append(message.key)

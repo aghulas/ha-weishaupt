@@ -366,9 +366,8 @@ writable, through the same write path and guard as the entities (writes switch, 
 ranges and steps, source addresses of the metadata, read-back). *Open* still shows the entity.
 
 - **Options**: at the right of the header, a link to the entry shown on the integration's page (scrolled to it and
-  highlighted), where its settings are under *⋮ → Reconfigure*: the entry's *Configure* button opens this panel, and
-  Home Assistant opens an entry's options dialog only from its own pages. The entry's *Configure* button opens the
-  panel on that entry.
+  highlighted), where its settings are under *⋮ → Reconfigure*: the entry's *Configure* button opens this panel, on
+  that entry, and Home Assistant opens an entry's options dialog only from its own pages.
 - **Overview**: the page the panel opens on. One box per boiler, the oil boiler, the system, hot water, each heating
   circuit and room unit, with the few values that say how it runs (operating phase, flame, burner load, flow and
   outside temperatures, setpoints, pumps), taken from the entities' states: it asks nothing from the bus. A value

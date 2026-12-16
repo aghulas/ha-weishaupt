@@ -138,7 +138,8 @@ async def test_without_absent_below_the_value_is_shown(hass, fake, entity_regist
 
 
 async def test_absent_below_through_the_bridge(hass, entity_registry_enabled_by_default):
-    """MQTT mode: a bridge that publishes the number (weishaupt2mqtt 0.2.0) gets the same reading as ebusd mode."""
+    """MQTT mode: a bridge that publishes the number (weishaupt2mqtt 0.2.0) gets the same reading as ebusd mode, and
+    so does a bridge that publishes null below the threshold."""
     from homeassistant.helpers import entity_registry as er
     from test_mqtt import _FakeMqttBus, _bridge_info, _mqtt
     from custom_components.weishaupt.const import CONF_BASE_TOPIC, CONF_TRANSPORT, DOMAIN, TRANSPORT_MQTT
@@ -164,4 +165,12 @@ async def test_absent_below_through_the_bridge(hass, entity_registry_enabled_by_
                 assert state.state == STATE_UNKNOWN and state.attributes["no_sensor"] is True, text
             else:
                 assert float(state.state) == shown and "no_sensor" not in state.attributes, text
+        # a bridge that publishes null for a value the device did not send (below `absent_below`, as for `absent`):
+        # none sent too; null on a field with neither key stays ebusd's "-", unknown without the attribute
+        bus.emit("weishaupt/em1/state", {"HcMode": {name: 0 for name in names} | {"roomtemp": None, "pump": None}})
+        await hass.async_block_till_done()
+        state = hass.states.get(entity_id)
+        assert state.state == STATE_UNKNOWN and state.attributes["no_sensor"] is True
+        values = hub.reading("em1/HcMode")
+        assert values[names.index("pump")] == "-"
         assert await hass.config_entries.async_unload(entry.entry_id)

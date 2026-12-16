@@ -112,7 +112,14 @@ def _decode_mqtt_message(message: Message, val: Any) -> tuple[str, ...]:
             else:
                 raw_v = None
             if raw_v is None:
-                out.append(str(fld.absent) if fld.absent is not None else "-")
+                # the bridge publishes null for a value the device did not send (`absent`, or below `absent_below`):
+                # rebuilt as a value that reads "none sent" here too, as ebusd would give it; else ebusd's "-"
+                if fld.absent is not None:
+                    out.append(str(fld.absent))
+                elif fld.absent_below is not None:
+                    out.append(str(fld.absent_below - 1))
+                else:
+                    out.append("-")
             elif fld.values and not isinstance(raw_v, (str, bool)) and str(raw_v) in fld.values:
                 # a bridge on definitions without this value list publishes the bare number: its name, as ebusd
                 out.append(fld.values[str(raw_v)])

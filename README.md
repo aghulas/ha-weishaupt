@@ -415,9 +415,15 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   against the mixed outside temperature, for the normal, the setback and the frost protection room temperature, as
   the definitions describe it (from 3.0.1: a formula and the messages of its inputs, for room units 1 to 3). The formula is
   empirical: the part within the range the bus established is drawn solid, the part only the vendor's chart supports
-  dashed, nothing beyond the chart, and only the established part for a gradient outside the chart's; a gradient
-  other than those the bus saw (19 to 21) is said to rest on the chart. The curve is not limited to the minimum or maximum flow
-  temperature (dotted lines), since the unit publishes setpoints under the minimum. A dot marks the current mixed
+  dashed, nothing beyond the chart, and only the established part for a gradient outside the chart's. A gradient
+  other than those the bus saw (19 to 21) is never drawn solid: dashed where the chart covers it, dotted where
+  neither the bus nor the chart does (the formula carried over), and the panel says the curve rests on the chart,
+  or, for a gradient beyond the chart's, that only the formula carried over is drawn. What
+  the definitions list as not established is hatched where it has a place in the chart (above the maximum flow
+  temperature, on the warm side of the summer / winter changeover, and for a gradient up to 10 the band of about 7 K
+  between the vendor chart's two families of curves, since no circuit was read under 10) and listed in words under
+  it. The curve is not limited to the minimum flow temperature (dotted line), since the unit publishes setpoints
+  under it. A dot marks the current mixed
   outside temperature and the flow setpoint the unit publishes; when the formula gives more than 0.5 K from it, the
   panel says by how much. The frost protection curve, which reaches the top of the chart only far colder, is cut at
   the edge of the outside axis the other two set. While the gradient or the normal or setback room temperature is being changed, the curve

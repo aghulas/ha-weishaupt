@@ -6,7 +6,12 @@
 
 import type { CurveFormula } from "./types.ts";
 
-export type Support = "established" | "chart";
+/** What supports a part of the curve: readings of the bus, the vendor's chart, or neither (the formula carried over to
+ * a slope the bus did not establish, where the chart does not reach either). Only "established" is drawn solid. */
+export type Support = "established" | "chart" | "assumed";
+
+const WEAKER: Support[] = ["established", "chart", "assumed"];
+const weaker = (a: Support, b: Support): Support => (WEAKER.indexOf(a) > WEAKER.indexOf(b) ? a : b);
 
 /** The flow setpoint the formula gives. */
 export function flowAt(f: CurveFormula, slope: number, room: number, outside: number): number {
@@ -19,16 +24,20 @@ const within = (v: number, [low, high]: number[]): boolean => v >= low - 1e-9 &&
 
 /** What supports a point of the curve, as the companion contract of the definitions says: within `established.x`
  * established; from there up to `chart.x` the vendor chart, when the slope is within `chart.slope`; nothing beyond
- * `chart.x`, nothing above `chart.flow_max` (null: not drawn). A slope outside `established.slope` is from the chart
- * as a whole: `slopeFromChart` says so. */
+ * `chart.x`, nothing above `chart.flow_max` (null: not drawn). A slope outside `established.slope` was not seen on the
+ * bus (`slope_scaling`): no part of its curve is established, so the part within `established.x` is the chart's where
+ * the chart covers it, else assumed (the formula carried over); never solid. */
 export function support(f: CurveFormula, slope: number, x: number, flow: number): Support | null {
   if (f.chart.flow_max != null && flow > f.chart.flow_max + 1e-9) return null;
-  if (within(x, f.established.x)) return "established";
-  if (within(slope, f.chart.slope) && within(x, f.chart.x)) return "chart";
-  return null;
+  const inChart = within(slope, f.chart.slope) && within(x, f.chart.x);
+  if (within(x, f.established.x)) {
+    if (!slopeFromChart(f, slope)) return "established";
+    return inChart ? "chart" : "assumed";
+  }
+  return inChart ? "chart" : null;
 }
 
-/** Whether the slope lies outside the slopes the bus established: the whole curve then rests on the chart. */
+/** Whether the slope lies outside the slopes the bus established: no part of its curve is then established. */
 export function slopeFromChart(f: CurveFormula, slope: number): boolean {
   return !within(slope, f.established.slope);
 }
@@ -50,8 +59,8 @@ export function segments(f: CurveFormula, slope: number, room: number, step = 0.
     const flow = flowAt(f, slope, room, room - x);
     const here = { x, flow, support: support(f, slope, x, flow) };
     if (previous?.support && here.support) {
-      // a step between two drawn points: established only when both ends are
-      const kind: Support = previous.support === "established" && here.support === "established" ? "established" : "chart";
+      // a step between two drawn points: as weakly supported as its weaker end
+      const kind = weaker(previous.support, here.support);
       const last = out[out.length - 1];
       const from: [number, number] = [room - previous.x, previous.flow];
       const to: [number, number] = [room - x, flow];
@@ -114,4 +123,40 @@ export function axisRooms(rooms: string[]): (role: string) => boolean {
 export function clip(s: Segment, min: number, max: number): Segment | null {
   const points = s.points.filter(([o]) => o >= min - 1e-9 && o <= max + 1e-9);
   return points.length > 1 ? { support: s.support, points } : null;
+}
+
+/** The slopes around the step of the vendor chart (`jump_slope_9_5_to_10`): the chart puts the curves of slopes 2.5
+ * to 9.5 about 7 K (`c0`) under those from 10. No circuit was read under slope 10, so for a slope up to 10 the curve
+ * may lie anywhere between the two offsets. */
+export const JUMP_SLOPE = 10;
+
+/** The band between the curve without and with the offset `c0`, for a slope up to 10 when the formula lists the jump
+ * as not established; null otherwise. Points [outside, lower flow, upper flow], outside falling, sampled as
+ * `segments` over the x where the curve is drawn (the upper flow under the top of the chart). */
+export function jumpBand(f: CurveFormula, slope: number, room: number, step = 0.25): [number, number, number][] | null {
+  if (!(f.not_established ?? []).includes("jump_slope_9_5_to_10") || slope > JUMP_SLOPE + 1e-9) return null;
+  const at = (c0: number, x: number) => room + c0 + slope * (f.a * x + f.b * x * x + f.c * x * x * x);
+  const low = Math.min(f.established.x[0], f.chart.x[0]);
+  const high = Math.max(f.established.x[1], f.chart.x[1]);
+  const out: [number, number, number][] = [];
+  const n = Math.ceil((high - low) / step);
+  for (let i = 0; i <= n; i++) {
+    const x = Math.min(low + i * step, high);
+    const lower = at(Math.min(f.c0_below, f.c0_from), x);
+    const upper = at(Math.max(f.c0_below, f.c0_from), x);
+    if (support(f, slope, x, upper) === null) continue;
+    out.push([room - x, lower, upper]);
+  }
+  return out.length > 1 ? out : null;
+}
+
+/** The ids of `not_established` that the chart marks by itself (a style, a hatched area), and those only said in
+ * words under it. */
+export const MARKED = ["x_beyond_established", "slope_scaling", "jump_slope_9_5_to_10", "changeover", "flow_max"];
+
+/** The words for an id of `not_established`: the key of the panel's strings when it has one, else the id itself (a
+ * later release of the definitions may list one the panel does not know). */
+export function notEstablishedKey(id: string, known: (key: string) => boolean): string | null {
+  const key = `curve_ne_${id}`;
+  return known(key) ? key : null;
 }

@@ -42,6 +42,7 @@ import {
   notUsable,
   readingOf,
   redundant,
+  STRINGS,
   t,
   WEEKDAYS,
   type CodeSort,
@@ -51,7 +52,10 @@ import { freshInstallation } from "./installation-state.ts";
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
-import { axisRooms, clip, crossesStep, flowAt, gap, roomsToDraw, segments, slopeFromChart, ticks, type Segment } from "./curve.ts";
+import {
+  axisRooms, clip, crossesStep, flowAt, gap, jumpBand, MARKED, notEstablishedKey, roomsToDraw, segments, slopeFromChart, ticks,
+  type Segment, type Support,
+} from "./curve.ts";
 import { entryPageUrl } from "./entry.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import type {
@@ -1112,7 +1116,7 @@ export class WeishauptPanel extends LitElement {
     // the curves: normal, setback and frost-protection setpoints (the one in force without the first two), and the
     // change being edited
     const change = this._curveDraft(curve);
-    const lines: { role: string; kind: string; title: string; segments: Segment[] }[] = [];
+    const lines: { role: string; kind: string; title: string; slope: number; room: number; segments: Segment[] }[] = [];
     const { rooms, unread } = roomsToDraw(Object.keys(curve.inputs),
       { room, room_normal: v("room_normal"), room_setback: v("room_setback"), room_frost: v("room_frost") });
     missing.push(...unread.map(name));
@@ -1121,7 +1125,7 @@ export class WeishauptPanel extends LitElement {
     }
     for (const [role, value] of rooms) {
       const kind = role === "room_setback" ? "setback" : role === "room_frost" ? "frost" : "normal";
-      lines.push({ role, kind, title: `${name(role)} ${this._degrees(value)}`, segments: segments(f, slope, value) });
+      lines.push({ role, kind, title: `${name(role)} ${this._degrees(value)}`, slope, room: value, segments: segments(f, slope, value) });
       // no preview of the frost curve: the change of slope shows on the others, and three previews would crowd it
       if (role === "room_frost") continue;
       if (change && (change.role === "slope" || change.role === role || (role === "room" && this._roomAfter(curve, value, change) !== value))) {
@@ -1129,7 +1133,7 @@ export class WeishauptPanel extends LitElement {
         const previewSlope = change.role === "slope" ? change.value : slope;
         lines.push({
           role, kind: "preview", title: t(lang, "curve_preview_of", { name: `${name(role)} ${this._degrees(previewRoom)}` }),
-          segments: segments(f, previewSlope, previewRoom)});
+          slope: previewSlope, room: previewRoom, segments: segments(f, previewSlope, previewRoom)});
       }
     }
     const scaled = axisRooms(lines.map((l) => l.role));
@@ -1149,7 +1153,14 @@ export class WeishauptPanel extends LitElement {
         line.segments = line.segments.map((s) => clip(s, xs.min, xs.max)).filter((s): s is Segment => s !== null);
       }
     }
+    // the band where a curve of a gradient up to 10 may lie, the step of the vendor's chart not being established
+    const notEstablished = f.not_established ?? [];
+    const bands = lines.flatMap((line) => {
+      const band = jumpBand(f, line.slope, line.room)?.filter(([o]) => o >= xs.min - 1e-9 && o <= xs.max + 1e-9);
+      return band && band.length > 1 ? [{ title: line.title, band }] : [];
+    });
     const ys = ticks([...lines.flatMap((l) => l.segments.flatMap((s) => s.points)).map((p) => p[1]),
+      ...bands.flatMap((b) => b.band.flatMap(([, low, high]) => [low, high])),
       ...(point ? [point[1]] : []), ...[flowMin, flowMax].filter((n): n is number => n !== null)], 10);
     const W = 640, H = 300, L = 44, R = 16, T = 12, B = 34;
     // outside temperature falls from left to right, as in the vendor's chart
@@ -1173,9 +1184,35 @@ export class WeishauptPanel extends LitElement {
     const computed = point && room !== null ? flowAt(f, slope, room, point[0]) : null;
     const difference = computed !== null && published !== null ? gap(computed, published) : null;
     const fromChart = slopeFromChart(f, slope);
+    // what the formula does not establish: hatched where it has a place in the chart, said in words under it
+    const hatch = `curve-hatch-${curve.circuit}`;
+    const ne = (id: string): string => {
+      const key = notEstablishedKey(id, (k) => k in STRINGS.en);
+      return key ? t(lang, key, { low: formatNumber(f.established.slope[0], lang), high: formatNumber(f.established.slope[1], lang) }) : id;
+    };
+    const areas: SVGTemplateResult[] = [];
+    for (const { title: of, band } of bands) {
+      const outline = [...band.map(([o, , high]) => [o, high]), ...band.map(([o, low]) => [o, low]).reverse()];
+      areas.push(svg`<path class="unestablished" fill="url(#${hatch})" d=${outline.map(([o, fl], i) =>
+        `${i ? "L" : "M"}${r(px(o))},${r(py(fl))}`).join("") + "Z"}><title>${of} — ${ne("jump_slope_9_5_to_10")}</title></path>`);
+    }
+    if (notEstablished.includes("flow_max") && flowMax !== null && flowMax < ys.max) {
+      areas.push(svg`<rect class="unestablished" fill="url(#${hatch})" x=${L} width=${W - R - L} y=${T}
+        height=${r(py(flowMax) - T)}><title>${ne("flow_max")}</title></rect>`);
+    }
+    if (notEstablished.includes("changeover") && changeover !== null && changeover > xs.min && changeover < xs.max) {
+      areas.push(svg`<rect class="unestablished" fill="url(#${hatch})" x=${L} width=${r(px(changeover) - L)} y=${T}
+        height=${H - B - T}><title>${ne("changeover")}</title></rect>`);
+    }
+    const styles = (["established", "chart", "assumed"] as Support[])
+      .filter((kind) => lines.some((l) => l.segments.some((s) => s.support === kind)));
+    const styleText = (kind: Support) => t(lang, kind === "established" ? "curve_established" : kind === "chart" ? "curve_chart_only" : "curve_assumed");
     return html`<section class="curve">
       ${heading}${intro}
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label=${title}>
+        <defs><pattern id=${hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6"></line></pattern></defs>
+        ${areas}
         <g class="grid">
           ${ys.ticks.map((y) => svg`<line x1=${L} x2=${W - R} y1=${r(py(y))} y2=${r(py(y))}></line>
             <text x=${L - 6} y=${r(py(y)) + 4} text-anchor="end">${formatNumber(y, lang)}</text>`)}
@@ -1187,7 +1224,7 @@ export class WeishauptPanel extends LitElement {
         ${reference(flowMin, "flow_min", true)}${reference(flowMax, "flow_max", true)}
         ${reference(changeover, "changeover", false)}
         ${lines.map((line) => line.segments.map((s) => svg`<path class="line ${line.kind} ${s.support}" d=${d(s)}>
-          <title>${line.title} — ${t(lang, s.support === "established" ? "curve_established" : "curve_chart_only")}</title></path>`))}
+          <title>${line.title} — ${styleText(s.support)}</title></path>`))}
         ${point
           ? svg`<circle class="now" cx=${r(px(point[0]))} cy=${r(py(point[1]))} r="5">
               <title>${t(lang, "curve_point", { outside: this._degrees(point[0]), published: this._degrees(point[1]) })}</title>
@@ -1196,8 +1233,8 @@ export class WeishauptPanel extends LitElement {
       </svg>
       <ul class="legend">
         ${lines.map((line) => html`<li><span class="swatch ${line.kind}"></span>${line.title}</li>`)}
-        <li><span class="swatch style established"></span>${t(lang, "curve_established")}</li>
-        <li><span class="swatch style chart"></span>${t(lang, "curve_chart_only")}</li>
+        ${styles.map((kind) => html`<li><span class="swatch style ${kind}"></span>${styleText(kind)}</li>`)}
+        ${areas.length ? html`<li><span class="swatch hatch"></span>${t(lang, "curve_unestablished_area")}</li>` : nothing}
         ${point ? html`<li><span class="swatch dot"></span>${t(lang, "curve_now")}</li>` : nothing}
       </ul>
       ${point
@@ -1211,10 +1248,17 @@ export class WeishauptPanel extends LitElement {
         : nothing}
       ${missing.length ? html`<p class="secondary">${t(lang, "curve_missing", { inputs: missing.join(", ") })}</p>` : nothing}
       ${fromChart
-        ? html`<p>${t(lang, "curve_slope_chart", { slope: formatNumber(slope, lang),
-            low: formatNumber(f.established.slope[0], lang), high: formatNumber(f.established.slope[1], lang) })}</p>`
+        ? html`<p>${t(lang, slope >= f.chart.slope[0] - 1e-9 && slope <= f.chart.slope[1] + 1e-9 ? "curve_slope_chart" : "curve_slope_beyond_chart", {
+            slope: formatNumber(slope, lang), low: formatNumber(f.established.slope[0], lang),
+            high: formatNumber(f.established.slope[1], lang), chartLow: formatNumber(f.chart.slope[0], lang),
+            chartHigh: formatNumber(f.chart.slope[1], lang) })}</p>`
         : nothing}
       <p class="secondary">${t(lang, "curve_not_clamped")}</p>
+      ${notEstablished.length
+        ? html`<details class="unestablished"><summary>${t(lang, "curve_ne_title", { n: notEstablished.length })}</summary>
+            <ul>${[...notEstablished].sort((a, b) => Number(!MARKED.includes(a)) - Number(!MARKED.includes(b)))
+              .map((id) => html`<li>${ne(id)}</li>`)}</ul></details>`
+        : nothing}
     </section>`;
   }
 
@@ -2618,6 +2662,14 @@ export class WeishauptPanel extends LitElement {
     .curve path.chart {
       stroke-dasharray: 6 4;
     }
+    .curve path.assumed {
+      stroke-dasharray: 1 5;
+    }
+    .curve pattern line {
+      stroke: var(--secondary-text-color);
+      stroke-width: 1;
+      opacity: 0.45;
+    }
     .curve circle.now {
       fill: var(--primary-text-color);
       stroke: var(--card-background-color, var(--primary-background-color));
@@ -2657,6 +2709,20 @@ export class WeishauptPanel extends LitElement {
     }
     .curve .swatch.chart {
       border-top-style: dashed;
+    }
+    .curve .swatch.assumed {
+      border-top-style: dotted;
+    }
+    .curve .swatch.hatch {
+      width: 16px;
+      height: 12px;
+      border: none;
+      background: repeating-linear-gradient(45deg, transparent 0 3px, var(--secondary-text-color) 3px 4px);
+      opacity: 0.6;
+    }
+    .curve details.unestablished ul {
+      margin: 4px 0;
+      padding-inline-start: 20px;
     }
     .curve .swatch.dot {
       width: 10px;

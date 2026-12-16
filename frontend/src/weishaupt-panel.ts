@@ -51,7 +51,7 @@ import { freshInstallation } from "./installation-state.ts";
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
-import { crossesStep, flowAt, gap, roomsToDraw, segments, slopeFromChart, ticks, type Segment } from "./curve.ts";
+import { axisRooms, clip, crossesStep, flowAt, gap, roomsToDraw, segments, slopeFromChart, ticks, type Segment } from "./curve.ts";
 import { entryPageUrl } from "./entry.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import type {
@@ -1109,27 +1109,31 @@ export class WeishauptPanel extends LitElement {
     if (slope === null) {
       return html`<section class="curve">${heading}${intro}<p>${t(lang, "curve_missing", { inputs: missing.join(", ") })}</p></section>`;
     }
-    // the curves: normal and setback setpoints (the one in force without them), and the change being edited
+    // the curves: normal, setback and frost-protection setpoints (the one in force without the first two), and the
+    // change being edited
     const change = this._curveDraft(curve);
-    const lines: { kind: string; title: string; segments: Segment[] }[] = [];
+    const lines: { role: string; kind: string; title: string; segments: Segment[] }[] = [];
     const { rooms, unread } = roomsToDraw(Object.keys(curve.inputs),
-      { room, room_normal: v("room_normal"), room_setback: v("room_setback") });
+      { room, room_normal: v("room_normal"), room_setback: v("room_setback"), room_frost: v("room_frost") });
     missing.push(...unread.map(name));
     if (!rooms.length) {
       return html`<section class="curve">${heading}${intro}<p>${t(lang, "curve_missing", { inputs: missing.join(", ") })}</p></section>`;
     }
     for (const [role, value] of rooms) {
-      const kind = role === "room_setback" ? "setback" : "normal";
-      lines.push({ kind, title: `${name(role)} ${this._degrees(value)}`, segments: segments(f, slope, value) });
+      const kind = role === "room_setback" ? "setback" : role === "room_frost" ? "frost" : "normal";
+      lines.push({ role, kind, title: `${name(role)} ${this._degrees(value)}`, segments: segments(f, slope, value) });
+      // no preview of the frost curve: the change of slope shows on the others, and three previews would crowd it
+      if (role === "room_frost") continue;
       if (change && (change.role === "slope" || change.role === role || (role === "room" && this._roomAfter(curve, value, change) !== value))) {
         const previewRoom = change.role === "slope" ? value : change.role === role ? change.value : this._roomAfter(curve, value, change);
         const previewSlope = change.role === "slope" ? change.value : slope;
         lines.push({
-          kind: "preview", title: t(lang, "curve_preview_of", { name: `${name(role)} ${this._degrees(previewRoom)}` }),
+          role, kind: "preview", title: t(lang, "curve_preview_of", { name: `${name(role)} ${this._degrees(previewRoom)}` }),
           segments: segments(f, previewSlope, previewRoom)});
       }
     }
-    const points = lines.flatMap((l) => l.segments.flatMap((s) => s.points));
+    const scaled = axisRooms(lines.map((l) => l.role));
+    const points = lines.filter((l) => scaled(l.role)).flatMap((l) => l.segments.flatMap((s) => s.points));
     if (!points.length) {
       return html`<section class="curve">${heading}${intro}
         <p>${t(lang, "curve_none", { slope: formatNumber(slope, lang) })}</p></section>`;
@@ -1139,8 +1143,14 @@ export class WeishauptPanel extends LitElement {
     const changeover = v("changeover");
     const point = outside !== null && published !== null ? [outside, published] : null;
     const xs = ticks([...points.map((p) => p[0]), ...(point ? [point[0]] : [])], 5);
-    const ys = ticks([...points.map((p) => p[1]), ...(point ? [point[1]] : []),
-      ...[flowMin, flowMax].filter((n): n is number => n !== null)], 10);
+    // a curve not scaled on (frost protection) is cut at the edges of the outside axis
+    for (const line of lines) {
+      if (!scaled(line.role)) {
+        line.segments = line.segments.map((s) => clip(s, xs.min, xs.max)).filter((s): s is Segment => s !== null);
+      }
+    }
+    const ys = ticks([...lines.flatMap((l) => l.segments.flatMap((s) => s.points)).map((p) => p[1]),
+      ...(point ? [point[1]] : []), ...[flowMin, flowMax].filter((n): n is number => n !== null)], 10);
     const W = 640, H = 300, L = 44, R = 16, T = 12, B = 34;
     // outside temperature falls from left to right, as in the vendor's chart
     const px = (o: number) => L + ((xs.max - o) / (xs.max - xs.min)) * (W - L - R);
@@ -2598,6 +2608,9 @@ export class WeishauptPanel extends LitElement {
     .curve path.setback {
       stroke: var(--secondary-text-color);
     }
+    .curve path.frost {
+      stroke: var(--purple-color, #926bc7);
+    }
     .curve path.preview {
       stroke: var(--accent-color, var(--primary-color));
       stroke-width: 2.5;
@@ -2632,6 +2645,9 @@ export class WeishauptPanel extends LitElement {
     }
     .curve .swatch.setback {
       border-color: var(--secondary-text-color);
+    }
+    .curve .swatch.frost {
+      border-color: var(--purple-color, #926bc7);
     }
     .curve .swatch.preview {
       border-color: var(--accent-color, var(--primary-color));

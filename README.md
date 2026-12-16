@@ -412,14 +412,15 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   it. The result shows before → after, the frame sent and the read-back, as the logbook entry. A
   change made from an entity or an automation is still confirmed in *Repairs*.
 - **Heating curve**: on a room unit's page, in the menu that holds its heating curve gradient, the flow setpoint
-  against the mixed outside temperature, for the normal and the setback room temperature, as the definitions
-  describe it (from 3.0.1: a formula and the messages of its inputs, for room units 1 to 3). The formula is
+  against the mixed outside temperature, for the normal, the setback and the frost protection room temperature, as
+  the definitions describe it (from 3.0.1: a formula and the messages of its inputs, for room units 1 to 3). The formula is
   empirical: the part within the range the bus established is drawn solid, the part only the vendor's chart supports
   dashed, nothing beyond the chart, and only the established part for a gradient outside the chart's; a gradient
   other than those the bus saw (19 to 21) is said to rest on the chart. The curve is not limited to the minimum or maximum flow
   temperature (dotted lines), since the unit publishes setpoints under the minimum. A dot marks the current mixed
   outside temperature and the flow setpoint the unit publishes; when the formula gives more than 0.5 K from it, the
-  panel says by how much. While the gradient or the normal or setback room temperature is being changed, the curve
+  panel says by how much. The frost protection curve, which reaches the top of the chart only far colder, is cut at
+  the edge of the outside axis the other two set. While the gradient or the normal or setback room temperature is being changed, the curve
   with the new value is drawn beside it and the form says the flow setpoint it would give now: a preview, nothing
   is written until *Write* and the usual confirmation. Nothing is read for the curve: it uses the readings of its
   rows.

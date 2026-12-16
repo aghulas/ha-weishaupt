@@ -84,19 +84,34 @@ export function ticks(values: number[], every: number): { min: number; max: numb
   return { min, max, ticks: out };
 }
 
-/** The room setpoints to draw a curve for: the normal and setback setpoints the definitions name and that are read,
- * else the setpoint in force; and the named setpoints not read yet, to say so. */
+/** The room setpoints to draw a curve for: the normal, setback and frost-protection setpoints the definitions name
+ * and that are read, else (without a normal or setback setpoint) the setpoint in force too; and the named setpoints
+ * not read yet, to say so. The frost curve follows the same formula: the record fits its points with the others. */
 export function roomsToDraw(
   named: string[], read: Record<string, number | null>,
 ): { rooms: [string, number][]; unread: string[] } {
   const rooms: [string, number][] = [];
   const unread: string[] = [];
-  for (const role of ["room_normal", "room_setback"]) {
+  for (const role of ["room_normal", "room_setback", "room_frost"]) {
     if (!named.includes(role)) continue;
     const value = read[role] ?? null;
     if (value === null) unread.push(role);
     else rooms.push([role, value]);
   }
-  if (!rooms.length && read.room != null) rooms.push(["room", read.room]);
+  if (!rooms.some(([role]) => role !== "room_frost") && read.room != null) rooms.unshift(["room", read.room]);
   return { rooms, unread };
+}
+
+/** The outside temperatures to scale the chart on: those of the curves other than frost protection when there are
+ * any (the frost curve reaches far colder outside temperatures before the top of the chart, and would squeeze the
+ * curves read every day), else all. The frost curve is then cut at the edges of the axis. */
+export function axisRooms(rooms: string[]): (role: string) => boolean {
+  const others = rooms.some((role) => role !== "room_frost");
+  return (role) => !others || role !== "room_frost";
+}
+
+/** The part of a segment within [min, max] of outside temperature; null when nothing is left. */
+export function clip(s: Segment, min: number, max: number): Segment | null {
+  const points = s.points.filter(([o]) => o >= min - 1e-9 && o <= max + 1e-9);
+  return points.length > 1 ? { support: s.support, points } : null;
 }

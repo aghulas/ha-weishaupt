@@ -206,6 +206,14 @@ export const STRINGS: Record<string, Record<string, string>> = {
     job_done: "Read once: {read} of {total} with a value. Not kept up to date: follow a row to keep it.",
     job_stopped: "Stopped: {done} of {total} asked, {stopped} withdrawn.",
     job_reload: "The integration reloaded: the reads not yet asked were dropped.",
+    bridge_scope_hint: "The bridge reads every row of the scope now, followed or not, one request after another.",
+    bridge_job_done: "Read now by the bridge: {read} of {total} with a value.",
+    bridge_no_answer: "The bridge did not answer in time for {n} of them.",
+    bridge_not_read: "Not read by the bridge:",
+    bridge_unexplained: "{n} not read: this bridge does not say why (weishaupt2mqtt before 0.2.0).",
+    bridge_reason_read_failed: "no valid value from the device",
+    bridge_reason_unknown_message: "not a message of the bridge's definitions",
+    bridge_reason_invalid_payload: "not a message name the bridge takes",
     read_once: "read once",
     follow: "Follow",
     follow_all: "Follow all",
@@ -523,6 +531,14 @@ export const STRINGS: Record<string, Record<string, string>> = {
     job_done: "Lu une fois : {read} sur {total} avec une valeur. Pas tenu à jour : suivez une ligne pour la garder à jour.",
     job_stopped: "Arrêté : {done} sur {total} demandées, {stopped} retirées.",
     job_reload: "L'intégration a été rechargée : les lectures pas encore demandées ont été abandonnées.",
+    bridge_scope_hint: "Le pont lit maintenant chaque ligne de cette portée, suivie ou non, une requête après l'autre.",
+    bridge_job_done: "Lu maintenant par le pont : {read} sur {total} avec une valeur.",
+    bridge_no_answer: "Le pont n'a pas répondu à temps pour {n} d'entre eux.",
+    bridge_not_read: "Non lus par le pont :",
+    bridge_unexplained: "{n} non lus : ce pont ne dit pas pourquoi (weishaupt2mqtt avant 0.2.0).",
+    bridge_reason_read_failed: "aucune valeur valide de l'appareil",
+    bridge_reason_unknown_message: "pas un message des définitions du pont",
+    bridge_reason_invalid_payload: "pas un nom de message que le pont accepte",
     read_once: "lu une fois",
     follow: "Suivre",
     follow_all: "Tout suivre",
@@ -840,6 +856,14 @@ export const STRINGS: Record<string, Record<string, string>> = {
     job_done: "Einmal gelesen: {read} von {total} mit Wert. Nicht aktuell gehalten: Lesen Sie eine Zeile mit, um sie aktuell zu halten.",
     job_stopped: "Gestoppt: {done} von {total} angefragt, {stopped} zurückgezogen.",
     job_reload: "Die Integration wurde neu geladen: Die noch nicht angefragten Lesevorgänge wurden verworfen.",
+    bridge_scope_hint: "Die Brücke liest jetzt jede Zeile dieses Bereichs, mitgelesen oder nicht, eine Anfrage nach der anderen.",
+    bridge_job_done: "Jetzt von der Brücke gelesen: {read} von {total} mit einem Wert.",
+    bridge_no_answer: "Die Brücke hat für {n} davon nicht rechtzeitig geantwortet.",
+    bridge_not_read: "Von der Brücke nicht gelesen:",
+    bridge_unexplained: "{n} nicht gelesen: Diese Brücke sagt nicht, warum (weishaupt2mqtt vor 0.2.0).",
+    bridge_reason_read_failed: "kein gültiger Wert vom Gerät",
+    bridge_reason_unknown_message: "keine Nachricht der Definitionen der Brücke",
+    bridge_reason_invalid_payload: "kein Nachrichtenname, den die Brücke annimmt",
     read_once: "einmal gelesen",
     follow: "Mitlesen",
     follow_all: "Alle mitlesen",
@@ -1157,6 +1181,14 @@ export const STRINGS: Record<string, Record<string, string>> = {
     job_done: "Eén keer gelezen: {read} van {total} met een waarde. Niet actueel gehouden: volg een rij om ze bij te houden.",
     job_stopped: "Gestopt: {done} van {total} aangevraagd, {stopped} ingetrokken.",
     job_reload: "De integratie werd herladen: de nog niet aangevraagde lezingen zijn vervallen.",
+    bridge_scope_hint: "De brug leest nu elke rij van dit bereik, gevolgd of niet, het ene verzoek na het andere.",
+    bridge_job_done: "Nu door de brug gelezen: {read} van {total} met een waarde.",
+    bridge_no_answer: "De brug antwoordde niet op tijd voor {n} ervan.",
+    bridge_not_read: "Niet gelezen door de brug:",
+    bridge_unexplained: "{n} niet gelezen: deze brug zegt niet waarom (weishaupt2mqtt vóór 0.2.0).",
+    bridge_reason_read_failed: "geen geldige waarde van het toestel",
+    bridge_reason_unknown_message: "geen bericht van de definities van de brug",
+    bridge_reason_invalid_payload: "geen berichtnaam die de brug aanneemt",
     read_once: "één keer gelezen",
     follow: "Volgen",
     follow_all: "Alles volgen",
@@ -1726,11 +1758,33 @@ export function priceText(estimate: Estimate, language: string): string {
   })}`;
 }
 
-/** Where a read on demand stands. */
+/** Where a read on demand stands. A read sent to the bridge (`not_read` given, even null) ends with what the bridge
+ * read now: its loop keeps every row up to date, followed or not. */
 export function jobText(job: JobProgress, language: string): string {
-  if (job.stopped) return t(language, "job_stopped", { done: job.done, total: job.total, stopped: job.stopped });
-  if (job.ended) return t(language, "job_done", { read: job.read, total: job.total });
-  return t(language, "job_running", { done: job.done, total: job.total, read: job.read });
+  const bridge = job.not_read !== undefined;
+  let text = job.stopped
+    ? t(language, "job_stopped", { done: job.done, total: job.total, stopped: job.stopped })
+    : job.ended
+      ? t(language, bridge ? "bridge_job_done" : "job_done", { read: job.read, total: job.total })
+      : t(language, "job_running", { done: job.done, total: job.total, read: job.read });
+  if (job.no_answer) text += ` ${t(language, "bridge_no_answer", { n: job.no_answer })}`;
+  return text;
+}
+
+/** What the bridge could not read in a read on demand, a line each: the row's label (`labelOf`, else the message key)
+ * and why. A bridge before 0.2.0 does not say: one line with how many were left unread, once the read has ended. */
+export function notReadLines(job: JobProgress, labelOf: (key: string) => string | undefined,
+                             language: string): string[] {
+  if (job.not_read === undefined) return [];
+  if (job.not_read === null) {
+    const unread = job.done - job.read - (job.no_answer ?? 0);
+    return job.ended && unread > 0 ? [t(language, "bridge_unexplained", { n: unread })] : [];
+  }
+  return job.not_read.map((item) => {
+    const reasonKey = `bridge_reason_${item.reason}`;
+    const reason = STRINGS.en[reasonKey] ? t(language, reasonKey) : [item.reason, item.detail].filter(Boolean).join(": ");
+    return `${labelOf(item.key) ?? item.key}: ${reason}`;
+  });
 }
 
 /** The changes chosen in the panel (entity id -> followed or not), against the registry as the tree gave it: what to

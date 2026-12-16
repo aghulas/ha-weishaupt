@@ -87,6 +87,10 @@ export interface JobProgress {
   read: number; // with a value read since it started
   stopped: number;
   ended: boolean;
+  // sent to the bridge (weishaupt2mqtt): what it could not read and why; null when no result said (every row read,
+  // or a bridge before 0.2.0, which does not say); absent for a read through ebusd
+  not_read?: { key: string; reason: string; detail?: string | null }[] | null;
+  no_answer?: number; // rows of the requests the bridge did not answer in time
 }
 
 /** What a follow request did (weishaupt/panel/follow). */
@@ -203,6 +207,7 @@ export interface Tree {
     version: string | null;
     available: boolean;
     own_address: string | null;
+    bridge?: boolean; // values come from weishaupt2mqtt: a read on demand asks the bridge
     capability: string;
     endpoint: string | null; // label of the ebusd endpoint in use
     mode: "follow" | "pinned";

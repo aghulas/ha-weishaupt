@@ -225,6 +225,42 @@ test("read on demand: its cost before it starts, then where it stands", async ()
   assert.equal(jobText({ ...job, stopped: 7, ended: true }, "en"), "Stopped: 5 of 12 asked, 7 withdrawn.");
 });
 
+test("read on demand through the bridge: what it read now, and what it could not read and why", async () => {
+  const { jobText, notReadLines } = await import("../src/format.ts");
+  const job = { id: "read1", total: 12, done: 12, read: 10, stopped: 0, ended: true, no_answer: 0 };
+  const labels: Record<string, string> = { "fs1/RoomNormalTemp": "Room unit 1 — Normal room temperature" };
+  const labelOf = (key: string): string | undefined => labels[key];
+  // through ebusd: unchanged, nothing about a bridge
+  assert.deepEqual(notReadLines(job, labelOf, "en"), []);
+  // weishaupt2mqtt 0.2.0: each item with its reason, in the panel's words; an unknown reason as the bridge gave it
+  const bridge = {
+    ...job,
+    not_read: [
+      { key: "fs1/RoomNormalTemp", reason: "read_failed", detail: "no answer from 15" },
+      { key: "ka/Nope", reason: "unknown_message", detail: "not a message of the metadata" },
+      { key: "em1/X", reason: "bus_busy", detail: "later" },
+    ],
+  };
+  assert.equal(jobText(bridge, "en"), "Read now by the bridge: 10 of 12 with a value.");
+  assert.deepEqual(notReadLines(bridge, labelOf, "en"), [
+    "Room unit 1 — Normal room temperature: no valid value from the device",
+    "ka/Nope: not a message of the bridge's definitions",
+    "em1/X: bus_busy: later",
+  ]);
+  assert.equal(notReadLines(bridge, labelOf, "fr")[0], "Room unit 1 — Normal room temperature: aucune valeur valide de l'appareil");
+  // a bridge before 0.2.0 does not say: how many, once the read has ended, without inventing a reason
+  const old = { ...job, not_read: null };
+  assert.deepEqual(notReadLines(old, labelOf, "en"),
+    ["2 not read: this bridge does not say why (weishaupt2mqtt before 0.2.0)."]);
+  assert.deepEqual(notReadLines({ ...old, ended: false }, labelOf, "en"), []);
+  assert.deepEqual(notReadLines({ ...old, read: 12 }, labelOf, "en"), []);
+  // requests the bridge did not answer in time are said, and not counted as unexplained
+  const late = { ...old, read: 2, no_answer: 10 };
+  assert.equal(jobText(late, "de"),
+    "Jetzt von der Brücke gelesen: 2 von 12 mit einem Wert. Die Brücke hat für 10 davon nicht rechtzeitig geantwortet.");
+  assert.deepEqual(notReadLines(late, labelOf, "en"), []);
+});
+
 test("following: chosen rows against the registry, defaults that stop, blocked left alone", async () => {
   const { followPlan, choose } = await import("../src/format.ts");
   const live = { entity_id: "sensor.flow", enabled: true, default: true, blocked: false };

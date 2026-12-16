@@ -12,6 +12,7 @@ import {
   dragRange,
   followPlan,
   jobText,
+  notReadLines,
   priceText,
   formatAge,
   formatNumber,
@@ -538,6 +539,15 @@ export class WeishauptPanel extends LitElement {
     }
   }
 
+  /** The label of the row a message is read for, for what the bridge could not read. */
+  private _rowLabel(key: string): string | undefined {
+    for (const device of this._tree?.devices ?? []) {
+      const row = device.rows.find((r) => r.messages.includes(key));
+      if (row) return `${label(device.label, this._lang)} — ${label(row.label, this._lang)}`;
+    }
+    return undefined;
+  }
+
   private _dismissRead(scope: string): void {
     const rest = { ...this._reads };
     delete rest[scope];
@@ -556,18 +566,25 @@ export class WeishauptPanel extends LitElement {
     if (read.error) return html`<p class="read-bar error" role="alert">${read.error} ${close}</p>`;
     if (read.job) {
       const running = !read.job.ended && !read.reloaded;
+      const notRead = read.reloaded ? [] : notReadLines(read.job, (key) => this._rowLabel(key), lang);
       return html`<p class="read-bar" role="status">
-        ${read.reloaded ? t(lang, "job_reload") : jobText(read.job, lang)}
-        ${running && read.job.total ? html`<progress max=${read.job.total} value=${read.job.done}></progress>` : nothing}
-        ${running
-          ? html`<button class="link" @click=${() => this._stopRead(scope)}>${t(lang, "read_stop")}</button>`
-          : close}
-      </p>`;
+          ${read.reloaded ? t(lang, "job_reload") : jobText(read.job, lang)}
+          ${running && read.job.total ? html`<progress max=${read.job.total} value=${read.job.done}></progress>` : nothing}
+          ${running
+            ? html`<button class="link" @click=${() => this._stopRead(scope)}>${t(lang, "read_stop")}</button>`
+            : close}
+        </p>
+        ${notRead.length
+          ? html`<div class="read-bar not-read" role="status">
+              ${read.job.not_read ? html`<strong>${t(lang, "bridge_not_read")}</strong>` : nothing}
+              <ul>${notRead.map((line) => html`<li>${line}</li>`)}</ul>
+            </div>`
+          : nothing}`;
     }
     if (!read.price) return html`<p class="read-bar secondary">${t(lang, "loading")}</p>`;
     return html`<p class="read-bar">
       <strong>${what}</strong> ${priceText(read.price, lang)}
-      <span class="secondary">${t(lang, "read_scope_hint")}</span>
+      <span class="secondary">${t(lang, this._tree?.ebusd.bridge ? "bridge_scope_hint" : "read_scope_hint")}</span>
       ${read.price.queued
         ? html`<button class="primary" @click=${() => this._readCall(scope, true)}>${t(lang, "read_start")}</button>`
         : nothing}
@@ -1759,7 +1776,7 @@ export class WeishauptPanel extends LitElement {
         <p class="secondary">${note}</p>
         ${this._copyBox(program)}
         ${program.stored_only ? html`<p class="secondary">${t(lang, "stored_only_note")}</p>` : nothing}
-        ${program.read && !program.listened
+        ${program.read && !program.listened && (program.to_read > 0 || this._queued[program.key] !== undefined)
           ? this._queued[program.key] !== undefined
             ? html`<p class="secondary" role="status">${queuedText(this._queued[program.key], lang)}</p>`
             : html`<p>
@@ -2346,6 +2363,13 @@ export class WeishauptPanel extends LitElement {
       align-items: center;
       gap: 8px;
       margin: 4px 0;
+    }
+    .read-bar.not-read {
+      display: block;
+    }
+    .read-bar.not-read ul {
+      margin: 2px 0 0;
+      padding-left: 20px;
     }
     .top-tools {
       display: flex;

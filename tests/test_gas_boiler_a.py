@@ -25,8 +25,8 @@ from ha_common import make_entry, settled, setup, state_of
 
 # 01 06 7f 42 1a 4c ff ff 00 09 de 0a 1f: a WTC 45-A, burner on minimum load, no flue gas sensor, no tank
 STATUS_45A = fixture_text("ga12", "Status")
-FILES = {"ga12": ("wolf/08.w.ga12.SW1200.csv", "SW=1200;HW=0302"),
-         "ga315": ("wolf/08.w.ga315.SW0315.csv", "SW=0315;HW=0301")}
+FILES = {"ga12": ("kromschroeder/08.w.ga12.SW1200.csv", "SW=1200;HW=0302"),
+         "ga315": ("kromschroeder/08.w.ga315.SW0315.csv", "SW=0315;HW=0301")}
 OTHER_SLAVES = ("15", "18", "35", "50", "51", "52", "75", "f5")  # of the golden installation: a manager and more
 
 

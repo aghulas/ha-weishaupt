@@ -325,7 +325,8 @@ interface (`ka/Status`), and as *Status* of the oil boiler WTC-OB (`ob/Status`);
 broadcast message `KaStatus` of the *Installation* device. With 3.0 loaded in ebusd, the sensors of `KaStatus` move
 to the system manager under the names of the definitions (*Power requested from the boilers* in place of *Flame*,
 *Hot-water load* in place of *Hot water pump*, *De-couple temperature (B22)* in place of *Boiler flow temperature*,
-*Heat demand* in place of *Boiler flow setpoint*), with their entity ids, history and automations. With an ebusd still on 2.x nothing moves.
+*Heat demand* in place of *Boiler flow setpoint*), with their entity ids, history and automations. An ebusd still on definitions 2.x is not left as it was: see
+[Compatibility](#compatibility).
 
 **Control variation of the room units.** With definitions 3.0, `ControlVariation` is a choice: its sensor shows
 *Constant flow temperature*, *Outside temperature*, *Outside and room temperature* or *Room temperature* (P315),
@@ -893,8 +894,24 @@ entity and one repair names them; everything else works. A metadata file 0.5.x b
 used (outside the accepted range) and a repair says so: remove it.
 
 When a message or a field is renamed, its entity keeps its entity id and history: the metadata says which name it
-had. An ebusd still on definitions 2.x keeps working: the boiler status stays on `KaStatus`, and the repair names what
-differs from 3.0, among them `ControlVariation`, a number there, which then has no entity until ebusd loads 3.0.
+had.
+
+**An ebusd still on definitions 2.x** (the ebusd mode, with an ebusd you run yourself or an add-on not yet updated)
+keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.0.1, sees what differs:
+
+- `ka/Status`, `HolidayStartYear` and `HolidayEndYear` are missing from ebusd, and the repair *The definitions loaded
+  by ebusd are not those this integration expects* names them with the other differences;
+- the holiday entities of the room units take their new ids (from `HolidayStartThird`, `HolidayEndThird`) but stay
+  unavailable, since ebusd has no message of that name;
+- `ControlVariation`, a number on 2.x, has no entity of the choice, and the clean-up of stale entities is skipped
+  while something is missing (it is not done on a partial view), so the former number entity stays in the registry,
+  unavailable.
+
+Load the definitions 3.0.1 in ebusd (3.0.0 loads the same files) and restart it: the repair goes, the holiday and
+status entities read again, and the former number is removed at the next load of the integration (kept, with a repair, if you changed it). The MQTT mode is
+not affected in this way: the integration follows what the bridge announces, and sets itself up again when the bridge
+runs other definitions.
+
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
 written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
 `ob/Status` in the state of their circuits, `ControlVariation` written by name. The mixer pump became a binary
@@ -975,9 +992,10 @@ The release notes on GitHub give each version in full; here only what changed wh
   the room units (`HolidayStartThird`, `HolidayEndThird`) are `HolidayStartYear` and `HolidayEndYear`, and the two
   power-request bits of the boiler status (`fan`, `burnerstatus`) are `powerrequested` and `powerrequesttaken`, on the
   broadcast `KaStatus`, on the system manager's status of each boiler and on `ka/Status`: their entities are
-  unchanged, entity ids and history kept. Nothing moves with an ebusd or a bridge still on 2.x; load the
-  definitions 3.0 in ebusd too (3.0.0 and 3.0.1 load the same files), since on 2.x `ControlVariation` has no
-  entity and the repair names it. The panel opens on an overview of the installation, shows a fault banner under
+  unchanged, entity ids and history kept. With an ebusd still on 2.x, load the definitions 3.0.1 in ebusd too:
+  until then the repair names `ka/Status` and the holiday years as missing, the holiday entities stay unavailable
+  and the former `ControlVariation` number stays, unavailable (see [Compatibility](#compatibility)). In the MQTT
+  mode the entry sets itself up again when the bridge announces other definitions. The panel opens on an overview of the installation, shows a fault banner under
   its header, draws 24-hour sparklines of the followed values and the heating curve of each room unit (from the
   formula of the definitions 3.0.1) with a preview of a change of gradient or room temperature, copies a weekly program to
   another device or circuit, keeps a write journal and settings snapshots to compare; a second dashboard card,

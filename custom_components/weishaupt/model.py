@@ -688,16 +688,17 @@ class Model:
 
     def present_devices(self, slave_addresses: set[str],
                         loaded: dict[str, set[str]] | None = None) -> dict[str, Device]:
-        """Devices with at least one circuit whose address answers on the bus. The device of the broadcast
+        """Devices with at least one circuit that answers on the bus (`answers`). The device of the broadcast
         messages has no address of its own: it is present as soon as another device is.
 
-        Two devices of the metadata may answer at one address (from 2.4.0 the gas boiler `bc1` and the oil boiler
-        `ob`, both at `08`): ebusd loads the file of one of them, chosen by the identification the device gives.
-        `loaded` maps an address to the circuits ebusd loaded a file of there (`loaded_circuits`), or that the
-        bridge reads there; where it names one of the circuits that share the address, only the device of that
-        circuit is present there. At a shared address with no file loaded yet (ebusd still scanning, or its scan of
-        the device failed) none of them is: which one answers is not known, and a device taken then would stay in
-        the device registry of an installation that does not have it."""
+        `loaded` maps an address to the circuits ebusd loaded a file of there (`loaded_circuits`, or the circuits
+        `find` lists messages of), or that the bridge reads there. A scan answer alone is not enough (companion
+        contract, "Whether a device is there"): at `08` ebusd loads upstream's Wolf file `08..hc` for an automat
+        software without a file of its own, which decodes nothing of a Weishaupt automat, and two devices of the
+        metadata may answer at one address (`bc1` and `ob` from 2.4.0, `ga12` and `ga315` from 3.1.0), of which
+        ebusd loads the file of one. At an address with no file loaded yet (ebusd still scanning, or its scan of the
+        device failed) no device is present: a device taken then would stay in the device registry of an
+        installation that does not have it."""
         present = {key: device for key, device in self.devices.items()
                    if any(self.answers(c, slave_addresses, loaded) for c in device.circuits)}
         if present:
@@ -706,16 +707,9 @@ class Model:
         return present
 
     def answers(self, c: Circuit, slave_addresses: set[str], loaded: dict[str, set[str]] | None = None) -> bool:
-        """Whether a circuit answers on the bus: its address does, and where several circuits of the metadata share
-        that address, ebusd loaded the file of this one (`present_devices`). Also between the circuits of one
-        device: the gas boiler WTC-A (3.1.0) has `ga12` and `ga315` at `08`, of which ebusd loads one."""
-        if c.address not in slave_addresses:
-            return False
-        rivals = {o.circuit for d in self.devices.values() for o in d.circuits if o.address == c.address}
-        if len(rivals) < 2:
-            return True
-        here = (loaded or {}).get(c.address) or set()
-        return c.circuit in here or (bool(here) and not (here & rivals))
+        """Whether a circuit answers on the bus: its address does, and ebusd loaded the file of this circuit there
+        (`present_devices`)."""
+        return c.address in slave_addresses and c.circuit in (loaded or {}).get(c.address, set())
 
     def compare(self, circuits: set[str], loaded: dict[str, list]) -> list[Mismatch]:
         """Compare the messages of `circuits` with the definitions ebusd loaded (`loaded`: circuit -> list of

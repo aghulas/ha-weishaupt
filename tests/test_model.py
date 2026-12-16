@@ -73,9 +73,15 @@ def test_present_devices(model, golden):
     loaded = loaded_circuits({a.address: a.files for a in info.addresses.values() if a.address in slaves})
     assert sorted(model.present_devices(slaves, loaded)) == ["boiler1", "boiler2", "manager", "module2", "module3",
                                                              "room1", "room2", "room3", "system"]
-    assert sorted(model.present_devices({"08", "15"}, {"08": {"bc1"}})) == ["boiler1", "manager", "system"]
-    assert sorted(model.present_devices({"50"})) == ["manager", "system"]  # the manager's own circuit alone
-    assert model.present_devices({"03", "99"}) == {}
+    # a device is there when ebusd loaded the file of its circuit at its address, not on a scan answer alone
+    assert sorted(model.present_devices({"08", "15"}, {"08": {"bc1"}})) == ["boiler1", "system"]
+    assert sorted(model.present_devices({"08", "15"}, {"08": {"bc1"}, "15": {"ka"}})) == ["boiler1", "manager",
+                                                                                         "system"]
+    assert sorted(model.present_devices({"50"}, {"50": {"em1"}})) == ["manager", "system"]  # its own circuit alone
+    assert model.present_devices({"50"}) == {} and model.present_devices({"03", "99"}) == {}
+    # upstream's Wolf file at 08 (an automat software without a file of its own): no Weishaupt device
+    assert model.present_devices({"08"}, {"08": {"hc"}}) == {}
+    assert sorted(model.present_devices({"08", "15"}, {"08": {"hc"}, "15": {"ka"}})) == ["manager", "system"]
 
 
 def test_entities(model):

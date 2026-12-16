@@ -70,8 +70,10 @@ class DeviceWatch:
             except EbusdError:
                 return  # ebusd cannot be asked now: nothing is concluded
         slaves = {a.address for a in info.addresses.values() if a.role == "slave" and not a.own}
-        present = self.hub.model.present_devices(slaves, loaded_circuits(
-            {a.address: a.files for a in info.addresses.values() if a.address in slaves}))
+        loaded = loaded_circuits({a.address: a.files for a in info.addresses.values() if a.address in slaves})
+        # where `info` names no file, what `find` listed at the start of the entry (Hub.async_setup)
+        loaded.update({a: c for a, c in self.hub.loaded_at.items() if a in slaves and a not in loaded})
+        present = self.hub.model.present_devices(slaves, loaded)
         new = sorted(set(present) - set(self.hub.devices))
         if new and not self._reloading:
             self._reloading = True

@@ -113,6 +113,7 @@ class Hub:
         self.device_id: str | None = None  # of the hub device, set when it is registered
         self.devices: dict[str, Device] = {}
         self.unknown_slaves: list[BusAddress] = []
+        self.loaded_at: dict[str, set[str]] = {}  # address -> the circuits ebusd loaded a file of there
         self.mismatches: list[Mismatch] = []
         self.usable: set[str] = set()  # keys of the messages ebusd loaded as the metadata describes them
         self.readings: dict[str, Reading] = {}
@@ -180,24 +181,41 @@ class Hub:
         self.info = await self.client.info()
         slaves = {a.address for a in self.info.addresses.values() if a.role == "slave" and not a.own}
         files = loaded_circuits({a.address: a.files for a in self.info.addresses.values() if a.address in slaves})
+        loaded: dict[str, list[Definition]] = {}
+        # an address `info` names no file for: the circuits of the metadata there that `find` lists messages of at
+        # that address (companion contract, "Whether a device is there")
+        for address in sorted(slaves - set(files)):
+            for circuit in sorted({c.circuit for d in self.model.devices.values() for c in d.circuits
+                                   if c.address == address}):
+                loaded[circuit] = await self.client.definitions(circuit)
+                if any(d.zz.lower() == address for d in loaded[circuit]):
+                    files.setdefault(address, set()).add(circuit)
+        self.loaded_at = files
         self.devices = self.model.present_devices(slaves, files)
-        known = {c.address for d in self.model.devices.values() for c in d.circuits}
-        self.unknown_slaves = [self.info.addresses[a] for a in sorted(slaves - known)]
         # of a device with two circuits at one address (the gas boiler WTC-A, `ga12` or `ga315`), the one ebusd
         # loaded: the other is not compared (it would be missing) and not waited for
         answering = [c for d in self.devices.values() for c in d.circuits
                      if c.address == "fe" or self.model.answers(c, slaves, files)]
+        # an address where ebusd loaded no file of the metadata: another make, or an automat the definitions do not
+        # cover yet (at `08`, upstream's Wolf file `08..hc`)
+        self.unknown_slaves = [self.info.addresses[a] for a in sorted(slaves - {c.address for c in answering})]
         circuits = {c.circuit for c in answering}
-        loaded: dict[str, list[Definition]] = {}
+        loaded = {circuit: loaded.get(circuit) or [] for circuit in circuits}
         for circuit in sorted(circuits):
-            loaded[circuit] = await self.client.definitions(circuit)
+            if not loaded[circuit]:
+                loaded[circuit] = await self.client.definitions(circuit)
+        # a device seen before that is not present: its address does not answer yet, or answers with no file of its
+        # circuit loaded there yet (ebusd still scanning it)
+        waited = [self.model.devices[device_id] for device_id in sorted((expected or set()) - set(self.devices))
+                  if device_id in self.model.devices]
         self.scan_incomplete = sorted(
-            [f"{device_id}: not on the bus yet" for device_id in (expected or set()) - set(self.devices)
-             if device_id in self.model.devices]
+            [f"{device.id}: not on the bus yet" for device in waited
+             if not any(c.address in slaves for c in device.circuits)]
+            + [f"{c.circuit} ({c.address}): definitions not loaded yet" for device in waited
+               for c in device.circuits if c.address in slaves and not files.get(c.address)]
             + [f"{c.circuit} ({c.address}): definitions not loaded yet"
                for c in answering
-               if c.address != "fe"
-               and (not loaded.get(c.circuit) or not (self.info.slave(c.address) or BusAddress(c.address, "slave")).files)])
+               if c.address != "fe" and not loaded.get(c.circuit)])
         self.mismatches = self.model.compare(circuits, loaded)
         bad = {m.key for m in self.mismatches}
         self.circuits = circuits

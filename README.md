@@ -1050,7 +1050,11 @@ The release notes on GitHub give each version in full; here only what changed wh
   it goes to a line of its own under the label and wraps there (aghulas/weishaupt-ebus#2). With definitions 3.1,
   byte 6 of the boiler status is a storage tank temperature, no longer a flue gas temperature: the *Flue gas
   temperature* sensors of the status are removed and new *Storage tank temperature* sensors, created disabled,
-  replace them (see [What you get](#what-you-get)); load 3.1 in ebusd and in the bridge with this version.
+  replace them (see [What you get](#what-you-get)); load 3.1 in ebusd and in the bridge with this version. A
+  device is now there only when ebusd loaded the file of its circuit at its address (`info`, or `find` where `info`
+  names no file), not on a scan answer alone: an automat at 08 for which ebusd loaded upstream's Wolf file `08..hc`
+  (a software the definitions do not cover yet) is no longer shown as a Weishaupt boiler, and 08 is listed in the
+  diagnostics among the addresses without definitions.
 
 - 2.0.0: the definitions shipped are 3.0.1 (2.5.1 before), and the accepted range is `0.6.0` to `3.x`. With 3.0 in
   ebusd, the boiler status is read as the system manager's `ka/Status` and the oil boiler's `ob/Status`: the sensors

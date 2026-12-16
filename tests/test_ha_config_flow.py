@@ -117,10 +117,37 @@ async def test_options(hass, fake):
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     # the telegram log is set per ebusd since 0.12.0 (endpoints of the data), no longer among the options
-    assert entry.options == {CONF_REQUEST_GAP: 5, CONF_CYCLIC_INTERVAL: 600, "writes_enabled": False,
-                             "allow_stock_writes": False, "max_writes_per_hour": 30}
+    assert entry.options == {CONF_REQUEST_GAP: 5, CONF_CYCLIC_INTERVAL: 600, "counter_interval": 3600,
+                             "writes_enabled": False, "allow_stock_writes": False, "max_writes_per_hour": 30}
     hub = entry.runtime_data  # reloaded with the new options
-    assert (hub.request_gap, hub.cyclic_interval) == (5, 600)
+    assert (hub.request_gap, hub.cyclic_interval, hub.counter_interval) == (5, 600, 3600)
+
+
+async def test_counter_interval_option(hass, fake):
+    """The counters and fault memories: one hour by default (as before 2.0.0, and for an entry that has never set
+    it), 10 minutes to 1 hour, anything else refused by the form; the reader reads them at the interval chosen."""
+    import voluptuous as vol
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    hub = entry.runtime_data
+    counter = hub.model.messages["bc1/BurnerServiceHours"]
+    assert "counter_interval" not in entry.options and hub.interval(counter) == 3600
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "settings"})
+    schema = result["data_schema"]
+    assert schema({CONF_REQUEST_GAP: 2, CONF_CYCLIC_INTERVAL: 300})["counter_interval"] == 3600
+    for bad in (599, 3601, "x"):
+        with pytest.raises(vol.Invalid):
+            schema({CONF_REQUEST_GAP: 2, CONF_CYCLIC_INTERVAL: 300, "counter_interval": bad})
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_REQUEST_GAP: 2, CONF_CYCLIC_INTERVAL: 300, "counter_interval": 600})
+    await hass.async_block_till_done()
+    assert entry.options["counter_interval"] == 600
+    hub = entry.runtime_data  # reloaded with the new options
+    assert hub.interval(hub.model.messages["bc1/BurnerServiceHours"]) == 600
+    assert hub.interval(hub.model.messages["bc1/Temperatures"]) == 300  # the live values keep theirs
+    assert hub.snapshot()["counter_interval"] == 600
+    await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_entry_of_version_0_1_is_migrated(hass, fake):

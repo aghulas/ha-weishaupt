@@ -19,10 +19,11 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_COUNTER_INTERVAL,
     CONF_CYCLIC_INTERVAL,
     CONF_REQUEST_GAP,
     CONNECTION_RETRY,
-    COUNTER_INTERVAL,
+    DEFAULT_COUNTER_INTERVAL,
     DEFAULT_CYCLIC_INTERVAL,
     DEFAULT_REQUEST_GAP,
     FAILURES_BEFORE_UNKNOWN,
@@ -103,6 +104,7 @@ class Hub:
             _LOGGER.warning("heating curve %s of the definitions left out: %s", where, reason)
         self.request_gap: float = entry.options.get(CONF_REQUEST_GAP, DEFAULT_REQUEST_GAP)
         self.cyclic_interval: int = entry.options.get(CONF_CYCLIC_INTERVAL, DEFAULT_CYCLIC_INTERVAL)
+        self.counter_interval: int = entry.options.get(CONF_COUNTER_INTERVAL, DEFAULT_COUNTER_INTERVAL)
         self.info: EbusdInfo | None = None
         self.device_id: str | None = None  # of the hub device, set when it is registered
         self.devices: dict[str, Device] = {}
@@ -319,7 +321,7 @@ class Hub:
             return PROGRAM_INTERVAL
         if message.kind == "counter" or message.family in ("fault_history", "fault_counter") \
                 or message.name == "FaultHistoryPointer":
-            return COUNTER_INTERVAL
+            return self.counter_interval
         return SETTING_INTERVAL
 
     # ---- the reader -----------------------------------------------------------------------------------------
@@ -594,6 +596,7 @@ class Hub:
         return {
             "request_gap": self.request_gap,
             "cyclic_interval": self.cyclic_interval,
+            "counter_interval": self.counter_interval,
             "available": self.available,
             "messages_listened": len(self._listeners),
             "messages_read": len(self.readings),

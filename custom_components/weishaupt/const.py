@@ -11,6 +11,7 @@ DEFAULT_BASE_TOPIC = "weishaupt"
 
 CONF_REQUEST_GAP = "request_gap"
 CONF_CYCLIC_INTERVAL = "cyclic_interval"
+CONF_COUNTER_INTERVAL = "counter_interval"
 CONF_WRITES_ENABLED = "writes_enabled"
 CONF_ALLOW_STOCK_WRITES = "allow_stock_writes"
 CONF_TELEGRAM_DB = "telegram_db"
@@ -25,7 +26,11 @@ MIN_CYCLIC_INTERVAL, MAX_CYCLIC_INTERVAL = 60, 3600
 PASSIVE_INTERVAL = 30  # passive messages: read from ebusd's cache, never requested from the bus
 PASSIVE_MAX_AGE = 900  # a passive value older than this is not shown
 SETTING_INTERVAL = 6 * 3600  # settings and diagnostics: read at start, then rarely
-COUNTER_INTERVAL = 3600  # counters and the fault memory
+DEFAULT_COUNTER_INTERVAL = 3600  # counters and the fault memory (ebusd mode; the bridge keeps its own hour)
+# 10 minutes at least: one pass of the counters and fault memories of two gas boilers is 34 requests (68 s at the
+# default gap), one of an oil boiler 36; any faster and they would take the bus from the live values. One hour at
+# most: Home Assistant's long-term statistics are hourly, and a counter read less often leaves empty hours.
+MIN_COUNTER_INTERVAL, MAX_COUNTER_INTERVAL = 600, 3600
 PROGRAM_INTERVAL = 24 * 3600  # weekly programs
 RETRY_INTERVAL = 60  # after a failed or invalid reading
 NO_SIGNAL_PAUSE = 60  # no request while ebusd reports no signal

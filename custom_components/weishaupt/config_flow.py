@@ -24,6 +24,7 @@ from homeassistant.helpers import selector
 
 from .const import (
     CONF_ALLOW_STOCK_WRITES,
+    CONF_COUNTER_INTERVAL,
     CONF_BASE_TOPIC,
     CONF_CYCLIC_INTERVAL,
     CONF_MAX_WRITES_PER_HOUR,
@@ -32,12 +33,15 @@ from .const import (
     CONF_TRANSPORT,
     CONF_WRITES_ENABLED,
     DEFAULT_BASE_TOPIC,
+    DEFAULT_COUNTER_INTERVAL,
     DEFAULT_CYCLIC_INTERVAL,
     DEFAULT_REQUEST_GAP,
     DEFAULT_TELEGRAM_DB,
     DOMAIN,
+    MAX_COUNTER_INTERVAL,
     MAX_CYCLIC_INTERVAL,
     MAX_REQUEST_GAP,
+    MIN_COUNTER_INTERVAL,
     MIN_CYCLIC_INTERVAL,
     MIN_REQUEST_GAP,
     TRANSPORT_EBUSD,
@@ -74,6 +78,9 @@ def _settings_schema(options: Any) -> vol.Schema:
             _seconds(MIN_REQUEST_GAP, MAX_REQUEST_GAP),
         vol.Required(CONF_CYCLIC_INTERVAL, default=options.get(CONF_CYCLIC_INTERVAL, DEFAULT_CYCLIC_INTERVAL)):
             _seconds(MIN_CYCLIC_INTERVAL, MAX_CYCLIC_INTERVAL),
+        vol.Required(CONF_COUNTER_INTERVAL,
+                     default=options.get(CONF_COUNTER_INTERVAL, DEFAULT_COUNTER_INTERVAL)):
+            _seconds(MIN_COUNTER_INTERVAL, MAX_COUNTER_INTERVAL),
         vol.Required(CONF_WRITES_ENABLED, default=options.get(CONF_WRITES_ENABLED, False)): bool,
         vol.Required(CONF_ALLOW_STOCK_WRITES, default=options.get(CONF_ALLOW_STOCK_WRITES, False)): bool,
         vol.Required(CONF_MAX_WRITES_PER_HOUR, default=options.get(CONF_MAX_WRITES_PER_HOUR, MAX_PER_HOUR)):
@@ -85,6 +92,7 @@ def _settings_data(user_input: dict[str, Any]) -> dict[str, Any]:
     """The options a submitted bus-load form holds."""
     return {CONF_REQUEST_GAP: int(user_input[CONF_REQUEST_GAP]),
             CONF_CYCLIC_INTERVAL: int(user_input[CONF_CYCLIC_INTERVAL]),
+            CONF_COUNTER_INTERVAL: int(user_input.get(CONF_COUNTER_INTERVAL, DEFAULT_COUNTER_INTERVAL)),
             CONF_WRITES_ENABLED: bool(user_input.get(CONF_WRITES_ENABLED, False)),
             CONF_ALLOW_STOCK_WRITES: bool(user_input.get(CONF_ALLOW_STOCK_WRITES, False)),
             CONF_MAX_WRITES_PER_HOUR: int(user_input.get(CONF_MAX_WRITES_PER_HOUR, MAX_PER_HOUR))}

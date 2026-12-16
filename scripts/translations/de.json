@@ -133,13 +133,15 @@
         "data": {
           "request_gap": "Zeit zwischen zwei Anfragen",
           "cyclic_interval": "Intervall der Live-Werte",
+          "counter_interval": "Intervall der Zähler und Fehlerspeicher",
           "writes_enabled": "Schreiben der nachgewiesenen Einstellungen aktivieren",
           "allow_stock_writes": "Schreiben über ein Standard-ebusd erlauben (Regler außer Kesseln)",
           "max_writes_per_hour": "Maximale Schreibvorgänge pro Stunde"
         },
         "data_description": {
           "request_gap": "Die Integration sendet zwei Anfragen nie in kürzerem Abstand als diesem.",
-          "cyclic_interval": "Wie oft Temperaturen und andere Live-Werte gelesen werden. Einstellungen, Zähler und Programme werden weit seltener gelesen.",
+          "cyclic_interval": "Wie oft Temperaturen und andere Live-Werte gelesen werden. Einstellungen und Programme werden weit seltener gelesen, Zähler im Intervall darunter.",
+          "counter_interval": "Wie oft die Betriebszähler (Stunden, Brennerstarts), die Fehlerspeicher und die Fehlerzähler der Kessel gelesen werden: 10 Minuten bis 1 Stunde, standardmäßig 1 Stunde. Häufiger als alle 10 Minuten würden sie den Live-Werten den Bus nehmen; seltener als stündlich bleiben in den Statistiken von Home Assistant Stunden leer. Nur mit ebusd: Die Bridge Weishaupt2MQTT liest sie selbst jede Stunde.",
           "writes_enabled": "Legt für jede Einstellung, die eine Version der Definitionen als beschreibbar nachweist, eine Zahl-Entität an, dazu den Schreibschalter (aus). Standardmäßig erfordert ein Schreibvorgang einen ebusd-Build, der die Laufzeit-Prüfsumme berechnet (john30/ebusd#1825); geprüft wird das, ohne etwas auf den Bus zu senden. Die Option darunter hebt dies für die Regler außer Kesseln auf. Regelungseinstellungen werden erst nach einer Bestätigung unter Einstellungen > Reparaturen geschrieben.",
           "allow_stock_writes": "Schreiben an die Regler außer Kesseln (Kaskadenmanager, Erweiterungsmodule, Fernbedienstationen) über ein Standard-ebusd erlauben, das die Laufzeit-Prüfsumme nicht berechnet. Eine Prüfung vor Ort am 2026-11-23 hat gezeigt, dass ein Standard-ebusd 26.1 jede veröffentlichte Einstellung dieser Regler vollständig schreibt; der Schreibvorgang trägt dann das Prüfbyte der Definition, das die Regler annehmen. Die Kesselelektroniken werden nie über ein Standard-ebusd beschrieben; für sie ist der Build weiterhin erforderlich. Lassen Sie dies aus, wenn Sie den Build mit Laufzeit-Prüfsumme betreiben (john30/ebusd#1825).",
           "max_writes_per_hour": "Innerhalb einer beliebigen gleitenden Stunde angenommene Schreibvorgänge (1 bis 200, Standard 30). Die Grenze schützt den Speicher der Regler vor Verschleiß: Behalten Sie im Normalbetrieb 30 bei. Ein höherer Wert ist nur für eine beaufsichtigte Testreihe gedacht; setzen Sie ihn nach deren Ende wieder auf 30. Eine Änderung lädt die Integration neu, wodurch die Zählung neu beginnt."

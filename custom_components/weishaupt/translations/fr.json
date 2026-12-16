@@ -133,13 +133,15 @@
         "data": {
           "request_gap": "Délai entre deux requêtes",
           "cyclic_interval": "Intervalle des valeurs instantanées",
+          "counter_interval": "Intervalle des compteurs et des mémoires de défauts",
           "writes_enabled": "Activer l'écriture des réglages prouvés",
           "allow_stock_writes": "Autoriser l'écriture avec un ebusd standard (régulateurs hors chaudière)",
           "max_writes_per_hour": "Écritures par heure au maximum"
         },
         "data_description": {
           "request_gap": "L'intégration n'envoie jamais deux requêtes plus rapprochées que ce délai.",
-          "cyclic_interval": "Fréquence de lecture des températures et des autres valeurs instantanées. Les réglages, les compteurs et les programmes sont lus bien moins souvent.",
+          "cyclic_interval": "Fréquence de lecture des températures et des autres valeurs instantanées. Les réglages et les programmes sont lus bien moins souvent, les compteurs à l'intervalle ci-dessous.",
+          "counter_interval": "Fréquence de lecture des compteurs de fonctionnement (heures, démarrages du brûleur), des mémoires de défauts et des compteurs de défauts des chaudières : de 10 minutes à 1 heure, 1 heure par défaut. Plus souvent que toutes les 10 minutes, ils prendraient le bus aux valeurs instantanées ; moins souvent qu'une fois par heure, les statistiques de Home Assistant auraient des heures vides. Avec ebusd seulement : le pont Weishaupt2MQTT les lit de lui-même toutes les heures.",
           "writes_enabled": "Crée une entité nombre pour chaque réglage qu'une version des définitions prouve inscriptible, et l'interrupteur d'écriture (éteint). Par défaut une écriture nécessite un ebusd qui calcule le checksum à l'exécution (john30/ebusd#1825), vérifié sans rien envoyer sur le bus ; l'option ci-dessous lève cette condition pour les régulateurs hors chaudière. Les réglages de régulation ne sont écrits qu'après une confirmation dans Paramètres > Réparations.",
           "allow_stock_writes": "Autorise l'écriture des régulateurs hors chaudière (gestionnaire de système, modules de chauffe, unités d'ambiance) avec un ebusd standard qui ne calcule pas le checksum à l'exécution. La validation sur site du 23/11/2026 a montré qu'un ebusd 26.1 standard écrit de bout en bout chaque réglage publié de ces régulateurs ; l'écriture porte alors l'octet de checksum de la définition, que les régulateurs acceptent. Les automates de chaudière ne sont jamais écrits avec un ebusd standard, et le build reste requis pour eux. Laissez décoché si vous utilisez le build qui calcule le checksum à l'exécution (john30/ebusd#1825).",
           "max_writes_per_hour": "Écritures acceptées sur toute heure glissante (1 à 200, 30 par défaut). La limite protège la mémoire des régulateurs de l'usure : gardez 30 en service normal. Une valeur plus haute est réservée à une campagne d'essais surveillée ; remettez 30 à la fin de la campagne. La modifier recharge l'intégration, ce qui remet le compte à zéro."

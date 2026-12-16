@@ -133,13 +133,15 @@
         "data": {
           "request_gap": "Time between two requests",
           "cyclic_interval": "Interval of the live values",
+          "counter_interval": "Interval of the counters and fault memories",
           "writes_enabled": "Enable writes of the proven settings",
           "allow_stock_writes": "Allow writes on a stock ebusd (non-boiler controllers)",
           "max_writes_per_hour": "Maximum writes per hour"
         },
         "data_description": {
           "request_gap": "The integration never sends two requests closer together than this.",
-          "cyclic_interval": "How often temperatures and other live values are read. Settings, counters and programs are read far less often.",
+          "cyclic_interval": "How often temperatures and other live values are read. Settings and programs are read far less often, counters at the interval below.",
+          "counter_interval": "How often the operating counters (hours, burner starts), the fault memories and the fault counters of the boilers are read: 10 minutes to 1 hour, 1 hour by default. Faster than 10 minutes they would take the bus from the live values; slower than an hour leaves empty hours in Home Assistant's statistics. With ebusd only: the bridge Weishaupt2MQTT reads them every hour by itself.",
           "writes_enabled": "Creates a number entity for each setting a release of the definitions proves writable, and the write switch (off). By default a write needs an ebusd build that computes the run-time checksum (john30/ebusd#1825), checked without sending anything to the bus; the option below lifts that for the non-boiler controllers. Regulation settings are written only after a confirmation in Settings > Repairs.",
           "allow_stock_writes": "Allow writes to the non-boiler controllers (system manager, heating modules, room units) on a stock ebusd that does not compute the run-time checksum. On-site validation on 2026-11-23 showed a stock ebusd 26.1 writes every published setting of these controllers end to end; the write then carries the checksum byte of the definition, which the controllers accept. The boiler automats are never written on a stock ebusd, and the build is still required for them. Leave off if you run the build with the run-time checksum (john30/ebusd#1825).",
           "max_writes_per_hour": "Writes accepted within any sliding hour (1 to 200, default 30). The limit protects the memory of the regulators from wear: keep 30 in normal service. A higher value is only for a supervised test campaign; set it back to 30 when the campaign ends. Changing it reloads the integration, which restarts the count."

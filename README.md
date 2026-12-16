@@ -789,8 +789,8 @@ what it does:
   (numbers and selects, then the slots of enabled program days), then the rest. During the pass a
   message already read is asked again only when its value is older than 15 minutes, so that live
   values do not hold the pass up;
-- counters and fault memory at start and then every hour, settings every 6 hours, weekly programs
-  once a day;
+- counters and fault memory at start and then **every hour** (option, 10 minutes to 1 hour), settings every 6
+  hours, weekly programs once a day;
 - states the devices send by themselves (boiler status, room unit exchanges) are read from the
   cache of ebusd every 30 s and cost the bus nothing;
 - a message is requested only while an **enabled** entity shows it: disabling entities lowers the
@@ -806,6 +806,16 @@ passive, so 72 requests in the first pass (about two and a half minutes at 2 s),
 the settings are asked every 6 hours and the programs once a day. These figures are counted from the metadata and
 the reader's intervals, not measured on a bus; the vendor's service tool was seen sending about two requests per
 second while logging.
+
+**Why 10 minutes to 1 hour for the counters.** The interval of the counters and fault memories (*Configure → Bus load
+and writes*) covers the operating counters (hours, burner starts, hours since service), the fault memories and the
+fault counters of the boilers: 17 messages per gas boiler and 36 for the oil boiler WTC-OB in the definitions 3.0.1,
+fewer when not all their entities are enabled. One pass of the counters of two gas boilers is 34 requests, 68 s at
+the default 2 s; every 10 minutes that is about a ninth of the bus time the integration allows itself, beside some
+50 requests every 5 minutes for the live values. Below 10 minutes they would crowd out the live values for little
+gain, since counters change slowly. Above an hour, Home Assistant's long-term statistics, which are hourly, would get
+empty hours followed by jumps. In the MQTT mode the option changes nothing: the bridge reads counters every hour by
+itself.
 
 If ebusd itself is configured to poll (`--pollinterval`, poll priorities in the CSV), both loads
 add up; the definitions release sets no poll priority.
@@ -1012,7 +1022,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   integration, and no longer the panel, which stays in the sidebar; *⋮ → Reconfigure* keeps the connection alone
   (the bridge, the ebusd endpoints), and the bus load, the writes and the telegram log of each ebusd are in the
   options only. The panel's header has an *Options* link to the entry on the integration's page
-  (aghulas/ha-weishaupt#9).
+  (aghulas/ha-weishaupt#9). New option *Interval of the counters and fault memories* (*Bus load and writes*, ebusd
+  mode): 10 minutes to 1 hour, 1 hour by default as before.
 
 - 1.8.0: the definitions shipped are 2.5.1 (2.4.1 before). The oil boiler WTC-OB gets nine read-only entities:
   *Burner load (i11)* (kW), *Weighted outside temperature (i12)*, *Flow setpoint (i13)*, *Flue gas temperature

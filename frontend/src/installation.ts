@@ -51,6 +51,11 @@ const RULES: Rule[] = [
   { kind: "boiler", slot: "load", key: /^manager_boiler(\d+)power_currentload$/, per: "number" },
   { kind: "boiler", slot: "load", key: /^manager_boiler(\d+)status_load$/, per: "number" },
   { kind: "boiler", slot: "supply", key: /^manager_boiler(\d+)status_supplytemp$/, per: "number" },
+  // a single gas boiler of the WTC-A series (definitions 3.1.0): its own status, on its device
+  { kind: "boiler", slot: "phase", key: /^gas_boiler_a_status_operatingphase$/, per: "device" },
+  { kind: "boiler", slot: "flame", key: /^gas_boiler_a_status_flame$/, per: "device" },
+  { kind: "boiler", slot: "load", key: /^gas_boiler_a_status_load$/, per: "device" },
+  { kind: "boiler", slot: "supply", key: /^gas_boiler_a_status_supplytemp$/, per: "device" },
   { kind: "oil_boiler", slot: "phase", key: /^oil_boiler_status_operatingphase$/, per: "one" },
   { kind: "oil_boiler", slot: "flame", key: /^oil_boiler_status_flame$/, per: "one" },
   { kind: "oil_boiler", slot: "load", key: /^oil_boiler_load$/, per: "one" },
@@ -60,6 +65,7 @@ const RULES: Rule[] = [
   { kind: "system", slot: "outside", key: /^manager_outsidetemp$/, per: "one" },
   { kind: "system", slot: "outside", key: /^manager_status_outsidetemp$/, per: "one" },
   { kind: "system", slot: "outside", key: /^system_kastatus_outsidetemp$/, per: "one" },
+  { kind: "system", slot: "outside", key: /^gas_boiler_a_status_outsidetemp$/, per: "one" },
   { kind: "system", slot: "phase", key: /^manager_status_operatingphase$/, per: "one" },
   { kind: "system", slot: "phase", key: /^system_kastatus_operatingphase$/, per: "one" },
   { kind: "system", slot: "demand", key: /^manager_status_boilerdemand$/, per: "one" },
@@ -73,6 +79,7 @@ const RULES: Rule[] = [
   { kind: "hot_water", slot: "dhw", key: /^manager_status_dhwtemp$/, per: "one" },
   { kind: "hot_water", slot: "dhw", key: /^system_kastatus_dhwtemp$/, per: "one" },
   { kind: "hot_water", slot: "dhw", key: /^oil_boiler_dhwtemp$/, per: "one" },
+  { kind: "hot_water", slot: "dhw", key: /^gas_boiler_a_status_dhwtemp$/, per: "one" },
   { kind: "hot_water", slot: "dhw_set", key: /^manager_dhwsetvalue$/, per: "one" },
   { kind: "circuit", slot: "supply", key: /^module_supplyhctemp$/, per: "device" },
   { kind: "circuit", slot: "supply_set", key: /^module_supplyhcsettemp$/, per: "device" },
@@ -190,6 +197,11 @@ export function faultTarget(
 
 /** The title of a box: `Boiler 2`, `Hot water`, the device's own name for a circuit or a room unit. */
 export function unitTitle(hass: Hass, unit: Unit, language: string): string {
+  if (unit.kind === "boiler" && unit.n === null) {
+    // a boiler without a number (a single gas boiler WTC-A): its device's name
+    const device = unit.device_id ? hass.devices?.[unit.device_id] : undefined;
+    return device?.name_by_user ?? device?.name ?? t(language, "ov_boiler", { n: "" }).trim();
+  }
   if (unit.kind === "boiler") return t(language, "ov_boiler", { n: unit.n ?? "" });
   if (unit.kind === "circuit" || unit.kind === "room") {
     const device = unit.device_id ? hass.devices?.[unit.device_id] : undefined;

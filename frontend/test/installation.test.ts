@@ -64,6 +64,24 @@ test("definitions 2.x: the status broadcast stands for the system", () => {
   assert.deepEqual(units.map((u) => [u.id, u.facts.map((f) => f.slot)]), [["system", ["phase", "demand", "supply"]]]);
 });
 
+test("a single gas boiler WTC-A (3.1): its own status is the boiler, the outside and hot water", () => {
+  const hass = hassWith({
+    "sensor.ga_phase": ["gas_boiler_a_status_operatingphase", "dg", "burner_in_operation"],
+    "binary_sensor.ga_flame": ["gas_boiler_a_status_flame", "dg", "on"],
+    "sensor.ga_load": ["gas_boiler_a_status_load", "dg", "26", { unit_of_measurement: "%" }],
+    "sensor.ga_supply": ["gas_boiler_a_status_supplytemp", "dg", "38.0", { unit_of_measurement: "°C" }],
+    "sensor.ga_outside": ["gas_boiler_a_status_outsidetemp", "dg", "9.0", { unit_of_measurement: "°C" }],
+    "sensor.ga_dhw": ["gas_boiler_a_status_dhwtemp", "dg", "unknown"],
+    "sensor.ga_tank": ["gas_boiler_a_status_storagetemp", "dg", "48.0"],
+  });
+  hass.devices = { ...hass.devices, dg: { name: "Gas boiler WTC-A" } };
+  const { units } = overview(hass);
+  assert.deepEqual(units.map((u) => [u.id, u.facts.map((f) => f.slot)]),
+    [["dg", ["phase", "flame", "load", "supply"]], ["system", ["outside"]], ["hot_water", ["dhw"]]]);
+  assert.equal(units[0].n, null);
+  assert.equal(unitTitle(hass, units[0], "en"), "Gas boiler WTC-A");
+});
+
 test("faults: a code with its label, a bare number, a fault bit; the code of a device hides its bit", () => {
   const { faults } = overview(hassWith({
     "sensor.code": ["manager_errorstatus", "dm", "36", { fault_code: "F36", fault: "F36 – Water pressure too low" }],

@@ -3193,6 +3193,9 @@
       "oil_boiler_postpurgetime": {
         "name": "Zeit Nachbelüftung (P62)"
       },
+      "oil_boiler_pumpload": {
+        "name": "Pumpenleistung Heizbetrieb (i22)"
+      },
       "oil_boiler_pumpstatus": {
         "name": "Pumpe (Register 466)"
       },

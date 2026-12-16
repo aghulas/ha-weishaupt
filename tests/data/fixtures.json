@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "3.1.1",
-  "commit": "ef89cb3",
-  "messages": 791
+  "version": "3.1.2",
+  "commit": "bb6ddee",
+  "messages": 792
  },
  "verified": {
   "by": "ebusd",
@@ -11,13 +11,13 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 791,
-  "covered": 746,
-  "readings": 1173,
+  "messages": 792,
+  "covered": 747,
+  "readings": 1175,
   "by_kind": {
    "live": {
-    "messages": 71,
-    "covered": 71
+    "messages": 72,
+    "covered": 72
    },
    "counter": {
     "messages": 23,
@@ -50,8 +50,8 @@
     "covered": 5
    },
    "oil-boiler": {
-    "messages": 76,
-    "covered": 33
+    "messages": 77,
+    "covered": 34
    },
    "manager": {
     "messages": 118,
@@ -7447,6 +7447,54 @@
    "text": "0;50;28;27;25;1.9;0.2",
    "evidence": "wtc-ob-third-party-reads",
    "date": "2026-12-16"
+  },
+  {
+   "circuit": "ob",
+   "message": "PumpLoad",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "e5 06 e2 03 45",
+   "slave": "00 00",
+   "telegram": "3108500005e506e20345/020000",
+   "device": "oil-boiler",
+   "expect": {
+    "firstbyte": 0,
+    "value": 0
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 0
+   },
+   "text": "0;0",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-16",
+   "note": "17:04 local, pump off"
+  },
+  {
+   "circuit": "ob",
+   "message": "PumpLoad",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "e5 06 e2 03 45",
+   "slave": "00 23",
+   "telegram": "3108500005e506e20345/020023",
+   "device": "oil-boiler",
+   "expect": {
+    "firstbyte": 0,
+    "value": 35
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 35
+   },
+   "text": "0;35",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-16",
+   "note": "17:06 local, pump just started, burner off"
   },
   {
    "circuit": "ob",

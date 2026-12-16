@@ -3193,6 +3193,9 @@
       "oil_boiler_postpurgetime": {
         "name": "Post-purge time (P62)"
       },
+      "oil_boiler_pumpload": {
+        "name": "Heating pump rating (i22)"
+      },
       "oil_boiler_pumpstatus": {
         "name": "Pump (register 466)"
       },

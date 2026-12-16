@@ -3193,6 +3193,9 @@
       "oil_boiler_postpurgetime": {
         "name": "Durée de post-ventilation (P62)"
       },
+      "oil_boiler_pumpload": {
+        "name": "Puissance circulateur chauffage (i22)"
+      },
       "oil_boiler_pumpstatus": {
         "name": "Circulateur (registre 466)"
       },

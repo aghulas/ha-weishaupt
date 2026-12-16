@@ -3193,6 +3193,9 @@
       "oil_boiler_postpurgetime": {
         "name": "Tijd naventilatie (P62)"
       },
+      "oil_boiler_pumpload": {
+        "name": "Pompvermogen verwarming (i22)"
+      },
       "oil_boiler_pumpstatus": {
         "name": "Pomp (register 466)"
       },

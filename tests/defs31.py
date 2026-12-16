@@ -1,4 +1,4 @@
-"""Definitions 3.1 for the tests: the vendored metadata and fixtures (3.1.1), the answers of ebusd recorded on its
+"""Definitions 3.1 for the tests: the vendored metadata and fixtures (3.1.2), the answers of ebusd recorded on its
 files (`tests/data/ebusd-golden.json`, where 08 answers as a WTC-GB), and those recorded at 08 for the gas boilers of
 the WTC-A series (`tests/data/ebusd-gas-boiler-a.json`, `scripts/capture_gas_boiler_a.py`) and for the oil boiler
 WTC-OB (`tests/data/ebusd-oil-boiler.json`, `scripts/capture_oil_boiler.py`).
@@ -6,7 +6,8 @@ WTC-OB (`tests/data/ebusd-oil-boiler.json`, `scripts/capture_oil_boiler.py`).
 Against 3.0.2, 3.1 renames byte 6 of the boiler status `storagetemp` (a storage tank temperature in half degrees, no
 `renamed_from`), adds the gas boilers of the WTC-A series (device type `gas_boiler_a`, circuits `ga12` and `ga315` at
 08), the weekday of room unit 1 (`fs1/SystemWeekday`), and makes `ka/DeCoupleMaxTemp` writable. 3.1.1 adds the read
-of the oil boiler's info values i30, i31, i36, i37, i19 and i16 in one telegram (`ob/SensorValues`)."""
+of the oil boiler's info values i30, i31, i36, i37, i19 and i16 in one telegram (`ob/SensorValues`), 3.1.2 that of its
+heating pump rating i22 (`ob/PumpLoad`)."""
 from __future__ import annotations
 
 import copy
@@ -27,7 +28,7 @@ OIL_BOILER = json.loads((DATA / "ebusd-oil-boiler.json").read_text(encoding="utf
 
 
 def metadata_3_1() -> dict:
-    """The metadata vendored (3.1.1), a copy a test may change."""
+    """The metadata vendored (3.1.2), a copy a test may change."""
     return copy.deepcopy(json.loads(METADATA_FILE.read_text()))
 
 

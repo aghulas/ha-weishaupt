@@ -80,7 +80,9 @@ def test_present_devices(model, golden):
     assert sorted(model.present_devices({"50"}, {"50": {"em1"}})) == ["manager", "system"]  # its own circuit alone
     assert model.present_devices({"50"}) == {} and model.present_devices({"03", "99"}) == {}
     # upstream's Wolf file at 08 (an automat software without a file of its own): no Weishaupt device
-    assert model.present_devices({"08"}, {"08": {"hc"}}) == {}
+    # (the broadcast's device stays: `KaStatus` decodes its status broadcast)
+    assert sorted(model.present_devices({"08"}, {"08": {"hc"}})) == ["system"]
+    assert model.present_devices({"08"}, {"08": set()}) == {}
     assert sorted(model.present_devices({"08", "15"}, {"08": {"hc"}, "15": {"ka"}})) == ["manager", "system"]
 
 

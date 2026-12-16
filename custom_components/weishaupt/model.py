@@ -689,7 +689,9 @@ class Model:
     def present_devices(self, slave_addresses: set[str],
                         loaded: dict[str, set[str]] | None = None) -> dict[str, Device]:
         """Devices with at least one circuit that answers on the bus (`answers`). The device of the broadcast
-        messages has no address of its own: it is present as soon as another device is.
+        messages has no address of its own: it is present as soon as another device is, or ebusd loaded a file at
+        an address of the metadata (`08..hc`: `KaStatus` decodes the broadcast of an automat the definitions do
+        not cover).
 
         `loaded` maps an address to the circuits ebusd loaded a file of there (`loaded_circuits`, or the circuits
         `find` lists messages of), or that the bridge reads there. A scan answer alone is not enough (companion
@@ -701,7 +703,8 @@ class Model:
         installation that does not have it."""
         present = {key: device for key, device in self.devices.items()
                    if any(self.answers(c, slave_addresses, loaded) for c in device.circuits)}
-        if present:
+        addresses = {c.address for d in self.devices.values() for c in d.circuits}
+        if present or any(a in slave_addresses and (loaded or {}).get(a) for a in addresses):
             present.update({key: device for key, device in self.devices.items()
                             if all(c.address == "fe" for c in device.circuits)})
         return present

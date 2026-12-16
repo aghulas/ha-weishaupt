@@ -185,13 +185,17 @@ class Hub:
         files = loaded_circuits({a.address: a.files for a in self.info.addresses.values() if a.address in slaves})
         loaded: dict[str, list[Definition]] = {}
         # an address `info` names no file for: the circuits of the metadata there that `find` lists messages of at
-        # that address (companion contract, "Whether a device is there")
+        # that address (companion contract, "Whether a device is there"); where it lists several (`bc1` and `ob` at
+        # 08: ebusd loaded its files without a scan), which device is there is not known, and none is taken
         for address in sorted(slaves - set(files)):
+            found = set()
             for circuit in sorted({c.circuit for d in self.model.devices.values() for c in d.circuits
                                    if c.address == address}):
                 loaded[circuit] = await self.client.definitions(circuit)
                 if any(d.zz.lower() == address for d in loaded[circuit]):
-                    files.setdefault(address, set()).add(circuit)
+                    found.add(circuit)
+            if len(found) == 1:
+                files[address] = found
         self.loaded_at = files
         self.devices = self.model.present_devices(slaves, files)
         # of a device with two circuits at one address (the gas boiler WTC-A, `ga12` or `ga315`), the one ebusd

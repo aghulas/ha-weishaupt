@@ -331,3 +331,35 @@ async def test_control_variation_written_by_name_over_the_bridge(hass, entity_re
         assert change["key"] == "fs1/ControlVariation" and change["read_back"] == change["after"]
     finally:
         await _close(hass, entry, patches)
+
+
+async def test_a_bridge_moving_to_3_x_while_running_reloads_the_entry(hass, entity_registry_enabled_by_default):
+    """The add-on rebuilt with definitions 3.0.1 while Home Assistant runs: the bridge announces the new version, the
+    entry sets up again (once) and reads `ka/Status`, with `ControlVariation` writable; a repeated identical
+    announcement reloads nothing."""
+    entry, bus, patches = await _mqtt(hass, "2.4.1")
+    try:
+        first = entry.runtime_data
+        assert first.bridge_major == 2
+        assert "ka/Status" not in first.usable
+        assert "fs1/ControlVariation" not in first.writer.specs
+        info = json.loads(bus.retained["weishaupt/bridge/info"])
+        info["definitions_version"] = "3.0.1"
+        bus.retained["weishaupt/bridge/info"] = json.dumps(info)
+        with patch.object(hass.config_entries, "async_schedule_reload",
+                          wraps=hass.config_entries.async_schedule_reload) as reload:
+            bus.emit("weishaupt/bridge/info", info)
+            bus.emit("weishaupt/bridge/info", info)  # before the reload ran: asked once
+            await hass.async_block_till_done()
+            assert reload.call_count == 1
+            second = entry.runtime_data
+            assert second is not first
+            assert second.bridge_major == 3
+            assert "ka/Status" in second.usable
+            assert "fs1/ControlVariation" in second.writer.specs
+            bus.emit("weishaupt/bridge/info", info)  # the same version again, after the reload
+            await hass.async_block_till_done()
+            assert reload.call_count == 1
+            assert entry.runtime_data is second
+    finally:
+        await _close(hass, entry, patches)

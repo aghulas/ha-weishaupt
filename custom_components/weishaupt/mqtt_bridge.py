@@ -268,6 +268,8 @@ class MqttHub(Hub):
         self.bridge_info: dict[str, Any] = {}
         self._bridge_state: str | None = None
         self._started_up = False
+        self._started_definitions: str | None = None  # the definitions the bridge announced when the entry set up
+        self._reload_asked = False
         self._stop_event = asyncio.Event()
         self._former_keys = {m.renamed_from: key for key, m in model.messages.items() if m.renamed_from}
 
@@ -345,12 +347,25 @@ class MqttHub(Hub):
             if (self.bridge_major or 0) < 3:  # the bridge decodes the status broadcast as `broadcast/KaStatus`
                 self.usable -= MESSAGES_SINCE_3
             self.usable -= superseded(self.usable)
+            self._started_definitions = str(data.get("definitions_version") or "") or None
             self._info_event.set()
         else:
+            # what is read and written was decided on the announcement the entry set up with: a bridge that now
+            # runs other definitions (its add-on rebuilt while Home Assistant runs, 2.x -> 3.x) or found another
+            # device needs the entry set up again. Once: repeated announcements wait for that reload.
+            if self._reload_asked or self.entry.state is not ConfigEntryState.LOADED:
+                return
+            announced = str(data.get("definitions_version") or "") or None
             new_devices = set(present) - set(self.devices)
-            if new_devices and self.entry.state is ConfigEntryState.LOADED:
+            if announced != self._started_definitions:
+                _LOGGER.info("MQTT bridge now runs definitions %s (%s at set-up): reloading entry", announced,
+                             self._started_definitions)
+            elif new_devices:
                 _LOGGER.info("MQTT bridge discovered new device(s) %s: reloading entry", ", ".join(sorted(new_devices)))
-                self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
+            else:
+                return
+            self._reload_asked = True
+            self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
 
     @callback
     def _on_bridge_state(self, msg: mqtt.ReceiveMessage) -> None:

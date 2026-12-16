@@ -1,10 +1,12 @@
-"""Definitions 3.1 for the tests: the vendored metadata and fixtures (3.1.0), the answers of ebusd recorded on its
+"""Definitions 3.1 for the tests: the vendored metadata and fixtures (3.1.1), the answers of ebusd recorded on its
 files (`tests/data/ebusd-golden.json`, where 08 answers as a WTC-GB), and those recorded at 08 for the gas boilers of
-the WTC-A series (`tests/data/ebusd-gas-boiler-a.json`, `scripts/capture_gas_boiler_a.py`).
+the WTC-A series (`tests/data/ebusd-gas-boiler-a.json`, `scripts/capture_gas_boiler_a.py`) and for the oil boiler
+WTC-OB (`tests/data/ebusd-oil-boiler.json`, `scripts/capture_oil_boiler.py`).
 
 Against 3.0.2, 3.1 renames byte 6 of the boiler status `storagetemp` (a storage tank temperature in half degrees, no
 `renamed_from`), adds the gas boilers of the WTC-A series (device type `gas_boiler_a`, circuits `ga12` and `ga315` at
-08), the weekday of room unit 1 (`fs1/SystemWeekday`), and makes `ka/DeCoupleMaxTemp` writable."""
+08), the weekday of room unit 1 (`fs1/SystemWeekday`), and makes `ka/DeCoupleMaxTemp` writable. 3.1.1 adds the read
+of the oil boiler's info values i30, i31, i36, i37, i19 and i16 in one telegram (`ob/SensorValues`)."""
 from __future__ import annotations
 
 import copy
@@ -21,10 +23,11 @@ GAS_A_STATUS = ("ga12/Status", "ga315/Status")
 OLD_CSV = "fluegastemp,m,UCH,,°C,flue gas temperature"
 NEW_CSV = "storagetemp,m,D1C,,°C,storage tank temperature"
 GAS_BOILER_A = json.loads((DATA / "ebusd-gas-boiler-a.json").read_text(encoding="utf-8"))["circuits"]
+OIL_BOILER = json.loads((DATA / "ebusd-oil-boiler.json").read_text(encoding="utf-8"))
 
 
 def metadata_3_1() -> dict:
-    """The metadata vendored (3.1.0), a copy a test may change."""
+    """The metadata vendored (3.1.1), a copy a test may change."""
     return copy.deepcopy(json.loads(METADATA_FILE.read_text()))
 
 
@@ -56,6 +59,18 @@ def gas_boiler_a_at_08(fake, circuit: str) -> None:
                           for line in fake.info.splitlines())
     fake.definitions[circuit] = recorded["find"]
     fake.definitions["bc1"] = fake.definitions["ob"] = "ERR: element not found"
+
+
+def oil_boiler_at_08(fake) -> None:
+    """The simulated ebusd as when 08 answered the scan as a WTC-OB: the `info` line of 08, the definitions of `ob` and
+    the answers to its messages the fixtures captured, as recorded; `bc1` is not loaded. A message of `ob` with no
+    capture is answered as the other messages without one are (`FakeEbusd._synthesize`)."""
+    fake.info = "\n".join(OIL_BOILER["info"] if line.startswith("address 08:") else line
+                          for line in fake.info.splitlines())
+    fake.definitions["ob"] = OIL_BOILER["find"]
+    fake.definitions["bc1"] = "ERR: element not found"
+    fake.reads.update(OIL_BOILER["reads"])
+    fake._synthesize()
 
 
 def ebusd_on_3_0(fake) -> None:

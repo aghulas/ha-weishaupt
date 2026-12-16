@@ -1,8 +1,8 @@
 """Byte 6 of the boiler status from definitions 3.1.0: `storagetemp`, a storage tank temperature in half degrees,
 where 3.0.2 and earlier had `fluegastemp` in whole degrees, with no `renamed_from` (it never carried the flue gas).
 
-The metadata is that of the release candidate 3.1.0 rc3 (`defs31.py`), until 3.1.0 is vendored. The entities of the old field are retired as stale, never moved onto
-the new one; the new ones are created disabled (most boilers send 0xff there); a value shows once enabled, and
+With 3.1.0 vendored and ebusd recorded on its files (`defs31.py`), the entities of the old field are retired as stale,
+never moved onto the new one; the new ones are created disabled (most boilers send 0xff there); a value shows once enabled, and
 0xff (ebusd's `-`, the bridge's null) reads unknown. The boilers' flue gas (`bc1`/`bc2` `FlueGasTemp`, i31) and
 the flue gas of `Temperatures` stay as they are."""
 from __future__ import annotations
@@ -14,13 +14,9 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 
 from custom_components.weishaupt.const import DOMAIN
-from custom_components.weishaupt.model import DISABLED_WHEN_CREATED, METADATA_FILE
-from defs31 import GAS_A_STATUS, STATUS, VERSION, ebusd_on_3_1 as _ebusd_on_3_1, metadata_3_1, write_beside
+from custom_components.weishaupt.model import DISABLED_WHEN_CREATED
+from defs31 import GAS_A_STATUS, STATUS, VERSION, ebusd_on_3_0, metadata_3_1
 from ha_common import make_entry, settled, setup, state_of
-
-
-def _beside(hass) -> None:
-    write_beside(hass, metadata_3_1())
 
 
 def _index(key: str) -> int:
@@ -32,15 +28,12 @@ def _uid(entry, key: str) -> str:
 
 
 def test_byte_6_of_the_status_in_3_1():
-    """Against 3.0.2, 3.1 renames byte 6 of the five status messages and changes no other field of a message 3.0.2
-    has; the gas automats' status has it too."""
-    shipped, derived = json.loads(METADATA_FILE.read_text()), metadata_3_1()
+    """3.1 renames byte 6 of the five status messages (no `fluegastemp` left there); the gas automats' status has
+    it too."""
+    derived = metadata_3_1()
     assert derived["definitions"]["version"] == VERSION
-    if shipped["definitions"]["version"] == "3.0.2":
-        for key, message in shipped["messages"].items():
-            names = ["storagetemp" if n == "fluegastemp" and key in STATUS else n
-                     for n in (f["name"] for f in message["fields"])]
-            assert [f["name"] for f in derived["messages"][key]["fields"]] == names, key
+    for key in STATUS:
+        assert "fluegastemp" not in [f["name"] for f in derived["messages"][key]["fields"]], key
     for key in (*STATUS, *GAS_A_STATUS):
         (fld,) = [f for f in derived["messages"][key]["fields"] if f["name"] == "storagetemp"]
         assert fld["type"] == "D1C" and fld.get("divisor") is None and "renamed_from" not in fld
@@ -52,23 +45,14 @@ def test_byte_6_of_the_status_in_3_1():
 
 
 async def test_flue_gas_of_the_status_retired_storage_tank_created_disabled(hass, fake):
-    """An installation set up with 3.0.2 (its status entities of `fluegastemp` in the registry) updated to 3.1.0:
-    those entities are removed, not moved, without a repair; the storage tank temperature is new and disabled."""
+    """An installation set up with 3.0.2 (its status entities of `fluegastemp` in the registry, as that version left
+    them) updated to 3.1.0: those entities are removed, not moved, without a repair; the storage tank temperature is
+    new and disabled."""
     entry = make_entry(hass, fake)
-    await setup(hass, entry)
     registry = er.async_get(hass)
-    old = {key: registry.async_get_entity_id("sensor", DOMAIN, _uid(entry, f"{key}/fluegastemp"))
+    old = {key: registry.async_get_or_create("sensor", DOMAIN, _uid(entry, f"{key}/fluegastemp"),
+                                             config_entry=entry).entity_id
            for key in ("broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status", "ka/Status")}
-    # ka/Status supersedes KaStatus on this bus: its entities were moved there in 2.0.0; the rest exist
-    assert all(old[key] is not None for key in ("ka/Boiler1Status", "ka/Boiler2Status", "ka/Status")), old
-    if old["broadcast/KaStatus"] is None:  # one left by an older version all the same
-        old["broadcast/KaStatus"] = registry.async_get_or_create(
-            "sensor", DOMAIN, _uid(entry, "broadcast/KaStatus/fluegastemp"), config_entry=entry).entity_id
-    assert await hass.config_entries.async_unload(entry.entry_id)
-    await hass.async_block_till_done()
-
-    _beside(hass)
-    _ebusd_on_3_1(fake)
     await setup(hass, entry)
     hub = entry.runtime_data
     assert hub.model.version == VERSION and not hub.mismatches
@@ -91,8 +75,6 @@ async def test_flue_gas_of_the_status_retired_storage_tank_created_disabled(hass
 
 async def test_customised_flue_gas_entity_kept_with_a_repair(hass, fake):
     """As for any stale entity: one the user renamed stays, and the repair names it."""
-    _beside(hass)
-    _ebusd_on_3_1(fake)
     entry = make_entry(hass, fake)
     registry = er.async_get(hass)
     customised = registry.async_get_or_create(
@@ -106,8 +88,6 @@ async def test_customised_flue_gas_entity_kept_with_a_repair(hass, fake):
 
 async def test_storage_tank_value_and_ff(hass, fake, entity_registry_enabled_by_default):
     """Enabled: 0xff (ebusd's `-`) reads unknown, a value shows in half degrees, under the metadata's name."""
-    _beside(hass)
-    _ebusd_on_3_1(fake)
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     await settled(hass, entry)
@@ -135,7 +115,7 @@ async def test_ebusd_still_on_3_0_makes_the_status_messages_differ(hass, fake):
     """The integration on 3.1.0 with an ebusd still on 3.0.2: the five status messages are not what the metadata
     describes (field name and type), so the repair names them and their entities stay unavailable; the flue gas
     of the status is not read into the storage tank temperature. Load 3.1.0 in ebusd too."""
-    _beside(hass)
+    ebusd_on_3_0(fake)
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     hub = entry.runtime_data
@@ -155,7 +135,6 @@ async def test_mqtt_storage_tank_by_its_name(hass):
     from custom_components.weishaupt.const import CONF_BASE_TOPIC, CONF_TRANSPORT, CONF_WRITES_ENABLED, \
         TRANSPORT_MQTT
 
-    _beside(hass)
     bus = _FakeMqttBus()
     bus.retained["weishaupt/bridge/state"] = "online"
     info = _bridge_info()

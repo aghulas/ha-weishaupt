@@ -3,8 +3,8 @@ answers with software 12.00 or 03.15 gets the file `08.w.ga12.SW1200` or `08.w.g
 with two circuits at 08 of which ebusd loads one. Its status broadcast is then `ga12/Status` (`ga315/Status`) and
 `KaStatus` stays empty: its entities move to the boiler, as those of `ka/Status` did in 2.0.0, except byte 6.
 
-The metadata is the release candidate 3.1.0 rc3's and ebusd's definitions come from its files (`defs31.py`); the
-status read is the first broadcast of a WTC 45-A of its fixtures."""
+ebusd's definitions at 08 are those recorded with 08 answering as such an automat (`defs31.py`); the status read
+is the first broadcast of a WTC 45-A of the fixtures of the definitions."""
 from __future__ import annotations
 
 import json
@@ -20,13 +20,11 @@ from custom_components.weishaupt.const import (CONF_BASE_TOPIC, CONF_TRANSPORT, 
                                                TRANSPORT_MQTT)
 from custom_components.weishaupt.model import Model
 from custom_components.weishaupt.panel import tree
-from defs31 import VERSION, ebusd_on_3_1, fixture_text, metadata_3_1, write_beside
+from defs31 import VERSION, fixture_text, gas_boiler_a_at_08, metadata_3_1, write_beside
 from ha_common import make_entry, settled, setup, state_of
 
 # 01 06 7f 42 1a 4c ff ff 00 09 de 0a 1f: a WTC 45-A, burner on minimum load, no flue gas sensor, no tank
 STATUS_45A = fixture_text("ga12", "Status")
-FILES = {"ga12": ("kromschroeder/08.w.ga12.SW1200.csv", "SW=1200;HW=0302"),
-         "ga315": ("kromschroeder/08.w.ga315.SW0315.csv", "SW=0315;HW=0301")}
 OTHER_SLAVES = ("15", "18", "35", "50", "51", "52", "75", "f5")  # of the golden installation: a manager and more
 
 
@@ -34,11 +32,7 @@ def _single_gas_boiler_a(fake, circuit: str) -> None:
     """The simulated ebusd as on a single gas boiler WTC-A: only 08 answers, with the file of `circuit` loaded."""
     for address in OTHER_SLAVES:
         fake.remove_address(address)
-    path, versions = FILES[circuit]
-    fake.info = "\n".join(
-        f'address 08: slave #11, scanned "MF=Kromschroeder;ID=W;{versions}", loaded "{path}"'
-        if line.startswith("address 08:") else line for line in fake.info.splitlines())
-    ebusd_on_3_1(fake)
+    gas_boiler_a_at_08(fake, circuit)
     fake.reads[f"{circuit}/Status"] = STATUS_45A
 
 
@@ -70,7 +64,6 @@ def test_the_metadata_with_the_automats_loads():
 
 
 async def test_single_gas_boiler_a_with_its_own_file(hass, fake, entity_registry_enabled_by_default):
-    write_beside(hass, metadata_3_1())
     _single_gas_boiler_a(fake, "ga12")
     entry = make_entry(hass, fake)
     await setup(hass, entry)
@@ -105,7 +98,6 @@ async def test_single_gas_boiler_a_with_its_own_file(hass, fake, entity_registry
 
 
 async def test_storage_tank_of_the_gas_boiler_a_created_disabled(hass, fake):
-    write_beside(hass, metadata_3_1())
     _single_gas_boiler_a(fake, "ga315")
     entry = make_entry(hass, fake)
     await setup(hass, entry)
@@ -123,7 +115,6 @@ async def test_kastatus_entities_move_to_the_boiler(hass, fake):
     """An installation of a single WTC-A boiler set up before 3.1 (its status was `KaStatus`, on the Installation
     device): flame and the other bits keep their entity ids on the boiler; `circpump` becomes `burnerrunning`; the
     flue gas byte and the bits the boiler's status does not have are retired."""
-    write_beside(hass, metadata_3_1())
     _single_gas_boiler_a(fake, "ga12")
     entry = make_entry(hass, fake)
     registry = er.async_get(hass)
@@ -150,7 +141,6 @@ async def test_an_unknown_device_type_does_not_break_set_up(hass, fake, entity_r
     data["definitions"]["version"] = "3.9.0"
     data["devices"]["boiler1"].update(type="heat_pump_z", label={"en": "Heat pump Z", "fr": "Pompe à chaleur Z"})
     write_beside(hass, data)
-    ebusd_on_3_1(fake)
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     await settled(hass, entry)
@@ -169,7 +159,6 @@ async def test_mqtt_gas_boiler_a(hass):
     """A bridge on 3.1 that reads `ga12`: the boiler is found at 08, its status comes under the metadata's names."""
     from test_mqtt import _FakeMqttBus, _bridge_info
 
-    write_beside(hass, metadata_3_1())
     bus = _FakeMqttBus()
     bus.retained["weishaupt/bridge/state"] = "online"
     info = _bridge_info(["ga12", "broadcast"])
@@ -206,11 +195,7 @@ def _under_a_manager(fake) -> None:
     for address in OTHER_SLAVES:
         if address != "15":
             fake.remove_address(address)
-    path, versions = FILES["ga12"]
-    fake.info = "\n".join(
-        f'address 08: slave #11, scanned "MF=Kromschroeder;ID=W;{versions}", loaded "{path}"'
-        if line.startswith("address 08:") else line for line in fake.info.splitlines())
-    ebusd_on_3_1(fake)
+    gas_boiler_a_at_08(fake, "ga12")
     fake.definitions["ka"] = "\n".join(line for line in fake.definitions["ka"].splitlines()
                                        if not line.startswith("u,ka,Status,"))
     fake.reads["ga12/Status"] = STATUS_45A
@@ -221,7 +206,6 @@ async def test_under_a_system_manager_the_status_is_not_established(hass, fake):
     `ga12/Status` decodes is the manager's, with the boiler's meaning. Neither status is read, `ka/Status` not
     loaded is no mismatch, `KaStatus` stays empty, and a repair says the combination is not established."""
     _under_a_manager(fake)
-    write_beside(hass, metadata_3_1())
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     hub = entry.runtime_data
@@ -246,7 +230,6 @@ async def test_under_a_system_manager_the_status_is_not_established(hass, fake):
 async def test_without_a_manager_the_status_is_the_boilers(hass, fake):
     """The single WTC-A: nothing is withheld, and no repair."""
     _single_gas_boiler_a(fake, "ga12")
-    write_beside(hass, metadata_3_1())
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     assert entry.runtime_data.not_established == [] and "ga12/Status" in entry.runtime_data.usable
@@ -258,7 +241,6 @@ async def test_mqtt_under_a_system_manager(hass):
     """A bridge that reads `ka` and `ga12`: the same rule, the bridge's ebusd decodes the broadcast the same way."""
     from test_mqtt import _FakeMqttBus, _bridge_info
 
-    write_beside(hass, metadata_3_1())
     bus = _FakeMqttBus()
     bus.retained["weishaupt/bridge/state"] = "online"
     info = _bridge_info(["ka", "ga12", "broadcast"])

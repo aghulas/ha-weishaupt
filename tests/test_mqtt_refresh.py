@@ -7,11 +7,13 @@ import json
 from typing import Any
 from unittest.mock import patch
 
+import pytest
 from homeassistant.core import HomeAssistant
 
 from custom_components.weishaupt import mqtt_bridge
 from custom_components.weishaupt.mqtt_bridge import REFRESH_CHUNK, MqttHub
 
+import test_mqtt
 from test_mqtt import _FakeMqttBus, _mqtt, _setup_mqtt_entry
 
 CONFIG_SET = "weishaupt/bridge/config/set"
@@ -57,6 +59,12 @@ class _Bridge(_FakeMqttBus):
             self.emit(f"weishaupt/{circuit}/state", {**values, "_updated": "2026-12-16T10:00:00+01:00"})
 
 
+def _on_definitions(version: str):
+    """The bridge announces these definitions in `bridge/info` (the tests of test_mqtt announce 1.3.1)."""
+    info = test_mqtt._bridge_info
+    return patch.object(test_mqtt, "_bridge_info", lambda *a, **k: {**info(*a, **k), "definitions_version": version})
+
+
 async def _start(hass: HomeAssistant, hass_ws_client, bus: _Bridge, **message: Any) -> tuple[Any, MqttHub, dict]:
     """Set up an entry with writes disabled and start a read on demand from the panel."""
     entry = await _setup_mqtt_entry(hass, bus)
@@ -83,12 +91,16 @@ def _sent(bus: _Bridge) -> list[str]:
     return [item for command in bus.commands() for item in command["refresh"]]
 
 
-async def test_read_now_asks_the_bridge_and_shows_what_it_could_not_read(hass: HomeAssistant, hass_ws_client) -> None:
+@pytest.mark.parametrize("definitions", ["1.3.1", "3.0.1"])
+async def test_read_now_asks_the_bridge_and_shows_what_it_could_not_read(hass: HomeAssistant, hass_ws_client,
+                                                                         definitions: str) -> None:
     """Writes disabled: *Read now* of the installation sends `refresh` in chunks with their own correlation ids,
-    whatever entities are enabled; the job ends with the bridge's results, and lists what it could not read."""
+    whatever entities are enabled; the job ends with the bridge's results, and lists what it could not read. The
+    bridge as released (0.2.0, definitions 3.0.1) is sent the names of now."""
     bus = _Bridge()
-    with _mqtt(bus):
+    with _mqtt(bus), _on_definitions(definitions):
         entry, hub, answer = await _start(hass, hass_ws_client, bus)
+        assert hub.bridge_major == int(definitions[0])
         total = answer["queued"]
         assert total > REFRESH_CHUNK and answer["ahead"] == 0 and not answer["first_pass"]
         job = hub.read_jobs[answer["job"]["id"]]
@@ -105,11 +117,18 @@ async def test_read_now_asks_the_bridge_and_shows_what_it_could_not_read(hass: H
         progress = hub.job_progress(job)
         assert progress["ended"] and progress["done"] == total and progress["read"] == total
         assert progress["not_read"] is None and progress["no_answer"] == 0
+        renamed = [key for key in job.keys if hub.model.messages[key].renamed_from]
+        assert renamed
+        if definitions >= "3":  # names of now
+            assert set(_sent(bus)) == set(job.keys)
+        else:  # a bridge on older definitions knows the former names
+            assert {hub.model.messages[key].renamed_from for key in renamed} <= set(_sent(bus))
+            assert not set(renamed) & set(_sent(bus))
         assert await hass.config_entries.async_unload(entry.entry_id)
 
     failing = _sent(bus)[:2]
     bus = _Bridge(fail=set(failing))
-    with _mqtt(bus):
+    with _mqtt(bus), _on_definitions(definitions):
         entry, hub, answer = await _start(hass, hass_ws_client, bus, device="manager")
         await _ended(hass, hub.read_jobs[answer["job"]["id"]])
         progress = hub.job_progress(hub.read_jobs[answer["job"]["id"]])
@@ -155,8 +174,8 @@ async def test_a_bridge_before_0_2_0(hass: HomeAssistant, hass_ws_client) -> Non
 
 
 async def test_no_answer_and_stop(hass: HomeAssistant, hass_ws_client) -> None:
-    """A chunk the bridge does not answer in time is counted as such and the next one is sent; a stop sends no
-    further chunk, and the chunk being read ends the job."""
+    """A chunk the bridge does not answer in time ends the read: the rest would wait as long each, and is counted as
+    not answered; a stop sends no further chunk, and the chunk being read ends the job."""
     bus = _Bridge()
     bus.answer = False
     with _mqtt(bus), patch.object(mqtt_bridge, "REFRESH_TIMEOUT", 0.05):
@@ -170,7 +189,7 @@ async def test_no_answer_and_stop(hass: HomeAssistant, hass_ws_client) -> None:
                 break
         progress = hub.job_progress(job)
         assert progress["ended"] and progress["done"] == len(keys) and progress["read"] == 0
-        assert progress["no_answer"] == len(keys) and len(bus.held) == 2
+        assert progress["no_answer"] == len(keys) and len(bus.held) == 1
         assert not hub._refreshes
 
     bus.held.clear()
@@ -186,6 +205,57 @@ async def test_no_answer_and_stop(hass: HomeAssistant, hass_ws_client) -> None:
         progress = hub.job_progress(job)
         assert progress["ended"] and progress["done"] == REFRESH_CHUNK and progress["read"] == REFRESH_CHUNK
         assert len(bus.held) == 1  # nothing sent after the stop
+
+        # an offline bridge is asked nothing
+        bus.held.clear()
+        hub.available = False
+        job = hub.async_read_job(keys)
+        await _ended(hass, job)
+        assert hub.job_progress(job)["no_answer"] == len(keys) and bus.held == []
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_write_waits_for_the_chunk_being_read(hass: HomeAssistant) -> None:
+    """The bridge handles one command at a time: a write asked while a chunk is being read is sent once the chunk is
+    answered (its own timeout does not run meanwhile), and no further chunk is sent before the write's result."""
+    bus = _Bridge()
+    bus.answer = False
+    with _mqtt(bus):
+        entry = await _setup_mqtt_entry(hass, bus, writes_enabled=True)
+        hub = entry.runtime_data
+        writer = hub.writer
+        writer.set_switch(True)
+        await hass.async_block_till_done()
+        keys = hub.to_read_once(sorted(hub.usable))[:REFRESH_CHUNK * 2]
+        job = hub.async_read_job(keys)
+        for _ in range(20):
+            await asyncio.sleep(0.01)
+            if bus.held:
+                break
+        assert len(bus.held) == 1
+
+        write = asyncio.create_task(writer.async_request("fs1/RoomNormalTemp", 21.5, "user-1"))
+        await asyncio.sleep(0.05)
+        assert not any(t == "weishaupt/fs1/set" for t, *_ in bus.published)  # behind the chunk being read
+        bus.reply(bus.held[0])
+        for _ in range(50):
+            await asyncio.sleep(0.01)
+            if sent := [json.loads(p) for t, p, *_ in bus.published if t == "weishaupt/fs1/set"]:
+                break
+        assert sent and len(bus.held) == 1  # the write went first; the next chunk waits for its result
+        await asyncio.sleep(0.3)
+        assert len(bus.held) == 1
+        bus.emit("weishaupt/fs1/result", {"status": "ok", "correlation_id": sent[0]["correlation_id"],
+                                           "read_back": 21.5})
+        assert (await write)["result"] == "ok"
+        for _ in range(50):
+            await asyncio.sleep(0.05)
+            if len(bus.held) == 2:
+                break
+        assert len(bus.held) == 2
+        bus.reply(bus.held[1])
+        await _ended(hass, job)
+        assert hub.job_progress(job)["read"] == len(keys)
         assert await hass.config_entries.async_unload(entry.entry_id)
 
 

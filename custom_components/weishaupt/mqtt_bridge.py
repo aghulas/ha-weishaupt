@@ -39,8 +39,10 @@ MQTT_WRITE_TIMEOUT = 20.0
 BRIDGE_PROBE_TIMEOUT = 5.0  # seconds the config flow waits for the retained `bridge/state` and `bridge/info`
 # A read on demand is sent to the bridge as `refresh` commands of a few messages each: the bridge reads them one
 # after another (`read -f`), so that a chunk is answered within seconds, its result moves the panel's progress on,
-# and a stop withdraws the chunks not sent yet.
-REFRESH_CHUNK = 10
+# and a stop withdraws the chunks not sent yet. The bridge handles its commands one at a time: a write waits for the
+# chunk being read (`MqttWriter` sends it once the chunk is answered), and no chunk is sent while a write waits for
+# its result.
+REFRESH_CHUNK = 5
 # seconds to wait for the result of one chunk: its reads, behind a clock broadcast the bridge may be waiting for
 # (up to a minute) and behind the chunks of another read on demand
 REFRESH_TIMEOUT = 90.0
@@ -305,6 +307,7 @@ class MqttHub(Hub):
         self._stop_event = asyncio.Event()
         self._former_keys = {m.renamed_from: key for key, m in model.messages.items() if m.renamed_from}
         self._refreshes: dict[str, asyncio.Future[dict[str, Any]]] = {}  # correlation id -> its `bridge/result`
+        self._refresh_lock = asyncio.Lock()  # one chunk at a time on the bridge, writes in between
         # messages the bridge publishes on topics of their own (`<circuit>/program/<id>`, `<circuit>/faults`), which
         # `refresh` does not publish again: a refresh of them would land in `<circuit>/state`
         self._own_topics = {key for group in model.groups.values() if group.family in ("program", "fault_history")
@@ -550,8 +553,8 @@ class MqttHub(Hub):
 
     @callback
     def async_read_once(self, keys: tuple[str, ...]) -> int:
-        """Ask the bridge to read these messages now (the counters of a fault table). The weekly programs and the
-        fault memory come on their own topics, at the bridge's pace: `refresh` does not read them."""
+        """Ask the bridge to read these messages now. The weekly programs and the fault memory come on their own
+        topics, at the bridge's pace: `refresh` does not read them."""
         return len(self.async_read_job(list(keys)).keys)
 
     @callback
@@ -601,14 +604,27 @@ class MqttHub(Hub):
             return message.renamed_from
         return key
 
+    @property
+    def refreshing(self) -> asyncio.Lock:
+        """Held while a chunk of a read on demand is with the bridge: a write waits for it (`MqttWriter`)."""
+        return self._refresh_lock
+
     async def _async_run_job(self, job: BridgeRead) -> None:
         try:
             for start in range(0, len(job.keys), REFRESH_CHUNK):
                 if job.stop or self._stop_event.is_set():
                     break
                 chunk = job.keys[start:start + REFRESH_CHUNK]
-                job.sent += len(chunk)
-                await self._async_refresh(job, chunk)
+                if not self.available or job.no_answer:
+                    # the bridge is offline, or did not answer the last chunk: the rest would wait as long each
+                    job.no_answer += len(job.keys) - start
+                    job.sent = job.asked = len(job.keys)
+                    break
+                while isinstance(self.writer, MqttWriter) and self.writer.waiting:
+                    await asyncio.sleep(0.2)  # a write sent meanwhile goes first
+                async with self._refresh_lock:
+                    job.sent += len(chunk)
+                    await self._async_refresh(job, chunk)
                 job.asked += len(chunk)
                 if start + REFRESH_CHUNK < len(job.keys):
                     self._tell()
@@ -680,6 +696,7 @@ class MqttWriter(Writer):
         super().__init__(hass, hub, options)
         self._mqtt_hub = hub
         self._inflight: dict[str, asyncio.Future[dict[str, Any]]] = {}
+        self._queued = 0  # writes waiting for the chunk of a read on demand being read
 
     async def async_setup(self) -> None:
         self.guard.restore(await self._store.async_load())
@@ -717,12 +734,24 @@ class MqttWriter(Writer):
             if not fut.done():
                 fut.set_result(data)
 
+    @property
+    def waiting(self) -> bool:
+        """Whether a write waits for its chance or its result: no chunk of a read on demand is sent meanwhile."""
+        return bool(self._inflight) or self._queued > 0
+
     async def _publish_and_wait(self, topic: str, payload: dict[str, Any]) -> dict[str, Any]:
         cid = uuid.uuid4().hex[:12]
         payload = {**payload, "correlation_id": cid}
         loop = asyncio.get_running_loop()
         fut: asyncio.Future[dict[str, Any]] = loop.create_future()
-        self._inflight[cid] = fut
+        # the bridge handles one command at a time: sent while a chunk of a read on demand is being read, the write
+        # would wait for it on the bridge and its timeout would run meanwhile
+        self._queued += 1
+        try:
+            async with self._mqtt_hub.refreshing:
+                self._inflight[cid] = fut
+        finally:
+            self._queued -= 1
         try:
             await mqtt.async_publish(self.hass, topic, json.dumps(payload), qos=1, retain=False)
             return await asyncio.wait_for(fut, timeout=MQTT_WRITE_TIMEOUT)

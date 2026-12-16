@@ -16,6 +16,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.weishaupt.const import CONF_BASE_TOPIC, CONF_TRANSPORT, CONF_WRITES_ENABLED, DOMAIN, \
     TRANSPORT_MQTT
 from custom_components.weishaupt.model import KA_STATUS_FIELDS, Model, moved_from, superseded
+from defs31 import NEW_CSV, OLD_CSV
 from fake_ebusd import FakeEbusd
 from ha_common import make_entry, settled, setup, state_of
 from test_mqtt import _bridge_info, _FakeMqttBus
@@ -100,7 +101,7 @@ async def test_the_two_power_request_bits_follow_their_rename(hass, fake, entity
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "3.0.2" and hub.mismatches == []
+    assert hub.model.version == "3.1.0" and hub.mismatches == []
     for (old, new), entity_id in former.items():
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_{old}") is None, old
         assert state_of(hass, entry, new, platform="binary_sensor").entity_id == entity_id, new
@@ -154,7 +155,11 @@ async def test_control_variation_becomes_a_select(hass, fake, entity_registry_en
 
 @pytest.fixture
 async def fake_2_4(socket_enabled):
+    """ebusd on 2.4.1, but for byte 6 of the boiler status, given as 3.1.0 defines it (`storagetemp`): what 3.0
+    changed is tested here; byte 6 with an ebusd still on 3.0 is in test_storage_tank.py."""
     server = FakeEbusd(json.loads((DATA / "ebusd-golden-2.4.1.json").read_text(encoding="utf-8")))
+    for circuit in ("ka", "broadcast"):
+        server.definitions[circuit] = server.definitions[circuit].replace(OLD_CSV, NEW_CSV)
     await server.start()
     yield server
     await server.stop()

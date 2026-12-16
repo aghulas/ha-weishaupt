@@ -24,10 +24,10 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.0.2"
-    assert len(model.messages) == 783
-    assert sorted(model.devices) == ["boiler1", "boiler2", "manager", "module2", "module3", "oil-boiler", "room1",
-                                     "room2", "room3", "system"]
+    assert model.version == "3.1.0"
+    assert len(model.messages) == 790  # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315
+    assert sorted(model.devices) == ["boiler1", "boiler2", "gas-boiler-a", "manager", "module2", "module3",
+                                     "oil-boiler", "room1", "room2", "room3", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
     # 0.8.0 group metadata: stored_only on room-unit DHW/circulation programs and pointer on boiler fault histories
     assert model.groups["fs1/dhw_stored"].stored_only is True
@@ -108,22 +108,25 @@ def test_entities(model):
     assert not groups["fs1/group/heating1"].enabled_default and groups["bc1/group/fault_history"].enabled_default
     assert not by_key["ka/BlockingTime/value"].enabled_default and by_key["bc1/Counters/burnerstarts"].enabled_default
     enabled = [e for e in list(model.value_entities) + list(model.group_entities) if e.enabled_default]
-    assert len(enabled) == 251  # of 678: live values, states, operating counters, fault histories
-    # the oil boiler's: 21 values of its own messages and 15 of its status broadcast `ob/Status` (3.0.0)
-    assert len([e for e in enabled if e.key.startswith("ob/")]) == 36
+    # of 715: live values, states, operating counters, fault histories. 3.1.0: 12 of the status of each gas boiler
+    # WTC-A (24), and the 5 flue gas sensors of the status, now the storage tank temperature, created disabled
+    assert len(enabled) == 270
+    # the oil boiler's: 21 values of its own messages and 14 of its status broadcast `ob/Status` (3.0.0; 3.1.0
+    # without byte 6)
+    assert len([e for e in enabled if e.key.startswith("ob/")]) == 35
 
 
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
     """The value of a writable setting stays a sensor; the number entity comes on top, with writes enabled."""
     writable = [e for e in model.value_entities if e.message.writable]
-    assert len(writable) == 89 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
+    assert len(writable) == 90 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
     assert {e.message.key for e in writable if e.platform == "binary_sensor"} == {"ka/CircWithLegionella"}
     # the date and time broadcast has no read: no sensor
     assert not [e for e in model.value_entities if e.message.key == "broadcast/Datetime"]
 
 
 def test_one_number_per_writable_register(model):
-    """86 numbers and 5 selects for 92 writable settings: the system manager's own circuit (em1, address 50) reads three registers
+    """84 numbers and 8 selects for 93 writable settings (3.1.0: ka/DeCoupleMaxTemp): the system manager's own circuit (em1, address 50) reads three registers
     of the system manager (ka, 15). Where both are writable (maximum flow temperature) the number of ka is the
     one; where only em1 is (normal and setback room temperature) the number writes through em1 and has the name
     of the sensor of ka."""
@@ -131,7 +134,7 @@ def test_one_number_per_writable_register(model):
     numbers = {n.message.key: n for n in model.number_entities}
     selects = {n.message.key: n for n in model.select_entities}
     # from 3.0.0 the control variation of the three room units is a value list: three selects, not numbers
-    assert len(writable) == 92 and len(numbers) == 83 and len(selects) == 8
+    assert len(writable) == 93 and len(numbers) == 84 and len(selects) == 8
     assert {"fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"} <= set(selects)
     variation = selects["fs1/ControlVariation"]
     assert variation.options == {"constant_flow": "0", "outside": "1", "outside_and_room": "2", "room": "3"}
@@ -207,11 +210,15 @@ def test_fixtures_of_the_release(model, golden):
     readings = fixtures["readings"]
     read = {k for k, m in model.messages.items() if m.read or m.passive}  # the date and time broadcast has no read
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
-    assert len(readings) == 1134 and len(captured) == 739  # 3.0.1: seven more telegrams of a single WTC 45-A
+    # 3.1.0: 30 more telegrams (the gas boilers WTC-A, a third party's oil boiler status, the room unit's weekday,
+    # writes of the de-couple maximum) of 6 more messages
+    assert len(readings) == 1164 and len(captured) == 745
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
-    # were not captured; every other readable message was
+    # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
+    # every other readable message was
     uncaptured = read - captured
-    assert len(uncaptured) == 43 and {key.split("/")[0] for key in uncaptured} == {"ob"}
+    assert len(uncaptured) == 44 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12"}
+    assert {key for key in uncaptured if key.startswith("ga12/")} == {"ga12/InstallerParameters"}
     texts: dict[str, set[str]] = {}
     for reading in readings:
         key = f"{reading['circuit']}/{reading['message']}"

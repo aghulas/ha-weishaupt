@@ -44,20 +44,21 @@ def captured():
 
 
 def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
-    """86 settings of one value: 78 numbers and 8 choices (legionella day and circulation of ka, holiday
+    """87 settings of one value: 79 numbers and 8 choices (legionella day and circulation of ka, holiday
     temperature level and, from definitions 3.0.0, control variation of the three room units). Six more, the holiday
     years, are marked writable but carry no range: read only. From definitions 0.6.0 the setback and frost protection temperatures of room unit 2
     have no write line (the room unit shares the store of em1). The program slots and the date and time broadcast
-    are writable in the definitions and not offered by this version."""
+    are writable in the definitions and not offered by this version. From 3.1.0 the de-couple maximum of the system
+    manager (`ka/DeCoupleMaxTemp`, parameter 553) is writable too."""
     marked = {key for key, message in model.messages.items() if single_setting(message) is not None}
     assert set(specs) == {key for key in marked if not key.endswith(("HolidayStartYear", "HolidayEndYear"))}
-    assert len(specs) == 86 and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
+    assert len(specs) == 87 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
     assert {key for key, spec in specs.items() if spec.values} == {
         "ka/DHWLegionellaDay", "ka/CircWithLegionella", "fs1/HolidayTempLevel", "fs2/HolidayTempLevel",
         "fs3/HolidayTempLevel", "fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"}
     # the classes of the metadata, as they are: normal and setback room temperature and hot-water setpoint are
     # comfort on every device that has a write (15), the rest regulation
-    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 71, "comfort": 15}
+    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 72, "comfort": 15}  # 3.1.0: DeCoupleMaxTemp
     assert {key.split("/")[1] for key, spec in specs.items() if spec.risk == "comfort"} == {
         "RoomNormalTemp", "RoomSetbackTemp", "DHWSetpoint"}
     for key, spec in specs.items():
@@ -120,8 +121,9 @@ def test_every_captured_write_telegram_is_built_byte_for_byte(specs, captured):
         assert spec.on_step(value)
         covered.add(key)
     assert covered == set(specs)
-    # from 3.0.0 the six captured writes of the control variation too, by the name of the entry
-    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 152
+    # from 3.0.0 the six captured writes of the control variation too, by the name of the entry; from 3.1.0 the two
+    # of the de-couple maximum
+    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 154
 
 
 def test_the_changes_of_the_telegram_log(specs):
@@ -195,14 +197,14 @@ def test_structural_settings_are_never_writable(model):
 
 @pytest.mark.parametrize("build", ["fork", "stock"])
 def test_the_simulation_answers_writes_as_the_real_ebusd(golden, build):
-    """762 write commands asked of the real ebusd without a bus (scripts/capture_ebusd.py): the simulated ebusd
+    """770 write commands asked of the real ebusd without a bus (scripts/capture_ebusd.py): the simulated ebusd
     gives the same answer to each, for the fork's build and for a stock one. Without a bus a matched telegram ends
     in `no signal`: it would have been sent."""
     fake = FakeEbusd(golden)
     fake.runtime_checksum = build == "fork"
     fake.signal = False
     recorded = golden["writes"][build]
-    assert len(recorded) == 762
+    assert len(recorded) == 770  # 3.1.0: 8 more, the four forms of the two writes of the de-couple maximum
     for command, answer in recorded.items():
         assert fake.answer(command) == answer, command
     assert fake.writes == []

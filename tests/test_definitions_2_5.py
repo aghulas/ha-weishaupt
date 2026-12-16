@@ -51,15 +51,26 @@ def _of_3_0(key: str) -> bool:
             and field in ("fan", "burnerstatus", "powerrequested", "powerrequesttaken"))
 
 
+def _of_3_1(key: str) -> bool:
+    """What definitions 3.1.0 renamed (byte 6 of the boiler status: `fluegastemp` to `storagetemp`, no
+    `renamed_from`) or added (the gas boilers WTC-A, the weekday of room unit 1): tested in test_storage_tank.py,
+    test_gas_boiler_a.py."""
+    circuit, message, field = key.split("/")
+    return field in ("fluegastemp", "storagetemp") and message.endswith("Status") \
+        or circuit in ("ga12", "ga315") or key == "fs1/SystemWeekday/value"
+
+
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert after.version == "3.0.2"  # the bundled metadata: 2.5.x and what 3.0.x changed
+    assert after.version == "3.1.0"  # the bundled metadata: 2.5.x and what 3.0.x and 3.1.0 changed
     old, new = _entities(before), _entities(after)
-    old = {key: value for key, value in old.items() if not _of_3_0(key)}
+    old = {key: value for key, value in old.items() if not _of_3_0(key) and not _of_3_1(key)}
     assert {key: new.get(key) for key in old} == old  # gas installations and existing oil boilers alike
-    assert {key for key in set(new) - set(old) if not _of_3_0(key)} == {f"ob/{name}/value" for name in NEW}
-    assert set(before.devices) == set(after.devices)
+    assert {key for key in set(new) - set(old) if not _of_3_0(key) and not _of_3_1(key)} == {
+        f"ob/{name}/value" for name in NEW}
+    assert set(after.devices) - set(before.devices) == {"gas-boiler-a"}  # 3.1.0
+    assert set(before.devices) <= set(after.devices)
     assert {d: [c.circuit for c in device.circuits] for d, device in before.devices.items()} == {
-        d: [c.circuit for c in device.circuits] for d, device in after.devices.items()}
+        d: [c.circuit for c in device.circuits] for d, device in after.devices.items() if d in before.devices}
 
 
 def _en_fr(labels: dict[str, str]) -> dict[str, str]:

@@ -69,7 +69,8 @@ def translations(model_module, language: str) -> dict:
     fault_names = {key: {"name": text} for key, text in source.pop("fault_attributes").items()}
     switch_name = source.pop("switch_name")
     number_suffix = source.pop("number_suffix")
-    clock_name, button_name, edited_on = (source.pop(key) for key in ("clock_name", "clock_button_name", "edited_on"))
+    clock_name, button_name, edited_on, report_name = (
+        source.pop(key) for key in ("clock_name", "clock_button_name", "edited_on", "report_button_name"))
     named = functools.partial(model_module.in_language, language=language)  # English where a label lacks it
     result = dict(source)
     result["device"] = {key: {"name": named(device.label)} for key, device in sorted(model.devices.items())}
@@ -95,7 +96,7 @@ def translations(model_module, language: str) -> dict:
             entity["text"][f"program_{group.id}_{day}"] = {
                 "name": f"{named(group.label)} – {weekdays[day]}{number_suffix}"}
     entity["sensor"]["clock_offset"] = {"name": clock_name}
-    entity["button"] = {"set_clock": {"name": button_name}}
+    entity["button"] = {"prepare_report": {"name": report_name}, "set_clock": {"name": button_name}}
     for description in model.setting_entities:  # the name of the sensor of its register, marked as the setting
         item = {"name": named(description.name) + number_suffix}
         if description.platform == "select":
@@ -117,7 +118,7 @@ def translations(model_module, language: str) -> dict:
 
 def icons(model_module) -> dict:
     """icons.json: icons for what has no device class to give one (programs, faults, counters, the clock, the
-    write switch), by translation key, and the icon of the action."""
+    write switch, the installation report), by translation key, and the icons of the actions."""
     model = model_module.Model.load(PACKAGE / "metadata.json")
     sensor: dict[str, dict] = {"clock_offset": {"default": "mdi:clock-alert-outline"}}
     for description in model.group_entities:
@@ -131,12 +132,14 @@ def icons(model_module) -> dict:
             for group in model.writable_programs for day in model_module.WEEKDAYS}
     return {
         "entity": {
-            "button": {"set_clock": {"default": "mdi:clock-edit-outline"}},
+            "button": {"prepare_report": {"default": "mdi:clipboard-text-search-outline"},
+                       "set_clock": {"default": "mdi:clock-edit-outline"}},
             "sensor": dict(sorted(sensor.items())),
             "switch": {"writes": {"default": "mdi:pencil-off", "state": {"on": "mdi:pencil"}}},
             "text": dict(sorted(text.items())),
         },
-        "services": {"set_program": {"service": "mdi:calendar-edit"}},
+        "services": {"prepare_report": {"service": "mdi:clipboard-text-search-outline"},
+                     "set_program": {"service": "mdi:calendar-edit"}},
     }
 
 

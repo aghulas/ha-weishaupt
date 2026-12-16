@@ -101,7 +101,7 @@ async def test_client_against_the_simulated_ebusd(fake):
     fake.signal = False
     with pytest.raises(EbusdNoSignal):
         await client.read("bc1", "Temperatures", 300)
-    assert client.requests == {"find": 2, "info": 1, "read": 5, "write": 0}
+    assert client.requests == {"find": 2, "hex": 0, "info": 1, "read": 5, "write": 0}
 
 
 async def test_a_refused_command_is_never_sent(fake):

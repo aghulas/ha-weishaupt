@@ -29,6 +29,8 @@ from datetime import datetime
 _READ_AGE = re.compile(r"^read -m (\d+) -c (\S+) (\S+)$")
 _READ = re.compile(r"^read (?:-m \d+|-f) -c (\S+) (\S+)$")
 _FIND = re.compile(r"^find -f (-w )?-c (\S+)$")
+_FIND_HEX = re.compile(r"^find -e -h -vvv -c (\S+) (\S+)$")
+_HEX = re.compile(r"^hex ([0-9a-f]+)$")
 _WRITE = re.compile(r"^write (?:-s ([0-9a-f]{2}) )?-c (\S+) -h ([0-9a-f]+)$")
 
 
@@ -82,6 +84,11 @@ class FakeEbusd:
         # recorded from a real ebusd, received now unless a test says otherwise
         self.clock_raw: str | None = golden["clock"]["telegram"].rstrip("/")
         self.clock_received: datetime | None = None
+        # `hex` (the installation report): answered only when `hex_enabled` (ebusd's --enablehex), from `hex_answers`
+        # (telegram -> slave bytes `NN data`), `ERR: no answer` otherwise; `last_telegram` holds what `read -f` sent
+        self.hex_enabled = False
+        self.hex_answers: dict[str, str] = {}
+        self.last_telegram: dict[str, tuple[str, str]] = {}
         self.commands: list[tuple[float, str]] = []
         self.active = 0
         self.max_active = 0
@@ -198,6 +205,20 @@ class FakeEbusd:
             received = self.clock_received or datetime.now()
             return (f"Broadcast Datetime = {self.clock_raw} /  [ZZ=fe, lastup={received:%Y-%m-%d %H:%M:%S}, "
                     "passive read]")
+        if command == "find -f":
+            return "\n".join(text for text in self.definitions.values() if text)
+        if match := _FIND_HEX.match(command):
+            circuit, name = match.group(1).lower(), match.group(2)
+            if self._definition(circuit, name) is None:
+                return "ERR: element not found"
+            if (circuit, name) not in self.last_telegram:
+                return f"{circuit} {name} = no data stored [ZZ=??, active read]"
+            master, slave = self.last_telegram[(circuit, name)]
+            return f"{circuit} {name} = {master} / {slave} [ZZ={master[2:4]}, lastup=2026-12-16 10:00:00, active read]"
+        if match := _HEX.match(command):
+            if not self.hex_enabled:
+                return "ERR: hex command not enabled"
+            return self.hex_answers.get(match.group(1), "ERR: no answer")
         if match := _FIND.match(command):
             table = self.write_definitions if match.group(1) else self.definitions
             return table.get(match.group(2).lower()) or "ERR: element not found"
@@ -271,5 +292,9 @@ class FakeEbusd:
             return recorded or "ERR: no data stored"
         if not self.signal:
             return "ERR: no signal"
+        if recorded:  # the bytes of the telegram, as `find -h` gives them: no slave bytes are recorded, so the
+            # report's `hex_answers` stand in for them (`00` otherwise)
+            telegram = f"{row[5]}{row[6]}{len(row[7]) // 2:02x}{row[7]}"
+            self.last_telegram[(circuit, name)] = (f"31{telegram}", self.hex_answers.get(telegram, "00"))
         return recorded or "ERR: no recorded answer for this message"
 

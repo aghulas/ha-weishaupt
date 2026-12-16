@@ -1,4 +1,6 @@
-"""The action `weishaupt.set_program`: write the days of a weekly program at once.
+"""The actions `weishaupt.prepare_report` (the installation report, report.py) and `weishaupt.set_program`.
+
+`set_program`: write the days of a weekly program at once.
 
 For an automation or to copy a week: comfort class, so no confirmation, like the text entities of the days. Only
 the slots that change are written, three at most a day, so 21 writes at most for a whole week. Every day given is
@@ -18,9 +20,12 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from .const import DOMAIN
 from .guard import WriteRefused
 from .model import WEEKDAYS
+from .report import ReportRefused, async_prepare_report
 from .writer import WriteFailed
 
 SET_PROGRAM = "set_program"
+PREPARE_REPORT = "prepare_report"
+REPORT_SCHEMA = vol.Schema({vol.Required("config_entry_id"): cv.string})
 SCHEMA = vol.Schema({
     vol.Required("device_id"): cv.string,
     vol.Required("program"): cv.string,
@@ -32,6 +37,22 @@ SCHEMA = vol.Schema({
 def async_register_services(hass: HomeAssistant) -> None:
     hass.services.async_register(DOMAIN, SET_PROGRAM, _async_set_program, schema=SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN, PREPARE_REPORT, _async_prepare_report, schema=REPORT_SCHEMA,
+                                 supports_response=SupportsResponse.OPTIONAL)
+
+
+async def _async_prepare_report(call: ServiceCall) -> ServiceResponse:
+    """The installation report (report.py): reads the fixed list once, then notifies. Returns the summary and the
+    link to a new issue; the file is downloaded from the notification or the diagnostics."""
+    entry = call.hass.config_entries.async_get_entry(call.data["config_entry_id"])
+    if entry is None or entry.domain != DOMAIN or entry.state is not ConfigEntryState.LOADED:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_entry")
+    try:
+        report = await async_prepare_report(call.hass, entry)
+    except ReportRefused as err:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key=err.code,
+                                     translation_placeholders=err.placeholders) from err
+    return {"summary": report["summary"], "issue_url": report["issue_url"]} if call.return_response else None
 
 
 async def _async_set_program(call: ServiceCall) -> ServiceResponse:

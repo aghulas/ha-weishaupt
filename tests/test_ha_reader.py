@@ -205,8 +205,8 @@ async def test_read_only_unless_writes_are_enabled(hass, fake):
     await setup(hass, entry)
     await settled(hass, entry)
     assert entry.runtime_data.writer is None
-    # the one action exists, and writes nothing without the option
-    assert list(hass.services.async_services().get(DOMAIN)) == ["set_program"]
+    # the two actions exist, and the one that writes writes nothing without the option (the report only reads)
+    assert sorted(hass.services.async_services().get(DOMAIN)) == ["prepare_report", "set_program"]
     assert hass.states.async_entity_ids("number") == [] and hass.states.async_entity_ids("switch") == []
     assert [c for _, c in fake.commands if c.split()[0] not in ("info", "find", "read")
             and not c.startswith("write -c weishaupt-probe -h ")] == []

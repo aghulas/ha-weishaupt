@@ -168,6 +168,11 @@ class Hub:
         self.not_named: set[str] = set()
         self.named_from_metadata: set[str] = set()
         self.scan_incomplete: list[str] = []  # what ebusd has not scanned or loaded yet (async_setup)
+        # the installation report (report.py): the last one, until the entry reloads; whether one is being read, and
+        # time.monotonic() when the last one ended
+        self.report: dict[str, Any] | None = None
+        self.report_running = False
+        self.report_done: float | None = None
 
     # ---- start-up -------------------------------------------------------------------------------------------
 

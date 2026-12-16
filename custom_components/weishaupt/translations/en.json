@@ -403,6 +403,15 @@
     },
     "no_ebusd": {
       "message": "None of the {count} ebusd of this entry answers."
+    },
+    "report_running": {
+      "message": "An installation report is being read: wait until its notification appears."
+    },
+    "report_cooldown": {
+      "message": "An installation report was read a moment ago: try again in {minutes} min."
+    },
+    "unknown_entry": {
+      "message": "This entry is not a loaded entry of this integration."
     }
   },
   "services": {
@@ -445,6 +454,16 @@
         "sunday": {
           "name": "Sunday",
           "description": "Up to three ranges in quarters of an hour, like 06:30-18:00, 19:00-21:00; - for none. Left empty: unchanged."
+        }
+      }
+    },
+    "prepare_report": {
+      "name": "Prepare an installation report",
+      "description": "Reads a fixed list of values once (read requests only, about two minutes on a full installation), with the raw bytes and the decoded value, and adds the diagnostics. A notification then offers the file and a link to a new issue on GitHub with a summary filled in. Nothing is sent to GitHub.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Installation",
+          "description": "The entry of the integration."
         }
       }
     }
@@ -4317,6 +4336,9 @@
       }
     },
     "button": {
+      "prepare_report": {
+        "name": "Prepare an installation report"
+      },
       "set_clock": {
         "name": "Set the clock from Home Assistant"
       }

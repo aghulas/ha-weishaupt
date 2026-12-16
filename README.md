@@ -881,7 +881,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 | Device | Bus address(es) | Read | Written (run-time checksum build, or stock ebusd with *Allow writes on a stock ebusd* for the non-boiler controllers) |
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler) | 08, 18 | live values, statistics and counters, fault memory and fault counters | — |
-| WTC oil boiler WTC-OB (definitions 2.4.0 and later) | 08 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
+| WTC oil boiler WTC-OB (definitions 2.4.0 and later) | 08 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
 | Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) | 08 | status broadcast (phase, flame, valves, pump, load, temperatures), a few installer parameters | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
@@ -943,7 +943,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.0, 2.1 | 3.1.0 (2.0: 3.0.1) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 2.0, 2.1 | 3.1.1 (2.0: 3.0.1; 2.1.0: 3.1.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -954,8 +954,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.1.0 (`weishaupt-metadata-3.1.0.json`: 790 messages, of
-which 789 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 3.1.1 (`weishaupt-metadata-3.1.1.json`: 791 messages, of
+which 790 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -978,7 +978,7 @@ When a message or a field is renamed, its entity keeps its entity id and history
 had.
 
 **An ebusd still on definitions 2.x** (the ebusd mode, with an ebusd you run yourself or an add-on not yet updated)
-keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.1.0, sees what differs:
+keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.1.1, sees what differs:
 
 - `ka/Status`, `HolidayStartYear` and `HolidayEndYear` are missing from ebusd, and the repair *The definitions loaded
   by ebusd are not those this integration expects* names them with the other differences;
@@ -1071,6 +1071,14 @@ under the same name. After the update:
 ## History
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
+
+- 2.1.1: the definitions shipped are 3.1.1 (3.1.0 before). The oil boiler WTC-OB gets six read-only sensors from one
+  read of its info values (`ob/SensorValues`): flow, flue gas and return temperature in whole degrees, combustion air
+  temperature, system pressure (bar) and combustion-chamber pressure (mbar), enabled. Nothing changes for a gas
+  installation. With an oil boiler, load 3.1.1 in ebusd too (the Weishaupt2MQTT add-on 0.2.2 bundles it): with an
+  ebusd still on 3.1.0 the repair on the definitions names the message (ebusd mode), or the six sensors stay without
+  a value (MQTT mode); the other values are read as before. The flue gas of the boiler status, retired in 2.1.0, does
+  not come back.
 
 - 2.1.0: the definitions shipped are 3.1.0 (3.0.1 before). The heating module's room temperature from its room
   unit below −50 °C reads *unknown* as in 2.0.0, now because the definitions mark the field with a threshold
@@ -1272,7 +1280,9 @@ python3.14 -m venv .venv && .venv/bin/pip install -r requirements_test.txt && .v
   without a bus, with one telegram of every message injected as already seen. The telegrams are
   those of the fixtures file of the definitions release (`tests/data/fixtures.json`): captured on
   a bus, 949 of them for 617 of the 668 readable messages of definitions 0.6.0. It is recorded with
-  `scripts/capture_ebusd.py`, which fails if ebusd answers anything else than the fixtures say. The 51 messages
+  `scripts/capture_ebusd.py`, which fails if ebusd answers anything else than the fixtures say. There 08 answers the
+  scan as a WTC-GB; what ebusd loads and answers at 08 for an oil boiler WTC-OB and for a gas boiler WTC-A is recorded
+  beside it (`scripts/capture_oil_boiler.py`, `scripts/capture_gas_boiler_a.py`). The 51 messages
   without a fixture (room units 2 and 3, the heating modules) are answered by the simulated ebusd from the same
   message of another device when the fields match, otherwise with neutral values.
 - The integration runs inside a Home Assistant test instance against a **simulated ebusd**

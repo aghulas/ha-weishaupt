@@ -1,5 +1,5 @@
 """Definitions 3.1 for the tests, until 3.1.0 is vendored: the metadata and fixtures of the release candidate 3.1.0
-rc1 (`tests/data/release-3.1.0-rc1`, test data only: its labels may still change). Against 3.0.2 it renames byte 6
+rc3 (`tests/data/release-3.1.0-rc3`, test data only: its labels may still change). Against 3.0.2 it renames byte 6
 of the boiler status `storagetemp` (a storage tank temperature in half degrees, no `renamed_from`), adds the gas
 boilers of the WTC-A series (device type `gas_boiler_a`, circuits `ga12` and `ga315` at 08) and the weekday of room
 unit 1 (`fs1/SystemWeekday`). Once 3.1.0 or later is vendored, the vendored metadata is used instead.
@@ -17,7 +17,7 @@ from custom_components.weishaupt.model import METADATA_FILE
 
 VERSION = "3.1.0"
 DATA = Path(__file__).parent / "data"
-RELEASE = DATA / "release-3.1.0-rc1"
+RELEASE = DATA / "release-3.1.0-rc3"
 STATUS = ("broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status", "ka/Status", "ob/Status")
 GAS_A_STATUS = ("ga12/Status", "ga315/Status")
 # byte 6 of the status as the ebusd files of 3.0.2 and of 3.1.0 define it (`find -F`)

@@ -1,7 +1,7 @@
 """Byte 6 of the boiler status from definitions 3.1.0: `storagetemp`, a storage tank temperature in half degrees,
 where 3.0.2 and earlier had `fluegastemp` in whole degrees, with no `renamed_from` (it never carried the flue gas).
 
-The metadata is that of the release candidate 3.1.0 rc1 (`defs31.py`), until 3.1.0 is vendored. The entities of the old field are retired as stale, never moved onto
+The metadata is that of the release candidate 3.1.0 rc3 (`defs31.py`), until 3.1.0 is vendored. The entities of the old field are retired as stale, never moved onto
 the new one; the new ones are created disabled (most boilers send 0xff there); a value shows once enabled, and
 0xff (ebusd's `-`, the bridge's null) reads unknown. The boilers' flue gas (`bc1`/`bc2` `FlueGasTemp`, i31) and
 the flue gas of `Temperatures` stay as they are."""

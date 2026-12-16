@@ -3,7 +3,7 @@ answers with software 12.00 or 03.15 gets the file `08.w.ga12.SW1200` or `08.w.g
 with two circuits at 08 of which ebusd loads one. Its status broadcast is then `ga12/Status` (`ga315/Status`) and
 `KaStatus` stays empty: its entities move to the boiler, as those of `ka/Status` did in 2.0.0, except byte 6.
 
-The metadata is the release candidate 3.1.0 rc1's and ebusd's definitions come from its files (`defs31.py`); the
+The metadata is the release candidate 3.1.0 rc3's and ebusd's definitions come from its files (`defs31.py`); the
 status read is the first broadcast of a WTC 45-A of its fixtures."""
 from __future__ import annotations
 

@@ -303,6 +303,7 @@ broadcast. On each of them, only entities:
 | Weekly programs | one diagnostic sensor per program: the state is today's switch times (`06:30-18:00, 19:00-21:00`), one attribute per day | no |
 | Fault memory of a boiler | one diagnostic sensor: the state is the most recent entry (`W12`, `F11`), the attribute `entries` lists all of them with the values the boiler stored and the label of the code, `fault` the most recent with its label | yes |
 | One counter per fault number, software versions, clock, system fault log, raw status bytes | diagnostic sensors | no |
+| Storage tank temperature of the boiler status (definitions 3.1 and later) | sensors | no |
 
 **Fault codes.** A value that reads a fault number (the pending fault of the system manager, the code of a
 fault-log entry of the system manager or a room unit, the number of a boiler's fault memory) keeps the number as
@@ -338,6 +339,16 @@ to the system manager under the names of the definitions (*Power requested from 
 *Hot-water load* in place of *Hot water pump*, *De-couple temperature (B22)* in place of *Boiler flow temperature*,
 *Heat demand* in place of *Boiler flow setpoint*), with their entity ids, history and automations. An ebusd still on definitions 2.x is not left as it was: see
 [Compatibility](#compatibility).
+
+**Storage tank temperature of the boiler status (definitions 3.1).** Byte 6 of the boiler status was read as a flue
+gas temperature up to definitions 3.0.2 (`fluegastemp`, whole degrees). It is not the flue gas: boilers whose flue gas
+sensor works send no value there (0xff). Definitions 3.1 read it as a storage tank temperature in half degrees
+(`storagetemp`), on `KaStatus`, on the system manager's status of each boiler, on `ka/Status` and on `ob/Status`.
+The former *Flue gas temperature* sensors of these messages are removed (kept, with a repair, if you changed one); the
+*Storage tank temperature* sensors are new entities, with new entity ids and no history, created disabled: most
+boilers send no value there. Enable one on the device page (or follow it in the panel) where your boiler sends a
+value; 0xff reads unknown. The boilers' own flue gas temperature (i31, `FlueGasTemp` of `bc1` and `bc2`), the flue
+gas of their temperatures and of the fault memory are unchanged.
 
 **Control variation of the room units.** With definitions 3.0, `ControlVariation` is a choice: its sensor shows
 *Constant flow temperature*, *Outside temperature*, *Outside and room temperature* or *Room temperature* (P315),
@@ -947,6 +958,13 @@ status entities read again, and the former number is removed at the next load of
 not affected in this way: the integration follows what the bridge announces, and sets itself up again when the bridge
 runs other definitions.
 
+**Definitions 3.1 and an ebusd still on 3.0.x.** The five status messages (`KaStatus`, the system manager's status
+of each boiler, `ka/Status`, `ob/Status`) differ in byte 6 (`fluegastemp`, `storagetemp`): the repair names them and
+their sensors (flame, operating phase, flow temperature…) stay unavailable until 3.1 is loaded in ebusd. Load the
+definitions 3.1 in ebusd at the same time as you update the integration. A bridge Weishaupt2MQTT still on 3.0.x
+publishes `fluegastemp`, which is not taken for the storage tank: only that sensor reads unknown until the bridge
+runs 3.1.
+
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
 written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
 `ob/Status` in the state of their circuits, `ControlVariation` written by name. The mixer pump became a binary
@@ -1029,7 +1047,10 @@ The release notes on GitHub give each version in full; here only what changed wh
   does not establish (the step between gradients 9.5 and 10, above the flow maximum, the summer side of the
   changeover) hatched and in a list under the chart. In the boxes of the panel's overview and of the installation
   card, a long value (the oil boiler's phase *Control release (burner in operation)*) no longer runs over its label:
-  it goes to a line of its own under the label and wraps there (aghulas/weishaupt-ebus#2).
+  it goes to a line of its own under the label and wraps there (aghulas/weishaupt-ebus#2). With definitions 3.1,
+  byte 6 of the boiler status is a storage tank temperature, no longer a flue gas temperature: the *Flue gas
+  temperature* sensors of the status are removed and new *Storage tank temperature* sensors, created disabled,
+  replace them (see [What you get](#what-you-get)); load 3.1 in ebusd and in the bridge with this version.
 
 - 2.0.0: the definitions shipped are 3.0.1 (2.5.1 before), and the accepted range is `0.6.0` to `3.x`. With 3.0 in
   ebusd, the boiler status is read as the system manager's `ka/Status` and the oil boiler's `ob/Status`: the sensors

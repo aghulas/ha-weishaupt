@@ -443,6 +443,10 @@ def ws_read_faults(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "no fault messages on this device")
         return
     state = hub.queue_state()
+    if hub.reads_listened:  # the bridge: a job the panel follows, with what the bridge could not read
+        job = hub.async_read_job(list(table["keys"]))
+        connection.send_result(msg["id"], {**_estimate(len(job.keys), state), "job": hub.job_progress(job)})
+        return
     queued = hub.async_read_once(tuple(table["keys"]))
     connection.send_result(msg["id"], _estimate(queued, state))
 

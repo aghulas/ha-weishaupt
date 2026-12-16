@@ -259,6 +259,31 @@ async def test_a_write_waits_for_the_chunk_being_read(hass: HomeAssistant) -> No
         assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_read_now_of_a_fault_table(hass: HomeAssistant, hass_ws_client) -> None:
+    """*Read now* of a fault table asks the bridge for its counters (not the fault memory, which comes on its own
+    topic) as a job the panel follows, with what the bridge could not read."""
+    bus = _Bridge()
+    with _mqtt(bus):
+        entry = await _setup_mqtt_entry(hass, bus)
+        hub = entry.runtime_data
+        client = await hass_ws_client(hass)
+        await client.send_json({"id": 1, "type": "weishaupt/panel/faults", "entry_id": entry.entry_id})
+        table = next(t for t in (await client.receive_json())["result"] if t["to_read"])
+        bus.fail = {key for key in table["keys"] if hub._refreshable(key)}
+        failing = sorted(bus.fail)[0]
+        bus.fail = {failing}
+        await client.send_json({"id": 2, "type": "weishaupt/panel/read_faults", "entry_id": entry.entry_id,
+                                "device": table["device"]})
+        answer = (await client.receive_json())["result"]
+        assert answer["queued"] == table["to_read"] and answer["job"]["total"] == table["to_read"]
+        job = hub.read_jobs[answer["job"]["id"]]
+        await _ended(hass, job)
+        assert not set(job.keys) & hub._own_topics
+        assert hub.job_progress(job)["not_read"] == [{"key": failing, "reason": "read_failed",
+                                                       "detail": "no answer from 15"}]
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_tree_and_programs_over_mqtt(hass: HomeAssistant, hass_ws_client) -> None:
     """The tree says the values come from the bridge; a weekly program has nothing to read on demand (the bridge
     publishes it at its own pace), so *Read now* of a program sends nothing."""

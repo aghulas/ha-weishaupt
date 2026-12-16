@@ -341,7 +341,10 @@ export class WeishauptPanel extends LitElement {
     return html`<h2>${label(table.label, lang)} — ${t(lang, "faults")}</h2>
       ${table.not_listened
         ? html`<p class="secondary">${t(lang, "faults_unread", { n: table.not_listened })}</p>
-            ${queued !== undefined
+            ${queued?.job
+              ? html`<p class="secondary" role="status">${jobText(queued.job, lang)}</p>
+                  ${this._notRead(queued.job)}`
+              : queued !== undefined
               ? html`<p class="secondary" role="status">${queuedText(queued, lang)}</p>`
               : table.to_read === 0 || table.unread === 0
                 ? html`<p class="secondary">${t(lang, "faults_read_once")}</p>`
@@ -498,6 +501,10 @@ export class WeishauptPanel extends LitElement {
       this._reads = Object.fromEntries(Object.entries(this._reads).map(([scope, read]) => [
         scope, read.job && jobs[read.job.id] ? { ...read, job: jobs[read.job.id] } : read,
       ]));
+      // a fault table's *Read now* through the bridge is a job too
+      this._queued = Object.fromEntries(Object.entries(this._queued).map(([key, queued]) => [
+        key, queued.job && jobs[queued.job.id] ? { ...queued, job: jobs[queued.job.id] } : queued,
+      ]));
     }
   }
 
@@ -539,6 +546,16 @@ export class WeishauptPanel extends LitElement {
     }
   }
 
+  /** What the bridge could not read in a read on demand, and why. */
+  private _notRead(job: JobProgress): TemplateResult | typeof nothing {
+    const lines = notReadLines(job, (key) => this._rowLabel(key), this._lang);
+    if (!lines.length) return nothing;
+    return html`<div class="read-bar not-read" role="status">
+      ${job.not_read ? html`<strong>${t(this._lang, "bridge_not_read")}</strong>` : nothing}
+      <ul>${lines.map((line) => html`<li>${line}</li>`)}</ul>
+    </div>`;
+  }
+
   /** The label of the row a message is read for, for what the bridge could not read. */
   private _rowLabel(key: string): string | undefined {
     for (const device of this._tree?.devices ?? []) {
@@ -566,7 +583,6 @@ export class WeishauptPanel extends LitElement {
     if (read.error) return html`<p class="read-bar error" role="alert">${read.error} ${close}</p>`;
     if (read.job) {
       const running = !read.job.ended && !read.reloaded;
-      const notRead = read.reloaded ? [] : notReadLines(read.job, (key) => this._rowLabel(key), lang);
       return html`<p class="read-bar" role="status">
           ${read.reloaded ? t(lang, "job_reload") : jobText(read.job, lang)}
           ${running && read.job.total ? html`<progress max=${read.job.total} value=${read.job.done}></progress>` : nothing}
@@ -574,12 +590,7 @@ export class WeishauptPanel extends LitElement {
             ? html`<button class="link" @click=${() => this._stopRead(scope)}>${t(lang, "read_stop")}</button>`
             : close}
         </p>
-        ${notRead.length
-          ? html`<div class="read-bar not-read" role="status">
-              ${read.job.not_read ? html`<strong>${t(lang, "bridge_not_read")}</strong>` : nothing}
-              <ul>${notRead.map((line) => html`<li>${line}</li>`)}</ul>
-            </div>`
-          : nothing}`;
+        ${read.reloaded ? nothing : this._notRead(read.job)}`;
     }
     if (!read.price) return html`<p class="read-bar secondary">${t(lang, "loading")}</p>`;
     return html`<p class="read-bar">

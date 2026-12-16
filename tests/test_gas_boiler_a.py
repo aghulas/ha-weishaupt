@@ -3,8 +3,8 @@ answers with software 12.00 or 03.15 gets the file `08.w.ga12.SW1200` or `08.w.g
 with two circuits at 08 of which ebusd loads one. Its status broadcast is then `ga12/Status` (`ga315/Status`) and
 `KaStatus` stays empty: its entities move to the boiler, as those of `ka/Status` did in 2.0.0, except byte 6.
 
-The metadata and ebusd's definitions are derived from the fork branch defs31-automats (`tests/data/defs31-automats.json`,
-see `defs31.py`); the status read is the first broadcast of a WTC 45-A of the definitions' fixtures."""
+The metadata is the release candidate 3.1.0 rc1's and ebusd's definitions come from its files (`defs31.py`); the
+status read is the first broadcast of a WTC 45-A of its fixtures."""
 from __future__ import annotations
 
 import json
@@ -20,12 +20,11 @@ from custom_components.weishaupt.const import (CONF_BASE_TOPIC, CONF_TRANSPORT, 
                                                TRANSPORT_MQTT)
 from custom_components.weishaupt.model import Model
 from custom_components.weishaupt.panel import tree
-from defs31 import DATA, VERSION, ebusd_on_3_1, metadata_3_1, write_beside
+from defs31 import VERSION, ebusd_on_3_1, fixture_text, metadata_3_1, write_beside
 from ha_common import make_entry, settled, setup, state_of
 
-AUTOMATS = json.loads((DATA / "defs31-automats.json").read_text())
 # 01 06 7f 42 1a 4c ff ff 00 09 de 0a 1f: a WTC 45-A, burner on minimum load, no flue gas sensor, no tank
-STATUS_45A = "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;0;0;0;on;0;26;38.0;-;-;9.000;10.867;31"
+STATUS_45A = fixture_text("ga12", "Status")
 FILES = {"ga12": ("wolf/08.w.ga12.SW1200.csv", "SW=1200;HW=0302"),
          "ga315": ("wolf/08.w.ga315.SW0315.csv", "SW=0315;HW=0301")}
 OTHER_SLAVES = ("15", "18", "35", "50", "51", "52", "75", "f5")  # of the golden installation: a manager and more
@@ -39,12 +38,7 @@ def _single_gas_boiler_a(fake, circuit: str) -> None:
     fake.info = "\n".join(
         f'address 08: slave #11, scanned "MF=Kromschroeder;ID=W;{versions}", loaded "{path}"'
         if line.startswith("address 08:") else line for line in fake.info.splitlines())
-    for name, text in AUTOMATS["ebusd"].items():
-        fake.definitions[name] = text
     ebusd_on_3_1(fake)
-    for name in AUTOMATS["ebusd"]:
-        fake.definitions[name] = fake.definitions[name].replace(
-            "fluegastemp,m,UCH,,°C,flue gas temperature", "storagetemp,m,D1C,,°C,storage tank temperature")
     fake.reads[f"{circuit}/Status"] = STATUS_45A
 
 
@@ -60,12 +54,14 @@ def _uid(entry, key: str) -> str:
 def test_the_metadata_with_the_automats_loads():
     """Two circuits of one device repeat each other's names: allowed, since ebusd loads one of them. The fields
     keep their own names (`Flame`, not `Boiler status – Flame`)."""
-    model = Model.from_dict(metadata_3_1(automats=True))
+    data = metadata_3_1()
+    model = Model.from_dict(data)
     device = model.devices["gas-boiler-a"]
     assert device.type == "gas_boiler_a" and [c.circuit for c in device.circuits] == ["ga12", "ga315"]
     names = {d.key: d.name["en"] for d in model.value_entities if d.message.device == "gas-boiler-a"}
-    assert names["ga12/Status/flame"] == names["ga315/Status/flame"] == "Flame"
-    assert names["ga12/Status/storagetemp"] == "Storage tank temperature"
+    label = {f["name"]: f["label"]["en"] for f in data["messages"]["ga12/Status"]["fields"] if "label" in f}
+    assert names["ga12/Status/flame"] == names["ga315/Status/flame"] == label["flame"]
+    assert names["ga12/Status/storagetemp"] == label["storagetemp"]
     keys = {d.key: d.translation_key for d in model.value_entities if d.message.device == "gas-boiler-a"}
     assert keys["ga12/Status/flame"] == keys["ga315/Status/flame"] == "gas_boiler_a_status_flame"
     moved = {d.key: d.moved_from for d in model.value_entities if d.message.key == "ga12/Status"}
@@ -74,7 +70,7 @@ def test_the_metadata_with_the_automats_loads():
 
 
 async def test_single_gas_boiler_a_with_its_own_file(hass, fake, entity_registry_enabled_by_default):
-    write_beside(hass, metadata_3_1(automats=True))
+    write_beside(hass, metadata_3_1())
     _single_gas_boiler_a(fake, "ga12")
     entry = make_entry(hass, fake)
     await setup(hass, entry)
@@ -88,7 +84,8 @@ async def test_single_gas_boiler_a_with_its_own_file(hass, fake, entity_registry
     assert "ga12/Status" in hub.usable and "broadcast/KaStatus" not in hub.usable
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}") is None
     device = _device(hass, entry, "gas-boiler-a")
-    assert device is not None and device.model == "WTC-A" and device.name == "Gas boiler WTC-A"
+    assert device is not None and device.model == "WTC-A"
+    assert device.name == metadata_3_1()["devices"]["gas-boiler-a"]["label"]["en"]
     assert state_of(hass, entry, "ga12/Status/operatingphase").state == "burner_in_operation"
     assert state_of(hass, entry, "ga12/Status/flame", "binary_sensor").state == "on"
     assert state_of(hass, entry, "ga12/Status/burnerrunning", "binary_sensor").state == "on"
@@ -108,7 +105,7 @@ async def test_single_gas_boiler_a_with_its_own_file(hass, fake, entity_registry
 
 
 async def test_storage_tank_of_the_gas_boiler_a_created_disabled(hass, fake):
-    write_beside(hass, metadata_3_1(automats=True))
+    write_beside(hass, metadata_3_1())
     _single_gas_boiler_a(fake, "ga315")
     entry = make_entry(hass, fake)
     await setup(hass, entry)
@@ -126,7 +123,7 @@ async def test_kastatus_entities_move_to_the_boiler(hass, fake):
     """An installation of a single WTC-A boiler set up before 3.1 (its status was `KaStatus`, on the Installation
     device): flame and the other bits keep their entity ids on the boiler; `circpump` becomes `burnerrunning`; the
     flue gas byte and the bits the boiler's status does not have are retired."""
-    write_beside(hass, metadata_3_1(automats=True))
+    write_beside(hass, metadata_3_1())
     _single_gas_boiler_a(fake, "ga12")
     entry = make_entry(hass, fake)
     registry = er.async_get(hass)
@@ -172,7 +169,7 @@ async def test_mqtt_gas_boiler_a(hass):
     """A bridge on 3.1 that reads `ga12`: the boiler is found at 08, its status comes under the metadata's names."""
     from test_mqtt import _FakeMqttBus, _bridge_info
 
-    write_beside(hass, metadata_3_1(automats=True))
+    write_beside(hass, metadata_3_1())
     bus = _FakeMqttBus()
     bus.retained["weishaupt/bridge/state"] = "online"
     info = _bridge_info(["ga12", "broadcast"])

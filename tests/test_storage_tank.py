@@ -1,8 +1,7 @@
 """Byte 6 of the boiler status from definitions 3.1.0: `storagetemp`, a storage tank temperature in half degrees,
 where 3.0.2 and earlier had `fluegastemp` in whole degrees, with no `renamed_from` (it never carried the flue gas).
 
-The metadata of 3.1.0 is derived here from the shipped one (3.0.2) with that field renamed and retyped, in the
-five status messages; nothing else changes. The entities of the old field are retired as stale, never moved onto
+The metadata is that of the release candidate 3.1.0 rc1 (`defs31.py`), until 3.1.0 is vendored. The entities of the old field are retired as stale, never moved onto
 the new one; the new ones are created disabled (most boilers send 0xff there); a value shows once enabled, and
 0xff (ebusd's `-`, the bridge's null) reads unknown. The boilers' flue gas (`bc1`/`bc2` `FlueGasTemp`, i31) and
 the flue gas of `Temperatures` stay as they are."""
@@ -32,16 +31,20 @@ def _uid(entry, key: str) -> str:
     return f"{entry.entry_id}_{key}"
 
 
-def test_the_derived_metadata_changes_only_byte_6():
+def test_byte_6_of_the_status_in_3_1():
+    """Against 3.0.2, 3.1 renames byte 6 of the five status messages and changes no other field of a message 3.0.2
+    has; the gas automats' status has it too."""
     shipped, derived = json.loads(METADATA_FILE.read_text()), metadata_3_1()
-    for key, message in shipped["messages"].items():
-        names = ["storagetemp" if n == "fluegastemp" and key in STATUS else n
-                 for n in (f["name"] for f in message["fields"])]
-        assert [f["name"] for f in derived["messages"][key]["fields"]] == names, key
-    for key in STATUS:
+    assert derived["definitions"]["version"] == VERSION
+    if shipped["definitions"]["version"] == "3.0.2":
+        for key, message in shipped["messages"].items():
+            names = ["storagetemp" if n == "fluegastemp" and key in STATUS else n
+                     for n in (f["name"] for f in message["fields"])]
+            assert [f["name"] for f in derived["messages"][key]["fields"]] == names, key
+    for key in (*STATUS, *GAS_A_STATUS):
         (fld,) = [f for f in derived["messages"][key]["fields"] if f["name"] == "storagetemp"]
         assert fld["type"] == "D1C" and fld.get("divisor") is None and "renamed_from" not in fld
-        assert fld["label"]["en"] == "Storage tank temperature"
+        assert fld["kind"] == "live"
     # the flue gas of the boilers is still there, under its own name
     assert "fluegastemp" in [f["name"] for f in derived["messages"]["bc1/Temperatures"]["fields"]]
     assert "bc1/FlueGasTemp" in derived["messages"] and "bc2/FlueGasTemp" in derived["messages"]
@@ -115,7 +118,8 @@ async def test_storage_tank_value_and_ff(hass, fake, entity_registry_enabled_by_
         state = state_of(hass, entry, f"{key}/storagetemp")
         assert state.state == STATE_UNKNOWN
         assert state.attributes["unit_of_measurement"] == "°C"
-        assert state.attributes["friendly_name"].endswith("Storage tank temperature")
+        label = next(f["label"]["en"] for f in metadata_3_1()["messages"][key]["fields"] if f["name"] == "storagetemp")
+        assert state.attributes["friendly_name"].endswith(label)
     values = list(hub.reading("ka/Status"))
     values[_index("ka/Status")] = "48.0"
     hub.store("ka/Status", tuple(values))

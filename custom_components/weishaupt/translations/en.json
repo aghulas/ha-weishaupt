@@ -3199,6 +3199,24 @@
       "oil_boiler_returntemp": {
         "name": "Return temperature (i36)"
       },
+      "oil_boiler_sensorvalues_combustionairtemp": {
+        "name": "Combustion air temperature (i37)"
+      },
+      "oil_boiler_sensorvalues_combustionchamberpressure": {
+        "name": "Combustion-chamber pressure (i16)"
+      },
+      "oil_boiler_sensorvalues_fluegastemp": {
+        "name": "Flue gas temperature, whole degrees (i31)"
+      },
+      "oil_boiler_sensorvalues_returntemp": {
+        "name": "Return temperature, whole degrees (i36)"
+      },
+      "oil_boiler_sensorvalues_supplytemp": {
+        "name": "Flow temperature, whole degrees (i30)"
+      },
+      "oil_boiler_sensorvalues_systempressure": {
+        "name": "System pressure (i19)"
+      },
       "oil_boiler_status_dhwtemp": {
         "name": "Hot water temperature"
       },

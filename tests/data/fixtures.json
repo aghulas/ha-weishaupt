@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "3.1.0",
-  "commit": "5b90073",
-  "messages": 790
+  "version": "3.1.1",
+  "commit": "ef89cb3",
+  "messages": 791
  },
  "verified": {
   "by": "ebusd",
@@ -11,13 +11,13 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 790,
-  "covered": 745,
-  "readings": 1172,
+  "messages": 791,
+  "covered": 746,
+  "readings": 1173,
   "by_kind": {
    "live": {
-    "messages": 70,
-    "covered": 70
+    "messages": 71,
+    "covered": 71
    },
    "counter": {
     "messages": 23,
@@ -50,8 +50,8 @@
     "covered": 5
    },
    "oil-boiler": {
-    "messages": 75,
-    "covered": 32
+    "messages": 76,
+    "covered": 33
    },
    "manager": {
     "messages": 118,
@@ -7414,6 +7414,39 @@
    "date": "2026-12-14",
    "case": "not-available",
    "note": "bytes 4-11 of the read of 0x20c and the 4 bytes of the read of 0x218"
+  },
+  {
+   "circuit": "ob",
+   "message": "SensorValues",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "4e 06 e3 63 16",
+   "slave": "00 32 1c 1b 19 d8 13 02",
+   "telegram": "31085000054e06e36316/0800321c1b19d81302",
+   "device": "oil-boiler",
+   "expect": {
+    "firstbyte": 0,
+    "supplytemp": 50,
+    "fluegastemp": 28,
+    "returntemp": 27,
+    "combustionairtemp": 25,
+    "systempressure": 1.9,
+    "combustionchamberpressure": 0.2
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplytemp": 50,
+    "fluegastemp": 28,
+    "returntemp": 27,
+    "combustionairtemp": 25,
+    "systempressure": 1.9,
+    "combustionchamberpressure": 0.2
+   },
+   "text": "0;50;28;27;25;1.9;0.2",
+   "evidence": "wtc-ob-third-party-reads",
+   "date": "2026-12-16"
   },
   {
    "circuit": "ob",

@@ -3199,6 +3199,24 @@
       "oil_boiler_returntemp": {
         "name": "Température retour (i36)"
       },
+      "oil_boiler_sensorvalues_combustionairtemp": {
+        "name": "Température de l'air comburant (i37)"
+      },
+      "oil_boiler_sensorvalues_combustionchamberpressure": {
+        "name": "Pression du foyer (i16)"
+      },
+      "oil_boiler_sensorvalues_fluegastemp": {
+        "name": "Température des fumées, degrés entiers (i31)"
+      },
+      "oil_boiler_sensorvalues_returntemp": {
+        "name": "Température retour, degrés entiers (i36)"
+      },
+      "oil_boiler_sensorvalues_supplytemp": {
+        "name": "Température de départ, degrés entiers (i30)"
+      },
+      "oil_boiler_sensorvalues_systempressure": {
+        "name": "Pression de l'installation (i19)"
+      },
       "oil_boiler_status_dhwtemp": {
         "name": "Température ECS"
       },

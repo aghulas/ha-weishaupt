@@ -3199,6 +3199,24 @@
       "oil_boiler_returntemp": {
         "name": "Teruglooptemperatuur (i36)"
       },
+      "oil_boiler_sensorvalues_combustionairtemp": {
+        "name": "Verbrandingsluchttemperatuur (i37)"
+      },
+      "oil_boiler_sensorvalues_combustionchamberpressure": {
+        "name": "Vuurhaarddruk (i16)"
+      },
+      "oil_boiler_sensorvalues_fluegastemp": {
+        "name": "Rookgastemperatuur, hele graden (i31)"
+      },
+      "oil_boiler_sensorvalues_returntemp": {
+        "name": "Teruglooptemperatuur, hele graden (i36)"
+      },
+      "oil_boiler_sensorvalues_supplytemp": {
+        "name": "Vertrektemperatuur, hele graden (i30)"
+      },
+      "oil_boiler_sensorvalues_systempressure": {
+        "name": "Installatiedruk (i19)"
+      },
       "oil_boiler_status_dhwtemp": {
         "name": "Warmwatertemperatuur"
       },

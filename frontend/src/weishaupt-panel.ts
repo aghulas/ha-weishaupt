@@ -45,6 +45,7 @@ import {
   type CodeSort,
   type RowFilter,
 } from "./format.ts";
+import { freshInstallation } from "./installation-state.ts";
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
@@ -164,15 +165,15 @@ export class WeishauptPanel extends LitElement {
   declare _dragError: Record<string, string>; // `${program}|${day}` -> i18n error key
   declare _journal: JournalEntry[] | undefined;
   declare _history: Record<string, Series>; // entity id -> its last 24 h, from Home Assistant's history
-  private _historyAt: Record<string, number> = {};
-  // the copy of a weekly program being prepared: its source, the target chosen, the result of the write
+  private _historyAt: Record<string, number> = {}; // entity id -> when its history was fetched (ms)
   declare _snapshots: SnapshotSummary[] | undefined;
   declare _snapshotName: string;
   declare _compare: { a: Snapshot; b: Snapshot | typeof NOW } | undefined;
   declare _snapshotError: string | undefined;
   declare _deleting: string | undefined; // the snapshot whose deletion waits for a second click
   private _snapshotCache: Record<string, Snapshot> = {};
-  declare _copy: { from: string; to: string; result?: { text: string; error: boolean } } | undefined; // entity id -> when its history was fetched (ms)
+  // the copy of a weekly program being prepared: its source, the target chosen, the result of the write
+  declare _copy: { from: string; to: string; result?: { text: string; error: boolean } } | undefined;
   private _faultTimer?: number;
   private _drag?: { program: string; day: string; from: number; element: HTMLElement };
 
@@ -252,6 +253,7 @@ export class WeishauptPanel extends LitElement {
       this._tree = undefined;
       this._device = undefined;
       this._menu = undefined;
+      Object.assign(this, freshInstallation()); // nothing of the installation shown before
     }
     this._readings = {};
     this._history = {};

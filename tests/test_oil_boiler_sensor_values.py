@@ -157,3 +157,26 @@ async def test_an_ebusd_still_on_3_1_0(hass, fake):
     registry = er.async_get(hass)
     assert registry.async_get_entity_id("sensor", DOMAIN, _uid(entry, f"{KEY}/fluegastemp")) is None
     assert float(state_of(hass, entry, "ob/FlueGasTemp/value").state) == float(fixture_text("ob", "FlueGasTemp"))
+
+
+async def test_through_the_bridge(hass):
+    """MQTT mode: the six sensors are there before the bridge publishes the message (unknown), and take its values
+    once it does (an ebusd still on 3.1.0 behind the bridge never publishes it)."""
+    from test_oil_boiler import _mqtt_entry
+    entry, bus, patches = await _mqtt_entry(hass, ["ob", "broadcast"])
+    try:
+        assert KEY in entry.runtime_data.usable
+        entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, _uid(entry, f"{KEY}/fluegastemp"))
+        assert hass.states.get(entity_id).state == "unknown"
+        bus.emit("weishaupt/ob/state", {"SensorValues": {"supplytemp": 50, "fluegastemp": 28, "returntemp": 27,
+                                                         "combustionairtemp": 25, "systempressure": 1.9,
+                                                         "combustionchamberpressure": 0.2}})
+        await hass.async_block_till_done()
+        assert entry.runtime_data.reading(KEY) == ("0", "50", "28", "27", "25", "1.9", "0.2")
+        assert float(hass.states.get(entity_id).state) == 28.0
+        pressure = state_of(hass, entry, f"{KEY}/systempressure")
+        assert float(pressure.state) == 1.9 and pressure.attributes[ATTR_UNIT_OF_MEASUREMENT] == "bar"
+    finally:
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        for p in patches:
+            p.stop()

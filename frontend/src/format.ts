@@ -1078,7 +1078,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     day_overlap: "tijdvakken mogen niet overlappen",
     set_clock: "De klok instellen",
     options: "Opties",
-    options_hint: "op de pagina van de integratie: ⋮ → Opnieuw configureren",
+    options_hint: "op de pagina van de integratie: ⋮ → Herconfigureer",
     clock_confirm: "Zal de tijd van Home Assistant versturen op seconde 00 van de volgende minuut ({send_at}), naar busadres fe vanaf bronadres 31. Als de bus niet binnen {late} s na seconde 00 vrij is, wordt er niets verstuurd.",
     clock_sent: "{requested} verstuurd ({frame}): {result}",
     clock_current: "Klokmaster nu: {current}",

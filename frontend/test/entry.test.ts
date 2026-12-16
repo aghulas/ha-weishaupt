@@ -22,5 +22,7 @@ test("the options link and its hint in every language, the hint naming the entry
     assert.ok(t(language, "options").trim(), language);
     assert.match(t(language, "options_hint"), /⋮ → \S/, language);
   }
-  assert.equal(t("en", "options_hint"), "on the integration's page: ⋮ → Reconfigure");
+  // the item of the entry's ⋮ menu as Home Assistant's frontend (20260930.5) names it in each language
+  const item: Record<string, string> = { en: "Reconfigure", fr: "Reconfigurer", de: "Neu konfigurieren", nl: "Herconfigureer" };
+  for (const [language, name] of Object.entries(item)) assert.ok(t(language, "options_hint").endsWith(`⋮ → ${name}`), language);
 });

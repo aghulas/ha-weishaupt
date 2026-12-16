@@ -806,6 +806,24 @@ def moved_from(message: Message, fld: Field) -> str | None:
     return f"{other}/{names.get(fld.name) or fld.renamed_from or fld.name}"
 
 
+# The boilers' own decoding of the status broadcast from f1 (`ob/Status` from 2.4.0, `ga12/Status` and `ga315/Status`
+# from 3.1.0). With a system manager on the same bus, ebusd loads the boiler's file first and keeps its `Status` for
+# the telegram, which the manager sends there: the manager's state decoded with the boiler's meaning, and `ka/Status`
+# not loaded (companion contract of the definitions, "Who decodes the status broadcast from f1"; no installation of
+# that kind is on record).
+BOILER_STATUS = ("ob/Status", "ga12/Status", "ga315/Status")
+
+
+def status_not_established(circuits: set[str]) -> set[str]:
+    """The status messages not read where a system manager (`ka`) and a boiler of `BOILER_STATUS` are both on the
+    bus: the boiler's `Status` (what it decodes is the manager's state, with another meaning) and `ka/Status` (ebusd
+    does not load it there, which is no mismatch). Empty on any other bus."""
+    if "ka" not in circuits:
+        return set()
+    boilers = {key for key in BOILER_STATUS if key.split("/")[0] in circuits}
+    return boilers | {"ka/Status"} if boilers else set()
+
+
 def superseded(usable: set[str]) -> set[str]:
     """The messages another one replaces (`SUPERSEDES`) where that one is usable, that is loaded as the metadata
     describes it: with an ebusd (or a bridge) still on definitions 2.x, `ka/Status` is missing and `KaStatus`

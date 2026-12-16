@@ -198,3 +198,87 @@ async def test_mqtt_gas_boiler_a(hass):
         assert state_of(hass, entry, "ga12/Status/flame", "binary_sensor").state == "on"
         assert state_of(hass, entry, "ga12/Status/dhwtemp").state == STATE_UNKNOWN
         assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+def _under_a_manager(fake) -> None:
+    """A system manager at 15 and a WTC-A 12.00 at 08: ebusd loads `08.w.ga12.SW1200` first, then refuses
+    `ka/Status`, the last line of `15.w.ka` from 3.1.0 (`duplicate entry`); every other message of `ka` loads."""
+    for address in OTHER_SLAVES:
+        if address != "15":
+            fake.remove_address(address)
+    path, versions = FILES["ga12"]
+    fake.info = "\n".join(
+        f'address 08: slave #11, scanned "MF=Kromschroeder;ID=W;{versions}", loaded "{path}"'
+        if line.startswith("address 08:") else line for line in fake.info.splitlines())
+    ebusd_on_3_1(fake)
+    fake.definitions["ka"] = "\n".join(line for line in fake.definitions["ka"].splitlines()
+                                       if not line.startswith("u,ka,Status,"))
+    fake.reads["ga12/Status"] = STATUS_45A
+
+
+async def test_under_a_system_manager_the_status_is_not_established(hass, fake):
+    """Companion contract, "Who decodes the status broadcast from f1": with a system manager, the broadcast
+    `ga12/Status` decodes is the manager's, with the boiler's meaning. Neither status is read, `ka/Status` not
+    loaded is no mismatch, `KaStatus` stays empty, and a repair says the combination is not established."""
+    _under_a_manager(fake)
+    write_beside(hass, metadata_3_1())
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    hub = entry.runtime_data
+    assert {"gas-boiler-a", "manager"} <= set(hub.devices)
+    assert hub.not_established == ["ga12/Status", "ka/Status"]
+    assert hub.mismatches == [] and hub.scan_incomplete == []
+    assert not {"ga12/Status", "ka/Status", "broadcast/KaStatus"} & hub.usable
+    assert {"ka/Boiler1Status", "ka/BlockingTime", "ga12/InstallerParameters"} <= hub.usable  # the rest is read
+    registry = er.async_get(hass)
+    assert not [e for e in er.async_entries_for_config_entry(registry, entry.entry_id)
+                if "/Status/" in e.unique_id and e.unique_id.split("_", 1)[1].split("/")[0] in ("ga12", "ka")]
+    issues = [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN]
+    (issue,) = [i for i in issues if i.translation_key == "status_not_established"]
+    assert issue.translation_placeholders == {"messages": "ga12/Status"}
+    assert not [i for i in issues if i.translation_key == "definitions_mismatch"]
+    from custom_components.weishaupt.panel import _not_usable
+    reasons = {item["key"]: item["reason"] for item in _not_usable(hub)}
+    assert reasons["ga12/Status"] == reasons["ka/Status"] == "not_established"
+    assert reasons["broadcast/KaStatus"] == "superseded"
+
+
+async def test_without_a_manager_the_status_is_the_boilers(hass, fake):
+    """The single WTC-A: nothing is withheld, and no repair."""
+    _single_gas_boiler_a(fake, "ga12")
+    write_beside(hass, metadata_3_1())
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    assert entry.runtime_data.not_established == [] and "ga12/Status" in entry.runtime_data.usable
+    assert not [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN
+                and i.translation_key == "status_not_established"]
+
+
+async def test_mqtt_under_a_system_manager(hass):
+    """A bridge that reads `ka` and `ga12`: the same rule, the bridge's ebusd decodes the broadcast the same way."""
+    from test_mqtt import _FakeMqttBus, _bridge_info
+
+    write_beside(hass, metadata_3_1())
+    bus = _FakeMqttBus()
+    bus.retained["weishaupt/bridge/state"] = "online"
+    info = _bridge_info(["ka", "ga12", "broadcast"])
+    info["definitions_version"] = VERSION
+    bus.retained["weishaupt/bridge/info"] = json.dumps(info)
+    entry = MockConfigEntry(domain=DOMAIN, title="Weishaupt", unique_id="mqtt:weishaupt",
+                            data={CONF_TRANSPORT: TRANSPORT_MQTT, CONF_BASE_TOPIC: "weishaupt"},
+                            options={CONF_WRITES_ENABLED: False}, version=2, minor_version=3)
+    entry.add_to_hass(hass)
+    with (
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_wait_for_mqtt_client", AsyncMock(return_value=True)),
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_subscribe", side_effect=bus.subscribe),
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_publish", side_effect=bus.publish),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        hub = entry.runtime_data
+        assert {"gas-boiler-a", "manager"} <= set(hub.devices)
+        assert hub.not_established == ["ga12/Status", "ka/Status"]
+        assert not {"ga12/Status", "ka/Status", "broadcast/KaStatus"} & hub.usable
+        assert [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN
+                and i.translation_key == "status_not_established"]
+        assert await hass.config_entries.async_unload(entry.entry_id)

@@ -180,6 +180,10 @@
       "title": "No Weishaupt device found on the bus",
       "description": "ebusd answers, but none of the addresses the Weishaupt definitions describe is on its bus. Other addresses seen: {addresses}.\n\nCheck that ebusd has a signal and has scanned the bus, then reload the integration."
     },
+    "status_not_established": {
+      "title": "A system manager and a boiler that decodes the status broadcast itself",
+      "description": "ebusd decodes the status the system manager broadcasts with the boiler's file ({messages}), with the boiler's meaning, and does not load the system manager's own status. What it means on this combination is not established: neither status is shown. The other values of both devices are read as usual."
+    },
     "confirm_write": {
       "title": "Confirm: {setting} of {device} to {requested}",
       "fix_flow": {

@@ -45,7 +45,8 @@ from .ebusd import (
     EbusdNoSignal,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import Device, Message, Mismatch, Model, in_language, language_of, loaded_circuits, superseded
+from .model import (Device, Message, Mismatch, Model, in_language, language_of, loaded_circuits,
+                    status_not_established, superseded)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -115,6 +116,7 @@ class Hub:
         self.unknown_slaves: list[BusAddress] = []
         self.loaded_at: dict[str, set[str]] = {}  # address -> the circuits ebusd loaded a file of there
         self.mismatches: list[Mismatch] = []
+        self.not_established: list[str] = []  # status messages not read on this bus (`status_not_established`)
         self.usable: set[str] = set()  # keys of the messages ebusd loaded as the metadata describes them
         self.readings: dict[str, Reading] = {}
         self.statistics = Statistics()
@@ -216,7 +218,10 @@ class Hub:
             + [f"{c.circuit} ({c.address}): definitions not loaded yet"
                for c in answering
                if c.address != "fe" and not loaded.get(c.circuit)])
-        self.mismatches = self.model.compare(circuits, loaded)
+        # a system manager and a boiler that decodes the status broadcast itself: neither status is read, and the
+        # manager's status not loaded is expected (`status_not_established`)
+        self.not_established = sorted(status_not_established(circuits) & set(self.model.messages))
+        self.mismatches = [m for m in self.model.compare(circuits, loaded) if m.key not in self.not_established]
         bad = {m.key for m in self.mismatches}
         self.circuits = circuits
         self.usable = {key for key, message in self.model.messages.items()
@@ -224,6 +229,7 @@ class Hub:
         # the status broadcast as the manager's or the oil boiler's own file decodes it (definitions 3.0.0):
         # `broadcast/KaStatus` no longer gets it there, and is not read
         self.usable -= superseded(self.usable)
+        self.usable -= set(self.not_established)
 
     def named(self, platform: str, key: str, device: str | None = None,
               name: dict[str, str] | None = None) -> bool:

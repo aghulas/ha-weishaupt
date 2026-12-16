@@ -234,7 +234,9 @@ def yielded(hub: Hub) -> set[tuple[str, str]]:
     bus: what is not in it was created from an older metadata and is gone for good."""
     model = hub.model
     # not the status broadcast a device's own message replaces on this bus (`ka/Status`, `ob/Status`, 3.0.0)
-    replaced = superseded(hub.usable)
+    # (the boiler's own status counts as read where it is not established: `KaStatus` is empty there too; the
+    # entities of the status messages not established stay, they are not gone for good)
+    replaced = superseded(hub.usable | set(hub.not_established))
     found = {(d.platform, d.key) for d in model.value_entities if d.message.key not in replaced}
     found |= {("sensor", d.key) for d in model.group_entities}
     found |= {(d.platform, d.key) for d in model.setting_entities}
@@ -383,6 +385,7 @@ def _update_issues(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
             hass, DOMAIN, no_devices, is_fixable=False, severity=ir.IssueSeverity.WARNING,
             translation_key="no_devices", learn_more_url=DOCUMENTATION_URL,
             translation_placeholders={"addresses": ", ".join(a.address for a in hub.unknown_slaves) or "-"})
+    _update_status_issue(hass, entry, hub)
     if not hub.mismatches:
         ir.async_delete_issue(hass, DOMAIN, mismatch)
         return
@@ -398,6 +401,20 @@ def _update_issues(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
             "count": str(len(hub.mismatches)), "missing": str(missing),
             "different": str(len(hub.mismatches) - missing), "version": hub.model.version,
             "accepted": ACCEPTED_DEFINITIONS, "messages": ", ".join(names)})
+
+
+def _update_status_issue(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
+    """One repair issue where a system manager and a boiler that decodes the status broadcast itself share the bus
+    (`status_not_established`): that combination is not established, and neither status is shown."""
+    issue = f"status_not_established_{entry.entry_id}"
+    boilers = [key for key in hub.not_established if key != "ka/Status"]
+    if not boilers:
+        ir.async_delete_issue(hass, DOMAIN, issue)
+        return
+    ir.async_create_issue(
+        hass, DOMAIN, issue, is_fixable=False, severity=ir.IssueSeverity.WARNING,
+        translation_key="status_not_established", learn_more_url=DOCUMENTATION_URL,
+        translation_placeholders={"messages": ", ".join(boilers)})
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) -> bool:
@@ -420,7 +437,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.journal").async_remove()
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.snapshots").async_remove()
     for issue in ("no_devices", "definitions_mismatch", "definitions_file", "stale_entities", "old_entities",
-                  "ebusd_not_running", "ebusd_several"):
+                  "ebusd_not_running", "ebusd_several", "status_not_established"):
         ir.async_delete_issue(hass, DOMAIN, f"{issue}_{entry.entry_id}")
 
 

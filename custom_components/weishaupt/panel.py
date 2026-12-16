@@ -595,7 +595,7 @@ def _not_usable(hub: Hub) -> list[dict[str, str]]:
     """Each message of the metadata that is not read, and why: write-only, its device is not on the bus, or ebusd
     did not load it as described."""
     bad = {m.key for m in hub.mismatches}
-    replaced = {old for new, old in SUPERSEDES.items() if new in hub.usable}
+    replaced = {old for new, old in SUPERSEDES.items() if new in hub.usable or new in hub.not_established}
     out = []
     for key, message in hub.model.messages.items():
         if key in hub.usable:
@@ -604,6 +604,8 @@ def _not_usable(hub: Hub) -> list[dict[str, str]]:
             reason = "write_only"
         elif message.circuit not in hub.circuits:
             reason = "device_absent"
+        elif key in hub.not_established:
+            reason = "not_established"  # a system manager and a boiler decoding the status broadcast (3.1.0)
         elif key in bad:
             reason = "mismatch"
         elif key in replaced:

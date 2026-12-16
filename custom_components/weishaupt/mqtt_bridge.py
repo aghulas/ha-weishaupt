@@ -21,7 +21,8 @@ from .const import DEFAULT_BASE_TOPIC, DOMAIN
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused
 from .hub import Hub, ReadJob, WeishauptConfigEntry
-from .model import MESSAGES_SINCE_3, VALUES_SINCE_3, Message, Model, single_setting, superseded
+from .model import (MESSAGES_SINCE_3, VALUES_SINCE_3, Message, Model, single_setting, status_not_established,
+                    superseded)
 from .programs import (
     SLOTS,
     DayError,
@@ -387,6 +388,9 @@ class MqttHub(Hub):
             if (self.bridge_major or 0) < 3:  # the bridge decodes the status broadcast as `broadcast/KaStatus`
                 self.usable -= MESSAGES_SINCE_3
             self.usable -= superseded(self.usable)
+            # the bridge reads ebusd, which decodes the status broadcast as the hub's ebusd would
+            self.not_established = sorted(status_not_established(circuits_set) & set(self.model.messages))
+            self.usable -= set(self.not_established)
             self._started_definitions = str(data.get("definitions_version") or "") or None
             self._info_event.set()
         else:

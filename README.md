@@ -1054,7 +1054,10 @@ The release notes on GitHub give each version in full; here only what changed wh
   device is now there only when ebusd loaded the file of its circuit at its address (`info`, or `find` where `info`
   names no file), not on a scan answer alone: an automat at 08 for which ebusd loaded upstream's Wolf file `08..hc`
   (a software the definitions do not cover yet) is no longer shown as a Weishaupt boiler, and 08 is listed in the
-  diagnostics among the addresses without definitions.
+  diagnostics among the addresses without definitions. With a system manager and a WTC-OB, or a WTC-A with software
+  12.00 or 03.15, on one bus, ebusd decodes the manager's status broadcast with the boiler's file and meaning and
+  does not load the manager's own status: neither status is shown there, and a repair says that this combination
+  is not established (no such installation is on record).
 
 - 2.0.0: the definitions shipped are 3.0.1 (2.5.1 before), and the accepted range is `0.6.0` to `3.x`. With 3.0 in
   ebusd, the boiler status is read as the system manager's `ka/Status` and the oil boiler's `ob/Status`: the sensors

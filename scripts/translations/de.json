@@ -180,6 +180,10 @@
       "title": "Kein Weishaupt-Gerät auf dem Bus gefunden",
       "description": "ebusd antwortet, aber keine der Adressen, die die Weishaupt-Definitionen beschreiben, ist auf seinem Bus. Andere gesehene Adressen: {addresses}.\n\nPrüfen Sie, ob ebusd ein Signal hat und den Bus durchsucht hat, und laden Sie dann die Integration neu."
     },
+    "status_not_established": {
+      "title": "Ein Systemmanager und ein Kessel, der den gesendeten Status selbst dekodiert",
+      "description": "ebusd dekodiert den Status, den der Systemmanager sendet, mit der Datei des Kessels ({messages}), in der Bedeutung des Kessels, und lädt den eigenen Status des Systemmanagers nicht. Was er in dieser Kombination bedeutet, ist nicht gesichert: keiner der beiden Status wird angezeigt. Die übrigen Werte beider Geräte werden wie gewohnt gelesen."
+    },
     "confirm_write": {
       "title": "Bestätigen: {setting} von {device} auf {requested}",
       "fix_flow": {

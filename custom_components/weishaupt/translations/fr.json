@@ -180,6 +180,10 @@
       "title": "Aucun appareil Weishaupt trouvé sur le bus",
       "description": "ebusd répond, mais aucune des adresses décrites par les définitions Weishaupt n'est sur son bus. Autres adresses vues : {addresses}.\n\nVérifiez qu'ebusd a un signal et a scanné le bus, puis rechargez l'intégration."
     },
+    "status_not_established": {
+      "title": "Un gestionnaire de système et une chaudière qui décode elle-même l'état diffusé",
+      "description": "ebusd décode l'état que diffuse le gestionnaire de système avec le fichier de la chaudière ({messages}), avec le sens qu'il a pour la chaudière, et ne charge pas l'état propre du gestionnaire. Ce qu'il signifie avec cette combinaison n'est pas établi : aucun des deux états n'est affiché. Les autres valeurs des deux appareils sont lues comme d'habitude."
+    },
     "confirm_write": {
       "title": "À confirmer : {setting} de {device} à {requested}",
       "fix_flow": {

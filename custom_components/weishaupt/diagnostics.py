@@ -66,6 +66,7 @@ def _collect(hass: HomeAssistant, entry: WeishauptConfigEntry) -> dict[str, Any]
             "accepted": ACCEPTED_DEFINITIONS, "messages_in_metadata": len(hub.model.messages),
             "messages_usable": len(hub.usable),
             "mismatches": [asdict(m) for m in hub.mismatches],
+            "status_not_established": hub.not_established,
         },
         "transport": entry.data.get(CONF_TRANSPORT, TRANSPORT_EBUSD),
         "bridge": getattr(hub, "bridge_info", None),  # what Weishaupt2MQTT announced (MQTT mode), else None

@@ -2,7 +2,7 @@
  "schema": 1,
  "definitions": {
   "version": "3.0.1",
-  "commit": "a24c7bf",
+  "commit": "3a560bf",
   "messages": 783,
   "csv_lines": 1135,
   "loaded_by_ebusd": 1195,
@@ -42917,14 +42917,11 @@
      "name": "roomtemp",
      "type": "D2B",
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
-      "en": "room temperature",
-      "fr": "température ambiante",
-      "de": "Raumtemperatur",
-      "nl": "ruimtetemperatuur"
+      "en": "room temperature, about -100 when the room unit sends none",
+      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",
@@ -49907,14 +49904,11 @@
      "name": "roomtemp",
      "type": "D2B",
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
-      "en": "room temperature",
-      "fr": "température ambiante",
-      "de": "Raumtemperatur",
-      "nl": "ruimtetemperatuur"
+      "en": "room temperature, about -100 when the room unit sends none",
+      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",
@@ -51350,14 +51344,11 @@
      "name": "roomtemp",
      "type": "D2B",
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
-      "en": "room temperature",
-      "fr": "température ambiante",
-      "de": "Raumtemperatur",
-      "nl": "ruimtetemperatuur"
+      "en": "room temperature, about -100 when the room unit sends none",
+      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",

@@ -199,7 +199,7 @@ def test_fixtures_of_the_release(model, golden):
     readings = fixtures["readings"]
     read = {k for k, m in model.messages.items() if m.read or m.passive}  # the date and time broadcast has no read
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
-    assert len(readings) == 1127 and len(captured) == 739
+    assert len(readings) == 1134 and len(captured) == 739  # 3.0.1: seven more telegrams of a single WTC 45-A
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured; every other readable message was
     uncaptured = read - captured

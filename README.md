@@ -205,7 +205,8 @@ the ebusd it may use and picks one:
 
 Where: *Settings → Devices & services → Weishaupt → ⋮ → Reconfigure → ebusd*. One step edits the list (which
 add-ons, another ebusd by address) and the follow/pin choice. The *Configure* button opens the
-[panel](#the-weishaupt-panel), not these settings, so Reconfigure is their way in. The integration never starts,
+[panel](#the-weishaupt-panel), not these settings, so Reconfigure is their way in; the panel's *Options* link, at the
+right of its header, takes you to the entry on that page. The integration never starts,
 stops or configures an add-on: stopping an ebusd add-on cuts it for every other client too (MQTT included), so that
 stays your decision.
 
@@ -364,6 +365,10 @@ vendor's controllers and service tool organise it, and changes what the definiti
 writable, through the same write path and guard as the entities (writes switch, hourly limit,
 ranges and steps, source addresses of the metadata, read-back). *Open* still shows the entity.
 
+- **Options**: at the right of the header, a link to the entry shown on the integration's page (scrolled to it and
+  highlighted), where its settings are under *⋮ → Reconfigure*: the entry's *Configure* button opens this panel, and
+  Home Assistant opens an entry's options dialog only from its own pages. The entry's *Configure* button opens the
+  panel on that entry.
 - **Overview**: the page the panel opens on. One box per boiler, the oil boiler, the system, hot water, each heating
   circuit and room unit, with the few values that say how it runs (operating phase, flame, burner load, flow and
   outside temperatures, setpoints, pumps), taken from the entities' states: it asks nothing from the bus. A value
@@ -1003,7 +1008,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   bridge's program write now has its logbook entry too. The integration, the panel and the cards are also in German
   and Dutch (proposed translations, to be reviewed by native speakers), and so are the names of devices, entities and
   states, which the definitions 3.0.1 label in German and Dutch; English where a text or a label is missing in a
-  language.
+  language. The panel's header has an *Options* link to the entry's settings (*⋮ → Reconfigure*), and opens on the
+  entry whose *Configure* button was clicked (aghulas/ha-weishaupt#9).
 
 - 1.8.0: the definitions shipped are 2.5.1 (2.4.1 before). The oil boiler WTC-OB gets nine read-only entities:
   *Burner load (i11)* (kW), *Weighted outside temperature (i12)*, *Flow setpoint (i13)*, *Flue gas temperature

@@ -50,7 +50,7 @@ import { factName, faultTarget, overview, stateText, unitTitle, type Fault } fro
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
 import { crossesStep, flowAt, gap, roomsToDraw, segments, slopeFromChart, ticks, type Segment } from "./curve.ts";
-import { entryFromSearch, entryPageUrl } from "./entry.ts";
+import { entryPageUrl } from "./entry.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import type {
   Curve, Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
@@ -231,9 +231,7 @@ export class WeishauptPanel extends LitElement {
         .callWS<Installation[]>({ type: "weishaupt/panel/installations" })
         .then((found) => {
           this._installations = found;
-          // the installation of the entry whose gear opened the panel, else the first
-          const ids = found.map((i) => i.entry_id);
-          if (found.length) void this._select(entryFromSearch(window.location.search, ids) ?? ids[0]);
+          if (found.length) void this._select(found[0].entry_id);
         })
         .catch((err: Error) => (this._error = err.message));
     }
@@ -1958,16 +1956,14 @@ export class WeishauptPanel extends LitElement {
     </a>`;
   }
 
-  /** The options of the entry shown (aghulas/ha-weishaupt#9): its row on the integration's page, where they are
-   * under ⋮ → Reconfigure, since the gear opens this panel (see entry.ts). */
+  /** The entry of the installation shown, on the integration's page: its Configure button opens the options, its
+   * ⋮ → Reconfigure the connection (see entry.ts). */
   private _optionsLink(): TemplateResult | typeof nothing {
     if (!this._entryId) return nothing;
     const lang = this._lang;
     const url = entryPageUrl("weishaupt", this._entryId);
     return html`<span class="options">
-      <a class="link" href=${url} title=${t(lang, "options_hint")}
-        @click=${(event: MouseEvent) => this._navigate(event, url)}>${t(lang, "options")}</a>
-      <span class="secondary">${t(lang, "options_hint")}</span>
+      <a class="link" href=${url} @click=${(event: MouseEvent) => this._navigate(event, url)}>${t(lang, "options")}</a>
     </span>`;
   }
 

@@ -391,7 +391,7 @@ async def test_bridge_entry_diagnostics_panel_and_menus(hass: HomeAssistant, has
 
     # no ebusd to choose and no telegram log to set; the bridge's topic and an ebusd can still be given
     result = await entry.start_reconfigure_flow(hass)
-    assert result["menu_options"] == ["mqtt", "endpoints", "settings"]
+    assert result["menu_options"] == ["mqtt", "endpoints"]
     hass.config_entries.flow.async_abort(result["flow_id"])
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.MENU and result["menu_options"] == ["settings", "mqtt"]

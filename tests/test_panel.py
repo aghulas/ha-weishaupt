@@ -103,6 +103,7 @@ async def test_panel_registered_for_administrators_when_the_frontend_runs(hass, 
     assert kwargs["require_admin"] is True and kwargs["frontend_url_path"] == "weishaupt"
     assert kwargs["webcomponent_name"] == "weishaupt-panel"
     assert kwargs["module_url"] == "/weishaupt_panel/weishaupt-panel.js?v=0.5.0b1"
+    assert "config_panel_domain" not in kwargs  # the entry's Configure button opens the options, not the panel
     path = hass.http.async_register_static_paths.call_args.args[0][0]
     assert path.url_path == "/weishaupt_panel" and path.cache_headers is True
 

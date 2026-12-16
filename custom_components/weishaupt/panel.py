@@ -50,8 +50,9 @@ async def async_setup_panel(hass: HomeAssistant, version: str) -> None:
     await hass.http.async_register_static_paths([StaticPathConfig(STATIC_URL, str(PANEL_FILE.parent), True)])
     await panel_custom.async_register_panel(
         hass, frontend_url_path=PANEL_URL, webcomponent_name=PANEL_ELEMENT, sidebar_title=PANEL_TITLE,
-        sidebar_icon=PANEL_ICON, module_url=f"{STATIC_URL}/{PANEL_FILE.name}?v={version}", require_admin=True,
-        config_panel_domain=DOMAIN)
+        sidebar_icon=PANEL_ICON, module_url=f"{STATIC_URL}/{PANEL_FILE.name}?v={version}", require_admin=True)
+    # not registered as the integration's config panel: the entry's Configure button opens the options, as in any
+    # integration, and the panel stays in the sidebar
     card = PANEL_FILE.parent / CARD_FILE
     if card.is_file():
         # the dashboard card (owner's choice C1): loaded by the frontend on its own, no resource to add by hand

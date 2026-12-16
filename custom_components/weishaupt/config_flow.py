@@ -6,11 +6,11 @@ typed by hand), with a connection test (`info` only), and how to pick among them
 one); options: the load put on the bus, writes (off unless enabled here; the write switch then turns them on and
 off), which ebusd to use, and the telegram log of each ebusd.
 
-The integration registers a custom panel with `config_panel_domain`, so the entry's *Configure* button opens the
-panel, not the options flow — which then has no button of its own. Reconfigure (⋮ menu) is therefore the UI path
-to the options: it opens a menu (*ebusd*, *Bus load and writes*, *Telegram log of each ebusd*) whose steps reuse
-the schema and the persistence of the options steps below. The options flow itself is kept unchanged: it is driven
-by the WebSocket API and by the tests, and the two paths write the same data and options."""
+The entry's *Configure* button opens the options flow (bus load and writes, which ebusd, the telegram log of each
+ebusd). Reconfigure (⋮ menu) changes the connection only: the bridge Weishaupt2MQTT and its base topic, or the ebusd
+endpoints and which one to use. Up to 2.0.0 the panel was registered as the integration's config panel, so the
+Configure button opened it and Reconfigure also offered the bus load, the writes and the telegram log; these are now
+in the options alone."""
 from __future__ import annotations
 
 from typing import Any
@@ -68,7 +68,7 @@ CONF_LOG_ENDPOINT = "endpoint"
 
 
 def _settings_schema(options: Any) -> vol.Schema:
-    """The bus load and writes form, from the current options. Shared by the options step and reconfigure."""
+    """The bus load and writes form, from the current options."""
     return vol.Schema({
         vol.Required(CONF_REQUEST_GAP, default=options.get(CONF_REQUEST_GAP, DEFAULT_REQUEST_GAP)):
             _seconds(MIN_REQUEST_GAP, MAX_REQUEST_GAP),
@@ -82,7 +82,7 @@ def _settings_schema(options: Any) -> vol.Schema:
 
 
 def _settings_data(user_input: dict[str, Any]) -> dict[str, Any]:
-    """The options a submitted bus-load form holds. Shared by the options step and reconfigure."""
+    """The options a submitted bus-load form holds."""
     return {CONF_REQUEST_GAP: int(user_input[CONF_REQUEST_GAP]),
             CONF_CYCLIC_INTERVAL: int(user_input[CONF_CYCLIC_INTERVAL]),
             CONF_WRITES_ENABLED: bool(user_input.get(CONF_WRITES_ENABLED, False)),
@@ -91,7 +91,7 @@ def _settings_data(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 def _telegram_db_data(data: dict[str, Any], endpoint_key: str, path: str) -> dict[str, Any]:
-    """The entry data with the telegram log of one endpoint set. Shared by the options step and reconfigure."""
+    """The entry data with the telegram log of one endpoint set."""
     known = endpoints_of(data)
     path = path.strip() or DEFAULT_TELEGRAM_DB
     changed = [Endpoint(e.host, e.port, e.label, e.addon, path) if e.key == endpoint_key else e for e in known]
@@ -190,7 +190,6 @@ class WeishauptConfigFlow(ConfigFlow, domain=DOMAIN):
     MINOR_VERSION = 3
 
     _candidates: list[Endpoint] = []  # the endpoints a reconfigure chose, carried to its mode step
-    _log_endpoint: str | None = None  # the endpoint a reconfigure telegram-log step chose, carried to its path step
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """How the heating system is reached: the bridge Weishaupt2MQTT over MQTT, or ebusd directly."""
@@ -260,12 +259,9 @@ class WeishauptConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="manual", data_schema=_schema(user_input or {}), errors=errors)
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """The entry's menu, the UI path to the options the panel does not expose: MQTT bridge, the endpoints
-        and their mode, the bus load and writes, the telegram log of each ebusd."""
-        options = ["mqtt", "endpoints", "settings", "telegram_log"]
-        if not _has_ebusd(self._get_reconfigure_entry().data):  # made for the bridge: no ebusd, no telegram log
-            options.remove("telegram_log")
-        return self.async_show_menu(step_id="reconfigure", menu_options=options)
+        """The connection: the bridge Weishaupt2MQTT, or the ebusd endpoints and which one to use. The bus load,
+        the writes and the telegram log are options (the entry's Configure button)."""
+        return self.async_show_menu(step_id="reconfigure", menu_options=["mqtt", "endpoints"])
 
     async def async_step_mqtt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Configure or switch the entry to use `weishaupt2mqtt` over Home Assistant's MQTT integration."""
@@ -350,37 +346,6 @@ class WeishauptConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema({vol.Required(CONF_USE, default=default): selector.SelectSelector(
             selector.SelectSelectorConfig(options=options, translation_key="ebusd_choice"))})
         return self.async_show_form(step_id="reconfigure_use", data_schema=schema, errors=errors)
-
-    async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Bus load and writes, from the reconfigure menu: the options the panel does not expose. Changing them
-        reloads the entry (its update listener), as the options step does."""
-        entry = self._get_reconfigure_entry()
-        if user_input is not None:
-            return self.async_update_reload_and_abort(entry, options=_settings_data(user_input))
-        return self.async_show_form(step_id="settings", data_schema=_settings_schema(entry.options))
-
-    async def async_step_telegram_log(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Which ebusd's telegram log to set: asked only when there are several."""
-        entry = self._get_reconfigure_entry()
-        known = endpoints_of(dict(entry.data))
-        if user_input is not None or len(known) == 1:
-            self._log_endpoint = user_input[CONF_LOG_ENDPOINT] if user_input is not None else known[0].key
-            return await self.async_step_telegram_log_path()
-        options = [selector.SelectOptionDict(value=e.key, label=f"{e.label} ({e.key})") for e in known]
-        schema = vol.Schema({vol.Required(CONF_LOG_ENDPOINT, default=current(dict(entry.data)).key):
-                             selector.SelectSelector(selector.SelectSelectorConfig(options=options))})
-        return self.async_show_form(step_id="telegram_log", data_schema=schema)
-
-    async def async_step_telegram_log_path(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        entry = self._get_reconfigure_entry()
-        data = dict(entry.data)
-        endpoint = next(e for e in endpoints_of(data) if e.key == self._log_endpoint)
-        if user_input is not None:
-            new = _telegram_db_data(data, endpoint.key, str(user_input.get(CONF_TELEGRAM_DB) or ""))
-            return self.async_update_reload_and_abort(entry, data=new)
-        schema = vol.Schema({vol.Required(CONF_TELEGRAM_DB, default=endpoint.telegram_db): str})
-        return self.async_show_form(step_id="telegram_log_path", data_schema=schema,
-                                    description_placeholders={"label": endpoint.label})
 
     @staticmethod
     @callback

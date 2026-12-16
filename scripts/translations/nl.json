@@ -33,12 +33,10 @@
       },
       "reconfigure": {
         "title": "Weishaupt",
-        "description": "Wijzig wat de knop Configureren (die het paneel opent) niet wijzigt: MQTT-bridge (Weishaupt2MQTT), de ebusd die dit item gebruikt, de belasting die het op de bus legt en het schrijven, en het telegramlogboek van elke ebusd.",
+        "description": "De verbinding: de MQTT-bridge (Weishaupt2MQTT), of de ebusd die dit item gebruikt. De busbelasting, het schrijven en het telegramlogboek van elke ebusd staan onder de knop Configureren van het item.",
         "menu_options": {
           "mqtt": "Weishaupt2MQTT (MQTT-bridge)",
-          "endpoints": "ebusd (de lijst, en welke gebruikt wordt)",
-          "settings": "Busbelasting en schrijven",
-          "telegram_log": "Telegramlogboek van elke ebusd"
+          "endpoints": "ebusd (de lijst, en welke gebruikt wordt)"
         }
       },
       "mqtt": {
@@ -96,38 +94,6 @@
         "description": "De draaiende ebusd volgen: de integratie gebruikt de ebusd die met een signaal op de bus antwoordt, en schakelt over naar een andere bekende ebusd wanneer de gebruikte niet meer antwoordt. Vastgezet: ze gebruikt alleen die ene. Het item wordt herladen: entiteiten en geschiedenis blijven behouden, de schrijfschakelaar staat uit, de build wordt opnieuw gecontroleerd.",
         "data": {
           "use": "Te gebruiken ebusd"
-        }
-      },
-      "settings": {
-        "title": "Busbelasting en schrijven",
-        "data": {
-          "request_gap": "Tijd tussen twee aanvragen",
-          "cyclic_interval": "Interval van de actuele waarden",
-          "writes_enabled": "Schrijven van de bewezen instellingen inschakelen",
-          "allow_stock_writes": "Schrijven toestaan op een standaard-ebusd (regelaars buiten de ketels)",
-          "max_writes_per_hour": "Maximaal aantal schrijfbewerkingen per uur"
-        },
-        "data_description": {
-          "request_gap": "De integratie stuurt twee aanvragen nooit dichter op elkaar dan dit.",
-          "cyclic_interval": "Hoe vaak temperaturen en andere actuele waarden gelezen worden. Instellingen, tellers en programma's worden veel minder vaak gelezen.",
-          "writes_enabled": "Maakt een getalentiteit aan voor elke instelling die volgens een release van de definities bewezen beschrijfbaar is, en de schrijfschakelaar (uit). Standaard vereist schrijven een ebusd-build die de runtime-checksum berekent (john30/ebusd#1825), gecontroleerd zonder iets naar de bus te sturen; de optie hieronder heft dat op voor de regelaars buiten de ketels. Regelinstellingen worden pas geschreven na een bevestiging in Instellingen > Reparaties.",
-          "allow_stock_writes": "Staat schrijven naar de regelaars buiten de ketels (cascademanager, uitbreidingsmodules, afstandsbedieningseenheden) toe op een standaard-ebusd die de runtime-checksum niet berekent. Een validatie ter plaatse op 2026-11-23 toonde dat een standaard-ebusd 26.1 elke gepubliceerde instelling van deze regelaars van begin tot eind schrijft; de schrijfbewerking draagt dan de controlebyte van de definitie, die de regelaars aanvaarden. De ketelelektronica wordt nooit beschreven met een standaard-ebusd, en de build blijft daarvoor vereist. Laat uit als u de build met de runtime-checksum gebruikt (john30/ebusd#1825).",
-          "max_writes_per_hour": "Schrijfbewerkingen aanvaard binnen elk glijdend uur (1 tot 200, standaard 30). De limiet beschermt het geheugen van de regelaars tegen slijtage: houd 30 aan in normale werking. Een hogere waarde is alleen voor een testcampagne onder toezicht; zet ze terug op 30 wanneer de campagne afloopt. Een wijziging herlaadt de integratie, wat de telling herstart."
-        },
-        "description": "Belasting van de bus, en schrijven. Schrijven staat uit tenzij het hier wordt ingeschakeld; daarna schakelt een schrijfschakelaar op het ebusd-apparaat het in en uit, en kunnen alleen de instellingen worden ingesteld die volgens de definities bewezen beschrijfbaar zijn. Een wijziging hier herlaadt de integratie."
-      },
-      "telegram_log": {
-        "title": "Telegramlogboek",
-        "description": "Elke ebusd-add-on houdt zijn eigen telegramlogboek bij (zijn optie sqlite_db). Kies de ebusd waarvan u het pad van het logboek wilt instellen.",
-        "data": {
-          "endpoint": "ebusd"
-        }
-      },
-      "telegram_log_path": {
-        "title": "Telegramlogboek van {label}",
-        "description": "Pad van het SQLite-telegramlogboek dat deze ebusd bijhoudt. Een schrijfbewerking vanaf het adres van de servicetool van de fabrikant (ff) wordt geweigerd zolang de tool verbonden kan zijn, en wanneer dit logboek niet gelezen kan worden of niet gevoed wordt. Een wijziging hier herlaadt de integratie.",
-        "data": {
-          "telegram_db": "Telegramlogboek"
         }
       }
     },

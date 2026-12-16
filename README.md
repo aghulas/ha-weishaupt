@@ -153,7 +153,7 @@ definitions and keeps its ebusd to itself).
    - *The bridge on this base topic is already configured*: an entry exists for it.
 
 What you then see is as in [step 5](#5-what-you-then-see), with a device **Weishaupt2MQTT** in place of
-**ebusd**. Such an entry knows no ebusd: its *Reconfigure* menu has no *Telegram log of each ebusd*, and its
+**ebusd**. Such an entry knows no ebusd: its options (*Configure*) have no *Telegram log of each ebusd*, and its
 diagnostics download holds what the bridge announced (`bridge`) with an empty list of ebusd.
 
 ### An existing entry in the ebusd mode
@@ -170,7 +170,7 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
 
 - The switch **Writes** switches the bridge's user-level writes on and off. Switching it off also switches
   the bridge's installer level off.
-- The option *Enable writes of the proven settings* (*Reconfigure → Bus load and writes*) is still needed
+- The option *Enable writes of the proven settings* (*Configure → Bus load and writes*) is still needed
   before the switch **Writes** acts.
 - Regulation settings still wait for a confirmation, and are then sent to the bridge's installer level,
   which the integration never switches on: publish `{"installer_writes_enabled": true}` on
@@ -204,9 +204,9 @@ the ebusd it may use and picks one:
   as before until you change it.
 
 Where: *Settings → Devices & services → Weishaupt → ⋮ → Reconfigure → ebusd*. One step edits the list (which
-add-ons, another ebusd by address) and the follow/pin choice. The *Configure* button opens the
-[panel](#the-weishaupt-panel), not these settings, so Reconfigure is their way in; the panel's *Options* link, at the
-right of its header, takes you to the entry on that page. The integration never starts,
+add-ons, another ebusd by address) and the follow/pin choice; the follow/pin choice alone is also under the entry's
+*Configure* button (*Which ebusd*). The panel's *Options* link, at the right of its header, takes you to the entry on
+that page. The integration never starts,
 stops or configures an add-on: stopping an ebusd add-on cuts it for every other client too (MQTT included), so that
 stays your decision.
 
@@ -249,7 +249,7 @@ for an add-on, whether it is started. When another ebusd answers, the repair off
 the running one; that changes the entry only. Two ebusd answering with a signal at once (two add-ons started, one
 adapter) raise a repair as well; the integration keeps the one it uses and does not switch between them.
 
-Each ebusd has its own **telegram log** for the writes from `ff`: *⋮ → Reconfigure → Telegram log of each ebusd*.
+Each ebusd has its own **telegram log** for the writes from `ff`: *Configure → Telegram log of each ebusd*.
 
 ## Words used here
 
@@ -366,8 +366,9 @@ writable, through the same write path and guard as the entities (writes switch, 
 ranges and steps, source addresses of the metadata, read-back). *Open* still shows the entity.
 
 - **Options**: at the right of the header, a link to the entry shown on the integration's page (scrolled to it and
-  highlighted), where its settings are under *⋮ → Reconfigure*: the entry's *Configure* button opens this panel, on
-  that entry, and Home Assistant opens an entry's options dialog only from its own pages.
+  highlighted): its *Configure* button opens the options (bus load and writes, which ebusd, the telegram log of each
+  ebusd), its *⋮ → Reconfigure* the connection (the bridge, the ebusd endpoints). Home Assistant opens an entry's
+  options dialog only from its own pages, so the panel cannot open it itself.
 - **Overview**: the page the panel opens on. One box per boiler, the oil boiler, the system, hot water, each heating
   circuit and room unit, with the few values that say how it runs (operating phase, flame, burner load, flow and
   outside temperatures, setpoints, pumps), taken from the entities' states: it asks nothing from the bus. A value
@@ -555,11 +556,11 @@ every write while one is missing.
    whenever the log cannot be read or has received nothing for 2 minutes. With the ebusd add-on: set its option
    **SQLite telegram log (database file)** (`sqlite_db`) to `/share/ebusd/telegrams.db`, keep
    **SQLite telegram log retention (days)** (10 by default), and restart the add-on; the integration's option
-   *Telegram log of each ebusd* (*⋮ → Reconfigure*) has that path by default, for each ebusd of the entry. The add-on's documentation puts the log at about 50 to
+   *Telegram log of each ebusd* (*Configure*) has that path by default, for each ebusd of the entry. The add-on's documentation puts the log at about 50 to
    170 MB a day depending on bus traffic, so up to some 1.7 GB with 10 days kept, and `/share` is part of Home
    Assistant's backups: check the room on the device and in the backups. A shorter retention works for the
    integration, which looks at the last 10 minutes only.
-3. **Writes enabled**: *Devices & services → Weishaupt → ⋮ → Reconfigure → Bus load and writes* → *Enable writes of the proven
+3. **Writes enabled**: *Devices & services → Weishaupt → Configure → Bus load and writes* → *Enable writes of the proven
    settings*. The integration reloads and adds a number (or a select) per writable setting, enabled, in the
    configuration section of its device and named like the sensor of the same register with "(setting)" after it
    (*Normal room temperature (setting)*); one text per day of the writable programs; a button to set the clock;
@@ -1007,8 +1008,11 @@ The release notes on GitHub give each version in full; here only what changed wh
   bridge's program write now has its logbook entry too. The integration, the panel and the cards are also in German
   and Dutch (proposed translations, to be reviewed by native speakers), and so are the names of devices, entities and
   states, which the definitions 3.0.1 label in German and Dutch; English where a text or a label is missing in a
-  language. The panel's header has an *Options* link to the entry's settings (*⋮ → Reconfigure*), and opens on the
-  entry whose *Configure* button was clicked (aghulas/ha-weishaupt#9).
+  language. **Behaviour change:** the entry's *Configure* button (the gear) opens the options again, as in any
+  integration, and no longer the panel, which stays in the sidebar; *⋮ → Reconfigure* keeps the connection alone
+  (the bridge, the ebusd endpoints), and the bus load, the writes and the telegram log of each ebusd are in the
+  options only. The panel's header has an *Options* link to the entry on the integration's page
+  (aghulas/ha-weishaupt#9).
 
 - 1.8.0: the definitions shipped are 2.5.1 (2.4.1 before). The oil boiler WTC-OB gets nine read-only entities:
   *Burner load (i11)* (kW), *Weighted outside temperature (i12)*, *Flow setpoint (i13)*, *Flue gas temperature

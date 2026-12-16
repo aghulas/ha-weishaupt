@@ -933,8 +933,9 @@ register they do not describe is not shown. Limits a second installation should 
   [Load on the bus](#load-on-the-bus).
 - **Not a climate entity**: settings are numbers, selects and texts; no `climate` or `water_heater` entity yet.
 
-**Reporting a problem**: open an issue with the diagnostics download (Settings → Devices & services → Weishaupt →
-⋮ → Download diagnostics). The integration's own data (`data`) holds no address of ebusd, no file path, no entry
+**Reporting a problem**: press *Prepare an installation report* and follow the link of its notification (see
+[Installation report](#installation-report)); or open an issue with the diagnostics download (Settings → Devices &
+services → Weishaupt → ⋮ → Download diagnostics). The integration's own data (`data`) holds no address of ebusd, no file path, no entry
 id and no user id; it does hold the values read. Home Assistant
 itself adds to every download a `setup_times` object keyed by the entry id and, when the integration has repairs
 open, an `issues` list whose ids contain it: an opaque local id, no address, which an integration cannot remove.

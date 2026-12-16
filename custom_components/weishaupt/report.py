@@ -15,6 +15,7 @@ the file.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import time
@@ -49,6 +50,7 @@ BRIDGE_TIMEOUT = 600.0  # seconds the bridge has to read its list and answer
 LINK_VALID = timedelta(hours=1)
 DOWNLOAD_URL = "/api/weishaupt/report/{entry_id}"
 FILE_NAME = "weishaupt-installation-report.json"
+REPORT_GAP = report_core.DEFAULT_GAP  # seconds between two requests of the report, at least (tests shorten it)
 REPORT_VERSION = 1
 
 # notification texts: title, text (placeholders: summary, download, issue, raw)
@@ -136,7 +138,18 @@ async def _collect_ebusd(hub: Hub) -> dict[str, Any]:
     hub.info = await hub.client.info()  # nothing goes to the bus
     ebusd = _HubEbusd(hub)
     definitions = report_core.parse_read_definitions(await ebusd.command("find -f"))
-    return await report_core.collect(ebusd, _slaves(hub), definitions, hub.async_bus_slot)
+    last = [0.0]
+
+    async def slot() -> None:
+        """The hub's slot (shared with the reader and the writer), and REPORT_GAP at least between two requests of
+        the report, even with a shorter gap set in the options."""
+        wait = last[0] + REPORT_GAP - time.monotonic()
+        if wait > 0:
+            await asyncio.sleep(wait)
+        await hub.async_bus_slot()
+        last[0] = time.monotonic()
+
+    return await report_core.collect(ebusd, _slaves(hub), definitions, slot)
 
 
 async def _collect(hub: Hub) -> dict[str, Any]:

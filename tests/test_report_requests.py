@@ -146,3 +146,27 @@ async def test_standalone_against_ebusd(fake, tmp_path):
     assert {c.split()[0] for _, c in fake.commands} <= {"info", "find", "read", "hex"} and not fake.writes
     assert "127.0.0.1" not in str(report) and f":{fake.port}" not in str(report)
     assert any(r["via"] == "definition" and r["decoded"] for r in raw["requests"])
+
+
+async def test_definition_path_without_bytes():
+    """An ebusd whose `find -h` does not give the telegram (another format): the decoded value stays, with a note,
+    not an error."""
+
+    class Ebusd:
+        async def command(self, text):
+            if text.startswith("read -f"):
+                return "0a1e00000000000000000000"
+            if text.startswith("find -e -h"):
+                return "ga315 P42P43 = 0a1e00000000000000000000"
+            return "ERR: hex command not enabled"
+
+    slaves = [rc.Slave("08", "Kromschroeder", "W", "0315", "0301", ("ga315",))]
+    defs = rc.parse_read_definitions("r,ga315,P42P43,parameter block,,08,5000,dfb21b,,s,HEX:12,,,\n")
+
+    async def slot():
+        return None
+
+    raw = await rc.collect(Ebusd(), slaves, defs, slot)
+    entry = next(r for r in raw["requests"] if r["id"] == "eeprom_1b")
+    assert entry["decoded"] == "0a1e00000000000000000000" and entry["answer"] is None and entry["error"] is None
+    assert entry["note"] == "ebusd gave no bytes for this read"

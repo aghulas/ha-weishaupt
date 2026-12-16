@@ -91,7 +91,15 @@ async def test_report_with_raw_reads(hass, fake):
     assert sent and all(t[2:] in bodies for t in sent)
 
 
-async def test_paced_by_the_request_gap(hass, fake):
+@pytest.fixture(autouse=True)
+def _short_report_gap(monkeypatch):
+    """The report's own floor of 2 s between two requests, shortened for the tests."""
+    monkeypatch.setattr(report_module, "REPORT_GAP", 0.0)
+
+
+async def test_paced_by_the_request_gap(hass, fake, monkeypatch):
+    """The hub's gap, shared with the reader, and the report's floor when the option is shorter."""
+    monkeypatch.setattr(report_module, "REPORT_GAP", 0.1)
     fake.hex_enabled = True
     entry = make_entry(hass, fake, gap=0.05)
     await setup(hass, entry)
@@ -99,7 +107,7 @@ async def test_paced_by_the_request_gap(hass, fake):
     await async_prepare_report(hass, entry, notify=False)
     times = [t for t, c in fake.commands if c.startswith(("hex ", "read -f "))]
     gaps = [b - a for a, b in zip(times, times[1:])]
-    assert len(times) > 10 and min(gaps) >= 0.045
+    assert len(times) > 10 and min(gaps) >= 0.095
 
 
 async def test_button_action_and_download(hass, fake, hass_client):

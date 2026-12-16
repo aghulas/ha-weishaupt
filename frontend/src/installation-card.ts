@@ -3,7 +3,8 @@
 // command of the panel (those are for administrators), nothing asked from the bus, no write. A value opens the
 // entity's own dialog. Uses only Home Assistant's card contract and its theme variables, no internal element.
 
-import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
+import { FACT_LIST_CSS } from "./fact-list.ts";
 import { languageOf, t } from "./format.ts";
 import { factName, overview, stateText, unitTitle, UNIT_KINDS, type UnitKind } from "./installation.ts";
 import type { Hass } from "./types.ts";
@@ -76,10 +77,12 @@ export class WeishauptInstallationCard extends LitElement {
             ${units.map(
               (unit) => html`<section>
                 <h3>${unitTitle(this.hass, unit, lang)}</h3>
-                <dl>
+                <dl class="facts">
                   ${unit.facts.map(
-                    (fact) => html`<dt>${factName(this.hass, fact)}</dt>
-                      <dd><button class="value" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></dd>`,
+                    (fact) => html`<div class="fact">
+                      <dt>${factName(this.hass, fact)}</dt>
+                      <dd><button class="value" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></dd>
+                    </div>`,
                   )}
                 </dl>
               </section>`,
@@ -89,7 +92,7 @@ export class WeishauptInstallationCard extends LitElement {
     </div>`;
   }
 
-  static styles = css`
+  static styles = [unsafeCSS(FACT_LIST_CSS), css`
     .card {
       background: var(--ha-card-background, var(--card-background-color));
       color: var(--primary-text-color);
@@ -107,6 +110,7 @@ export class WeishauptInstallationCard extends LitElement {
       font-size: 1em;
       font-weight: 500;
       margin: 0 0 4px;
+      overflow-wrap: break-word; /* a long device name */
     }
     .message {
       color: var(--secondary-text-color);
@@ -129,22 +133,8 @@ export class WeishauptInstallationCard extends LitElement {
     }
     .units {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
       gap: 10px 16px;
-    }
-    dl {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
-      gap: 2px 8px;
-      margin: 0;
-    }
-    dt {
-      color: var(--secondary-text-color);
-    }
-    dd {
-      margin: 0;
-      text-align: right;
-      overflow-wrap: anywhere;
     }
     .value {
       font: inherit;
@@ -154,7 +144,7 @@ export class WeishauptInstallationCard extends LitElement {
       padding: 0;
       cursor: pointer;
     }
-  `;
+  `];
 }
 
 /** The card's visual editor: native elements only (no internal element of Home Assistant). */

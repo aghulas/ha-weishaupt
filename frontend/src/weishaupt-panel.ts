@@ -3,8 +3,9 @@
 // the integration (panel.py); a change is made in the entity a row links to (Home Assistant's own dialog).
 // Uses only the custom-panel contract (hass, narrow) and Home Assistant's theme variables, no internal element.
 
-import { LitElement, css, html, nothing, svg, type PropertyValues, type SVGTemplateResult, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, svg, unsafeCSS, type PropertyValues, type SVGTemplateResult, type TemplateResult } from "lit";
 import "./week-grid.ts";
+import { FACT_LIST_CSS } from "./fact-list.ts";
 import {
   bars,
   choose,
@@ -2349,10 +2350,12 @@ export class WeishauptPanel extends LitElement {
             ${view.units.map(
               (unit) => html`<section class="ov-unit">
                 <h3>${unitTitle(this.hass, unit, lang)}</h3>
-                <dl>
+                <dl class="facts">
                   ${unit.facts.map(
-                    (fact) => html`<dt>${factName(this.hass, fact)}</dt>
-                      <dd><button class="link" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></dd>`,
+                    (fact) => html`<div class="fact">
+                      <dt>${factName(this.hass, fact)}</dt>
+                      <dd><button class="link" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></dd>
+                    </div>`,
                   )}
                 </dl>
               </section>`,
@@ -2421,7 +2424,7 @@ export class WeishauptPanel extends LitElement {
       </dl>`;
   }
 
-  static styles = css`
+  static styles = [unsafeCSS(FACT_LIST_CSS), css`
     .read-bar {
       display: flex;
       flex-wrap: wrap;
@@ -2530,7 +2533,7 @@ export class WeishauptPanel extends LitElement {
     }
     .overview {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
       gap: 12px;
     }
     .ov-unit {
@@ -2540,20 +2543,7 @@ export class WeishauptPanel extends LitElement {
     }
     .ov-unit h3 {
       margin: 0 0 6px;
-    }
-    .ov-unit dl {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
-      gap: 2px 12px;
-      margin: 0;
-    }
-    .ov-unit dt {
-      color: var(--secondary-text-color);
-    }
-    .ov-unit dd {
-      margin: 0;
-      text-align: right;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word; /* a long device name */
     }
     .fault-banner {
       display: grid;
@@ -3163,7 +3153,7 @@ export class WeishauptPanel extends LitElement {
         grid-template-columns: 1fr;
       }
     }
-  `;
+  `];
 }
 
 if (!customElements.get("weishaupt-panel")) customElements.define("weishaupt-panel", WeishauptPanel);

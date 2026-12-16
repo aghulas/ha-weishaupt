@@ -40,8 +40,11 @@ NEW_CSV = "storagetemp,m,D1C,,°C,storage tank temperature"
 
 
 def metadata_3_1() -> dict:
-    """The shipped metadata (3.0.2) as 3.1.0: byte 6 of the five status messages renamed and in half degrees."""
+    """The shipped metadata (3.0.2) as 3.1.0: byte 6 of the five status messages renamed and in half degrees. Once
+    3.1.0 or later is shipped, that metadata as it is."""
     data = copy.deepcopy(json.loads(METADATA_FILE.read_text()))
+    if any(f["name"] == "storagetemp" for f in data["messages"]["ka/Status"]["fields"]):
+        return data
     data["definitions"]["version"] = VERSION
     for key in STATUS:
         (fld,) = [f for f in data["messages"][key]["fields"] if f["name"] == "fluegastemp"]
@@ -62,8 +65,9 @@ def _beside(hass) -> None:
 def _ebusd_on_3_1(fake) -> None:
     """The simulated ebusd loads the ebusd files of 3.1.0: the field renamed and read as D1C."""
     for circuit in ("ka", "broadcast"):
-        assert OLD_CSV in fake.definitions[circuit]
-        fake.definitions[circuit] = fake.definitions[circuit].replace(OLD_CSV, NEW_CSV)
+        if NEW_CSV not in fake.definitions[circuit]:  # a golden captured on 3.1 has it already
+            assert OLD_CSV in fake.definitions[circuit]
+            fake.definitions[circuit] = fake.definitions[circuit].replace(OLD_CSV, NEW_CSV)
 
 
 def _index(key: str) -> int:
@@ -76,14 +80,14 @@ def _uid(entry, key: str) -> str:
 
 def test_the_derived_metadata_changes_only_byte_6():
     shipped, derived = json.loads(METADATA_FILE.read_text()), metadata_3_1()
-    assert shipped["definitions"]["version"] == "3.0.2"
     for key, message in shipped["messages"].items():
-        names = [f["name"] for f in message["fields"]]
-        new = [f["name"] for f in derived["messages"][key]["fields"]]
-        if key in STATUS:
-            assert new == ["storagetemp" if n == "fluegastemp" else n for n in names]
-        else:
-            assert new == names, key
+        names = ["storagetemp" if n == "fluegastemp" and key in STATUS else n
+                 for n in (f["name"] for f in message["fields"])]
+        assert [f["name"] for f in derived["messages"][key]["fields"]] == names, key
+    for key in STATUS:
+        (fld,) = [f for f in derived["messages"][key]["fields"] if f["name"] == "storagetemp"]
+        assert fld["type"] == "D1C" and fld.get("divisor") is None and "renamed_from" not in fld
+        assert fld["label"]["en"] == "Storage tank temperature"
     # the flue gas of the boilers is still there, under its own name
     assert "fluegastemp" in [f["name"] for f in derived["messages"]["bc1/Temperatures"]["fields"]]
     assert "bc1/FlueGasTemp" in derived["messages"] and "bc2/FlueGasTemp" in derived["messages"]

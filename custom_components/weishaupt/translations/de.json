@@ -474,6 +474,9 @@
     "boiler2": {
       "name": "Kessel 2"
     },
+    "gas-boiler-a": {
+      "name": "Gas-Brennwertkessel WTC-A"
+    },
     "manager": {
       "name": "Kaskadenmanager"
     },
@@ -501,6 +504,21 @@
   },
   "entity": {
     "binary_sensor": {
+      "gas_boiler_a_status_burnerrunning": {
+        "name": "Brenner in Betrieb"
+      },
+      "gas_boiler_a_status_flame": {
+        "name": "Flamme"
+      },
+      "gas_boiler_a_status_gasvalve1": {
+        "name": "Gasventil 1"
+      },
+      "gas_boiler_a_status_gasvalve2": {
+        "name": "Gasventil 2"
+      },
+      "gas_boiler_a_status_pump": {
+        "name": "Pumpe"
+      },
       "manager_boiler1status_circpump": {
         "name": "Status Kessel 1 – Zirkulationspumpe"
       },
@@ -727,6 +745,17 @@
       },
       "manager_changeovertime": {
         "name": "Folgewechselzeit (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "manager_decouplemaxtemp": {
+        "name": "Maximale Vorlauftemperatur (Fühler B22) (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1786,6 +1815,66 @@
       "clock_offset": {
         "name": "Uhrzeitabweichung der Anlage"
       },
+      "gas_boiler_a_installerparameters_pumploadmax": {
+        "name": "Maximale Pumpendrehzahl (P43)"
+      },
+      "gas_boiler_a_installerparameters_pumploadmin": {
+        "name": "Minimale Pumpendrehzahl (P42)"
+      },
+      "gas_boiler_a_installerparameters_pumprunonheating": {
+        "name": "Pumpennachlaufzeit Heizbetrieb (P41)"
+      },
+      "gas_boiler_a_installerparameters_supplymaxtemp": {
+        "name": "Maximale Vorlauftemperatur (P31)"
+      },
+      "gas_boiler_a_installerparameters_supplyswitchdiff": {
+        "name": "Schaltdifferenz Vorlauftemperatur (P32)"
+      },
+      "gas_boiler_a_outsidetempcorrection": {
+        "name": "Außenfühler-Korrektur (P20)"
+      },
+      "gas_boiler_a_status_dhwtemp": {
+        "name": "Warmwassertemperatur"
+      },
+      "gas_boiler_a_status_load": {
+        "name": "Brennerleistung"
+      },
+      "gas_boiler_a_status_operatingphase": {
+        "name": "Betriebsphase",
+        "state": {
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "prepurge_speed_achieved": "Vorbelüftungsdrehzahl erreichen",
+          "prepurge": "Vorbelüftung",
+          "ignition_speed_achieved": "Zünddrehzahl erreichen",
+          "safety_time": "Sicherheitszeit",
+          "burner_in_operation": "Brenner in Betrieb",
+          "gas_valve1_check": "Prüfung Gasventil V1",
+          "gas_valve2_check": "Prüfung Gasventil V2",
+          "post_purge": "Nachbelüftung"
+        }
+      },
+      "gas_boiler_a_status_outsidetemp": {
+        "name": "Außentemperatur"
+      },
+      "gas_boiler_a_status_outsideweightedtemp": {
+        "name": "Gedämpfte Außentemperatur"
+      },
+      "gas_boiler_a_status_status1": {
+        "name": "Statusbyte"
+      },
+      "gas_boiler_a_status_storagetemp": {
+        "name": "Speichertemperatur"
+      },
+      "gas_boiler_a_status_supplysettemp": {
+        "name": "Vorlaufsollwert"
+      },
+      "gas_boiler_a_status_supplytemp": {
+        "name": "Vorlauftemperatur"
+      },
+      "gas_boiler_a_supplymintemp": {
+        "name": "Minimale Vorlauftemperatur (P30)"
+      },
       "manager_blockingtime": {
         "name": "Sperrzeit",
         "state_attributes": {
@@ -1808,9 +1897,6 @@
       },
       "manager_boiler1status_dhwtemp": {
         "name": "Status Kessel 1 – Warmwassertemperatur"
-      },
-      "manager_boiler1status_fluegastemp": {
-        "name": "Status Kessel 1 – Abgastemperatur"
       },
       "manager_boiler1status_load": {
         "name": "Status Kessel 1 – Brennerleistung"
@@ -1839,6 +1925,9 @@
       "manager_boiler1status_status1": {
         "name": "Status Kessel 1 – Statusbyte"
       },
+      "manager_boiler1status_storagetemp": {
+        "name": "Status Kessel 1 – Speichertemperatur"
+      },
       "manager_boiler1status_supplysettemp": {
         "name": "Status Kessel 1 – Vorlaufsollwert des Kessels"
       },
@@ -1856,9 +1945,6 @@
       },
       "manager_boiler2status_dhwtemp": {
         "name": "Status Kessel 2 – Warmwassertemperatur"
-      },
-      "manager_boiler2status_fluegastemp": {
-        "name": "Status Kessel 2 – Abgastemperatur"
       },
       "manager_boiler2status_load": {
         "name": "Status Kessel 2 – Brennerleistung"
@@ -1886,6 +1972,9 @@
       },
       "manager_boiler2status_status1": {
         "name": "Status Kessel 2 – Statusbyte"
+      },
+      "manager_boiler2status_storagetemp": {
+        "name": "Status Kessel 2 – Speichertemperatur"
       },
       "manager_boiler2status_supplysettemp": {
         "name": "Status Kessel 2 – Vorlaufsollwert des Kessels"
@@ -2481,9 +2570,6 @@
       "manager_status_dhwtemp": {
         "name": "Status Kaskadenmanager – Warmwassertemperatur"
       },
-      "manager_status_fluegastemp": {
-        "name": "Abgastemperatur"
-      },
       "manager_status_heatdemandtemp": {
         "name": "Status Kaskadenmanager – Wärmeanforderung"
       },
@@ -2513,6 +2599,9 @@
       },
       "manager_status_status1": {
         "name": "Statusbyte"
+      },
+      "manager_status_storagetemp": {
+        "name": "Speichertemperatur"
       },
       "manager_summertimeendday": {
         "name": "Sommerzeit Ende, Tag",
@@ -3113,9 +3202,6 @@
       "oil_boiler_status_dhwtemp": {
         "name": "Warmwassertemperatur"
       },
-      "oil_boiler_status_fluegastemp": {
-        "name": "Abgastemperatur"
-      },
       "oil_boiler_status_load": {
         "name": "Brennerleistung"
       },
@@ -3143,6 +3229,9 @@
       },
       "oil_boiler_status_status1": {
         "name": "Statusbyte"
+      },
+      "oil_boiler_status_storagetemp": {
+        "name": "Speichertemperatur"
       },
       "oil_boiler_status_supplysettemp": {
         "name": "Vorlaufsollwert"
@@ -3975,6 +4064,18 @@
           "december": "Dezember"
         }
       },
+      "room_systemweekday": {
+        "name": "Uhr, Wochentag",
+        "state": {
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag",
+          "saturday": "Samstag",
+          "sunday": "Sonntag"
+        }
+      },
       "room_systemyear": {
         "name": "Uhr, Jahr"
       },
@@ -4003,9 +4104,6 @@
       "system_kastatus_dhwtemp": {
         "name": "Warmwassertemperatur"
       },
-      "system_kastatus_fluegastemp": {
-        "name": "Abgastemperatur"
-      },
       "system_kastatus_load": {
         "name": "Brennerleistung"
       },
@@ -4032,6 +4130,9 @@
       },
       "system_kastatus_status1": {
         "name": "Statusbyte"
+      },
+      "system_kastatus_storagetemp": {
+        "name": "Speichertemperatur"
       },
       "system_kastatus_supplysettemp": {
         "name": "Vorlaufsollwert des Kessels"

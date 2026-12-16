@@ -474,6 +474,9 @@
     "boiler2": {
       "name": "Ketel 2"
     },
+    "gas-boiler-a": {
+      "name": "Gascondensatieketel WTC-A"
+    },
     "manager": {
       "name": "Cascademanager"
     },
@@ -501,6 +504,21 @@
   },
   "entity": {
     "binary_sensor": {
+      "gas_boiler_a_status_burnerrunning": {
+        "name": "Brander in werking"
+      },
+      "gas_boiler_a_status_flame": {
+        "name": "Vlam"
+      },
+      "gas_boiler_a_status_gasvalve1": {
+        "name": "Gasventiel 1"
+      },
+      "gas_boiler_a_status_gasvalve2": {
+        "name": "Gasventiel 2"
+      },
+      "gas_boiler_a_status_pump": {
+        "name": "Pomp"
+      },
       "manager_boiler1status_circpump": {
         "name": "Status ketel 1 – Circulatiepomp"
       },
@@ -727,6 +745,17 @@
       },
       "manager_changeovertime": {
         "name": "Wisseltijd ketelvolgorde (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "manager_decouplemaxtemp": {
+        "name": "Maximale vertrektemperatuur (voeler B22) (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1786,6 +1815,66 @@
       "clock_offset": {
         "name": "Klokafwijking van de installatie"
       },
+      "gas_boiler_a_installerparameters_pumploadmax": {
+        "name": "Maximaal pomptoerental (P43)"
+      },
+      "gas_boiler_a_installerparameters_pumploadmin": {
+        "name": "Minimaal pomptoerental (P42)"
+      },
+      "gas_boiler_a_installerparameters_pumprunonheating": {
+        "name": "Pompnalooptijd verwarming (P41)"
+      },
+      "gas_boiler_a_installerparameters_supplymaxtemp": {
+        "name": "Maximale vertrektemperatuur (P31)"
+      },
+      "gas_boiler_a_installerparameters_supplyswitchdiff": {
+        "name": "Schakeldifferentieel vertrektemperatuur (P32)"
+      },
+      "gas_boiler_a_outsidetempcorrection": {
+        "name": "Buitenvoeler-correctie (P20)"
+      },
+      "gas_boiler_a_status_dhwtemp": {
+        "name": "Warmwatertemperatuur"
+      },
+      "gas_boiler_a_status_load": {
+        "name": "Brandervermogen"
+      },
+      "gas_boiler_a_status_operatingphase": {
+        "name": "Bedrijfsfase",
+        "state": {
+          "burner_off": "Brander uit",
+          "standby_check_fan": "Ruststandscontrole ventilator",
+          "prepurge_speed_achieved": "Voorventilatietoerental bereiken",
+          "prepurge": "Voorventilatie",
+          "ignition_speed_achieved": "Ontstekingstoerental bereiken",
+          "safety_time": "Veiligheidstijd",
+          "burner_in_operation": "Brander in werking",
+          "gas_valve1_check": "Controle gasventiel V1",
+          "gas_valve2_check": "Controle gasventiel V2",
+          "post_purge": "Naventilatie"
+        }
+      },
+      "gas_boiler_a_status_outsidetemp": {
+        "name": "Buitentemperatuur"
+      },
+      "gas_boiler_a_status_outsideweightedtemp": {
+        "name": "Gedempte buitentemperatuur"
+      },
+      "gas_boiler_a_status_status1": {
+        "name": "Statusbyte"
+      },
+      "gas_boiler_a_status_storagetemp": {
+        "name": "Temperatuur opslagvat"
+      },
+      "gas_boiler_a_status_supplysettemp": {
+        "name": "Gewenste vertrektemperatuur"
+      },
+      "gas_boiler_a_status_supplytemp": {
+        "name": "Vertrektemperatuur"
+      },
+      "gas_boiler_a_supplymintemp": {
+        "name": "Minimale vertrektemperatuur (P30)"
+      },
       "manager_blockingtime": {
         "name": "Spertijd",
         "state_attributes": {
@@ -1808,9 +1897,6 @@
       },
       "manager_boiler1status_dhwtemp": {
         "name": "Status ketel 1 – Warmwatertemperatuur"
-      },
-      "manager_boiler1status_fluegastemp": {
-        "name": "Status ketel 1 – Rookgastemperatuur"
       },
       "manager_boiler1status_load": {
         "name": "Status ketel 1 – Brandervermogen"
@@ -1839,6 +1925,9 @@
       "manager_boiler1status_status1": {
         "name": "Status ketel 1 – Statusbyte"
       },
+      "manager_boiler1status_storagetemp": {
+        "name": "Status ketel 1 – Temperatuur opslagvat"
+      },
       "manager_boiler1status_supplysettemp": {
         "name": "Status ketel 1 – Gewenste vertrektemperatuur van de ketel"
       },
@@ -1856,9 +1945,6 @@
       },
       "manager_boiler2status_dhwtemp": {
         "name": "Status ketel 2 – Warmwatertemperatuur"
-      },
-      "manager_boiler2status_fluegastemp": {
-        "name": "Status ketel 2 – Rookgastemperatuur"
       },
       "manager_boiler2status_load": {
         "name": "Status ketel 2 – Brandervermogen"
@@ -1886,6 +1972,9 @@
       },
       "manager_boiler2status_status1": {
         "name": "Status ketel 2 – Statusbyte"
+      },
+      "manager_boiler2status_storagetemp": {
+        "name": "Status ketel 2 – Temperatuur opslagvat"
       },
       "manager_boiler2status_supplysettemp": {
         "name": "Status ketel 2 – Gewenste vertrektemperatuur van de ketel"
@@ -2481,9 +2570,6 @@
       "manager_status_dhwtemp": {
         "name": "Status cascademanager – Warmwatertemperatuur"
       },
-      "manager_status_fluegastemp": {
-        "name": "Rookgastemperatuur"
-      },
       "manager_status_heatdemandtemp": {
         "name": "Status cascademanager – Warmtevraag"
       },
@@ -2513,6 +2599,9 @@
       },
       "manager_status_status1": {
         "name": "Statusbyte"
+      },
+      "manager_status_storagetemp": {
+        "name": "Temperatuur opslagvat"
       },
       "manager_summertimeendday": {
         "name": "Zomertijd einde, dag",
@@ -3113,9 +3202,6 @@
       "oil_boiler_status_dhwtemp": {
         "name": "Warmwatertemperatuur"
       },
-      "oil_boiler_status_fluegastemp": {
-        "name": "Rookgastemperatuur"
-      },
       "oil_boiler_status_load": {
         "name": "Brandervermogen"
       },
@@ -3143,6 +3229,9 @@
       },
       "oil_boiler_status_status1": {
         "name": "Statusbyte"
+      },
+      "oil_boiler_status_storagetemp": {
+        "name": "Temperatuur opslagvat"
       },
       "oil_boiler_status_supplysettemp": {
         "name": "Gewenste vertrektemperatuur"
@@ -3975,6 +4064,18 @@
           "december": "december"
         }
       },
+      "room_systemweekday": {
+        "name": "Klok, weekdag",
+        "state": {
+          "monday": "Maandag",
+          "tuesday": "Dinsdag",
+          "wednesday": "Woensdag",
+          "thursday": "Donderdag",
+          "friday": "Vrijdag",
+          "saturday": "Zaterdag",
+          "sunday": "Zondag"
+        }
+      },
       "room_systemyear": {
         "name": "Klok, jaar"
       },
@@ -4003,9 +4104,6 @@
       "system_kastatus_dhwtemp": {
         "name": "Warmwatertemperatuur"
       },
-      "system_kastatus_fluegastemp": {
-        "name": "Rookgastemperatuur"
-      },
       "system_kastatus_load": {
         "name": "Brandervermogen"
       },
@@ -4032,6 +4130,9 @@
       },
       "system_kastatus_status1": {
         "name": "Statusbyte"
+      },
+      "system_kastatus_storagetemp": {
+        "name": "Temperatuur opslagvat"
       },
       "system_kastatus_supplysettemp": {
         "name": "Gewenste vertrektemperatuur van de ketel"

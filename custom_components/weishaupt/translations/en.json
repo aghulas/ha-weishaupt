@@ -474,6 +474,9 @@
     "boiler2": {
       "name": "Boiler 2"
     },
+    "gas-boiler-a": {
+      "name": "Gas boiler WTC-A"
+    },
     "manager": {
       "name": "System manager"
     },
@@ -501,6 +504,21 @@
   },
   "entity": {
     "binary_sensor": {
+      "gas_boiler_a_status_burnerrunning": {
+        "name": "Burner in operation"
+      },
+      "gas_boiler_a_status_flame": {
+        "name": "Flame"
+      },
+      "gas_boiler_a_status_gasvalve1": {
+        "name": "Gas valve 1"
+      },
+      "gas_boiler_a_status_gasvalve2": {
+        "name": "Gas valve 2"
+      },
+      "gas_boiler_a_status_pump": {
+        "name": "Pump"
+      },
       "manager_boiler1status_circpump": {
         "name": "Boiler 1 status – Circulation pump"
       },
@@ -727,6 +745,17 @@
       },
       "manager_changeovertime": {
         "name": "Boiler sequence changeover time (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decouplemaxtemp": {
+        "name": "De-couple maximum (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1786,6 +1815,66 @@
       "clock_offset": {
         "name": "Clock offset of the installation"
       },
+      "gas_boiler_a_installerparameters_pumploadmax": {
+        "name": "Maximum pump speed (P43)"
+      },
+      "gas_boiler_a_installerparameters_pumploadmin": {
+        "name": "Minimum pump speed (P42)"
+      },
+      "gas_boiler_a_installerparameters_pumprunonheating": {
+        "name": "Pump run-on, heating (P41)"
+      },
+      "gas_boiler_a_installerparameters_supplymaxtemp": {
+        "name": "Maximum flow temperature (P31)"
+      },
+      "gas_boiler_a_installerparameters_supplyswitchdiff": {
+        "name": "Flow switching difference (P32)"
+      },
+      "gas_boiler_a_outsidetempcorrection": {
+        "name": "Outside sensor correction (P20)"
+      },
+      "gas_boiler_a_status_dhwtemp": {
+        "name": "Hot water temperature"
+      },
+      "gas_boiler_a_status_load": {
+        "name": "Burner load"
+      },
+      "gas_boiler_a_status_operatingphase": {
+        "name": "Operating phase",
+        "state": {
+          "burner_off": "Burner off",
+          "standby_check_fan": "Standby check fan",
+          "prepurge_speed_achieved": "Prepurge speed achieved",
+          "prepurge": "Prepurge",
+          "ignition_speed_achieved": "Ignition speed achieved",
+          "safety_time": "Safety time",
+          "burner_in_operation": "Burner in operation",
+          "gas_valve1_check": "Gas valve V1 check",
+          "gas_valve2_check": "Gas valve V2 check",
+          "post_purge": "Post purge"
+        }
+      },
+      "gas_boiler_a_status_outsidetemp": {
+        "name": "Outside temperature"
+      },
+      "gas_boiler_a_status_outsideweightedtemp": {
+        "name": "Weighted outside temperature"
+      },
+      "gas_boiler_a_status_status1": {
+        "name": "Status byte"
+      },
+      "gas_boiler_a_status_storagetemp": {
+        "name": "Storage tank temperature"
+      },
+      "gas_boiler_a_status_supplysettemp": {
+        "name": "Flow setpoint"
+      },
+      "gas_boiler_a_status_supplytemp": {
+        "name": "Flow temperature"
+      },
+      "gas_boiler_a_supplymintemp": {
+        "name": "Minimum flow temperature (P30)"
+      },
       "manager_blockingtime": {
         "name": "Blocking time",
         "state_attributes": {
@@ -1808,9 +1897,6 @@
       },
       "manager_boiler1status_dhwtemp": {
         "name": "Boiler 1 status – Hot water temperature"
-      },
-      "manager_boiler1status_fluegastemp": {
-        "name": "Boiler 1 status – Flue gas temperature"
       },
       "manager_boiler1status_load": {
         "name": "Boiler 1 status – Burner load"
@@ -1839,6 +1925,9 @@
       "manager_boiler1status_status1": {
         "name": "Boiler 1 status – Status byte"
       },
+      "manager_boiler1status_storagetemp": {
+        "name": "Boiler 1 status – Storage tank temperature"
+      },
       "manager_boiler1status_supplysettemp": {
         "name": "Boiler 1 status – Boiler flow setpoint"
       },
@@ -1856,9 +1945,6 @@
       },
       "manager_boiler2status_dhwtemp": {
         "name": "Boiler 2 status – Hot water temperature"
-      },
-      "manager_boiler2status_fluegastemp": {
-        "name": "Boiler 2 status – Flue gas temperature"
       },
       "manager_boiler2status_load": {
         "name": "Boiler 2 status – Burner load"
@@ -1886,6 +1972,9 @@
       },
       "manager_boiler2status_status1": {
         "name": "Boiler 2 status – Status byte"
+      },
+      "manager_boiler2status_storagetemp": {
+        "name": "Boiler 2 status – Storage tank temperature"
       },
       "manager_boiler2status_supplysettemp": {
         "name": "Boiler 2 status – Boiler flow setpoint"
@@ -2481,9 +2570,6 @@
       "manager_status_dhwtemp": {
         "name": "System manager status – Hot water temperature"
       },
-      "manager_status_fluegastemp": {
-        "name": "Flue gas temperature"
-      },
       "manager_status_heatdemandtemp": {
         "name": "System manager status – Heat demand"
       },
@@ -2513,6 +2599,9 @@
       },
       "manager_status_status1": {
         "name": "Status byte"
+      },
+      "manager_status_storagetemp": {
+        "name": "Storage tank temperature"
       },
       "manager_summertimeendday": {
         "name": "Summer time end, day",
@@ -3113,9 +3202,6 @@
       "oil_boiler_status_dhwtemp": {
         "name": "Hot water temperature"
       },
-      "oil_boiler_status_fluegastemp": {
-        "name": "Flue gas temperature"
-      },
       "oil_boiler_status_load": {
         "name": "Burner load"
       },
@@ -3143,6 +3229,9 @@
       },
       "oil_boiler_status_status1": {
         "name": "Status byte"
+      },
+      "oil_boiler_status_storagetemp": {
+        "name": "Storage tank temperature"
       },
       "oil_boiler_status_supplysettemp": {
         "name": "Flow setpoint"
@@ -3975,6 +4064,18 @@
           "december": "December"
         }
       },
+      "room_systemweekday": {
+        "name": "Clock, day of the week",
+        "state": {
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        }
+      },
       "room_systemyear": {
         "name": "Clock, year"
       },
@@ -4003,9 +4104,6 @@
       "system_kastatus_dhwtemp": {
         "name": "Hot water temperature"
       },
-      "system_kastatus_fluegastemp": {
-        "name": "Flue gas temperature"
-      },
       "system_kastatus_load": {
         "name": "Burner load"
       },
@@ -4032,6 +4130,9 @@
       },
       "system_kastatus_status1": {
         "name": "Status byte"
+      },
+      "system_kastatus_storagetemp": {
+        "name": "Storage tank temperature"
       },
       "system_kastatus_supplysettemp": {
         "name": "Boiler flow setpoint"

@@ -474,6 +474,9 @@
     "boiler2": {
       "name": "Chaudière 2"
     },
+    "gas-boiler-a": {
+      "name": "Chaudière gaz WTC-A"
+    },
     "manager": {
       "name": "Manager de cascade"
     },
@@ -501,6 +504,21 @@
   },
   "entity": {
     "binary_sensor": {
+      "gas_boiler_a_status_burnerrunning": {
+        "name": "Brûleur en fonctionnement"
+      },
+      "gas_boiler_a_status_flame": {
+        "name": "Flamme"
+      },
+      "gas_boiler_a_status_gasvalve1": {
+        "name": "Vanne gaz 1"
+      },
+      "gas_boiler_a_status_gasvalve2": {
+        "name": "Vanne gaz 2"
+      },
+      "gas_boiler_a_status_pump": {
+        "name": "Circulateur"
+      },
       "manager_boiler1status_circpump": {
         "name": "État de la chaudière 1 – Pompe de circulation ECS"
       },
@@ -727,6 +745,17 @@
       },
       "manager_changeovertime": {
         "name": "Temps de marche avant changement de l'ordre des chaudières (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "manager_decouplemaxtemp": {
+        "name": "Température maximale casse-pression (réglage)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -1786,6 +1815,66 @@
       "clock_offset": {
         "name": "Écart de l'horloge de l'installation"
       },
+      "gas_boiler_a_installerparameters_pumploadmax": {
+        "name": "Vitesse maxi pompe (P43)"
+      },
+      "gas_boiler_a_installerparameters_pumploadmin": {
+        "name": "Vitesse mini pompe (P42)"
+      },
+      "gas_boiler_a_installerparameters_pumprunonheating": {
+        "name": "Post-fonctionnement circulateur, chauffage (P41)"
+      },
+      "gas_boiler_a_installerparameters_supplymaxtemp": {
+        "name": "Température de départ maximale (P31)"
+      },
+      "gas_boiler_a_installerparameters_supplyswitchdiff": {
+        "name": "Différentiel de départ (P32)"
+      },
+      "gas_boiler_a_outsidetempcorrection": {
+        "name": "Correction de la sonde extérieure (P20)"
+      },
+      "gas_boiler_a_status_dhwtemp": {
+        "name": "Température ECS"
+      },
+      "gas_boiler_a_status_load": {
+        "name": "Puissance du brûleur"
+      },
+      "gas_boiler_a_status_operatingphase": {
+        "name": "Phase de fonctionnement",
+        "state": {
+          "burner_off": "Brûleur arrêté",
+          "standby_check_fan": "Contrôle du ventilateur à l'arrêt",
+          "prepurge_speed_achieved": "Atteindre vitesse de préventilation",
+          "prepurge": "Préventilation",
+          "ignition_speed_achieved": "Atteindre vitesse d'allumage",
+          "safety_time": "Temps de sécurité",
+          "burner_in_operation": "Brûleur en service",
+          "gas_valve1_check": "Contrôle de la vanne gaz V1",
+          "gas_valve2_check": "Contrôle de la vanne gaz V2",
+          "post_purge": "Post-ventilation"
+        }
+      },
+      "gas_boiler_a_status_outsidetemp": {
+        "name": "Température extérieure"
+      },
+      "gas_boiler_a_status_outsideweightedtemp": {
+        "name": "Température extérieure pondérée"
+      },
+      "gas_boiler_a_status_status1": {
+        "name": "Octet d'état"
+      },
+      "gas_boiler_a_status_storagetemp": {
+        "name": "Température du réservoir de stockage"
+      },
+      "gas_boiler_a_status_supplysettemp": {
+        "name": "Consigne de température départ"
+      },
+      "gas_boiler_a_status_supplytemp": {
+        "name": "Température de départ"
+      },
+      "gas_boiler_a_supplymintemp": {
+        "name": "Température de départ minimale (P30)"
+      },
       "manager_blockingtime": {
         "name": "Temps de blocage",
         "state_attributes": {
@@ -1808,9 +1897,6 @@
       },
       "manager_boiler1status_dhwtemp": {
         "name": "État de la chaudière 1 – Température ECS"
-      },
-      "manager_boiler1status_fluegastemp": {
-        "name": "État de la chaudière 1 – Température des fumées"
       },
       "manager_boiler1status_load": {
         "name": "État de la chaudière 1 – Puissance du brûleur"
@@ -1839,6 +1925,9 @@
       "manager_boiler1status_status1": {
         "name": "État de la chaudière 1 – Octet d'état"
       },
+      "manager_boiler1status_storagetemp": {
+        "name": "État de la chaudière 1 – Température du réservoir de stockage"
+      },
       "manager_boiler1status_supplysettemp": {
         "name": "État de la chaudière 1 – Consigne de température départ de la chaudière"
       },
@@ -1856,9 +1945,6 @@
       },
       "manager_boiler2status_dhwtemp": {
         "name": "État de la chaudière 2 – Température ECS"
-      },
-      "manager_boiler2status_fluegastemp": {
-        "name": "État de la chaudière 2 – Température des fumées"
       },
       "manager_boiler2status_load": {
         "name": "État de la chaudière 2 – Puissance du brûleur"
@@ -1886,6 +1972,9 @@
       },
       "manager_boiler2status_status1": {
         "name": "État de la chaudière 2 – Octet d'état"
+      },
+      "manager_boiler2status_storagetemp": {
+        "name": "État de la chaudière 2 – Température du réservoir de stockage"
       },
       "manager_boiler2status_supplysettemp": {
         "name": "État de la chaudière 2 – Consigne de température départ de la chaudière"
@@ -2481,9 +2570,6 @@
       "manager_status_dhwtemp": {
         "name": "État du manager de cascade – Température ECS"
       },
-      "manager_status_fluegastemp": {
-        "name": "Température des fumées"
-      },
       "manager_status_heatdemandtemp": {
         "name": "État du manager de cascade – Demande de chaleur"
       },
@@ -2513,6 +2599,9 @@
       },
       "manager_status_status1": {
         "name": "Octet d'état"
+      },
+      "manager_status_storagetemp": {
+        "name": "Température du réservoir de stockage"
       },
       "manager_summertimeendday": {
         "name": "Fin heure d'été, jour",
@@ -3113,9 +3202,6 @@
       "oil_boiler_status_dhwtemp": {
         "name": "Température ECS"
       },
-      "oil_boiler_status_fluegastemp": {
-        "name": "Température des fumées"
-      },
       "oil_boiler_status_load": {
         "name": "Puissance du brûleur"
       },
@@ -3143,6 +3229,9 @@
       },
       "oil_boiler_status_status1": {
         "name": "Octet d'état"
+      },
+      "oil_boiler_status_storagetemp": {
+        "name": "Température du réservoir de stockage"
       },
       "oil_boiler_status_supplysettemp": {
         "name": "Consigne de température départ"
@@ -3975,6 +4064,18 @@
           "december": "Décembre"
         }
       },
+      "room_systemweekday": {
+        "name": "Horloge, jour de la semaine",
+        "state": {
+          "monday": "Lundi",
+          "tuesday": "Mardi",
+          "wednesday": "Mercredi",
+          "thursday": "Jeudi",
+          "friday": "Vendredi",
+          "saturday": "Samedi",
+          "sunday": "Dimanche"
+        }
+      },
       "room_systemyear": {
         "name": "Horloge, année"
       },
@@ -4003,9 +4104,6 @@
       "system_kastatus_dhwtemp": {
         "name": "Température ECS"
       },
-      "system_kastatus_fluegastemp": {
-        "name": "Température des fumées"
-      },
       "system_kastatus_load": {
         "name": "Puissance du brûleur"
       },
@@ -4032,6 +4130,9 @@
       },
       "system_kastatus_status1": {
         "name": "Octet d'état"
+      },
+      "system_kastatus_storagetemp": {
+        "name": "Température du réservoir de stockage"
       },
       "system_kastatus_supplysettemp": {
         "name": "Consigne de température départ de la chaudière"

@@ -15,7 +15,7 @@ from . import clock, faults
 from .ebusd import EbusdError
 from .entity import NOT_AVAILABLE, TEXT_TYPES, WeishauptEntity, code_attributes, parse_number
 from .hub import Hub, WeishauptConfigEntry
-from .model import NAME_SEPARATOR, WEEKDAYS, GroupEntity, ValueEntity
+from .model import NAME_SEPARATOR, WEEKDAYS, GroupEntity, ValueEntity, none_sent_below
 
 PARALLEL_UPDATES = 0  # the entities never ask: the hub reads, one request at a time
 
@@ -64,6 +64,7 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         # the value the device sends when this sensor is not fitted, when the metadata marks it (definitions 0.5.12
         # and later): that exact value reads unknown, never as a temperature; no rule for unmarked fields
         self._absent = fld.absent
+        self._below = none_sent_below(message, fld)  # and any value under this one, for the few fields that say so
         self._codes = code_attributes(hub, message, fld)
         self._field = fld
         self._attr_entity_registry_enabled_default = description.enabled_default
@@ -96,9 +97,15 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         if self._text:
             return None if text == NOT_AVAILABLE else text
         value = parse_number(text)
-        if self._absent is not None and value is not None and float(value) == float(self._absent):
-            return None  # no sensor fitted: unknown, not -40.0 °C
+        if self._none_sent(value):
+            return None  # no sensor fitted (unknown, not -40.0 °C), or nothing sent (a room unit's -100)
         return value
+
+    def _none_sent(self, value: int | float | None) -> bool:
+        if value is None:
+            return False
+        return (self._absent is not None and float(value) == float(self._absent)) or \
+            (self._below is not None and float(value) < self._below)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
@@ -110,10 +117,10 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         if self._field.code_lists and (values := self.hub.reading(self._key)) is not None:
             attributes |= self.hub.model.fault_attributes(self._field, parse_number(values[self._index]),
                                                           self.hub.hass.config.language.split("-")[0])
-        if self._absent is not None:
+        if self._absent is not None or self._below is not None:
             values = self.hub.reading(self._key)
             value = parse_number(values[self._index]) if values is not None else None
-            if value is not None and float(value) == float(self._absent):
+            if self._none_sent(value):
                 attributes["no_sensor"] = True
         return attributes or None
 

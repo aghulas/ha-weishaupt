@@ -62,3 +62,34 @@ async def test_without_markers_nothing_changes(hass, fake, entity_registry_enabl
     await settled(hass, entry)
     state = state_of(hass, entry, "bc1/DHWTemp/value")
     assert float(state.state) == -40.0 and "no_sensor" not in state.attributes
+
+
+async def test_a_room_unit_sending_no_room_temperature(hass, fake, entity_registry_enabled_by_default):
+    """A heating module's room temperature from its room unit (`HcMode` `roomtemp`) reads about -100 when the room unit
+    sends none (definitions 3.0.1), not always -100.0 exactly: any value below -50 reads unknown with `no_sensor`, in
+    the entity and in the panel; a cold but real value is shown."""
+    from custom_components.weishaupt import panel
+    from custom_components.weishaupt.model import none_sent_below
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    message = hub.model.messages["em1/HcMode"]
+    fields = {f.name: f for f in message.fields}
+    assert none_sent_below(message, fields["roomtemp"]) == -50.0
+    assert none_sent_below(message, fields["outsidetemp"]) is None  # its -100.0 is marked exactly
+    index = fields["roomtemp"].index
+    for text, shown in (("-99.3", None), ("-100.000", None), ("-49.5", -49.5), ("23.301", 23.301)):
+        values = ["0"] * len(message.fields)
+        values[index] = text
+        hub.store("em1/HcMode", tuple(values))
+        await hass.async_block_till_done()
+        state = state_of(hass, entry, "em1/HcMode/roomtemp")
+        if shown is None:
+            assert state.state == STATE_UNKNOWN and state.attributes["no_sensor"] is True, text
+        else:
+            assert float(state.state) == shown and "no_sensor" not in state.attributes, text
+    tree = panel.tree(hass, hub)
+    rows = [r for d in tree["devices"] for r in d["rows"] if r["key"] == "em1/HcMode/roomtemp"]
+    assert rows and rows[0]["absent_below"] == -50.0
+    await hass.config_entries.async_unload(entry.entry_id)

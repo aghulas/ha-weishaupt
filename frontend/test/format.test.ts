@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  addDragged, faultCode, initialDraft, queuedText, dayTextEntities, writeSwitch, isoWeekday, isProgramSensor, weekFromAttributes, reportHtml, reportRows, toCsv, bars, formatAge, formatDay, parseDay, formatRange, formatValue, languageOf, menuTree, missingReason, notUsable, readingOf, redundant,
+  addDragged, faultCode, initialDraft, queuedText, dayTextEntities, writeSwitch, isoWeekday, isProgramSensor, weekFromAttributes, reportHtml, reportRows, toCsv, bars, formatAge, formatDay, parseDay, formatRange, formatValue, languageOf, menuTree, missingReason, noneSent, notUsable, readingOf, redundant,
   STRINGS, t, journalLine,
 } from "../src/format.ts";
 import type { Row, Tree } from "../src/types.ts";
@@ -343,4 +343,14 @@ test("a change of the write journal: device, setting and day, before -> after, r
     after: "10:31:00", frames: [], read_back: null, user: null }, "en");
   assert.deepEqual([clock.what, clock.change, clock.read_back, clock.frames, clock.user],
     ["broadcast/Datetime", "10:31:00", "—", "—", "—"]);
+});
+
+test("a room unit that sends no room temperature: about -100, so anything below -50 reads no sensor", () => {
+  const room = row({ key: "em1/HcMode/roomtemp", message: "em1/HcMode", absent: -100, absent_below: -50 });
+  assert.equal(formatValue(room, { values: ["-99.3"], when: 0 }, "en"), t("en", "no_sensor"));
+  assert.equal(formatValue(room, { values: ["-100.000"], when: 0 }, "en"), t("en", "no_sensor"));
+  assert.equal(formatValue(room, { values: ["-49.5"], when: 0 }, "en"), "-49.5 °C");
+  assert.equal(formatValue(room, { values: ["23.301"], when: 0 }, "en"), "23.301 °C");
+  assert.ok(!noneSent(row(), "-99.3"), "a field without the rule shows what it reads");
+  assert.ok(!noneSent(room, "-"));
 });

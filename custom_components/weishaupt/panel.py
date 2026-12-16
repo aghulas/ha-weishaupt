@@ -20,7 +20,7 @@ from homeassistant.helpers import entity_registry as er
 from . import endpoints
 from .const import DOMAIN
 from .hub import Hub
-from .model import SUPERSEDES, Field, Message, joined, language_of
+from .model import SUPERSEDES, Field, Message, joined, language_of, none_sent_below
 
 PANEL_URL = DOMAIN  # /weishaupt
 PANEL_ELEMENT = "weishaupt-panel"
@@ -690,6 +690,7 @@ def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]
             "device": hub.model.devices[hub.model.messages[message.shared_with].device].label,
             "key": message.shared_with},
         "absent": fld.absent if fld.absent is not None else (ABSENT.get(device_type) if fld.unit == "°C" else None),
+        "absent_below": none_sent_below(message, fld),  # and any value under this one (a room unit's -100)
         "entity_id": next((entities[p] for p in LINK_ORDER if p in entities), None),
         "vendor_codes": _vendor_codes(hub, message, fld, twins),
     }

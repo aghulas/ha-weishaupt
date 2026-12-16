@@ -854,7 +854,9 @@ register they do not describe is not shown. Limits a second installation should 
 - **Absent sensors** read −40.0 °C (boiler) or −100.0 °C (system manager, heating module, room unit). The
   definitions mark these values on each field concerned: the entity reads *unknown* with the attribute
   `no_sensor: true` while the device sends exactly that value; any other value, even close, is shown. The panel
-  shows "no sensor".
+  shows "no sensor". One exception: the room temperature a heating module receives from its room unit (*HcMode*,
+  `roomtemp`) reads about −100 when the room unit sends none, not always −100.0 exactly (definitions 3.0.1), so
+  any value of it below −50 °C reads *unknown* with `no_sensor` too.
 - **No time** is stored with a boiler's fault entry; the system manager's fault log shows the entry its operating
   unit has selected.
 - **Oil boiler WTC-OB**: read only, never written (no number, select or button for it, and the writer refuses
@@ -1023,7 +1025,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   (the bridge, the ebusd endpoints), and the bus load, the writes and the telegram log of each ebusd are in the
   options only. The panel's header has an *Options* link to the entry on the integration's page
   (aghulas/ha-weishaupt#9). New option *Interval of the counters and fault memories* (*Bus load and writes*, ebusd
-  mode): 10 minutes to 1 hour, 1 hour by default as before.
+  mode): 10 minutes to 1 hour, 1 hour by default as before. A heating module's room temperature from its room unit below −50 °C reads
+  *unknown* (no room temperature sent), not only −100.0 exactly.
 
 - 1.8.0: the definitions shipped are 2.5.1 (2.4.1 before). The oil boiler WTC-OB gets nine read-only entities:
   *Burner load (i11)* (kW), *Weighted outside temperature (i12)*, *Flow setpoint (i13)*, *Flue gas temperature

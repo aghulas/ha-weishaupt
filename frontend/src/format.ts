@@ -1308,13 +1308,22 @@ export function label(labels: Labels | null | undefined, language: string): stri
   return labels[language] ?? labels.en ?? Object.values(labels)[0] ?? "";
 }
 
+/** Whether a raw value is the device's "no sensor" (the exact value the definitions give) or, for the few fields that
+ * have one, below the value under which nothing was sent (a room unit's room temperature, about -100). */
+export function noneSent(row: Pick<Row, "absent" | "absent_below">, raw: string): boolean {
+  const value = Number(raw);
+  if (raw === "" || !Number.isFinite(value)) return false;
+  if (row.absent !== null && row.absent !== undefined && value === row.absent) return true;
+  return row.absent_below !== null && row.absent_below !== undefined && value < row.absent_below;
+}
+
 /** The value of a row as the device holds it: a value-list entry by its label, a number with its unit. */
 export function formatValue(row: Row, reading: Reading | null | undefined, language: string): string | null {
   if (!reading) return null;
   const raw = reading.values[row.index];
   if (raw === undefined) return null;
   if (raw === NOT_AVAILABLE) return t(language, "not_available");
-  if (row.absent !== null && row.absent !== undefined && Number(raw) === row.absent) return t(language, "no_sensor");
+  if (noneSent(row, raw)) return t(language, "no_sensor");
   if (row.values) {
     const entry = row.values[raw];
     return entry ? label(entry, language) : raw;

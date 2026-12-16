@@ -491,6 +491,19 @@ def _curve_formula(key: str, raw: dict[str, Any]) -> CurveFormula:
         tuple(str(i) for i in raw.get("not_established") or ()))
 
 
+# The room temperature a heating module receives from its room unit (`HcMode` `roomtemp`, em1 to em3) reads about
+# -100 when the room unit sends none (definitions 3.0.1: no range, and its description says so); not always -100.0
+# exactly, so any value below this one is "none sent" too. No room is colder than -50 °C.
+NONE_SENT_BELOW = -50.0
+
+
+def none_sent_below(message: Message, fld: Field) -> float | None:
+    """The value under which this field reads "none sent" rather than a temperature, for the fields that have one."""
+    if message.name == "HcMode" and fld.name == "roomtemp" and fld.unit == "°C":
+        return NONE_SENT_BELOW
+    return None
+
+
 def parse_curves(data: dict[str, Any], messages: set[str]) -> tuple[dict[str, Curve], dict[str, str]]:
     """The curves of the metadata whose formula is known and whose inputs exist, and the reason for each left out
     (`curves.<circuit>` or `curve_formulas.<id>` -> reason). No tables (definitions before them): nothing."""

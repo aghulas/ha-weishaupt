@@ -37,6 +37,7 @@ import {
   menuTree,
   missingReason,
   parseDay,
+  noneSent,
   notUsable,
   readingOf,
   redundant,
@@ -1015,7 +1016,7 @@ export class WeishauptPanel extends LitElement {
     const raw = readingOf(row, this._readings)?.values[row.index];
     if (raw === undefined || raw === "") return null;
     const value = Number(raw);
-    return Number.isFinite(value) && value !== row.absent ? value : null;
+    return Number.isFinite(value) && !noneSent(row, raw) ? value : null;
   }
 
   /** The change being edited on an input of the curve that moves it (slope, normal or setback setpoint): the role

@@ -52,6 +52,12 @@ SUPERSEDES = {"ka/Status": "broadcast/KaStatus", "ob/Status": "broadcast/KaStatu
 KA_STATUS_FIELDS = {"boilerdemand": "flame", "dhwload": "dhwpump", "decoupletemp": "supplytemp",
                     "heatdemandtemp": "supplysettemp"}
 MOVES_FROM = {"ka/Status": ("broadcast/KaStatus", KA_STATUS_FIELDS)}
+# Byte 6 of the boiler status, a storage tank temperature from definitions 3.1.0 (`storagetemp`, named `fluegastemp`
+# and read in whole degrees before, with no `renamed_from`: it never carried the flue gas, so the entities of the
+# old field are retired as stale and these are new ones). Most boilers send no value there (0xff, unknown): these
+# entities are created disabled, a live value as they are; the user enables one where the boiler sends a value.
+DISABLED_WHEN_CREATED = frozenset(f"{message}/storagetemp" for message in (
+    "broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status", "ka/Status", "ob/Status"))
 # What a `weishaupt2mqtt` bridge on definitions before 3.0 does not have: it never publishes the messages added in
 # 3.0 (`SUPERSEDES`), and it reads and writes ControlVariation as a bare number, not as a name of its value list.
 MESSAGES_SINCE_3 = frozenset(SUPERSEDES)
@@ -353,9 +359,10 @@ class ValueEntity:
 
     @property
     def enabled_default(self) -> bool:
-        """Enabled when created: live values, states and the operating counters. Settings, diagnostics and the
-        per-fault counters are created disabled; a disabled entity is never requested from the bus."""
-        if self.message.family == "fault_counter":
+        """Enabled when created: live values, states and the operating counters. Settings, diagnostics, the
+        per-fault counters and the storage tank temperature of the boiler status (`DISABLED_WHEN_CREATED`) are
+        created disabled; a disabled entity is never requested from the bus."""
+        if self.message.family == "fault_counter" or self.key in DISABLED_WHEN_CREATED:
             return False
         return self.kind in ("live", "state", "counter")
 

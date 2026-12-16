@@ -854,9 +854,10 @@ register they do not describe is not shown. Limits a second installation should 
 - **Absent sensors** read −40.0 °C (boiler) or −100.0 °C (system manager, heating module, room unit). The
   definitions mark these values on each field concerned: the entity reads *unknown* with the attribute
   `no_sensor: true` while the device sends exactly that value; any other value, even close, is shown. The panel
-  shows "no sensor". One exception: the room temperature a heating module receives from its room unit (*HcMode*,
-  `roomtemp`) reads about −100 when the room unit sends none, not always −100.0 exactly (definitions 3.0.1), so
-  any value of it below −50 °C reads *unknown* with `no_sensor` too.
+  shows "no sensor". Where the value varies from telegram to telegram, the definitions give a threshold instead
+  (`absent_below`, from 3.0.2): any value strictly below it reads *unknown* with `no_sensor` too. So far only the
+  room temperature a heating module receives from its room unit (*HcMode*, `roomtemp`): about −100 when the room
+  unit sends none, threshold −50 °C.
 - **No time** is stored with a boiler's fault entry; the system manager's fault log shows the entry its operating
   unit has selected.
 - **Oil boiler WTC-OB**: read only, never written (no number, select or button for it, and the writer refuses
@@ -879,7 +880,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.0 | 3.0.1 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 2.0, 2.1 | 3.0.2 (2.0.0: 3.0.1) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -890,7 +891,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.0.1 (`weishaupt-metadata-3.0.1.json`: 783 messages, of
+The integration ships the metadata file of definitions 3.0.2 (`weishaupt-metadata-3.0.2.json`: 783 messages, of
 which 782 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
@@ -914,7 +915,7 @@ When a message or a field is renamed, its entity keeps its entity id and history
 had.
 
 **An ebusd still on definitions 2.x** (the ebusd mode, with an ebusd you run yourself or an add-on not yet updated)
-keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.0.1, sees what differs:
+keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.0.2, sees what differs:
 
 - `ka/Status`, `HolidayStartYear` and `HolidayEndYear` are missing from ebusd, and the repair *The definitions loaded
   by ebusd are not those this integration expects* names them with the other differences;
@@ -1000,6 +1001,11 @@ under the same name. After the update:
 ## History
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
+
+- 2.1.0: the definitions shipped are 3.0.2 (3.0.1 before). The heating module's room temperature from its room
+  unit below −50 °C reads *unknown* as in 2.0.0, now because the definitions mark the field with a threshold
+  (`absent_below`) rather than by a rule of the integration's own; the same holds for any field a later release
+  marks so. Nothing to do in ebusd or in the bridge.
 
 - 2.0.0: the definitions shipped are 3.0.1 (2.5.1 before), and the accepted range is `0.6.0` to `3.x`. With 3.0 in
   ebusd, the boiler status is read as the system manager's `ka/Status` and the oil boiler's `ob/Status`: the sensors

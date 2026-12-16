@@ -671,7 +671,7 @@ on the bus of the test installation (fixtures of the release):
 
 | Device | Comfort | Regulation | Source |
 |---|---|---|---|
-| System manager (`ka`, 14) | hot-water setpoint | blocking time, boiler changeover time, power controller 1/P and I, de-couple minimum, calorifier and hot-water switching differentials, maximum hot-water loading time, legionella setpoint and circulation time, maximum flow temperature, maximum and minimum modulation (optimal range) | `ff` |
+| System manager (`ka`, 14; 15 from 3.1.0) | hot-water setpoint | blocking time, boiler changeover time, power controller 1/P and I, de-couple minimum, de-couple maximum (definitions 3.1.0), calorifier and hot-water switching differentials, maximum hot-water loading time, legionella setpoint and circulation time, maximum flow temperature, maximum and minimum modulation (optimal range) | `ff` |
 | System manager, own circuit (`em1`, 7) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover, minimum and maximum flow temperature | `ff` |
 | Heating modules 2 and 3 (`em2`, `em3`, 7 each) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover | `ff` |
 | Heating modules 2 and 3 | | maximum and minimum flow temperature | `31` |
@@ -943,7 +943,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.0, 2.1 | 3.0.2 (2.0.0: 3.0.1) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 2.0, 2.1 | 3.1.0 (2.0: 3.0.1) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -954,8 +954,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.0.2 (`weishaupt-metadata-3.0.2.json`: 783 messages, of
-which 782 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 3.1.0 (`weishaupt-metadata-3.1.0.json`: 790 messages, of
+which 789 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -978,7 +978,7 @@ When a message or a field is renamed, its entity keeps its entity id and history
 had.
 
 **An ebusd still on definitions 2.x** (the ebusd mode, with an ebusd you run yourself or an add-on not yet updated)
-keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.0.2, sees what differs:
+keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.1.0, sees what differs:
 
 - `ka/Status`, `HolidayStartYear` and `HolidayEndYear` are missing from ebusd, and the repair *The definitions loaded
   by ebusd are not those this integration expects* names them with the other differences;
@@ -1072,7 +1072,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.1.0: the definitions shipped are 3.0.2 (3.0.1 before). The heating module's room temperature from its room
+- 2.1.0: the definitions shipped are 3.1.0 (3.0.1 before). The heating module's room temperature from its room
   unit below −50 °C reads *unknown* as in 2.0.0, now because the definitions mark the field with a threshold
   (`absent_below`) rather than by a rule of the integration's own; the same holds for any field a later release
   marks so. Nothing to do in ebusd or in the bridge. With the Weishaupt2MQTT bridge, *Read now* in the panel asks the bridge
@@ -1092,7 +1092,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   diagnostics among the addresses without definitions. With a system manager and a WTC-OB, or a WTC-A with software
   12.00 or 03.15, on one bus, ebusd decodes the manager's status broadcast with the boiler's file and meaning and
   does not load the manager's own status: neither status is shown there, and a repair says that this combination
-  is not established (no such installation is on record).
+  is not established (no such installation is on record). The de-couple maximum of the system manager
+  (parameter 553) is writable with 3.1: a number, a regulation setting confirmed before it is sent.
 
 - 2.0.0: the definitions shipped are 3.0.1 (2.5.1 before), and the accepted range is `0.6.0` to `3.x`. With 3.0 in
   ebusd, the boiler status is read as the system manager's `ka/Status` and the oil boiler's `ob/Status`: the sensors
@@ -1276,10 +1277,10 @@ python3.14 -m venv .venv && .venv/bin/pip install -r requirements_test.txt && .v
   message of another device when the fields match, otherwise with neutral values.
 - The integration runs inside a Home Assistant test instance against a **simulated ebusd**
   (`tests/fake_ebusd.py`), a TCP server that replays those answers. It makes up no value.
-- **Writes.** The telegram built for each of the 83 settings equals, byte for byte, the 146 write
+- **Writes.** The telegram built for each of the 87 settings of definitions 3.1.0 equals, byte for byte, the 154 write
   telegrams captured on the bus for them (changes and restores, fixtures of the release), from the
   source the capture and the metadata give (`tests/test_writes.py`). The recording also holds the
-  answers of a real ebusd, the fork's build and a stock 26.1, to 762 write commands (the checksum probes, each captured
+  answers of a real ebusd, the fork's build and a stock 26.1, to 770 write commands (the checksum probes, each captured
   write, the same with a wrong checksum), recorded without a bus; the simulated ebusd matches
   writes as ebusd does and gives each of these answers. Inside Home Assistant
   (`tests/test_ha_writes.py`): entities, the comfort path, the confirmation of a regulation

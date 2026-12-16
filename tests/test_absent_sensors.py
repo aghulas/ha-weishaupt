@@ -1,6 +1,7 @@
 """A temperature sensor that is not fitted: the device sends a fixed value (−40.0 °C on a boiler). When the metadata
 in use marks the field `absent` with that value (definitions 0.5.12 and later), the entity reads unknown, with the
-attribute `no_sensor`; any other value, however close, is shown. Without a marker nothing changes."""
+attribute `no_sensor`; any other value, however close, is shown. Without a marker nothing changes. A field marked
+`absent_below` (definitions 3.0.2 and later) reads the same for any value strictly below it."""
 from __future__ import annotations
 
 import copy
@@ -64,25 +65,35 @@ async def test_without_markers_nothing_changes(hass, fake, entity_registry_enabl
     assert float(state.state) == -40.0 and "no_sensor" not in state.attributes
 
 
+def _room_values(message, text: str) -> tuple[str, ...]:
+    values = ["0"] * len(message.fields)
+    values[next(f.index for f in message.fields if f.name == "roomtemp")] = text
+    return tuple(values)
+
+
+# value read -> shown (None: unknown with `no_sensor`). The threshold of `HcMode` `roomtemp` is -50.0 (3.0.2):
+# strictly below it, nothing was sent; equal to it, a reading
+ROOM_CASES = (("-99.3", None), ("-99.9", None), ("-100.000", None), ("-50.1", None), ("-50.0", -50.0),
+              ("-49.5", -49.5), ("23.301", 23.301))
+
+
 async def test_a_room_unit_sending_no_room_temperature(hass, fake, entity_registry_enabled_by_default):
     """A heating module's room temperature from its room unit (`HcMode` `roomtemp`) reads about -100 when the room unit
-    sends none (definitions 3.0.1), not always -100.0 exactly: any value below -50 reads unknown with `no_sensor`, in
-    the entity and in the panel; a cold but real value is shown."""
+    sends none, not always -100.0 exactly: the metadata marks the field `absent_below` -50.0 (definitions 3.0.2), and
+    any value strictly below it reads unknown with `no_sensor`, in the entity and in the panel, as a value equal to
+    `absent` does; a value at the threshold or above is shown."""
     from custom_components.weishaupt import panel
-    from custom_components.weishaupt.model import none_sent_below
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
+    for key in ("em1/HcMode", "em2/HcMode", "em3/HcMode"):
+        fields = {f.name: f for f in hub.model.messages[key].fields}
+        assert fields["roomtemp"].absent_below == -50.0, key
+        assert fields["outsidetemp"].absent_below is None  # its -100.0 is marked exactly, by `absent`
     message = hub.model.messages["em1/HcMode"]
-    fields = {f.name: f for f in message.fields}
-    assert none_sent_below(message, fields["roomtemp"]) == -50.0
-    assert none_sent_below(message, fields["outsidetemp"]) is None  # its -100.0 is marked exactly
-    index = fields["roomtemp"].index
-    for text, shown in (("-99.3", None), ("-100.000", None), ("-49.5", -49.5), ("23.301", 23.301)):
-        values = ["0"] * len(message.fields)
-        values[index] = text
-        hub.store("em1/HcMode", tuple(values))
+    for text, shown in ROOM_CASES:
+        hub.store("em1/HcMode", _room_values(message, text))
         await hass.async_block_till_done()
         state = state_of(hass, entry, "em1/HcMode/roomtemp")
         if shown is None:
@@ -90,6 +101,67 @@ async def test_a_room_unit_sending_no_room_temperature(hass, fake, entity_regist
         else:
             assert float(state.state) == shown and "no_sensor" not in state.attributes, text
     tree = panel.tree(hass, hub)
-    rows = [r for d in tree["devices"] for r in d["rows"] if r["key"] == "em1/HcMode/roomtemp"]
-    assert rows and rows[0]["absent_below"] == -50.0
+    rows = {r["key"]: r for d in tree["devices"] for r in d["rows"]}
+    assert rows["em1/HcMode/roomtemp"]["absent_below"] == -50.0
+    assert rows["em1/HcMode/outsidetemp"]["absent_below"] is None
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_without_absent_below_the_value_is_shown(hass, fake, entity_registry_enabled_by_default):
+    """A metadata without `absent_below` (definitions before 3.0.2; here a newer release that drops it): no threshold
+    of the integration's own, only an exact `absent` applies, so -99.3 is shown as read."""
+    from custom_components.weishaupt import panel
+    data = copy.deepcopy(json.loads(METADATA_FILE.read_text()))
+    data["definitions"]["version"] = "3.0.3"
+    for message in data["messages"].values():
+        for fld in message["fields"]:
+            fld.pop("absent_below", None)
+    folder = Path(hass.config.path("weishaupt"))
+    folder.mkdir(exist_ok=True)
+    text = json.dumps(data).encode()
+    (folder / "weishaupt-metadata-3.0.3.json").write_bytes(text)
+    (folder / "sha256sums-3.0.3.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.0.3.json\n")
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    assert hub.model.version == "3.0.3"
+    message = hub.model.messages["em1/HcMode"]
+    assert next(f for f in message.fields if f.name == "roomtemp").absent_below is None
+    hub.store("em1/HcMode", _room_values(message, "-99.3"))
+    await hass.async_block_till_done()
+    state = state_of(hass, entry, "em1/HcMode/roomtemp")
+    assert float(state.state) == -99.3 and "no_sensor" not in state.attributes
+    rows = {r["key"]: r for d in panel.tree(hass, hub)["devices"] for r in d["rows"]}
+    assert rows["em1/HcMode/roomtemp"]["absent_below"] is None
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_absent_below_through_the_bridge(hass, entity_registry_enabled_by_default):
+    """MQTT mode: a bridge that publishes the number (weishaupt2mqtt 0.2.0) gets the same reading as ebusd mode."""
+    from homeassistant.helpers import entity_registry as er
+    from test_mqtt import _FakeMqttBus, _bridge_info, _mqtt
+    from custom_components.weishaupt.const import CONF_BASE_TOPIC, CONF_TRANSPORT, DOMAIN, TRANSPORT_MQTT
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    bus = _FakeMqttBus()
+    bus.retained["weishaupt/bridge/state"] = "online"
+    bus.retained["weishaupt/bridge/info"] = json.dumps(_bridge_info(["em1"]) | {"definitions_version": "3.0.2"})
+    entry = MockConfigEntry(domain=DOMAIN, title="Weishaupt", unique_id="mqtt:weishaupt", version=2, minor_version=3,
+                            data={CONF_TRANSPORT: TRANSPORT_MQTT, CONF_BASE_TOPIC: "weishaupt"})
+    entry.add_to_hass(hass)
+    with _mqtt(bus):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        hub = entry.runtime_data
+        entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_em1/HcMode/roomtemp")
+        assert entity_id is not None
+        names = [f.name for f in hub.model.messages["em1/HcMode"].fields]
+        for text, shown in ROOM_CASES:
+            bus.emit("weishaupt/em1/state", {"HcMode": {name: 0 for name in names} | {"roomtemp": float(text)}})
+            await hass.async_block_till_done()
+            state = hass.states.get(entity_id)
+            if shown is None:
+                assert state.state == STATE_UNKNOWN and state.attributes["no_sensor"] is True, text
+            else:
+                assert float(state.state) == shown and "no_sensor" not in state.attributes, text
+        assert await hass.config_entries.async_unload(entry.entry_id)

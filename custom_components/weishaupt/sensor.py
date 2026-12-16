@@ -15,7 +15,7 @@ from . import clock, faults
 from .ebusd import EbusdError
 from .entity import NOT_AVAILABLE, TEXT_TYPES, WeishauptEntity, code_attributes, parse_number
 from .hub import Hub, WeishauptConfigEntry
-from .model import NAME_SEPARATOR, WEEKDAYS, GroupEntity, ValueEntity, none_sent_below
+from .model import NAME_SEPARATOR, WEEKDAYS, GroupEntity, ValueEntity
 
 PARALLEL_UPDATES = 0  # the entities never ask: the hub reads, one request at a time
 
@@ -64,7 +64,8 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         # the value the device sends when this sensor is not fitted, when the metadata marks it (definitions 0.5.12
         # and later): that exact value reads unknown, never as a temperature; no rule for unmarked fields
         self._absent = fld.absent
-        self._below = none_sent_below(message, fld)  # and any value under this one, for the few fields that say so
+        # and any value strictly below this one, on the fields the metadata marks so (definitions 3.0.2 and later)
+        self._below = fld.absent_below
         self._codes = code_attributes(hub, message, fld)
         self._field = fld
         self._attr_entity_registry_enabled_default = description.enabled_default
@@ -98,7 +99,7 @@ class ValueSensor(WeishauptEntity, SensorEntity):
             return None if text == NOT_AVAILABLE else text
         value = parse_number(text)
         if self._none_sent(value):
-            return None  # no sensor fitted (unknown, not -40.0 °C), or nothing sent (a room unit's -100)
+            return None  # no sensor fitted (unknown, not -40.0 °C), or nothing sent (a room unit's about -100)
         return value
 
     def _none_sent(self, value: int | float | None) -> bool:

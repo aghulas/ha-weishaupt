@@ -180,6 +180,9 @@ class Field:
     renamed_from: str | None = None  # the field's former name, when a release renamed it (definitions 0.6.0 and later)
     vendor_codes: tuple[VendorCode, ...] = ()  # codes of this field of a message of several values (1.4.0 and later)
     code_lists: tuple[str, ...] = ()  # lists the fault number this field reads is looked up in (1.6.0 and later)
+    # a value strictly below this one means the device sent none (no sensor, or none sent), though it varies from
+    # telegram to telegram so `absent` cannot name it (definitions 3.0.2 and later); checked after `absent`
+    absent_below: float | None = None
 
     @property
     def shown(self) -> bool:
@@ -491,19 +494,6 @@ def _curve_formula(key: str, raw: dict[str, Any]) -> CurveFormula:
         tuple(str(i) for i in raw.get("not_established") or ()))
 
 
-# The room temperature a heating module receives from its room unit (`HcMode` `roomtemp`, em1 to em3) reads about
-# -100 when the room unit sends none (definitions 3.0.1: no range, and its description says so); not always -100.0
-# exactly, so any value below this one is "none sent" too. No room is colder than -50 °C.
-NONE_SENT_BELOW = -50.0
-
-
-def none_sent_below(message: Message, fld: Field) -> float | None:
-    """The value under which this field reads "none sent" rather than a temperature, for the fields that have one."""
-    if message.name == "HcMode" and fld.name == "roomtemp" and fld.unit == "°C":
-        return NONE_SENT_BELOW
-    return None
-
-
 def parse_curves(data: dict[str, Any], messages: set[str]) -> tuple[dict[str, Curve], dict[str, str]]:
     """The curves of the metadata whose formula is known and whose inputs exist, and the reason for each left out
     (`curves.<circuit>` or `curve_formulas.<id>` -> reason). No tables (definitions before them): nothing."""
@@ -732,12 +722,20 @@ def fault_codes(entry: CodeEntry, kind: str | None = None) -> str:
     return "/".join(chosen[:1] or entry.codes)
 
 
+def _number(value: Any) -> float | None:
+    """A number of the metadata as a float; anything else (absent, null, not a number) as None."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
 def _message(key: str, data: dict[str, Any]) -> Message:
     fields = tuple(
         Field(f["name"], f["type"], index, f.get("kind", data["kind"]), f.get("label"), f.get("unit"),
               f.get("divisor"), f.get("values"), f.get("value_labels"), bool(f.get("skip")), bool(f.get("guard")),
               f.get("min"), f.get("max"), f.get("step"), f.get("description"), f.get("absent"), f.get("renamed_from"),
-              _vendor_codes(f.get("vendor_codes")), _names(f.get("code_lists")))
+              _vendor_codes(f.get("vendor_codes")), _names(f.get("code_lists")),
+              absent_below=_number(f.get("absent_below")))
         for index, f in enumerate(data["fields"]))
     write = data.get("write")
     conditions = None if write is None else WriteConditions(

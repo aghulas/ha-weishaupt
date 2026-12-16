@@ -24,7 +24,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.0.1"
+    assert model.version == "3.0.2"
     assert len(model.messages) == 783
     assert sorted(model.devices) == ["boiler1", "boiler2", "manager", "module2", "module3", "oil-boiler", "room1",
                                      "room2", "room3", "system"]

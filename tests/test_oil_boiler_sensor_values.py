@@ -44,7 +44,7 @@ def _single_oil_boiler(fake) -> None:
 
 def test_sensor_values_in_the_metadata():
     model = Model.from_dict(metadata_3_1())
-    assert model.version == VERSION == "3.1.1"
+    assert model.version == VERSION
     message = model.messages[KEY]
     assert message.device == "oil-boiler" and message.read and not message.writable
     entities = {d.key.split("/")[2]: d for d in model.value_entities if d.message.key == KEY}

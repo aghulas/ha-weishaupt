@@ -24,9 +24,9 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.1.1"
-    # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues
-    assert len(model.messages) == 791
+    assert model.version == "3.1.2"
+    # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad
+    assert len(model.messages) == 792
     assert sorted(model.devices) == ["boiler1", "boiler2", "gas-boiler-a", "manager", "module2", "module3",
                                      "oil-boiler", "room1", "room2", "room3", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
@@ -109,13 +109,13 @@ def test_entities(model):
     assert not groups["fs1/group/heating1"].enabled_default and groups["bc1/group/fault_history"].enabled_default
     assert not by_key["ka/BlockingTime/value"].enabled_default and by_key["bc1/Counters/burnerstarts"].enabled_default
     enabled = [e for e in list(model.value_entities) + list(model.group_entities) if e.enabled_default]
-    # of 721 (715 before 3.1.1): live values, states, operating counters, fault histories. 3.1.0: 12 of the status of each gas boiler
-    # WTC-A (24), and the 5 flue gas sensors of the status, now the storage tank temperature, created disabled.
-    # 3.1.1: the 6 values of the oil boiler's ob/SensorValues
-    assert len(enabled) == 276
-    # the oil boiler's: 27 values of its own messages (3.1.1: 6 of ob/SensorValues) and 14 of its status broadcast
-    # `ob/Status` (3.0.0; 3.1.0 without byte 6)
-    assert len([e for e in enabled if e.key.startswith("ob/")]) == 41
+    # of 722 (715 before 3.1.1): live values, states, operating counters, fault histories. 3.1.0: 12 of the status
+    # of each gas boiler WTC-A (24), and the 5 flue gas sensors of the status, now the storage tank temperature,
+    # created disabled. 3.1.1: the 6 values of the oil boiler's ob/SensorValues; 3.1.2: its ob/PumpLoad
+    assert len(enabled) == 277
+    # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
+    # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
+    assert len([e for e in enabled if e.key.startswith("ob/")]) == 42
 
 
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
@@ -213,8 +213,9 @@ def test_fixtures_of_the_release(model, golden):
     read = {k for k, m in model.messages.items() if m.read or m.passive}  # the date and time broadcast has no read
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
     # 3.1.0: 30 more telegrams (the gas boilers WTC-A, a third party's oil boiler status, the room unit's weekday,
-    # writes of the de-couple maximum) of 6 more messages; 3.1.1: one of ob/SensorValues, a third party's
-    assert len(readings) == 1165 and len(captured) == 746
+    # writes of the de-couple maximum) of 6 more messages; 3.1.1: one of ob/SensorValues, a third party's; 3.1.2:
+    # two of ob/PumpLoad (pump off, pump just started), a third party's
+    assert len(readings) == 1167 and len(captured) == 747
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was

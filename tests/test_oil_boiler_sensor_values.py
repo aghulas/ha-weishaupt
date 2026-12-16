@@ -96,9 +96,8 @@ async def test_single_oil_boiler_reads_its_sensor_values(hass, fake):
         values[name] = float(state.state)
         assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == UNITS[name]
         assert state.attributes.get("state_class") == SensorStateClass.MEASUREMENT
-        # temperatures are temperatures; the pressures carry their unit and, as the oil boiler's other pressures
-        # (`ob/SystemPressureMin`), no device class
-        expected = SensorDeviceClass.TEMPERATURE if UNITS[name] == "°C" else None
+        # temperatures are temperatures, pressures (bar, mbar) pressures
+        expected = SensorDeviceClass.TEMPERATURE if UNITS[name] == "°C" else SensorDeviceClass.PRESSURE
         assert state.attributes.get(ATTR_DEVICE_CLASS) == expected, name
         entity = registry.async_get(state.entity_id)
         assert entity.device_id == device.id and entity.entity_category is None

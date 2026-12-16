@@ -1078,7 +1078,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   installation. With an oil boiler, load 3.1.1 in ebusd too (the Weishaupt2MQTT add-on 0.2.2 bundles it): with an
   ebusd still on 3.1.0 the repair on the definitions names the message (ebusd mode), or the six sensors stay without
   a value (MQTT mode); the other values are read as before. The flue gas of the boiler status, retired in 2.1.0, does
-  not come back.
+  not come back. Every sensor in bar or mbar (all on the oil boiler: system pressure, its minimum, combustion-chamber
+  pressure) has the pressure device class; its unit and history do not change.
 
 - 2.1.0: the definitions shipped are 3.1.0 (3.0.1 before). The heating module's room temperature from its room
   unit below −50 °C reads *unknown* as in 2.0.0, now because the definitions mark the field with a threshold

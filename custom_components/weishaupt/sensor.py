@@ -5,7 +5,14 @@ from datetime import timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfPower, UnitOfTemperature, UnitOfTime
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfPower,
+    UnitOfPressure,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
@@ -27,6 +34,8 @@ UNITS = {
     "h": (UnitOfTime.HOURS, SensorDeviceClass.DURATION),
     "min": (UnitOfTime.MINUTES, SensorDeviceClass.DURATION),
     "s": (UnitOfTime.SECONDS, SensorDeviceClass.DURATION),
+    "bar": (UnitOfPressure.BAR, SensorDeviceClass.PRESSURE),  # system pressure
+    "mbar": (UnitOfPressure.MBAR, SensorDeviceClass.PRESSURE),
 }
 
 

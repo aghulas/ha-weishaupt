@@ -730,3 +730,24 @@ async def test_a_refused_file_raises_an_issue(hass, fake, log):
     assert "waiting" not in issue.translation_placeholders
     assert "sha256" in issue.translation_placeholders["refused"] or "schema" in issue.translation_placeholders["refused"]
 
+
+async def test_de_couple_maximum_is_a_regulation_number(hass, fake, log):
+    """Definitions 3.1.0 make the de-couple maximum of the system manager writable (parameter 553, register 64998):
+    a number of the manager's, 8 to 78 °C in half degrees, and a regulation setting: confirmed before it is sent."""
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    entity_id = number_id(hass, entry, "ka/DeCoupleMaxTemp")
+    entity = er.async_get(hass).async_get(entity_id)
+    assert entity.unique_id == f"{entry.entry_id}_ka/DeCoupleMaxTemp/value"
+    assert entity.translation_key == "manager_decouplemaxtemp" and not entity.disabled_by
+    state = hass.states.get(entity_id)
+    assert state.attributes["friendly_name"] == "System manager De-couple maximum (setting)"
+    assert (state.attributes["min"], state.attributes["max"], state.attributes["step"]) == (8, 78, 0.5)
+    assert state.state == "77.5"
+    spec = writer.specs["ka/DeCoupleMaxTemp"]
+    assert (spec.risk, spec.source) == ("regulation", "ff")
+    with pytest.raises(ConfirmationPending):
+        await writer.async_request("ka/DeCoupleMaxTemp", 75.0, None)
+    assert fake.writes == []
+    await writer.async_confirm(next(iter(writer.pending)), None)
+    assert fake.writes == [("ff", "ka", spec.telegram(75.0))] == [("ff", "ka", "15502305cae6fdee02")]  # register 64998

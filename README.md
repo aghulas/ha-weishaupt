@@ -1022,7 +1022,12 @@ The release notes on GitHub give each version in full; here only what changed wh
 - 2.1.0: the definitions shipped are 3.0.2 (3.0.1 before). The heating module's room temperature from its room
   unit below −50 °C reads *unknown* as in 2.0.0, now because the definitions mark the field with a threshold
   (`absent_below`) rather than by a rule of the integration's own; the same holds for any field a later release
-  marks so. Nothing to do in ebusd or in the bridge.
+  marks so. Nothing to do in ebusd or in the bridge. With the Weishaupt2MQTT bridge, *Read now* in the panel asks the bridge
+  to read at once (`refresh`) and lists what it could not read and why (bridge 0.2.0 or later); weekly programs have
+  no *Read now* there any more. The heating curve also draws the frost protection curve, draws a gradient the bus
+  did not establish dashed (or dotted where the vendor's chart does not cover it either), and shows what the formula
+  does not establish (the step between gradients 9.5 and 10, above the flow maximum, the summer side of the
+  changeover) hatched and in a list under the chart.
 
 - 2.0.0: the definitions shipped are 3.0.1 (2.5.1 before), and the accepted range is `0.6.0` to `3.x`. With 3.0 in
   ebusd, the boiler status is read as the system manager's `ka/Status` and the oil boiler's `ob/Status`: the sensors

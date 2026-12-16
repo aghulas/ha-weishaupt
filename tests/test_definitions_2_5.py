@@ -54,14 +54,15 @@ def _of_3_0(key: str) -> bool:
 def _of_3_1(key: str) -> bool:
     """What definitions 3.1.0 renamed (byte 6 of the boiler status: `fluegastemp` to `storagetemp`, no
     `renamed_from`) or added (the gas boilers WTC-A, the weekday of room unit 1): tested in test_storage_tank.py,
-    test_gas_boiler_a.py."""
+    test_gas_boiler_a.py. 3.1.1 adds the oil boiler's ob/SensorValues: test_oil_boiler_sensor_values.py."""
     circuit, message, field = key.split("/")
     return field in ("fluegastemp", "storagetemp") and message.endswith("Status") \
-        or circuit in ("ga12", "ga315") or key == "fs1/SystemWeekday/value"
+        or circuit in ("ga12", "ga315") or key == "fs1/SystemWeekday/value" \
+        or f"{circuit}/{message}" == "ob/SensorValues"
 
 
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert after.version == "3.1.0"  # the bundled metadata: 2.5.x and what 3.0.x and 3.1.0 changed
+    assert after.version == "3.1.1"  # the bundled metadata: 2.5.x and what 3.0.x and 3.1.x changed
     old, new = _entities(before), _entities(after)
     old = {key: value for key, value in old.items() if not _of_3_0(key) and not _of_3_1(key)}
     assert {key: new.get(key) for key in old} == old  # gas installations and existing oil boilers alike

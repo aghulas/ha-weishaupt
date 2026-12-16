@@ -58,6 +58,7 @@ address 15: slave #2, scanned "MF=Kromschroeder;ID=W;SW=…;HW=…", loaded "kro
 | Heating module 2, heating module 3 | 51, 52 | `51.w.em2`, `52.w.em3` |
 | Room units 1, 2, 3 | 35, 75, f5 | `35.w.fs1`, `75.w.fs2`, `f5.w.fs3` |
 | Oil boiler WTC-OB (definitions 2.4.0 and later), in place of boiler 1 | 08 | `08.w.ob.HW5103` |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later), in place of boiler 1 | 08 | `08.w.ga12.SW1200`, `08.w.ga315.SW0315` |
 
 The first line of `ebusctl info` names the ebusd build: `version: ebusd 26.1.p20261120` for the build with the
 run-time checksum (`v26.1-weishaupt.2`), another string for a stock 26.1 (`ebusd 26.1.26.1` in the official image).
@@ -271,6 +272,7 @@ Each ebusd has its own **telegram log** for the writes from `ff`: *Configure →
 | scan | at start-up (`--scanconfig`), ebusd asks every device on the bus for its identification and loads the file the definitions give for it |
 | `bc1`, `bc2` | the two boilers, addresses `08`, `18` |
 | `ob` | an oil boiler WTC-OB, address `08` (the address of `bc1`: an installation has one or the other there; the file ebusd loaded at `08` decides which device appears) |
+| `ga12`, `ga315` | a gas boiler of the WTC-A series, address `08`, automat software 12.00 or 03.15: one device, *Gas boiler WTC-A*, of which ebusd loads one file (definitions 3.1.0 and later) |
 | `ka` | the system manager (cascade manager), address `15` |
 | `em1` | the system manager's own heating circuit, address `50`: the same device as `ka`, not a module |
 | `em2`, `em3` | heating modules 2 and 3, addresses `51`, `52` |
@@ -349,6 +351,30 @@ The former *Flue gas temperature* sensors of these messages are removed (kept, w
 boilers send no value there. Enable one on the device page (or follow it in the panel) where your boiler sends a
 value; 0xff reads unknown. The boilers' own flue gas temperature (i31, `FlueGasTemp` of `bc1` and `bc2`), the flue
 gas of their temperatures and of the fault memory are unchanged.
+
+**Gas boiler WTC-A (definitions 3.1).** A single gas boiler of the WTC-A series whose automat answers with
+software 12.00 or 03.15 gets a file of its own in ebusd (`08.w.ga12.SW1200`, `08.w.ga315.SW0315`), and one device
+*Gas boiler WTC-A* at `08`, whichever of the two ebusd loaded; the device appears once the metadata in use is 3.1 or
+later (a metadata file beside the configuration until a release of the integration ships it). Read only, from
+third-party data (the definitions' project has no such boiler):
+
+- its status broadcast (`ga12/Status`, `ga315/Status`): operating phase, flame, gas valves 1 and 2, pump, burner
+  running, burner load, flow temperature and setpoint, hot-water, outside and weighted outside temperatures, and the
+  storage tank temperature (created disabled, as on the other boilers). `KaStatus` stays empty on such a bus: the
+  sensors of `KaStatus` this status has (flame, load, temperatures; *Circulation pump* becomes *Burner in
+  operation*) move to the gas boiler with their entity ids and history, as those of `ka/Status` did in 2.0.0; the
+  others (fault, service, power requested, hot-water pump, manual start-up, and byte 6, see above) are removed
+  (kept, with a repair, if you changed one);
+- a few installer parameters, as diagnostic sensors created disabled: with 12.00 the maximum flow temperature (P31),
+  the flow switching difference (P32), the pump run-on in heating (P41) and the minimum pump speed (P42); with 03.15
+  the minimum and maximum pump speed (P42, P43), the minimum flow temperature (P30) and the outside sensor
+  correction (P20).
+
+A sensor the boiler does not have sends no value (0xff): it reads unknown. Until a release of the integration ships
+definitions 3.1, its entities take their names from the metadata (English, French, German, Dutch) and its boxes are
+missing from the panel's overview. Another software of this series still gets upstream's Wolf file `08..hc` in
+ebusd, which decodes nothing of a Weishaupt automat: no device is shown then (see
+[Supported devices and limits](#supported-devices-and-limits)).
 
 **Control variation of the room units.** With definitions 3.0, `ControlVariation` is a choice: its sensor shows
 *Constant flow temperature*, *Outside temperature*, *Outside and room temperature* or *Room temperature* (P315),
@@ -856,6 +882,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler) | 08, 18 | live values, statistics and counters, fault memory and fault counters | — |
 | WTC oil boiler WTC-OB (definitions 2.4.0 and later) | 08 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) | 08 | status broadcast (phase, flame, valves, pump, load, temperatures), a few installer parameters | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
@@ -894,6 +921,14 @@ register they do not describe is not shown. Limits a second installation should 
   yet. Its entities take their names from the definitions shipped (English, French); its fault codes have no vendor labels yet (the definitions hold no oil-boiler
   code list), and a sensor it does not have reads −40.0 °C as a number (the definitions do not mark that value on
   its fields yet; the panel shows "no sensor").
+- **Gas boiler WTC-A**: read only, from third-party data (one WTC 45-A for 12.00, one WTC 25-A for 03.15); not
+  tested on an installation here. Under a system manager its status is not shown: ebusd decodes the manager's
+  status broadcast with the boiler's file and meaning and does not load the manager's own status (definitions 3.1,
+  as with a WTC-OB). Neither status is shown there, a repair says that this combination is not established, and
+  every other value of both devices is read. No such installation is on record.
+- **An automat the definitions do not cover** (at `08`, ebusd loads upstream's Wolf file `08..hc`): no device is
+  shown for it, and `08` is listed in the diagnostics among the addresses without definitions. Its status
+  broadcast is still read as `KaStatus` on the *Installation* device when no system manager is on the bus.
 - **One request at a time** on the bus, at the gap set in the options (2 s by default): see
   [Load on the bus](#load-on-the-bus).
 - **Not a climate entity**: settings are numbers, selects and texts; no `climate` or `water_heater` entity yet.

@@ -50,6 +50,7 @@ import { factName, faultTarget, overview, stateText, unitTitle, type Fault } fro
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
 import { crossesStep, flowAt, gap, roomsToDraw, segments, slopeFromChart, ticks, type Segment } from "./curve.ts";
+import { entryFromSearch, entryPageUrl } from "./entry.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import type {
   Curve, Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
@@ -230,7 +231,9 @@ export class WeishauptPanel extends LitElement {
         .callWS<Installation[]>({ type: "weishaupt/panel/installations" })
         .then((found) => {
           this._installations = found;
-          if (found.length) void this._select(found[0].entry_id);
+          // the installation of the entry whose gear opened the panel, else the first
+          const ids = found.map((i) => i.entry_id);
+          if (found.length) void this._select(entryFromSearch(window.location.search, ids) ?? ids[0]);
         })
         .catch((err: Error) => (this._error = err.message));
     }
@@ -707,6 +710,7 @@ export class WeishauptPanel extends LitElement {
               <button class="ghost" type="button" aria-label=${t(lang, "dismiss")} @click=${() => this._dismissRowResult("__clock__")}>×</button>
             </span>`
           : nothing}
+        ${this._optionsLink()}
       </header>
       ${this._tree ? this._faultBanner(this._tree) : nothing}
       ${this._available ? nothing : html`<div class="message warning" role="status">${t(lang, "unavailable")}</div>`}
@@ -1954,6 +1958,19 @@ export class WeishauptPanel extends LitElement {
     </a>`;
   }
 
+  /** The options of the entry shown (aghulas/ha-weishaupt#9): its row on the integration's page, where they are
+   * under ⋮ → Reconfigure, since the gear opens this panel (see entry.ts). */
+  private _optionsLink(): TemplateResult | typeof nothing {
+    if (!this._entryId) return nothing;
+    const lang = this._lang;
+    const url = entryPageUrl("weishaupt", this._entryId);
+    return html`<span class="options">
+      <a class="link" href=${url} title=${t(lang, "options_hint")}
+        @click=${(event: MouseEvent) => this._navigate(event, url)}>${t(lang, "options")}</a>
+      <span class="secondary">${t(lang, "options_hint")}</span>
+    </span>`;
+  }
+
   /** Home Assistant's own navigation, without reloading the frontend; a new tab with a modifier key. */
   private _navigate(event: MouseEvent, url: string): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
@@ -2747,6 +2764,19 @@ export class WeishauptPanel extends LitElement {
     button:focus-visible {
       outline: 2px solid var(--primary-color);
       outline-offset: 2px;
+    }
+    .options {
+      margin-inline-start: auto;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    a.link {
+      border: 1px solid var(--divider-color);
+      border-radius: 6px;
+      padding: 2px 8px;
+      color: var(--primary-color);
+      text-decoration: none;
     }
     button.link {
       border: 1px solid var(--divider-color);

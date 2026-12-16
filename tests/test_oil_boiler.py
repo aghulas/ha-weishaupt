@@ -211,7 +211,7 @@ def test_the_panel_treats_minus_40_as_no_sensor_on_the_oil_boiler():
 
 
 def test_writer_counts_the_oil_boiler_as_a_boiler():
-    assert {"boiler", "oil_boiler"} == set(BOILER_DEVICE_TYPES)
+    assert {"boiler", "oil_boiler", "gas_boiler_a"} == set(BOILER_DEVICE_TYPES)  # the WTC-A series from 3.1.0
     assert MODELS["oil_boiler"] == "WTC-OB"
 
 

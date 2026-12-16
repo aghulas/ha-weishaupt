@@ -8,10 +8,7 @@ the new one; the new ones are created disabled (most boilers send 0xff there); a
 the flue gas of `Temperatures` stay as they are."""
 from __future__ import annotations
 
-import copy
-import hashlib
 import json
-from pathlib import Path
 
 from homeassistant.const import STATE_UNKNOWN
 from homeassistant.helpers import entity_registry as er
@@ -19,55 +16,12 @@ from homeassistant.helpers import issue_registry as ir
 
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.model import DISABLED_WHEN_CREATED, METADATA_FILE
+from defs31 import GAS_A_STATUS, STATUS, VERSION, ebusd_on_3_1 as _ebusd_on_3_1, metadata_3_1, write_beside
 from ha_common import make_entry, settled, setup, state_of
-
-VERSION = "3.1.0"
-STATUS = ("broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status", "ka/Status", "ob/Status")
-LABEL = {"en": "Storage tank temperature", "fr": "Température du réservoir de stockage",
-         "de": "Speichertemperatur", "nl": "Temperatuur opslagvat"}
-DESCRIPTION = {
-    "en": "storage tank temperature; which sensor it is (buffer B10 or B11 on a WTC-A) is not established; not "
-          "available without one",
-    "fr": "température du réservoir de stockage ; la sonde (stock tampon B10 ou B11 sur une WTC-A) n'est pas "
-          "établie ; non disponible sans sonde",
-    "de": "Speichertemperatur; welcher Fühler es ist (Pufferfühler B10 oder B11 bei einem WTC-A), ist nicht "
-          "ermittelt; ohne Fühler nicht verfügbar",
-    "nl": "temperatuur van het opslagvat; welke voeler het is (buffervoeler B10 of B11 bij een WTC-A) is niet "
-          "vastgesteld; zonder voeler niet beschikbaar"}
-# the field as the ebusd files of 3.0.2 and of 3.1.0 define it (`find -F` of the golden ebusd)
-OLD_CSV = "fluegastemp,m,UCH,,°C,flue gas temperature"
-NEW_CSV = "storagetemp,m,D1C,,°C,storage tank temperature"
-
-
-def metadata_3_1() -> dict:
-    """The shipped metadata (3.0.2) as 3.1.0: byte 6 of the five status messages renamed and in half degrees. Once
-    3.1.0 or later is shipped, that metadata as it is."""
-    data = copy.deepcopy(json.loads(METADATA_FILE.read_text()))
-    if any(f["name"] == "storagetemp" for f in data["messages"]["ka/Status"]["fields"]):
-        return data
-    data["definitions"]["version"] = VERSION
-    for key in STATUS:
-        (fld,) = [f for f in data["messages"][key]["fields"] if f["name"] == "fluegastemp"]
-        assert "renamed_from" not in fld
-        fld.update(name="storagetemp", type="D1C", label=dict(LABEL), description=dict(DESCRIPTION))
-    return data
 
 
 def _beside(hass) -> None:
-    folder = Path(hass.config.path("weishaupt"))
-    folder.mkdir(exist_ok=True)
-    text = json.dumps(metadata_3_1()).encode()
-    (folder / f"weishaupt-metadata-{VERSION}.json").write_bytes(text)
-    (folder / f"sha256sums-{VERSION}.txt").write_text(
-        f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-{VERSION}.json\n")
-
-
-def _ebusd_on_3_1(fake) -> None:
-    """The simulated ebusd loads the ebusd files of 3.1.0: the field renamed and read as D1C."""
-    for circuit in ("ka", "broadcast"):
-        if NEW_CSV not in fake.definitions[circuit]:  # a golden captured on 3.1 has it already
-            assert OLD_CSV in fake.definitions[circuit]
-            fake.definitions[circuit] = fake.definitions[circuit].replace(OLD_CSV, NEW_CSV)
+    write_beside(hass, metadata_3_1())
 
 
 def _index(key: str) -> int:
@@ -91,7 +45,7 @@ def test_the_derived_metadata_changes_only_byte_6():
     # the flue gas of the boilers is still there, under its own name
     assert "fluegastemp" in [f["name"] for f in derived["messages"]["bc1/Temperatures"]["fields"]]
     assert "bc1/FlueGasTemp" in derived["messages"] and "bc2/FlueGasTemp" in derived["messages"]
-    assert DISABLED_WHEN_CREATED == {f"{key}/storagetemp" for key in STATUS}
+    assert DISABLED_WHEN_CREATED == {f"{key}/storagetemp" for key in (*STATUS, *GAS_A_STATUS)}
 
 
 async def test_flue_gas_of_the_status_retired_storage_tank_created_disabled(hass, fake):

@@ -506,7 +506,8 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
     devices = []
     for device in hub.devices.values():
         scan = hub.address_of(device)
-        messages = [m for m in model.messages.values() if m.device == device.id]
+        other = _other_circuits(hub, device)
+        messages = [m for m in model.messages.values() if m.device == device.id and m.circuit not in other]
         rows = [_row(hub, message, fld, links, twins.get(message.key, []), device.type) for message in messages
                 if message.family != "program" and (message.read or message.passive) and not message.same_as
                 for fld in message.fields if fld.shown]
@@ -718,6 +719,13 @@ def _vendor_codes(hub: Hub, message: Message, fld: Field, twins: list[Message]) 
 # (after what the entities wait for, one request at a time). Following an entity enables or disables it in the entity
 # registry, as its own settings dialog does; Home Assistant reloads the entry 30 s after an entity is enabled.
 
+def _other_circuits(hub: Hub, device) -> set[str]:
+    """Of two circuits of a device at one address (the gas boiler WTC-A: `ga12`, `ga315`, 3.1.0), the one ebusd did
+    not load: its rows are not shown."""
+    return {c.circuit for c in device.circuits if c.circuit not in hub.circuits
+            and any(o.address == c.address and o.circuit in hub.circuits for o in device.circuits)}
+
+
 def _row_messages(hub: Hub) -> list[tuple[Any, Message, list[Message]]]:
     """(device, message, the messages reading the same register) of every row the tree shows."""
     twins: dict[str, list[Message]] = {}
@@ -726,8 +734,8 @@ def _row_messages(hub: Hub) -> list[tuple[Any, Message, list[Message]]]:
             twins.setdefault(message.same_as, []).append(message)
     return [(device, message, twins.get(message.key, [])) for device in hub.devices.values()
             for message in hub.model.messages.values()
-            if message.device == device.id and message.family != "program" and (message.read or message.passive)
-            and not message.same_as and any(fld.shown for fld in message.fields)]
+            if message.device == device.id and message.circuit not in _other_circuits(hub, device)
+            and message.family != "program" and (message.read or message.passive) and not message.same_as and any(fld.shown for fld in message.fields)]
 
 
 def scope_keys(hub: Hub, device: str | None = None, menu: str | None = None) -> list[str]:

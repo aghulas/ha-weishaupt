@@ -179,12 +179,15 @@ class Hub:
         the bus."""
         self.info = await self.client.info()
         slaves = {a.address for a in self.info.addresses.values() if a.role == "slave" and not a.own}
-        self.devices = self.model.present_devices(slaves, loaded_circuits(
-            {a.address: a.files for a in self.info.addresses.values() if a.address in slaves}))
+        files = loaded_circuits({a.address: a.files for a in self.info.addresses.values() if a.address in slaves})
+        self.devices = self.model.present_devices(slaves, files)
         known = {c.address for d in self.model.devices.values() for c in d.circuits}
         self.unknown_slaves = [self.info.addresses[a] for a in sorted(slaves - known)]
-        circuits = {c.circuit for d in self.devices.values() for c in d.circuits
-                    if c.address in slaves or c.address == "fe"}
+        # of a device with two circuits at one address (the gas boiler WTC-A, `ga12` or `ga315`), the one ebusd
+        # loaded: the other is not compared (it would be missing) and not waited for
+        answering = [c for d in self.devices.values() for c in d.circuits
+                     if c.address == "fe" or self.model.answers(c, slaves, files)]
+        circuits = {c.circuit for c in answering}
         loaded: dict[str, list[Definition]] = {}
         for circuit in sorted(circuits):
             loaded[circuit] = await self.client.definitions(circuit)
@@ -192,8 +195,8 @@ class Hub:
             [f"{device_id}: not on the bus yet" for device_id in (expected or set()) - set(self.devices)
              if device_id in self.model.devices]
             + [f"{c.circuit} ({c.address}): definitions not loaded yet"
-               for d in self.devices.values() for c in d.circuits
-               if c.address != "fe" and c.address in slaves
+               for c in answering
+               if c.address != "fe"
                and (not loaded.get(c.circuit) or not (self.info.slave(c.address) or BusAddress(c.address, "slave")).files)])
         self.mismatches = self.model.compare(circuits, loaded)
         bad = {m.key for m in self.mismatches}

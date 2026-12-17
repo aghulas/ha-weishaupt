@@ -169,15 +169,16 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
 
 ### In this mode
 
-- The switch **Writes** switches the bridge's user-level writes on and off. Switching it off also switches
-  the bridge's installer level off.
+- The switch **Writes** switches the bridge's user-level writes on and off, and shows what the bridge holds
+  (`writes.enabled` of `bridge/info`): when the bridge restarts, or another client switches it, the switch follows.
+  Switching it off also switches the bridge's installer level off.
 - The option *Enable writes of the proven settings* (*Configure → Bus load and writes*) is still needed
   before the switch **Writes** acts.
 - Regulation settings still wait for a confirmation, and are then sent to the bridge's installer level,
   which the integration never switches on: publish `{"installer_writes_enabled": true}` on
   `weishaupt/bridge/config/set` (*Developer tools → Actions → `mqtt.publish`*), and again after each time
-  **Writes** was switched off, or they are refused (`installer_writes_disabled`). The add-on option of the
-  same name only counts until the bridge's switches are first changed at run time.
+  **Writes** was switched off, or they are refused (`installer_writes_disabled`). From the add-on 0.4.1 a
+  switch changed at run time lasts until the bridge restarts, when the add-on's options are in force again.
 - Of [What writing needs](#what-writing-needs), the ebusd build and the telegram log do not apply: the
   bridge runs its own ebusd, with the checksum, and the integration reads no telegram log in this mode.
 - Write the room unit's copy of a circuit setting: on the test installation the regulation follows it, not
@@ -1112,6 +1113,10 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.3.1: with the MQTT bridge, the switch **Writes** shows the bridge's own guard (`bridge/info`), also after the
+  bridge restarts or when another client switches it; it could show *off* while the bridge's writes were on. With
+  the add-on up to 0.4.0, a restart of the add-on could bring writes back on from its stored state: update the
+  add-on to 0.4.1.
 - 2.3.0: the definitions shipped are 3.2.1 (3.1.2 before). Oil boiler WTC-OB: the system pressure is the water
   pressure and its minimum `WaterPressureMin` (3.2.0); the entities keep their entity id and history. Under a system
   manager, with a WTC-OB or a WTC-A, the manager's status (`ka/Status`) is read where ebusd lists it (3.2.0), and

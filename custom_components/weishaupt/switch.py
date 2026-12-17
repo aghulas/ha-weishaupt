@@ -1,6 +1,8 @@
 """The write switch: writes are refused while it is off. Created only when writes are enabled in the options of
 the entry. It is off after every start of Home Assistant and every reload of the integration, whatever it was
-before: writing is a decision taken each time, never one left on by a restart."""
+before: writing is a decision taken each time, never one left on by a restart. With the MQTT bridge it then shows
+the bridge's own guard (`bridge/info` `writes.enabled`), also when the bridge restarts or another client switches
+it (`MqttWriter.follow_bridge`)."""
 from __future__ import annotations
 
 from typing import Any

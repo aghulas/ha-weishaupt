@@ -420,3 +420,51 @@ async def test_bridge_entry_reconfigured_to_an_ebusd(hass: HomeAssistant, fake) 
     assert [e["label"] for e in entry.data["endpoints"]] == ["ebusd"] and entry.data["mode"] == "follow"
     assert entry.state is ConfigEntryState.LOADED and not isinstance(entry.runtime_data, MqttHub)
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_writes_switch_follows_the_bridge(hass: HomeAssistant) -> None:
+    """2.3.1: the switch *Writes* shows the bridge's guard from `bridge/info`, also after a restart of the bridge or a
+    change by another client; up to 2.3.0 it kept its own state and could read off while the bridge wrote."""
+    bus = _FakeMqttBus()
+    with (
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_wait_for_mqtt_client", AsyncMock(return_value=True)),
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_subscribe", side_effect=bus.subscribe),
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_publish", side_effect=bus.publish),
+    ):
+        entry = await _setup_mqtt_entry(hass, bus, writes_enabled=True)
+        writer = entry.runtime_data.writer
+        entity_id = next(e for e in hass.states.async_entity_ids("switch") if e.endswith("writes"))
+        assert hass.states.get(entity_id).state == "off"
+
+        def announce(enabled: bool) -> None:
+            info = _bridge_info()
+            info["writes"]["enabled"] = enabled
+            bus.emit("weishaupt/bridge/info", info)
+
+        # the bridge restarts with writes on (an add-on up to 0.4.0 and its stored state): the switch shows it
+        bus.published.clear()
+        announce(True)
+        await hass.async_block_till_done()
+        assert writer.switch_on and writer.guard.enabled
+        assert hass.states.get(entity_id).state == "on"
+        assert not any(t == "weishaupt/bridge/config/set" for t, _, _, _ in bus.published)  # following sends nothing
+
+        # another client switches the bridge off: the switch follows, and pending confirmations are dropped
+        with pytest.raises(ConfirmationPending):
+            await writer.async_request("em2/SupplyMaxTemp", 74.0, "user-1", inline=True)
+        assert writer.pending
+        announce(False)
+        await hass.async_block_till_done()
+        assert not writer.switch_on and not writer.guard.enabled
+        assert not writer.pending
+        assert hass.states.get(entity_id).state == "off"
+
+        # an announcement without `writes` (an older bridge) changes nothing
+        writer.set_switch(True)
+        info = _bridge_info()
+        del info["writes"]
+        bus.emit("weishaupt/bridge/info", info)
+        await hass.async_block_till_done()
+        assert writer.switch_on
+
+        assert await hass.config_entries.async_unload(entry.entry_id)

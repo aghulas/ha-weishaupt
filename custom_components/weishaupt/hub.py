@@ -104,22 +104,52 @@ class ReadJob:
 # boiler with the software 11.04). Nothing on such a bus addresses `08`, and ebusd scans a slave only once it has
 # seen it or its own master (`03`): with a plain `--scanconfig` it never scans `08` and loads no file there.
 LONE_AUTOMAT = ("f1", "08")
+KROMSCHROEDER = "kromschroeder"
+# answers of `scan ZZ` that say nothing answers at ZZ; any other error (no signal, ebusd started read-only, the
+# command refused) says only that the scan could not be sent
+NO_ANSWER = ("read timeout", "no answer", "nak received", "syn received")
 
 
-def not_scanned(model: Model, info: EbusdInfo) -> list[str]:
-    """Addresses of the metadata ebusd has not scanned, where `--scanconfig=<address>` makes it scan one at start.
+def _ident_key(ident: str) -> str:
+    """The ID of a scan answer as ebusd matches it with the second part of a file name (`W#` -> `w`)."""
+    return "".join(ch for ch in ident.lower() if ch.isalnum())
 
-    Asked only when no device of the metadata is present. An address of the metadata that ebusd lists as a slave
-    with no scan answer and no file loaded (its scan has not run or failed); with none of those listed at all, the
-    automat's slave address `08` when a master broadcasts from `f1` (`LONE_AUTOMAT`). An address ebusd scanned, or
-    loaded another file at (upstream's Wolf file `08..hc`), is not one: the scan is not what is missing there."""
+
+def has_file(model: Model, address: str, ident: str, software: str, hardware: str) -> bool:
+    """Whether the metadata has a file for this identification at this address (`08.w.ob.HW5103`: ID `w`,
+    hardware 5103; `08.w.bc1.SW1104`: software 11.04). A Kromschroeder answer with no file is a software the
+    definitions do not cover: there the scan is not what is missing."""
+    for device in model.devices.values():
+        for c in device.circuits:
+            parts = c.file.split(".")
+            if c.address != address or len(parts) < 3 or parts[1] != _ident_key(ident):
+                continue
+            if all(part[2:] == {"SW": software, "HW": hardware}[part[:2]]
+                   for part in parts[3:] if part[:2] in ("SW", "HW")):
+                return True
+    return False
+
+
+def scan_candidates(model: Model, info: EbusdInfo) -> tuple[list[str], dict[str, bool]]:
+    """Where ebusd loaded no file of the metadata though a Weishaupt device may answer. Asked only when no device of
+    the metadata is present.
+
+    Returns the addresses named without asking (ebusd holds a Kromschroeder identification there that the metadata
+    has a file for, and loaded none: a scan after its start-up), and the addresses to ask with `scan ZZ`, each with
+    whether `info` alone points to a device there: an address of the metadata listed as a slave with no scan
+    answer, or, with none of them listed at all, `08` when a master broadcasts from `f1` (`LONE_AUTOMAT`); with
+    none of them listed and no master at `f1`, `08` is asked all the same. An address where ebusd loaded another
+    file (upstream's Wolf file `08..hc`) is neither: the scan is not what is missing there."""
     ours = {c.address for d in model.devices.values() for c in d.circuits if c.address != "fe"}
     seen = [a for a in info.addresses.values() if a.role == "slave" and not a.own and a.address in ours]
     if seen:
-        return sorted(a.address for a in seen if not a.scanned and not a.files)
+        known = sorted(a.address for a in seen if a.scanned and not a.files
+                       and (a.manufacturer or "").lower() == KROMSCHROEDER
+                       and has_file(model, a.address, a.ident or "", a.software or "", a.hardware or ""))
+        return known, {a.address: True for a in seen if not a.scanned and not a.files}
     master, slave = LONE_AUTOMAT
     found = info.addresses.get(master)
-    return [slave] if found is not None and found.role == "master" and slave in ours else []
+    return [], ({slave: found is not None and found.role == "master"} if slave in ours else {})
 
 
 def scan_setting(addresses: list[str]) -> str:
@@ -215,7 +245,8 @@ class Hub:
         (after its restart): `scan_incomplete` names them, and the entry waits (__init__.py).
 
         Raises EbusdError when ebusd cannot be asked. Sends `info` and one `find -f` per circuit: nothing goes to
-        the bus."""
+        the bus, except, when no device of the metadata is present, one identification request (`scan ZZ`) to an
+        address where a Weishaupt automat may answer unscanned (`_not_scanned`)."""
         self.info = await self.client.info()
         slaves = {a.address for a in self.info.addresses.values() if a.role == "slave" and not a.own}
         files = loaded_circuits({a.address: a.files for a in self.info.addresses.values() if a.address in slaves})
@@ -241,7 +272,7 @@ class Hub:
         # an address where ebusd loaded no file of the metadata: another make, or an automat the definitions do not
         # cover yet (at `08`, upstream's Wolf file `08..hc`)
         self.unknown_slaves = [self.info.addresses[a] for a in sorted(slaves - {c.address for c in answering})]
-        self.not_scanned = [] if self.devices else not_scanned(self.model, self.info)
+        self.not_scanned = [] if self.devices else await self._not_scanned()
         circuits = {c.circuit for c in answering}
         loaded = {circuit: loaded.get(circuit) or [] for circuit in circuits}
         for circuit in sorted(circuits):
@@ -274,6 +305,30 @@ class Hub:
         # `broadcast/KaStatus` no longer gets it there, and is not read
         self.usable -= superseded(self.usable)
         self.usable -= set(self.not_established)
+
+    async def _not_scanned(self) -> list[str]:
+        """Addresses where a Weishaupt automat answers and ebusd loaded no file, for the repair that names
+        `--scanconfig=<address>` (`scan_candidates`). An address `info` does not settle is asked once for its
+        identification (`scan ZZ`, a read): a Kromschroeder answer the metadata has a file for names it, no answer
+        drops it, and a scan ebusd cannot send leaves what `info` points to."""
+        named, ask = scan_candidates(self.model, self.info)
+        for address, pointed in sorted(ask.items()):
+            try:
+                answer = await self.client.identify(address)
+            except EbusdConnectionError:
+                raise
+            except EbusdError as err:
+                silent = any(text in str(err).lower() for text in NO_ANSWER)
+                _LOGGER.info("identification of %s: %s", address, err)
+                if pointed and not silent:
+                    named.append(address)
+                continue
+            _LOGGER.info("identification of %s: %s %s %s %s", address, answer.manufacturer, answer.ident,
+                         answer.software, answer.hardware)
+            if answer.manufacturer.lower() == KROMSCHROEDER and has_file(
+                    self.model, address, answer.ident, answer.software, answer.hardware):
+                named.append(address)
+        return sorted(named)
 
     def named(self, platform: str, key: str, device: str | None = None,
               name: dict[str, str] | None = None) -> bool:

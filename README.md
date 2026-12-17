@@ -38,8 +38,9 @@ Do the steps in this order. Nothing here writes to the heating system.
   online files.
 - A boiler alone on its bus (no system manager): ebusd scans an address only once another participant has
   addressed it, and nothing addresses the boiler at `08`. Start ebusd with `--scanconfig=08` in place of
-  `--scanconfig`; without it ebusd loads no file there, and the repair *No Weishaupt device found: ebusd has not
-  scanned 08* says so.
+  `--scanconfig`. Without it ebusd loads no file there: when no device is found, the integration asks `08` once
+  for its identification (`scan 08`, a read), and if a Weishaupt automat answers, the repair *No Weishaupt device
+  found: ebusd loaded no file at 08* names the setting.
 - With the add-on: each option of ebusd is one entry of *Additional ebusd options*, and a folder in the add-on's
   configuration folder (`/addon_configs/<prefix>_ebusd/` on the host) is `/config/…` for ebusd (the add-on's
   documentation, *App config folder*).

@@ -181,8 +181,8 @@
       "description": "ebusd antwoordt, maar geen enkel adres dat de Weishaupt-definities beschrijven, staat op zijn bus. Andere geziene adressen: {addresses}.\n\nControleer of ebusd een signaal heeft en de bus gescand heeft, en herlaad dan de integratie."
     },
     "no_devices_not_scanned": {
-      "title": "Geen Weishaupt-apparaat gevonden: ebusd heeft {address} niet gescand",
-      "description": "ebusd antwoordt, maar heeft het adres {address}, waarop een Weishaupt-apparaat antwoordt, niet gescand en geen bestand van de Weishaupt-definities geladen. Andere geziene adressen: {addresses}.\n\nBij het starten scant ebusd een adres pas nadat een andere deelnemer op de bus het heeft aangesproken. Een ketel alleen op zijn bus, zonder cascademanager, wordt op zijn adres 08 nooit aangesproken; `--scanconfig` alleen laadt daar niets. Start ebusd met `{setting}` in plaats van `--scanconfig` (ebusd-add-on: in de optie Additional ebusd options) en herlaad dan de integratie."
+      "title": "Geen Weishaupt-apparaat gevonden: ebusd heeft op {address} geen bestand geladen",
+      "description": "ebusd antwoordt, maar heeft op het adres {address}, waar een Weishaupt-branderautomaat op de bus zit, geen bestand van de Weishaupt-definities geladen. Andere geziene adressen: {addresses}.\n\nebusd laadt een bestand alleen voor een adres dat het bij het starten scant, en het scant een adres pas nadat een andere deelnemer op de bus het heeft aangesproken. Een ketel alleen op zijn bus, zonder cascademanager, wordt op zijn adres 08 nooit aangesproken; `--scanconfig` alleen laadt daar niets. Start ebusd met `{setting}` in plaats van `--scanconfig` (ebusd-add-on: in de optie Additional ebusd options) en herlaad dan de integratie."
     },
     "status_not_established": {
       "title": "Een systeemmanager en een ketel die de verzonden status zelf decodeert",

@@ -181,8 +181,8 @@
       "description": "ebusd répond, mais aucune des adresses décrites par les définitions Weishaupt n'est sur son bus. Autres adresses vues : {addresses}.\n\nVérifiez qu'ebusd a un signal et a scanné le bus, puis rechargez l'intégration."
     },
     "no_devices_not_scanned": {
-      "title": "Aucun appareil Weishaupt trouvé : ebusd n'a pas scanné {address}",
-      "description": "ebusd répond, mais il n'a pas scanné l'adresse {address}, où répond un appareil Weishaupt, et n'a chargé aucun fichier des définitions Weishaupt. Autres adresses vues : {addresses}.\n\nAu démarrage, ebusd ne scanne une adresse qu'une fois qu'un autre participant du bus s'est adressé à elle. Une chaudière seule sur son bus, sans manager de cascade, ne reçoit jamais de message à son adresse 08 : `--scanconfig` seul n'y charge rien. Démarrez ebusd avec `{setting}` à la place de `--scanconfig` (module ebusd : dans l'option Additional ebusd options), puis rechargez l'intégration."
+      "title": "Aucun appareil Weishaupt trouvé : ebusd n'a chargé aucun fichier à {address}",
+      "description": "ebusd répond, mais il n'a chargé aucun fichier des définitions Weishaupt à l'adresse {address}, où un automate Weishaupt est sur le bus. Autres adresses vues : {addresses}.\n\nebusd ne charge un fichier que pour une adresse qu'il scanne à son démarrage, et il ne scanne une adresse qu'une fois qu'un autre participant du bus s'est adressé à elle. Une chaudière seule sur son bus, sans manager de cascade, ne reçoit jamais de message à son adresse 08 : `--scanconfig` seul n'y charge rien. Démarrez ebusd avec `{setting}` à la place de `--scanconfig` (module ebusd : dans l'option Additional ebusd options), puis rechargez l'intégration."
     },
     "status_not_established": {
       "title": "Un gestionnaire de système et une chaudière qui décode elle-même l'état diffusé",

@@ -44,6 +44,9 @@ REGISTER_WRITE = re.compile(r"^write (?:-s ff )?-c [a-z0-9_-]+ -h [0-9a-f]{2}502
 # The one broadcast: the date and time (fe 07 00, nine data bytes), from ebusd's own address, matched by ebusd to the
 # write definition of the circuit `Broadcast` (ebusd compares the circuit name as written).
 CLOCK_WRITE = re.compile(r"^write -c Broadcast -h fe070009[0-9a-f]{18}$")
+# The one scan: ebusd asks one slave address for its identification (07 04), a read that loads no file
+# (`Hub.not_scanned`). Never `scan` alone or `scan full`, which start ebusd's scan of every seen or every address.
+IDENTIFY = re.compile(r"^scan [0-9a-f]{2}$")
 
 
 class EbusdError(Exception):
@@ -85,6 +88,12 @@ def check_command(command: str) -> None:
     check_read_only(command)
 
 
+def check_identify(command: str) -> None:
+    """Raise CommandRefused unless the command is the identification of one slave address (`IDENTIFY`)."""
+    if not IDENTIFY.match(command):
+        raise CommandRefused(f"refused, not the identification of one address: {command!r}")
+
+
 def check_report_hex(command: str) -> None:
     """Raise CommandRefused unless the command is `hex` with a read of the report's list (`report_core.allowed`)."""
     verb, _, telegram = command.partition(" ")
@@ -117,6 +126,17 @@ class BusAddress:
     @property
     def scanned(self) -> bool:
         return self.manufacturer is not None or self.ident is not None
+
+
+@dataclass(frozen=True)
+class Identification:
+    """The answer of one slave address to `scan ZZ`."""
+
+    address: str
+    manufacturer: str
+    ident: str
+    software: str
+    hardware: str
 
 
 @dataclass(frozen=True)
@@ -219,7 +239,7 @@ class EbusdClient:
     def __init__(self, host: str, port: int = DEFAULT_PORT, timeout: float = 10.0) -> None:
         self.host, self.port, self.timeout = host, port, timeout
         self._lock = asyncio.Lock()
-        self.requests: dict[str, int] = dict.fromkeys(sorted(READ_VERBS | {"write", "hex"}), 0)
+        self.requests: dict[str, int] = dict.fromkeys(sorted(READ_VERBS | {"write", "hex", "scan"}), 0)
 
     async def _command(self, text: str, in_time: Callable[[], bool] | None = None,
                        check: Callable[[str], None] = check_command) -> str:
@@ -301,6 +321,14 @@ class EbusdClient:
         an error when it was started without `--enablehex`. Any other telegram is refused before anything is
         sent."""
         return await self._command(f"hex {telegram}", check=check_report_hex)
+
+    async def identify(self, address: str) -> Identification:
+        """Ask one slave address for its identification (`scan ZZ`): one request on the bus, answered by the device
+        (`ZZ;manufacturer;ident;software;hardware`). ebusd stores the answer, and loads no file for it. Raises
+        EbusdError when the address does not answer, or ebusd cannot send (no signal, started read-only)."""
+        answer = await self._command(f"scan {address}", check=check_identify)
+        parts = [part.strip() for part in answer.splitlines()[0].split(";")] + [""] * 5
+        return Identification(parts[0].lower(), parts[1], parts[2], parts[3], parts[4])
 
     async def command(self, text: str) -> str:
         """A reading command (`check_read_only`) as text, its answer as text."""

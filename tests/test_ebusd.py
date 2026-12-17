@@ -9,6 +9,7 @@ from weishaupt_core.ebusd import (
     EbusdNoSignal,
     EbusdNotFound,
     check_command,
+    check_identify,
     check_read_only,
     parse_definitions,
     parse_info,
@@ -57,6 +58,13 @@ def test_only_reading_commands_pass(command):
         check_read_only(command)
 
 
+@pytest.mark.parametrize("command", ["scan", "scan full", "scan result", "scan 8", "scan 08 x", "info", "write -c bc1 x"])
+def test_only_the_identification_of_one_address_passes(command):
+    with pytest.raises(CommandRefused):
+        check_identify(command)
+    check_identify("scan 08")
+
+
 @pytest.mark.parametrize("command", ["info", "find -f -c ka", "read -m 300 -c ka BlockingTime"])
 def test_reading_commands_pass(command):
     check_read_only(command)
@@ -101,7 +109,7 @@ async def test_client_against_the_simulated_ebusd(fake):
     fake.signal = False
     with pytest.raises(EbusdNoSignal):
         await client.read("bc1", "Temperatures", 300)
-    assert client.requests == {"find": 2, "hex": 0, "info": 1, "read": 5, "write": 0}
+    assert client.requests == {"find": 2, "hex": 0, "info": 1, "read": 5, "scan": 0, "write": 0}
 
 
 async def test_a_refused_command_is_never_sent(fake):

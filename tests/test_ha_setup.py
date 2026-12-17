@@ -275,6 +275,9 @@ async def test_no_known_device(hass, fake):
 
 
 
+OB_IDENT = "08;Kromschroeder;W#;0520;5103"  # a WTC-OB 35-B (evidence wtc-ob-third-party-reads)
+
+
 def _bus_of(fake, *lines: str) -> None:
     """A bus where ebusd loaded no file: only ebusd's own addresses and `lines` in its `info`."""
     fake.info = "\n".join(line for line in fake.info.splitlines()
@@ -290,43 +293,91 @@ async def _no_devices_issue(hass, fake):
     return entry.runtime_data, ir.async_get(hass).async_get_issue(DOMAIN, f"no_devices_{entry.entry_id}")
 
 
+def _scans(fake) -> list[str]:
+    return [text for _, text in fake.commands if text.startswith("scan")]
+
+
 async def test_lone_automat_not_scanned(hass, fake):
     """A boiler alone on its bus broadcasts its status from `f1`, and nothing addresses its slave address `08`:
-    with a plain `--scanconfig` ebusd never scans it (the bench of the definitions, profile `wtc-ob-alone`). The
-    repair names the option that makes ebusd scan it."""
-    _bus_of(fake, "address f1: master #9", "address f6: slave #9")
+    with a plain `--scanconfig` ebusd never scans it (the bench of the definitions, profile `wtc-ob-alone`). One
+    identification request confirms the automat, and the repair names the option that makes ebusd scan it."""
+    _bus_of(fake, "address f1: master #9", 'address f6: slave #9, scanned "MF=Kromschroeder;ID=WWST?;SW=0520;'
+            'HW=5103", loaded "kromschroeder/f6..wtc.csv"')
+    fake.scan_answers["08"] = OB_IDENT
     hub, issue = await _no_devices_issue(hass, fake)
-    assert hub.not_scanned == ["08"]
+    assert _scans(fake) == ["scan 08"] and hub.not_scanned == ["08"]
     assert issue.translation_key == "no_devices_not_scanned"
     assert issue.translation_placeholders == {"addresses": "f6", "address": "08", "setting": "--scanconfig=08"}
 
 
-async def test_address_seen_not_scanned(hass, fake):
-    """ebusd lists `08` and `18` with no scan answer and no file: both are named, and ebusd takes one address
-    only, so the option is a full scan."""
-    _bus_of(fake, "address 08: slave #11", "address 18: slave #12")
+async def test_automat_without_master_at_f1(hass, fake):
+    """No master at `f1` either: `08` is asked all the same, and its answer decides."""
+    _bus_of(fake, "address 03: master #11")
+    fake.scan_answers["08"] = OB_IDENT
     hub, issue = await _no_devices_issue(hass, fake)
+    assert hub.not_scanned == ["08"] and issue.translation_key == "no_devices_not_scanned"
+
+
+async def test_nothing_answers_at_08(hass, fake):
+    """`08` does not answer its identification: nothing is named, even with a master at `f1`."""
+    _bus_of(fake, "address f1: master #9", "address 0c: slave")
+    hub, issue = await _no_devices_issue(hass, fake)
+    assert _scans(fake) == ["scan 08"] and hub.not_scanned == []
+    assert issue.translation_key == "no_devices" and issue.translation_placeholders == {"addresses": "0c"}
+
+
+async def test_another_make_answers_at_08(hass, fake):
+    _bus_of(fake, "address f1: master #9")
+    fake.scan_answers["08"] = "08;Vaillant;BAI00;0204;9602"
+    hub, issue = await _no_devices_issue(hass, fake)
+    assert hub.not_scanned == [] and issue.translation_key == "no_devices"
+
+
+async def test_scan_not_sent_falls_back_on_info(hass, fake):
+    """ebusd cannot send the scan (no signal, started read-only): what `info` points to is named, a master at
+    `f1` for `08`; without it nothing is."""
+    _bus_of(fake, "address f1: master #9")
+    fake.scan_answers["08"] = "ERR: no signal"
+    hub, issue = await _no_devices_issue(hass, fake)
+    assert hub.not_scanned == ["08"] and issue.translation_key == "no_devices_not_scanned"
+
+
+async def test_addresses_seen_not_scanned(hass, fake):
+    """ebusd lists `08` and `18` with no scan answer and no file, and both answer as Weishaupt boilers: both are
+    named, and ebusd takes one address only, so the option is a full scan."""
+    _bus_of(fake, "address 08: slave #11", "address 18: slave #12")
+    fake.scan_answers |= {"08": "08;Kromschroeder;W;1104;0501", "18": "18;Kromschroeder;W;1104;0501"}
+    hub, issue = await _no_devices_issue(hass, fake)
+    assert _scans(fake) == ["scan 08", "scan 18"]
     assert issue.translation_key == "no_devices_not_scanned"
     assert issue.translation_placeholders == {
         "addresses": "08, 18", "address": "08, 18", "setting": "--scanconfig=full"}
 
 
-async def test_other_file_loaded_is_not_a_scan_to_add(hass, fake):
-    """At `08` ebusd scanned the automat and loaded upstream's Wolf file: the scan is not what is missing, and the
-    repair stays the general one, even with a master at `f1`."""
-    _bus_of(fake, "address f1: master #9",
-            'address 08: slave #11, scanned "MF=Kromschroeder;ID=W;SW=0520;HW=5103", loaded "wolf/08.hc.csv"')
+async def test_scanned_after_start_without_file(hass, fake):
+    """ebusd holds the automat's identification (a `scan 08` after its start-up) and loaded no file: named
+    without asking again."""
+    _bus_of(fake, 'address 08: slave #11, scanned "MF=Kromschroeder;ID=W#;SW=0520;HW=5103"')
     hub, issue = await _no_devices_issue(hass, fake)
-    assert hub.not_scanned == []
-    assert issue.translation_key == "no_devices"
+    assert _scans(fake) == [] and hub.not_scanned == ["08"]
+    assert issue.translation_key == "no_devices_not_scanned"
 
 
-async def test_no_master_at_f1_no_address_named(hass, fake):
-    """Neither an address of the metadata nor the automat's master: nothing to name, the general repair."""
-    _bus_of(fake, "address 03: master #11", "address 0c: slave")
-    hub, issue = await _no_devices_issue(hass, fake)
-    assert hub.not_scanned == [] and issue.translation_key == "no_devices"
-    assert issue.translation_placeholders == {"addresses": "0c"}
+async def test_software_without_file_is_not_a_scan_to_add(hass, fake):
+    """A Kromschroeder software the definitions have no file for, or upstream's Wolf file loaded at `08`: the scan
+    is not what is missing, the repair stays the general one, and nothing is asked."""
+    for line in ('address 08: slave #11, scanned "MF=Kromschroeder;ID=W;SW=9999;HW=0102"',
+                 'address 08: slave #11, scanned "MF=Kromschroeder;ID=W;SW=0520;HW=5103", loaded "wolf/08.hc.csv"'):
+        _bus_of(fake, "address f1: master #9", line)
+        hub, issue = await _no_devices_issue(hass, fake)
+        assert _scans(fake) == [] and hub.not_scanned == [] and issue.translation_key == "no_devices"
+        await hass.config_entries.async_remove(hub.entry.entry_id)
+
+
+async def test_no_scan_when_devices_are_found(hass, fake):
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    assert entry.runtime_data.devices and _scans(fake) == [] and entry.runtime_data.client.requests["scan"] == 0
 
 async def test_ebusd_unreachable_at_start(hass, fake):
     entry = make_entry(hass, fake)

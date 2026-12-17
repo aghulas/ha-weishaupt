@@ -181,8 +181,8 @@
       "description": "ebusd answers, but none of the addresses the Weishaupt definitions describe is on its bus. Other addresses seen: {addresses}.\n\nCheck that ebusd has a signal and has scanned the bus, then reload the integration."
     },
     "no_devices_not_scanned": {
-      "title": "No Weishaupt device found: ebusd has not scanned {address}",
-      "description": "ebusd answers, but it has not scanned the address {address}, where a Weishaupt device answers, and has loaded no file of the Weishaupt definitions. Other addresses seen: {addresses}.\n\nAt start-up ebusd scans an address only once another participant on the bus has addressed it. A boiler alone on its bus, with no system manager, is never addressed at its address 08, so `--scanconfig` alone loads nothing there. Start ebusd with `{setting}` in place of `--scanconfig` (ebusd add-on: in the option Additional ebusd options), then reload the integration."
+      "title": "No Weishaupt device found: ebusd loaded no file at {address}",
+      "description": "ebusd answers, but it has loaded no file of the Weishaupt definitions at the address {address}, where a Weishaupt automat is on the bus. Other addresses seen: {addresses}.\n\nebusd loads a file only for an address it scans while it starts, and it scans an address only once another participant on the bus has addressed it. A boiler alone on its bus, with no system manager, is never addressed at its address 08, so `--scanconfig` alone loads nothing there. Start ebusd with `{setting}` in place of `--scanconfig` (ebusd add-on: in the option Additional ebusd options), then reload the integration."
     },
     "status_not_established": {
       "title": "A system manager and a boiler that decodes the status broadcast itself",

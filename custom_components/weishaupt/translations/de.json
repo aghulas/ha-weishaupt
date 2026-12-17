@@ -181,8 +181,8 @@
       "description": "ebusd antwortet, aber keine der Adressen, die die Weishaupt-Definitionen beschreiben, ist auf seinem Bus. Andere gesehene Adressen: {addresses}.\n\nPrüfen Sie, ob ebusd ein Signal hat und den Bus durchsucht hat, und laden Sie dann die Integration neu."
     },
     "no_devices_not_scanned": {
-      "title": "Kein Weishaupt-Gerät gefunden: ebusd hat {address} nicht gescannt",
-      "description": "ebusd antwortet, hat aber die Adresse {address}, an der ein Weishaupt-Gerät antwortet, nicht gescannt und keine Datei der Weishaupt-Definitionen geladen. Andere gesehene Adressen: {addresses}.\n\nBeim Start scannt ebusd eine Adresse erst, wenn ein anderer Teilnehmer am Bus sie angesprochen hat. Ein Kessel allein an seinem Bus, ohne Kaskadenmanager, wird an seiner Adresse 08 nie angesprochen; `--scanconfig` allein lädt dort nichts. Starten Sie ebusd mit `{setting}` anstelle von `--scanconfig` (ebusd-Add-on: in der Option Additional ebusd options) und laden Sie dann die Integration neu."
+      "title": "Kein Weishaupt-Gerät gefunden: ebusd hat an {address} keine Datei geladen",
+      "description": "ebusd antwortet, hat aber an der Adresse {address}, an der ein Weishaupt-Feuerungsautomat am Bus ist, keine Datei der Weishaupt-Definitionen geladen. Andere gesehene Adressen: {addresses}.\n\nebusd lädt eine Datei nur für eine Adresse, die es beim Start scannt, und es scannt eine Adresse erst, wenn ein anderer Teilnehmer am Bus sie angesprochen hat. Ein Kessel allein an seinem Bus, ohne Kaskadenmanager, wird an seiner Adresse 08 nie angesprochen; `--scanconfig` allein lädt dort nichts. Starten Sie ebusd mit `{setting}` anstelle von `--scanconfig` (ebusd-Add-on: in der Option Additional ebusd options) und laden Sie dann die Integration neu."
     },
     "status_not_established": {
       "title": "Ein Systemmanager und ein Kessel, der den gesendeten Status selbst dekodiert",

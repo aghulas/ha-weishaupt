@@ -15,6 +15,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.weishaupt.const import (
     CONF_BASE_TOPIC,
+    CONF_MAX_WRITES_PER_HOUR,
     CONF_TRANSPORT,
     CONF_WRITES_ENABLED,
     DOMAIN,
@@ -420,6 +421,46 @@ async def test_bridge_entry_reconfigured_to_an_ebusd(hass: HomeAssistant, fake) 
     assert [e["label"] for e in entry.data["endpoints"]] == ["ebusd"] and entry.data["mode"] == "follow"
     assert entry.state is ConfigEntryState.LOADED and not isinstance(entry.runtime_data, MqttHub)
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_hourly_limit_follows_the_bridge(hass: HomeAssistant) -> None:
+    """The bridge enforces its own hourly limit (`bridge/info` `writes.max_per_hour`, the add-on option
+    `max_writes_per_hour`): the switch's attribute and the guard here show it, not the entry's option (200 in the
+    entry, 30 on the bridge, as seen with add-on 0.4.1 and integration 2.3.1), at set-up and on each change; a value
+    out of range is ignored."""
+    bus = _FakeMqttBus()
+    with (
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_wait_for_mqtt_client", AsyncMock(return_value=True)),
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_subscribe", side_effect=bus.subscribe),
+        patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_publish", side_effect=bus.publish),
+    ):
+        bus.retained["weishaupt/bridge/state"] = "online"
+        bus.retained["weishaupt/bridge/info"] = json.dumps(_bridge_info())
+        entry = MockConfigEntry(
+            domain=DOMAIN, title="Weishaupt", unique_id="mqtt:weishaupt",
+            data={CONF_TRANSPORT: TRANSPORT_MQTT, CONF_BASE_TOPIC: "weishaupt"},
+            options={CONF_WRITES_ENABLED: True, CONF_MAX_WRITES_PER_HOUR: 200}, version=2, minor_version=3)
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        writer = entry.runtime_data.writer
+        entity_id = next(e for e in hass.states.async_entity_ids("switch") if e.endswith("writes"))
+        assert writer.guard.max_per_hour == 30
+        assert hass.states.get(entity_id).attributes["max_writes_per_hour"] == 30
+
+        def announce(limit: object) -> None:
+            info = _bridge_info()
+            info["writes"]["max_per_hour"] = limit
+            bus.emit("weishaupt/bridge/info", info)
+
+        announce(50)
+        await hass.async_block_till_done()
+        assert hass.states.get(entity_id).attributes["max_writes_per_hour"] == 50 == writer.guard.max_per_hour
+        for wrong in (0, 500, "many", None):
+            announce(wrong)
+            await hass.async_block_till_done()
+            assert writer.guard.max_per_hour == 50
+        assert await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_writes_switch_follows_the_bridge(hass: HomeAssistant) -> None:

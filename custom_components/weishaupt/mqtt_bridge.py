@@ -19,7 +19,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DEFAULT_BASE_TOPIC, DOMAIN
 from .ebusd import BusAddress, EbusdInfo
-from .guard import WriteRefused
+from .guard import WriteRefused, hourly_limit
 from .hub import Hub, ReadJob, WeishauptConfigEntry
 from .model import (MESSAGES_SINCE_3, VALUES_SINCE_3, Message, Model, single_setting, status_not_established,
                     superseded)
@@ -354,6 +354,10 @@ class MqttHub(Hub):
         writes = data.get("writes")
         if isinstance(self.writer, MqttWriter) and isinstance(writes, dict) and isinstance(writes.get("enabled"), bool):
             self.writer.follow_bridge(writes["enabled"])
+        # and its hourly limit (`writes.max_per_hour`, the add-on option `max_writes_per_hour`), which the bridge
+        # enforces: the switch's `max_writes_per_hour` and the guard here show it, not the entry's own option
+        if isinstance(self.writer, MqttWriter) and isinstance(writes, dict) and "max_per_hour" in writes:
+            self.writer.follow_bridge_limit(writes["max_per_hour"])
         circuits_list = list(data.get("circuits") or [])
         circuits_set = set(circuits_list)
 
@@ -733,6 +737,10 @@ class MqttWriter(Writer):
         self.programs, self.slot_specs = _mqtt_program_specs(self.hub.model, self.hub.circuits, self.hub.usable)
         self.clock_writable = False
         self.capability = self.hub.build_capability
+        # the bridge's limit, from the `bridge/info` the hub set up with (it came before this writer existed)
+        writes = self._mqtt_hub.bridge_info.get("writes")
+        if isinstance(writes, dict) and "max_per_hour" in writes:
+            self.follow_bridge_limit(writes["max_per_hour"])
 
     async def async_probe(self) -> str:
         self.capability = self.hub.build_capability
@@ -764,6 +772,21 @@ class MqttWriter(Writer):
         Writer.set_switch(self, on)
         if not on:
             self.drop_all_pending()
+        for update in list(self.guard_listeners):
+            update()
+
+    @callback
+    def follow_bridge_limit(self, value: object) -> None:
+        """Take the bridge's hourly write limit (`bridge/info` `writes.max_per_hour`). A value outside the range the
+        guard accepts is ignored, and the limit kept."""
+        try:
+            limit = hourly_limit(value) if value is not None else None
+        except ValueError as err:
+            _LOGGER.warning("bridge/info writes.max_per_hour ignored (%s)", err)
+            return
+        if limit is None or limit == self.guard.max_per_hour:
+            return
+        self.guard.max_per_hour = limit
         for update in list(self.guard_listeners):
             update()
 

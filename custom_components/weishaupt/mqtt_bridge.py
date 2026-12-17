@@ -348,6 +348,12 @@ class MqttHub(Hub):
 
     def _apply_bridge_info(self, data: dict[str, Any]) -> None:
         self.bridge_info = data
+        # the switch *Writes* shows the bridge's own guard, which `bridge/info` gives after each start of the bridge and
+        # each change on `bridge/config/set` (from any client): a bridge restarted or switched by another client while
+        # this entry runs would otherwise leave the switch on a state the bridge no longer holds
+        writes = data.get("writes")
+        if isinstance(self.writer, MqttWriter) and isinstance(writes, dict) and isinstance(writes.get("enabled"), bool):
+            self.writer.follow_bridge(writes["enabled"])
         circuits_list = list(data.get("circuits") or [])
         circuits_set = set(circuits_list)
 
@@ -746,6 +752,20 @@ class MqttWriter(Writer):
                 retain=False,
             )
         )
+
+    @callback
+    def follow_bridge(self, on: bool) -> None:
+        """Take the state of the bridge's user-level guard (`bridge/info` `writes.enabled`), publishing nothing:
+        the switch follows what the bridge holds. Switched off there, the changes waiting for a confirmation are
+        dropped, as when the switch is turned off here."""
+        if on == self.switch_on:
+            return
+        _LOGGER.info("The bridge's writes are %s (bridge/info): the switch Writes follows", "on" if on else "off")
+        Writer.set_switch(self, on)
+        if not on:
+            self.drop_all_pending()
+        for update in list(self.guard_listeners):
+            update()
 
     @callback
     def handle_result(self, circuit: str, data: dict[str, Any]) -> None:

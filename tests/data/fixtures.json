@@ -1,8 +1,8 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "3.2.1",
-  "commit": "5d8fbfd",
+  "version": "3.2.3",
+  "commit": "31e37f5",
   "messages": 796
  },
  "verified": {
@@ -13,7 +13,7 @@
  "coverage": {
   "messages": 796,
   "covered": 750,
-  "readings": 1187,
+  "readings": 1189,
   "by_kind": {
    "live": {
     "messages": 72,
@@ -30729,9 +30729,9 @@
    "qq": "31",
    "zz": "08",
    "pbsb": "5003",
-   "master": "01 1e",
+   "master": "1e",
    "slave": "36 29 17 1f 08 08",
-   "telegram": "3108500302011e/063629171f0808",
+   "telegram": "31085003011e/063629171f0808",
    "device": "gas-boiler-a",
    "expect": {
     "value": 41
@@ -30751,9 +30751,9 @@
    "qq": "31",
    "zz": "08",
    "pbsb": "5003",
-   "master": "01 14",
+   "master": "14",
    "slave": "37 ff 11 15 fc fc",
-   "telegram": "31085003020114/0637ff1115fcfc",
+   "telegram": "310850030114/0637ff1115fcfc",
    "device": "gas-boiler-a",
    "expect": {
     "value": -1
@@ -30826,6 +30826,50 @@
    "without": [
     "ka"
    ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "SupplyMinTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5003",
+   "master": "1e",
+   "slave": "36 08 17 1f 08 08",
+   "telegram": "31085003011e/063608171f0808",
+   "device": "gas-boiler-a",
+   "expect": {
+    "value": 8
+   },
+   "decoded": {
+    "value": 8
+   },
+   "text": "8",
+   "evidence": "wtc25a-sw0315-third-party-reads",
+   "date": "2026-12-17",
+   "note": "P30 8 °C, as on the panel"
+  },
+  {
+   "circuit": "ga315",
+   "message": "OutsideTempCorrection",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5003",
+   "master": "14",
+   "slave": "37 00 11 15 fc fc",
+   "telegram": "310850030114/0637001115fcfc",
+   "device": "gas-boiler-a",
+   "expect": {
+    "value": 0
+   },
+   "decoded": {
+    "value": 0
+   },
+   "text": "0",
+   "evidence": "wtc25a-sw0315-third-party-reads",
+   "date": "2026-12-17",
+   "note": "P20 0 K, as on the panel"
   },
   {
    "circuit": "ka",

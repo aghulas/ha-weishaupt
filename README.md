@@ -169,15 +169,16 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
 
 ### In this mode
 
-- The switch **Writes** switches the bridge's user-level writes on and off. Switching it off also switches
-  the bridge's installer level off.
+- The switch **Writes** switches the bridge's user-level writes on and off, and shows what the bridge holds
+  (`writes.enabled` of `bridge/info`): when the bridge restarts, or another client switches it, the switch follows.
+  Switching it off also switches the bridge's installer level off.
 - The option *Enable writes of the proven settings* (*Configure → Bus load and writes*) is still needed
   before the switch **Writes** acts.
 - Regulation settings still wait for a confirmation, and are then sent to the bridge's installer level,
   which the integration never switches on: publish `{"installer_writes_enabled": true}` on
   `weishaupt/bridge/config/set` (*Developer tools → Actions → `mqtt.publish`*), and again after each time
-  **Writes** was switched off, or they are refused (`installer_writes_disabled`). The add-on option of the
-  same name only counts until the bridge's switches are first changed at run time.
+  **Writes** was switched off, or they are refused (`installer_writes_disabled`). From the add-on 0.4.1 a
+  switch changed at run time lasts until the bridge restarts, when the add-on's options are in force again.
 - Of [What writing needs](#what-writing-needs), the ebusd build and the telegram log do not apply: the
   bridge runs its own ebusd, with the checksum, and the integration reads no telegram log in this mode.
 - Write the room unit's copy of a circuit setting: on the test installation the regulation follows it, not
@@ -945,7 +946,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.3 | 3.2.1 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 2.3 | 3.2.1 (2.3.1: 3.2.3) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.0 – 2.2 | 3.1.2 (2.0: 3.0.1; 2.1.0: 3.1.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -957,7 +958,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.2.1 (`weishaupt-metadata-3.2.1.json`: 796 messages, of
+The integration ships the metadata file of definitions 3.2.3 (`weishaupt-metadata-3.2.3.json`: 796 messages, of
 which 793 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
@@ -1008,8 +1009,8 @@ the system pressure of its info values is the water pressure (`ob/SensorValues` 
 minimum `ob/SystemPressureMin` is `ob/WaterPressureMin` (same registers). Both entities keep their entity id and
 history and take the new name. With an ebusd still on 3.1.x the pressure is read as before (a field is read by
 position); the minimum is missing from ebusd: its sensor has no value and the repair on the definitions names it until
-3.2 is loaded. A bridge still on 3.1.x publishes the former names, which are read under the new ones. Load 3.2.1 in
-ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles it) before or with the update of the integration.
+3.2 is loaded. A bridge still on 3.1.x publishes the former names, which are read under the new ones. Load 3.2.1 or later in
+ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.3) before or with the update of the integration.
 
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
 written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
@@ -1112,6 +1113,15 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.3.1: with the MQTT bridge, the switch **Writes** shows the bridge's own guard (`bridge/info`), also after the
+  bridge restarts or when another client switches it; it could show *off* while the bridge's writes were on. It
+  follows the bridge both ways: a bridge that starts with writes on (its option `writes_enabled`) or that another
+  client switches on turns the switch, and the integration's writes, on without anything done in Home Assistant.
+  A start or reload of Home Assistant still turns them off. With the add-on up to 0.4.0, a restart of the add-on
+  could bring writes back on from its stored state: update the add-on to 0.4.1. The definitions shipped are 3.2.3:
+  on a gas boiler WTC-A with automat software 03.15, `SupplyMinTemp` (P30) and `OutsideTempCorrection` (P20) are
+  read correctly in ebusd (one byte too many in their request up to 3.2.2); the file of the WRSol solar controller,
+  which ebusd refused, is gone. The metadata is that of 3.2.1: nothing changes in the integration itself.
 - 2.3.0: the definitions shipped are 3.2.1 (3.1.2 before). Oil boiler WTC-OB: the system pressure is the water
   pressure and its minimum `WaterPressureMin` (3.2.0); the entities keep their entity id and history. Under a system
   manager, with a WTC-OB or a WTC-A, the manager's status (`ka/Status`) is read where ebusd lists it (3.2.0), and

@@ -182,7 +182,7 @@
     },
     "status_not_established": {
       "title": "A system manager and a boiler that decodes the status broadcast itself",
-      "description": "ebusd decodes the status the system manager broadcasts with the boiler's file ({messages}), with the boiler's meaning, and does not load the system manager's own status. What it means on this combination is not established: neither status is shown. The other values of both devices are read as usual."
+      "description": "ebusd decodes the status the system manager broadcasts with the boiler's file ({messages}), with the boiler's meaning, and does not load the system manager's own status. What it means on this combination is not established: neither status is shown. The other values of both devices are read as usual. With ebusd's definitions 3.2.0 or later (the add-on Weishaupt2MQTT 0.4.0 or later) ebusd decodes it as the system manager's status, which is then shown, and this issue goes."
     },
     "confirm_write": {
       "title": "Confirm: {setting} of {device} to {requested}",

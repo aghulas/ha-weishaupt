@@ -96,7 +96,39 @@ def scanned_config(config: Path, info: str) -> Path:
         relative = path.relative_to(copy).as_posix()
         if path.name[2:5] == ".w." and address in loaded and loaded[address] != relative:
             path.unlink()
+    kromschroeder = set(re.findall(r'address ([0-9a-f]{2}): [^\n]*scanned "MF=Kromschroeder;', info))
+    for path in copy.rglob("*.csv"):
+        resolve_conditions(path, kromschroeder)
     return copy
+
+
+CONDITION_DEFINITION = re.compile(r"^\*\[([^\]=]+)\],scan,,,,MF,([0-9a-f]{2})$", re.I)
+CONDITION_USE = re.compile(r"^((?:\[[^\]]*\])+)(.*)$")
+
+
+def resolve_conditions(path: Path, kromschroeder: set[str]) -> None:
+    """What ebusd makes of the conditions of a file after a scan, written into the file (definitions 3.2.0 and later:
+    `ka/Status` of the broadcast file with a system manager at 15, the `Status` of the boiler files with an automat at
+    08). Without --scanconfig ebusd resolves no condition and a conditional message stays unavailable: a row whose
+    conditions hold (a Kromschroeder device answered the scan at the address each one names) loses them, the others
+    are left out. These captures never put a manager next to an automat with a status of its own, where the
+    broadcast file's row would also take the telegram first (the workbench's scripts/fixtures.py handles that)."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    where = {m.group(1).lower(): m.group(2).lower() for m in map(CONDITION_DEFINITION.match, lines) if m}
+    if not where:
+        return
+    out = []
+    for line in lines:
+        if CONDITION_DEFINITION.match(line):
+            continue
+        match = CONDITION_USE.match(line)
+        if match:
+            uses = re.findall(r"\[([^\]=]+)=([^\]]*)\]", match.group(1))
+            if not all(where.get(name.lower()) in kromschroeder and value == "80" for name, value in uses):
+                continue
+            line = match.group(2)
+        out.append(line)
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 def crc(data: bytes) -> int:

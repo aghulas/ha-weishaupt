@@ -20,7 +20,7 @@ from homeassistant.helpers import entity_registry as er
 from . import endpoints
 from .const import DOMAIN
 from .hub import Hub
-from .model import SUPERSEDES, Field, Message, joined, language_of
+from .model import Field, Message, joined, language_of, superseded
 
 PANEL_URL = DOMAIN  # /weishaupt
 PANEL_ELEMENT = "weishaupt-panel"
@@ -595,7 +595,7 @@ def _not_usable(hub: Hub) -> list[dict[str, str]]:
     """Each message of the metadata that is not read, and why: write-only, its device is not on the bus, or ebusd
     did not load it as described."""
     bad = {m.key for m in hub.mismatches}
-    replaced = {old for new, old in SUPERSEDES.items() if new in hub.usable or new in hub.not_established}
+    replaced = superseded(hub.usable | set(hub.not_established))
     out = []
     for key, message in hub.model.messages.items():
         if key in hub.usable:
@@ -609,7 +609,9 @@ def _not_usable(hub: Hub) -> list[dict[str, str]]:
         elif key in bad:
             reason = "mismatch"
         elif key in replaced:
-            reason = "superseded"  # `broadcast/KaStatus` where `ka/Status` or `ob/Status` is read (3.0.0)
+            # `broadcast/KaStatus` where `ka/Status` or `ob/Status` is read (3.0.0); the boiler's `Status` where
+            # `ka/Status` is read next to it (3.2.0)
+            reason = "superseded"
         else:
             reason = "other"
         out.append({"key": key, "reason": reason})

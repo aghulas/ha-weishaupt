@@ -35,30 +35,30 @@ def test_without_a_folder_the_bundled_copy(tmp_path):
 
 def test_a_newer_verified_file_is_used(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "3.1.3")
+    release(folder, "3.2.2")
     choice = choose(folder)
-    assert (choice.source, choice.model.version, choice.refused) == ("weishaupt-metadata-3.1.3.json", "3.1.3", {})
+    assert (choice.source, choice.model.version, choice.refused) == ("weishaupt-metadata-3.2.2.json", "3.2.2", {})
 
 
 def test_a_bad_checksum_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "3.1.3", sums="0" * 64)
+    release(folder, "3.2.2", sums="0" * 64)
     choice = choose(folder)
-    assert choice.source == "bundled" and "sha256" in choice.refused["weishaupt-metadata-3.1.3.json"]
+    assert choice.source == "bundled" and "sha256" in choice.refused["weishaupt-metadata-3.2.2.json"]
 
 
 def test_no_sums_file_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "3.1.3")
-    (folder / "sha256sums-3.1.3.txt").unlink()
-    assert "sha256sums-3.1.3.txt" in choose(folder).refused["weishaupt-metadata-3.1.3.json"]
+    release(folder, "3.2.2")
+    (folder / "sha256sums-3.2.2.txt").unlink()
+    assert "sha256sums-3.2.2.txt" in choose(folder).refused["weishaupt-metadata-3.2.2.json"]
 
 
 def test_a_newer_schema_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "3.1.3", schema=2)
+    release(folder, "3.2.2", schema=2)
     choice = choose(folder)
-    assert choice.source == "bundled" and "schema 2" in choice.refused["weishaupt-metadata-3.1.3.json"]
+    assert choice.source == "bundled" and "schema 2" in choice.refused["weishaupt-metadata-3.2.2.json"]
 
 
 @pytest.mark.parametrize("version,why", [("4.0.0", "outside the range"), ("0.5.15", "outside the range"),
@@ -72,24 +72,24 @@ def test_a_version_out_of_range_or_not_newer_is_refused(tmp_path, version, why):
 
 def test_a_file_whose_name_and_content_disagree_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "3.1.3", change=lambda d: d["definitions"].update(version="0.5.10"))
-    assert "it says definitions 0.5.10" in choose(folder).refused["weishaupt-metadata-3.1.3.json"]
+    release(folder, "3.2.2", change=lambda d: d["definitions"].update(version="0.5.10"))
+    assert "it says definitions 0.5.10" in choose(folder).refused["weishaupt-metadata-3.2.2.json"]
 
 
 def test_a_content_that_builds_no_model_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "3.1.3", change=lambda d: d.pop("devices"))
-    assert "does not build a model" in choose(folder).refused["weishaupt-metadata-3.1.3.json"]
+    release(folder, "3.2.2", change=lambda d: d.pop("devices"))
+    assert "does not build a model" in choose(folder).refused["weishaupt-metadata-3.2.2.json"]
 
 
 def test_the_newest_valid_file_wins(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "3.1.3")
-    release(folder, "3.1.4", sums="1" * 64)
-    release(folder, "3.1.5", schema=3)
+    release(folder, "3.2.2")
+    release(folder, "3.2.3", sums="1" * 64)
+    release(folder, "3.2.4", schema=3)
     choice = choose(folder)
-    assert choice.model.version == "3.1.3"
-    assert set(choice.refused) == {"weishaupt-metadata-3.1.4.json", "weishaupt-metadata-3.1.5.json"}
+    assert choice.model.version == "3.2.2"
+    assert set(choice.refused) == {"weishaupt-metadata-3.2.3.json", "weishaupt-metadata-3.2.4.json"}
 
 
 def test_accepted():

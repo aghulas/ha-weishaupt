@@ -38,7 +38,7 @@ from .ebusd import EbusdClient, EbusdError
 from .entity import device_identifier, hub_identifier
 from .hub import Hub, WeishauptConfigEntry
 from .metadata_file import FOLDER as METADATA_FOLDER, choose
-from .model import ACCEPTED_DEFINITIONS, WEEKDAYS, superseded
+from .model import ACCEPTED_DEFINITIONS, BOILER_STATUS, WEEKDAYS, superseded
 from .mqtt_bridge import MqttHub, MqttWriter
 from .panel import async_setup_panel
 from .report import async_register_view
@@ -239,7 +239,8 @@ def yielded(hub: Hub) -> set[tuple[str, str]]:
     # not the status broadcast a device's own message replaces on this bus (`ka/Status`, `ob/Status`, 3.0.0)
     # (the boiler's own status counts as read where it is not established: `KaStatus` is empty there too; the
     # entities of the status messages not established stay, they are not gone for good)
-    replaced = superseded(hub.usable | set(hub.not_established))
+    # a boiler's own status the manager's replaces (3.2.0) stays too: an ebusd back on older files reads it again
+    replaced = superseded(hub.usable | set(hub.not_established)) - set(BOILER_STATUS)
     found = {(d.platform, d.key) for d in model.value_entities if d.message.key not in replaced}
     found |= {("sensor", d.key) for d in model.group_entities}
     found |= {(d.platform, d.key) for d in model.setting_entities}

@@ -46,7 +46,7 @@ from .ebusd import (
 )
 from .endpoints import SWITCH_AFTER_FAILURES
 from .model import (Device, Message, Mismatch, Model, in_language, language_of, loaded_circuits,
-                    status_not_established, superseded)
+                    manager_status_listed, status_not_established, superseded)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -117,6 +117,7 @@ class Hub:
         self.loaded_at: dict[str, set[str]] = {}  # address -> the circuits ebusd loaded a file of there
         self.mismatches: list[Mismatch] = []
         self.not_established: list[str] = []  # status messages not read on this bus (`status_not_established`)
+        self.manager_status = False  # ebusd lists `ka/Status` next to a boiler's own status (`manager_status_listed`)
         self.usable: set[str] = set()  # keys of the messages ebusd loaded as the metadata describes them
         self.readings: dict[str, Reading] = {}
         self.statistics = Statistics()
@@ -227,9 +228,12 @@ class Hub:
             + [f"{c.circuit} ({c.address}): definitions not loaded yet"
                for c in answering
                if c.address != "fe" and not loaded.get(c.circuit)])
-        # a system manager and a boiler that decodes the status broadcast itself: neither status is read, and the
-        # manager's status not loaded is expected (`status_not_established`)
-        self.not_established = sorted(status_not_established(circuits) & set(self.model.messages))
+        # a system manager and a boiler that decodes the status broadcast itself: with definitions before 3.2.0
+        # neither status is read, and the manager's status not loaded is expected (`status_not_established`); from
+        # 3.2.0 ebusd lists `ka/Status` there and the boiler's `Status` is superseded (`superseded`)
+        self.manager_status = manager_status_listed(circuits, {d.name for d in loaded.get("ka") or ()})
+        self.not_established = sorted(status_not_established(circuits, self.manager_status)
+                                      & set(self.model.messages))
         self.mismatches = [m for m in self.model.compare(circuits, loaded) if m.key not in self.not_established]
         bad = {m.key for m in self.mismatches}
         self.circuits = circuits

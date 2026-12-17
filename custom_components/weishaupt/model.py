@@ -810,28 +810,42 @@ def moved_from(message: Message, fld: Field) -> str | None:
 
 
 # The boilers' own decoding of the status broadcast from f1 (`ob/Status` from 2.4.0, `ga12/Status` and `ga315/Status`
-# from 3.1.0). With a system manager on the same bus, ebusd loads the boiler's file first and keeps its `Status` for
-# the telegram, which the manager sends there: the manager's state decoded with the boiler's meaning, and `ka/Status`
-# not loaded (companion contract of the definitions, "Who decodes the status broadcast from f1"; no installation of
-# that kind is on record).
+# from 3.1.0). With a system manager on the same bus and definitions before 3.2.0, ebusd loads the boiler's file first
+# and keeps its `Status` for the telegram, which the manager sends there: the manager's state decoded with the
+# boiler's meaning, and `ka/Status` not loaded (no installation of that kind is on record). From 3.2.0 `ka/Status` is
+# a message of ebusd's broadcast file, available where a system manager answered the scan ("proposal B"): ebusd lists
+# it next to the boiler's `Status` (its circuit printed `Ka`) and decodes the manager's broadcast with it, the
+# boiler's `Status` staying empty (companion contract of the definitions, "Who decodes the status broadcast from f1").
+# Which case it is comes from ebusd (it lists `ka/Status` or not), not from the version of the metadata.
 BOILER_STATUS = ("ob/Status", "ga12/Status", "ga315/Status")
 
 
-def status_not_established(circuits: set[str]) -> set[str]:
+def status_not_established(circuits: set[str], manager_status: bool = False) -> set[str]:
     """The status messages not read where a system manager (`ka`) and a boiler of `BOILER_STATUS` are both on the
-    bus: the boiler's `Status` (what it decodes is the manager's state, with another meaning) and `ka/Status` (ebusd
-    does not load it there, which is no mismatch). Empty on any other bus."""
-    if "ka" not in circuits:
+    bus and ebusd does not list `ka/Status` (`manager_status` false: definitions before 3.2.0): the boiler's
+    `Status` (what it decodes is the manager's state, with another meaning) and `ka/Status` (ebusd does not load it
+    there, which is no mismatch). Empty on any other bus, and where ebusd lists `ka/Status`."""
+    if "ka" not in circuits or manager_status:
         return set()
     boilers = {key for key in BOILER_STATUS if key.split("/")[0] in circuits}
     return boilers | {"ka/Status"} if boilers else set()
 
 
+def manager_status_listed(circuits: set[str], ka_names: set[str]) -> bool:
+    """Whether ebusd lists the manager's status (`ka/Status`, by the names of the definitions of `ka` it loaded) where
+    a system manager and a boiler of `BOILER_STATUS` are both on the bus (definitions 3.2.0 and later)."""
+    return "ka" in circuits and any(key.split("/")[0] in circuits for key in BOILER_STATUS) and "Status" in ka_names
+
+
 def superseded(usable: set[str]) -> set[str]:
     """The messages another one replaces (`SUPERSEDES`) where that one is usable, that is loaded as the metadata
     describes it: with an ebusd (or a bridge) still on definitions 2.x, `ka/Status` is missing and `KaStatus`
-    stays."""
-    return {old for new, old in SUPERSEDES.items() if new in usable}
+    stays. And the boiler's own `Status` where `ka/Status` is usable next to it (definitions 3.2.0 and later under a
+    system manager): ebusd gives the manager's broadcast to `ka/Status` and leaves the boiler's empty."""
+    out = {old for new, old in SUPERSEDES.items() if new in usable}
+    if "ka/Status" in usable:
+        out |= set(BOILER_STATUS)
+    return out
 
 
 def _difference(message: Message, definition) -> str:

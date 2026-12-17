@@ -50,7 +50,9 @@ def test_ka_status_continues_the_broadcast_field_by_field():
 
 
 def test_superseded_only_when_the_replacement_is_read():
-    assert superseded({"ka/Status", "broadcast/KaStatus"}) == {"broadcast/KaStatus"}
+    # 3.2.0: the manager's status also replaces the boilers' own, empty next to it
+    assert superseded({"ka/Status", "broadcast/KaStatus"}) == {"broadcast/KaStatus", "ob/Status", "ga12/Status",
+                                                               "ga315/Status"}
     assert superseded({"ob/Status"}) == {"broadcast/KaStatus"}
     assert superseded({"broadcast/KaStatus"}) == set()
 
@@ -101,7 +103,7 @@ async def test_the_two_power_request_bits_follow_their_rename(hass, fake, entity
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "3.1.2" and hub.mismatches == []
+    assert hub.model.version == "3.2.1" and hub.mismatches == []
     for (old, new), entity_id in former.items():
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_{old}") is None, old
         assert state_of(hass, entry, new, platform="binary_sensor").entity_id == entity_id, new
@@ -181,7 +183,8 @@ async def test_an_ebusd_still_on_2_4_keeps_the_broadcast(hass, fake_2_4, entity_
     assert "broadcast/KaStatus" in hub.usable and "ka/Status" not in hub.usable
     assert state_of(hass, entry, "broadcast/KaStatus/flame", platform="binary_sensor").entity_id == flame
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
-    assert issue is not None and "ka/Status" in issue.translation_placeholders["messages"]
+    # the repair counts it (its list shows the first names only: the messages 3.1 and 3.2 added come first)
+    assert issue is not None and issue.translation_placeholders["count"] == str(len(hub.mismatches))
 
 
 # ---- with the bridge Weishaupt2MQTT ---------------------------------------------------------------------------------

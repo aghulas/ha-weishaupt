@@ -182,7 +182,7 @@
     },
     "status_not_established": {
       "title": "Een systeemmanager en een ketel die de verzonden status zelf decodeert",
-      "description": "ebusd decodeert de status die de systeemmanager verzendt met het bestand van de ketel ({messages}), met de betekenis voor de ketel, en laadt de eigen status van de systeemmanager niet. Wat hij in deze combinatie betekent, is niet vastgesteld: geen van beide statussen wordt getoond. De overige waarden van beide apparaten worden zoals gewoonlijk gelezen."
+      "description": "ebusd decodeert de status die de systeemmanager verzendt met het bestand van de ketel ({messages}), met de betekenis voor de ketel, en laadt de eigen status van de systeemmanager niet. Wat hij in deze combinatie betekent, is niet vastgesteld: geen van beide statussen wordt getoond. De overige waarden van beide apparaten worden zoals gewoonlijk gelezen. Met de definities 3.2.0 of nieuwer in ebusd (de add-on Weishaupt2MQTT 0.4.0 of nieuwer) decodeert ebusd hem als de status van de systeemmanager, die dan wordt getoond, en dit probleem verdwijnt."
     },
     "confirm_write": {
       "title": "Bevestigen: {setting} van {device} op {requested}",

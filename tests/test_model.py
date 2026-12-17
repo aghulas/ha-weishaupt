@@ -24,9 +24,10 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.1.2"
-    # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad
-    assert len(model.messages) == 792
+    assert model.version == "3.2.1"
+    # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
+    # 3.2.1: Inputs and Outputs of bc1 and bc2
+    assert len(model.messages) == 796
     assert sorted(model.devices) == ["boiler1", "boiler2", "gas-boiler-a", "manager", "module2", "module3",
                                      "oil-boiler", "room1", "room2", "room3", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
@@ -65,7 +66,7 @@ def test_missing_and_different_definitions_are_found(model, fake):
 
 def test_a_circuit_ebusd_did_not_load_is_all_missing(model):
     found = model.compare({"bc2"}, {})
-    assert len(found) == 34 and {m.reason for m in found} == {"missing"}
+    assert len(found) == 36 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs
 
 
 def test_present_devices(model, golden):
@@ -193,6 +194,9 @@ def test_renamed_message(model):
     # 3.0.0: the two power-request bits of the boiler status, on the manager's view of each boiler and the broadcast
     bits = [("powerrequesttaken", "burnerstatus"), ("powerrequested", "fan")]
     assert [(e.key, e.former_key) for e in renamed] == [
+        # 3.2.0: the oil boiler's water pressure, a field and a message (read only: sensors)
+        ("ob/SensorValues/waterpressure", "ob/SensorValues/systempressure"),
+        ("ob/WaterPressureMin/value", "ob/SystemPressureMin/value"),
         *((f"ka/Boiler{n}Status/{new}", f"ka/Boiler{n}Status/{old}") for n in (1, 2) for new, old in bits),
         ("ka/DHWLoadingPriority/value", "ka/DHWOperationMode/value"),
         ("ka/DHWExcessTemp/value", "ka/DHWExceeded/value"),
@@ -200,6 +204,7 @@ def test_renamed_message(model):
           for room in ("fs1", "fs2", "fs3") for edge in ("Start", "End")),
         *((f"broadcast/KaStatus/{new}", f"broadcast/KaStatus/{old}") for new, old in bits)]
     assert "ka/DHWOperationMode" not in model.messages and "ka/DHWExceeded" not in model.messages
+    assert "ob/SystemPressureMin" not in model.messages
 
 
 def test_fixtures_of_the_release(model, golden):
@@ -214,14 +219,18 @@ def test_fixtures_of_the_release(model, golden):
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
     # 3.1.0: 30 more telegrams (the gas boilers WTC-A, a third party's oil boiler status, the room unit's weekday,
     # writes of the de-couple maximum) of 6 more messages; 3.1.1: one of ob/SensorValues, a third party's; 3.1.2:
-    # two of ob/PumpLoad (pump off, pump just started), a third party's
-    assert len(readings) == 1167 and len(captured) == 747
+    # two of ob/PumpLoad (pump off, pump just started), a third party's; 3.2.1: 10 of the input and output bits of
+    # the gas boilers (4 of bc1/Inputs, 5 of bc1/Outputs, 1 of bc2/Outputs), a read and a write of the de-couple
+    # minimum (the write test of its new range); 3.2.0 renamed ob/SystemPressureMin, the same reading
+    assert len(readings) == 1179 and len(captured) == 750
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
     uncaptured = read - captured
-    assert len(uncaptured) == 44 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12"}
+    # (3.2.1: bc2/Inputs, read only on bc1 as a burner started and stopped, bc2 being off)
+    assert len(uncaptured) == 45 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "bc2"}
     assert {key for key in uncaptured if key.startswith("ga12/")} == {"ga12/InstallerParameters"}
+    assert {key for key in uncaptured if key.startswith("bc2/")} == {"bc2/Inputs"}
     texts: dict[str, set[str]] = {}
     for reading in readings:
         key = f"{reading['circuit']}/{reading['message']}"
@@ -242,4 +251,5 @@ def test_fixtures_of_the_release(model, golden):
     assert set(golden["reads"]) <= captured  # every golden read has a matching captured fixture
     for key, text in golden["reads"].items():
         assert text in texts[key], key
-    assert golden["reads_not_decoded_here"] == ["ka/DHWSwitchDiff", "ka/DeCoupleMinTemp", "ka/RegulationP"]
+    # 3.2.1 captured a read of the de-couple minimum (its write test): decoded here now
+    assert golden["reads_not_decoded_here"] == ["ka/DHWSwitchDiff", "ka/RegulationP"]

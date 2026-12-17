@@ -1,3 +1,10 @@
+prepare_report:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: weishaupt
 set_program:
   fields:
     device_id:

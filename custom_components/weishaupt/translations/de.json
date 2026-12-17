@@ -403,6 +403,15 @@
     },
     "no_ebusd": {
       "message": "Keines der {count} ebusd dieses Eintrags antwortet."
+    },
+    "report_running": {
+      "message": "Ein Anlagenbericht wird gerade gelesen: warten Sie auf seine Benachrichtigung."
+    },
+    "report_cooldown": {
+      "message": "Ein Anlagenbericht wurde gerade gelesen: versuchen Sie es in {minutes} min erneut."
+    },
+    "unknown_entry": {
+      "message": "Dieser Eintrag ist kein geladener Eintrag dieser Integration."
     }
   },
   "services": {
@@ -445,6 +454,16 @@
         "sunday": {
           "name": "Sonntag",
           "description": "Bis zu drei Zeitbereiche in Viertelstunden, z. B. 06:30-18:00, 19:00-21:00; - für keinen. Leer gelassen: unverändert."
+        }
+      }
+    },
+    "prepare_report": {
+      "name": "Anlagenbericht erstellen",
+      "description": "Liest einmal eine feste Liste von Werten (nur Lesezugriffe, etwa zwei Minuten bei einer vollständigen Anlage), mit den Rohbytes und dem dekodierten Wert, und fügt die Diagnosedaten hinzu. Eine Benachrichtigung bietet dann die Datei und einen Link zu einem neuen GitHub-Issue mit ausgefüllter Zusammenfassung an. Nichts wird an GitHub gesendet.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Der Eintrag der Integration."
         }
       }
     }
@@ -4317,6 +4336,9 @@
       }
     },
     "button": {
+      "prepare_report": {
+        "name": "Anlagenbericht erstellen"
+      },
       "set_clock": {
         "name": "Uhr nach Home Assistant stellen"
       }

@@ -1,6 +1,9 @@
 {
   "entity": {
     "button": {
+      "prepare_report": {
+        "default": "mdi:clipboard-text-search-outline"
+      },
       "set_clock": {
         "default": "mdi:clock-edit-outline"
       }
@@ -295,6 +298,9 @@
     }
   },
   "services": {
+    "prepare_report": {
+      "service": "mdi:clipboard-text-search-outline"
+    },
     "set_program": {
       "service": "mdi:calendar-edit"
     }

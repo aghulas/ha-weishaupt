@@ -933,8 +933,9 @@ register they do not describe is not shown. Limits a second installation should 
   [Load on the bus](#load-on-the-bus).
 - **Not a climate entity**: settings are numbers, selects and texts; no `climate` or `water_heater` entity yet.
 
-**Reporting a problem**: open an issue with the diagnostics download (Settings → Devices & services → Weishaupt →
-⋮ → Download diagnostics). The integration's own data (`data`) holds no address of ebusd, no file path, no entry
+**Reporting a problem**: press *Prepare an installation report* and follow the link of its notification (see
+[Installation report](#installation-report)); or open an issue with the diagnostics download (Settings → Devices &
+services → Weishaupt → ⋮ → Download diagnostics). The integration's own data (`data`) holds no address of ebusd, no file path, no entry
 id and no user id; it does hold the values read. Home Assistant
 itself adds to every download a `setup_times` object keyed by the entry id and, when the integration has repairs
 open, an `issues` list whose ids contain it: an opaque local id, no address, which an integration cannot remove.
@@ -1050,8 +1051,37 @@ of the checksum probe and, with writes enabled, the writable settings and the la
 data the address of every ebusd, the telegram-log paths, the entry id and the user ids are redacted, even inside
 texts; the repairs name each ebusd by its name, never by its address. Home Assistant
 itself adds to every download a `setup_times` object keyed by the entry id and, when the integration has repairs
-open, an `issues` list whose ids contain it: an opaque local id, no address, which an integration cannot remove. It is the file to
-attach to a report about another boiler model or software version.
+open, an `issues` list whose ids contain it: an opaque local id, no address, which an integration cannot remove. For a report about another boiler model or
+software version, prefer the installation report below: it holds the diagnostics too.
+
+## Installation report
+
+When something is wrong or missing on your installation, the button **Prepare an installation report** (on the
+ebusd device of the entry; also the action `weishaupt.prepare_report`) collects in one file what we would otherwise
+ask you for by hand: the scan, the versions, the comparison with the definitions, the diagnostics above, and a fixed
+list of read requests, each with the raw bytes the device answered next to the value ebusd decodes.
+
+- **Reads only.** The list is shipped with the integration (`report_core.py`) and holds only reads: identification
+  (`07 04`), registers (`50 22`), memory in a read area (`50 00`), display slots of the boiler automats (`50 03`) and
+  the memory reads of the solar controller (`09 00`, `09 02`), each to the devices it is meant for (boiler automats,
+  oil boiler, system manager, WRSol, room units, mixer modules with or without a file). A test checks that every
+  entry is a read, with the right length and check byte; nothing else can be sent, and no bytes can be given.
+- **Raw bytes.** A request ebusd has a definition of is read through it, and the bytes of that very telegram are
+  taken from ebusd's cache: this works with any ebusd. The others go out as `hex`, which ebusd answers only when it
+  was started with `--enablehex`; without it the report says so and keeps the rest. With the bridge, the bridge
+  reads its own copy of the list (Weishaupt2MQTT 0.3.0 and later; its option `report_raw_reads` allows the `hex`
+  part).
+- **Load.** Run once, when you press the button: one request every *gap between requests* (2 s at least), 80 at
+  most, about two to three minutes on a full installation. Not again within ten minutes.
+- **Sending it.** Nothing is sent by the integration. A notification gives a download link (valid one hour; the
+  report is also in the diagnostics download) and a link to a new issue on
+  [aghulas/weishaupt-ebus](https://github.com/aghulas/weishaupt-ebus/issues) with a short summary filled in:
+  describe the problem, attach the file, and submit.
+- **Redacted** as the diagnostics are: no address of ebusd, no title you gave the entry, no entry or user id, even
+  inside texts or error messages. Read the file before attaching it.
+
+Without the integration, `report_core.py` runs on its own against ebusd's TCP port and writes the same raw part:
+download it into an empty folder and run `python3 report_core.py --host <ebusd host> --port 8888`.
 
 ## Coming from 0.1
 
@@ -1072,6 +1102,9 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.2.0 (not released yet): the [installation report](#installation-report), a button and the action
+  `weishaupt.prepare_report`: a fixed list of reads, raw bytes next to decoded values, redacted, with a link to a new
+  issue.
 - 2.1.1: the definitions shipped are 3.1.2 (3.1.0 before). The oil boiler WTC-OB gets seven read-only sensors, all
   enabled: six from one read of its info values (`ob/SensorValues`, 3.1.1): flow, flue gas and return temperature in
   whole degrees, combustion air temperature, system pressure (bar) and combustion-chamber pressure (mbar); and its

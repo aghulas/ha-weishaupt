@@ -41,6 +41,7 @@ from .metadata_file import FOLDER as METADATA_FOLDER, choose
 from .model import ACCEPTED_DEFINITIONS, WEEKDAYS, superseded
 from .mqtt_bridge import MqttHub, MqttWriter
 from .panel import async_setup_panel
+from .report import async_register_view
 from .services import async_register_services
 from .supervisor import addon_states
 from .writer import Writer, async_probe_build
@@ -57,6 +58,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """The action of the integration (`services.py`) and the panel (`panel.py`), registered once whatever the
     entries."""
     async_register_services(hass)
+    if getattr(hass, "http", None) is not None:  # the download of the installation report (report.py)
+        async_register_view(hass)
     integration = await async_get_integration(hass, DOMAIN)
     await async_setup_panel(hass, str(integration.version))
     return True
@@ -241,7 +244,8 @@ def yielded(hub: Hub) -> set[tuple[str, str]]:
     found |= {("sensor", d.key) for d in model.group_entities}
     found |= {(d.platform, d.key) for d in model.setting_entities}
     found |= {("text", f"{group.key}/{day}") for group in model.writable_programs for day in WEEKDAYS}
-    found |= {("sensor", "broadcast/Datetime/offset"), ("button", "broadcast/Datetime/set"), ("switch", "writes")}
+    found |= {("sensor", "broadcast/Datetime/offset"), ("button", "broadcast/Datetime/set"), ("switch", "writes"),
+              ("button", "prepare_report")}
     return found
 
 
@@ -253,9 +257,10 @@ OLD_ENTITIES_SHOWN = 30  # entity ids named in the repair of the older-scheme en
 
 def current_scheme(suffix: str) -> bool:
     """Whether a unique id (without its entry id) follows the scheme of 0.2 and later: `<circuit>/<message>/<field>`,
-    `<circuit>/group/<id>`, `<circuit>/<program>/<day>`, `broadcast/Datetime/…`, or `writes`. Version 0.1 built
+    `<circuit>/group/<id>`, `<circuit>/<program>/<day>`, `broadcast/Datetime/…`, `writes`, or `prepare_report` (2.2.0,
+    a name 0.1 never used). Version 0.1 built
     `<device>_<key>` (and `writes_enabled`): those are never removed without the user's confirmation."""
-    return suffix == "writes" or "/" in suffix
+    return suffix in ("writes", "prepare_report") or "/" in suffix
 
 
 def _customised(item: er.RegistryEntry) -> bool:

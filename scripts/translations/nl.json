@@ -403,6 +403,15 @@
     },
     "no_ebusd": {
       "message": "Geen van de {count} ebusd van dit item antwoordt."
+    },
+    "report_running": {
+      "message": "Er wordt een installatierapport gelezen: wacht op de melding ervan."
+    },
+    "report_cooldown": {
+      "message": "Er is zojuist een installatierapport gelezen: probeer het over {minutes} min opnieuw."
+    },
+    "unknown_entry": {
+      "message": "Dit item is geen geladen item van deze integratie."
     }
   },
   "weekdays": {
@@ -474,6 +483,16 @@
           "description": "Tot drie tijdvakken in kwartieren, zoals 06:30-18:00, 19:00-21:00; - voor geen. Leeg gelaten: ongewijzigd."
         }
       }
+    },
+    "prepare_report": {
+      "name": "Installatierapport opstellen",
+      "description": "Leest eenmaal een vaste lijst waarden (alleen leesverzoeken, ongeveer twee minuten bij een volledige installatie), met de ruwe bytes en de gedecodeerde waarde, en voegt de diagnose toe. Een melding biedt daarna het bestand en een link naar een nieuw GitHub-issue met een ingevulde samenvatting. Er wordt niets naar GitHub verzonden.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Installatie",
+          "description": "Het item van de integratie."
+        }
+      }
     }
   },
   "selector": {
@@ -493,5 +512,6 @@
         "follow": "De draaiende ebusd volgen"
       }
     }
-  }
+  },
+  "report_button_name": "Installatierapport opstellen"
 }

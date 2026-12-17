@@ -403,6 +403,15 @@
     },
     "no_ebusd": {
       "message": "Aucun des {count} ebusd de cette entrée ne répond."
+    },
+    "report_running": {
+      "message": "Un rapport d'installation est en cours de lecture : attendez sa notification."
+    },
+    "report_cooldown": {
+      "message": "Un rapport d'installation vient d'être lu : réessayez dans {minutes} min."
+    },
+    "unknown_entry": {
+      "message": "Cette entrée n'est pas une entrée chargée de cette intégration."
     }
   },
   "services": {
@@ -445,6 +454,16 @@
         "sunday": {
           "name": "Dimanche",
           "description": "Jusqu'à trois plages au quart d'heure, comme 06:30-18:00, 19:00-21:00 ; - pour aucune. Laissé vide : inchangé."
+        }
+      }
+    },
+    "prepare_report": {
+      "name": "Préparer un rapport d'installation",
+      "description": "Lit une fois une liste fixe de valeurs (lectures seulement, environ deux minutes sur une installation complète), avec les octets bruts et la valeur décodée, et y ajoute les diagnostics. Une notification propose ensuite le fichier et un lien vers un nouveau ticket GitHub avec un résumé déjà rempli. Rien n'est envoyé à GitHub.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Installation",
+          "description": "L'entrée de l'intégration."
         }
       }
     }
@@ -4317,6 +4336,9 @@
       }
     },
     "button": {
+      "prepare_report": {
+        "name": "Préparer un rapport d'installation"
+      },
       "set_clock": {
         "name": "Régler l'horloge sur Home Assistant"
       }

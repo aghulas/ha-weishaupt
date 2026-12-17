@@ -681,6 +681,20 @@ class MqttHub(Hub):
         finally:
             self.async_close()
 
+    async def async_bridge_report(self, timeout: float) -> dict[str, Any]:
+        """Ask the bridge to read the installation report's list (`report` of `bridge/config/set`, bridge 0.3.0 and
+        later) and return its `bridge/result`. The bridge holds its own copy of the list: nothing but `true` is
+        sent. TimeoutError when it does not answer in time."""
+        cid = uuid.uuid4().hex[:12]
+        waiting: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
+        self._refreshes[cid] = waiting
+        try:
+            await mqtt.async_publish(self.hass, f"{self.base_topic}/bridge/config/set",
+                                     json.dumps({"report": True, "correlation_id": cid}), qos=1, retain=False)
+            return await asyncio.wait_for(waiting, timeout=timeout)
+        finally:
+            self._refreshes.pop(cid, None)
+
     @callback
     def async_close(self) -> None:
         self._stop_event.set()

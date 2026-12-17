@@ -939,6 +939,9 @@ register they do not describe is not shown. Limits a second installation should 
 - **One request at a time** on the bus, at the gap set in the options (2 s by default): see
   [Load on the bus](#load-on-the-bus).
 - **Not a climate entity**: settings are numbers, selects and texts; no `climate` or `water_heater` entity yet.
+- **Non-eBUS Weishaupt systems are out of scope**: newer WTC-B boilers with a `WEM-SG` (`CanApiJson` / CAN),
+  Biblock / WWP heat pumps (Modbus TCP), and older Siemens-regulated WTG boilers (BSB) do not speak this eBUS
+  protocol and are not supported.
 
 **Reporting a problem**: press *Prepare an installation report* and follow the link of its notification (see
 [Installation report](#installation-report)); or open an issue with the diagnostics download (Settings → Devices &

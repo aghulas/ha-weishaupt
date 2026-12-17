@@ -1,4 +1,4 @@
-"""Definitions 3.1 for the tests: the vendored metadata and fixtures (3.1.2), the answers of ebusd recorded on its
+"""Definitions 3.1 for the tests: the vendored metadata and fixtures (3.2.1), the answers of ebusd recorded on its
 files (`tests/data/ebusd-golden.json`, where 08 answers as a WTC-GB), and those recorded at 08 for the gas boilers of
 the WTC-A series (`tests/data/ebusd-gas-boiler-a.json`, `scripts/capture_gas_boiler_a.py`) and for the oil boiler
 WTC-OB (`tests/data/ebusd-oil-boiler.json`, `scripts/capture_oil_boiler.py`).
@@ -28,7 +28,7 @@ OIL_BOILER = json.loads((DATA / "ebusd-oil-boiler.json").read_text(encoding="utf
 
 
 def metadata_3_1() -> dict:
-    """The metadata vendored (3.1.2), a copy a test may change."""
+    """The metadata vendored (3.2.1), a copy a test may change."""
     return copy.deepcopy(json.loads(METADATA_FILE.read_text()))
 
 

@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "3.1.2",
-  "commit": "bb6ddee",
-  "messages": 792
+  "version": "3.2.1",
+  "commit": "5d8fbfd",
+  "messages": 796
  },
  "verified": {
   "by": "ebusd",
@@ -11,9 +11,9 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 792,
-  "covered": 747,
-  "readings": 1175,
+  "messages": 796,
+  "covered": 750,
+  "readings": 1187,
   "by_kind": {
    "live": {
     "messages": 72,
@@ -24,8 +24,8 @@
     "covered": 23
    },
    "diagnostic": {
-    "messages": 138,
-    "covered": 95
+    "messages": 142,
+    "covered": 98
    },
    "setting": {
     "messages": 185,
@@ -42,8 +42,8 @@
   },
   "by_device": {
    "boiler1": {
-    "messages": 34,
-    "covered": 34
+    "messages": 36,
+    "covered": 36
    },
    "gas-boiler-a": {
     "messages": 6,
@@ -58,8 +58,8 @@
     "covered": 118
    },
    "boiler2": {
-    "messages": 34,
-    "covered": 34
+    "messages": 36,
+    "covered": 35
    },
    "room1": {
     "messages": 163,
@@ -131,6 +131,7 @@
    "ob/ParameterA39",
    "ob/ParameterA41",
    "ob/ParameterA43",
+   "bc2/Inputs",
    "broadcast/Datetime"
   ],
   "refused_by_ebusd": []
@@ -7062,7 +7063,7 @@
   },
   {
    "circuit": "ob",
-   "message": "SystemPressureMin",
+   "message": "WaterPressureMin",
    "type": "read",
    "qq": "31",
    "zz": "08",
@@ -7432,7 +7433,7 @@
     "fluegastemp": 28,
     "returntemp": 27,
     "combustionairtemp": 25,
-    "systempressure": 1.9,
+    "waterpressure": 1.9,
     "combustionchamberpressure": 0.2
    },
    "decoded": {
@@ -7441,7 +7442,7 @@
     "fluegastemp": 28,
     "returntemp": 27,
     "combustionairtemp": 25,
-    "systempressure": 1.9,
+    "waterpressure": 1.9,
     "combustionchamberpressure": 0.2
    },
    "text": "0;50;28;27;25;1.9;0.2",
@@ -30825,6 +30826,418 @@
    "without": [
     "ka"
    ]
+  },
+  {
+   "circuit": "ka",
+   "message": "DeCoupleMinTemp",
+   "type": "write",
+   "qq": "ff",
+   "zz": "15",
+   "pbsb": "5023",
+   "master": "b9 e7 fd f9 01",
+   "slave": "",
+   "telegram": "ff15502305b9e7fdf901/00",
+   "device": "manager",
+   "expect": {
+    "value": 50.5
+   },
+   "decoded": {
+    "value": 50.5
+   },
+   "text": "50.5",
+   "evidence": "decouple-min-range",
+   "date": "2026-12-16"
+  },
+  {
+   "circuit": "ka",
+   "message": "DeCoupleMinTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "81 e7 fd",
+   "slave": "f9 01",
+   "telegram": "311550220381e7fd/02f901",
+   "device": "manager",
+   "expect": {
+    "value": 50.5
+   },
+   "decoded": {
+    "value": 50.5
+   },
+   "text": "50.5",
+   "evidence": "decouple-min-range",
+   "date": "2026-12-16"
+  },
+  {
+   "circuit": "bc1",
+   "message": "Inputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "7b 01 27",
+   "slave": "00 dd",
+   "telegram": "31085000037b0127/0200dd",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "ukn0": 1,
+    "airpressureswitch": "off",
+    "ukn2": 1,
+    "ukn3": 1,
+    "ukn4": 1,
+    "ukn5": 0,
+    "flame": "on",
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "ukn0": 1,
+    "airpressureswitch": "off",
+    "ukn2": 1,
+    "ukn3": 1,
+    "ukn4": 1,
+    "ukn5": 0,
+    "flame": "on",
+    "ukn7": 1
+   },
+   "text": "0;1;off;1;1;1;0;on;1",
+   "evidence": "automat-statistics-inventory",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "bc1",
+   "message": "Inputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "7b 01 27",
+   "slave": "00 9f",
+   "telegram": "31085000037b0127/02009f",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "ukn0": 1,
+    "airpressureswitch": "on",
+    "ukn2": 1,
+    "ukn3": 1,
+    "ukn4": 1,
+    "ukn5": 0,
+    "flame": "off",
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "ukn0": 1,
+    "airpressureswitch": "on",
+    "ukn2": 1,
+    "ukn3": 1,
+    "ukn4": 1,
+    "ukn5": 0,
+    "flame": "off",
+    "ukn7": 1
+   },
+   "text": "0;1;on;1;1;1;0;off;1",
+   "evidence": "automat-statistics-inventory",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "bc1",
+   "message": "Inputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "7b 01 27",
+   "slave": "00 df",
+   "telegram": "31085000037b0127/0200df",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "ukn0": 1,
+    "airpressureswitch": "on",
+    "ukn2": 1,
+    "ukn3": 1,
+    "ukn4": 1,
+    "ukn5": 0,
+    "flame": "on",
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "ukn0": 1,
+    "airpressureswitch": "on",
+    "ukn2": 1,
+    "ukn3": 1,
+    "ukn4": 1,
+    "ukn5": 0,
+    "flame": "on",
+    "ukn7": 1
+   },
+   "text": "0;1;on;1;1;1;0;on;1",
+   "evidence": "automat-statistics-inventory",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "bc1",
+   "message": "Inputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "7b 01 27",
+   "slave": "00 ad",
+   "telegram": "31085000037b0127/0200ad",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "ukn0": 1,
+    "airpressureswitch": "off",
+    "ukn2": 1,
+    "ukn3": 1,
+    "ukn4": 0,
+    "ukn5": 1,
+    "flame": "off",
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "ukn0": 1,
+    "airpressureswitch": "off",
+    "ukn2": 1,
+    "ukn3": 1,
+    "ukn4": 0,
+    "ukn5": 1,
+    "flame": "off",
+    "ukn7": 1
+   },
+   "text": "0;1;off;1;1;0;1;off;1",
+   "evidence": "automat-statistics-inventory",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "bc1",
+   "message": "Outputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "77 01 2b",
+   "slave": "00 fd",
+   "telegram": "310850000377012b/0200fd",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "on",
+    "ignition": "off",
+    "gasvalvesbit2": "on",
+    "gasvalvesbit3": "on",
+    "mfa1": "on",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "on",
+    "ignition": "off",
+    "gasvalvesbit2": "on",
+    "gasvalvesbit3": "on",
+    "mfa1": "on",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "text": "0;on;off;on;on;on;1;1;1",
+   "evidence": "automat-statistics-inventory",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "bc1",
+   "message": "Outputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "77 01 2b",
+   "slave": "00 f0",
+   "telegram": "310850000377012b/0200f0",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "off",
+    "ignition": "off",
+    "gasvalvesbit2": "off",
+    "gasvalvesbit3": "off",
+    "mfa1": "on",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "off",
+    "ignition": "off",
+    "gasvalvesbit2": "off",
+    "gasvalvesbit3": "off",
+    "mfa1": "on",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "text": "0;off;off;off;off;on;1;1;1",
+   "evidence": "automat-statistics-inventory",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "bc1",
+   "message": "Outputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "77 01 2b",
+   "slave": "00 ff",
+   "telegram": "310850000377012b/0200ff",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "on",
+    "ignition": "on",
+    "gasvalvesbit2": "on",
+    "gasvalvesbit3": "on",
+    "mfa1": "on",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "on",
+    "ignition": "on",
+    "gasvalvesbit2": "on",
+    "gasvalvesbit3": "on",
+    "mfa1": "on",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "text": "0;on;on;on;on;on;1;1;1",
+   "evidence": "automat-statistics-inventory",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "bc1",
+   "message": "Outputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "77 01 2b",
+   "slave": "00 e0",
+   "telegram": "310850000377012b/0200e0",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "off",
+    "ignition": "off",
+    "gasvalvesbit2": "off",
+    "gasvalvesbit3": "off",
+    "mfa1": "off",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "off",
+    "ignition": "off",
+    "gasvalvesbit2": "off",
+    "gasvalvesbit3": "off",
+    "mfa1": "off",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "text": "0;off;off;off;off;off;1;1;1",
+   "evidence": "automat-statistics-inventory",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "bc1",
+   "message": "Outputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "77 01 2b",
+   "slave": "00 80",
+   "telegram": "310850000377012b/020080",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "off",
+    "ignition": "off",
+    "gasvalvesbit2": "off",
+    "gasvalvesbit3": "off",
+    "mfa1": "off",
+    "ukn5": 0,
+    "ukn6": 0,
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "off",
+    "ignition": "off",
+    "gasvalvesbit2": "off",
+    "gasvalvesbit3": "off",
+    "mfa1": "off",
+    "ukn5": 0,
+    "ukn6": 0,
+    "ukn7": 1
+   },
+   "text": "0;off;off;off;off;off;0;0;1",
+   "evidence": "automat-statistics-inventory",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "bc2",
+   "message": "Outputs",
+   "type": "read",
+   "qq": "31",
+   "zz": "18",
+   "pbsb": "5000",
+   "master": "77 01 2b",
+   "slave": "00 fd",
+   "telegram": "311850000377012b/0200fd",
+   "device": "boiler2",
+   "expect": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "on",
+    "ignition": "off",
+    "gasvalvesbit2": "on",
+    "gasvalvesbit3": "on",
+    "mfa1": "on",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "gasvalvesbit0": "on",
+    "ignition": "off",
+    "gasvalvesbit2": "on",
+    "gasvalvesbit3": "on",
+    "mfa1": "on",
+    "ukn5": 1,
+    "ukn6": 1,
+    "ukn7": 1
+   },
+   "text": "0;on;off;on;on;on;1;1;1",
+   "evidence": "boiler-firing-values",
+   "date": "2026-11-22"
   }
  ]
 }

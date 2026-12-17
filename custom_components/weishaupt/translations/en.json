@@ -182,7 +182,7 @@
     },
     "status_not_established": {
       "title": "A system manager and a boiler that decodes the status broadcast itself",
-      "description": "ebusd decodes the status the system manager broadcasts with the boiler's file ({messages}), with the boiler's meaning, and does not load the system manager's own status. What it means on this combination is not established: neither status is shown. The other values of both devices are read as usual."
+      "description": "ebusd decodes the status the system manager broadcasts with the boiler's file ({messages}), with the boiler's meaning, and does not load the system manager's own status. What it means on this combination is not established: neither status is shown. The other values of both devices are read as usual. With ebusd's definitions 3.2.0 or later (the add-on Weishaupt2MQTT 0.4.0 or later) ebusd decodes it as the system manager's status, which is then shown, and this issue goes."
     },
     "confirm_write": {
       "title": "Confirm: {setting} of {device} to {requested}",
@@ -523,6 +523,27 @@
   },
   "entity": {
     "binary_sensor": {
+      "boiler_inputs_airpressureswitch": {
+        "name": "Air pressure switch"
+      },
+      "boiler_inputs_flame": {
+        "name": "Flame input"
+      },
+      "boiler_outputs_gasvalvesbit0": {
+        "name": "Gas valves, bit 0"
+      },
+      "boiler_outputs_gasvalvesbit2": {
+        "name": "Gas valves, bit 2"
+      },
+      "boiler_outputs_gasvalvesbit3": {
+        "name": "Gas valves, bit 3"
+      },
+      "boiler_outputs_ignition": {
+        "name": "Ignition"
+      },
+      "boiler_outputs_mfa1": {
+        "name": "Output MFA1"
+      },
       "gas_boiler_a_status_burnerrunning": {
         "name": "Burner in operation"
       },
@@ -3236,7 +3257,7 @@
       "oil_boiler_sensorvalues_supplytemp": {
         "name": "Flow temperature, whole degrees (i30)"
       },
-      "oil_boiler_sensorvalues_systempressure": {
+      "oil_boiler_sensorvalues_waterpressure": {
         "name": "System pressure (i19)"
       },
       "oil_boiler_status_dhwtemp": {
@@ -3285,7 +3306,7 @@
       "oil_boiler_supplytemp": {
         "name": "Flow temperature (i30)"
       },
-      "oil_boiler_systempressuremin": {
+      "oil_boiler_waterpressuremin": {
         "name": "Minimum system pressure (P39)"
       },
       "program_circulation": {

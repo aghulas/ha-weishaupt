@@ -388,8 +388,11 @@ class MqttHub(Hub):
             if (self.bridge_major or 0) < 3:  # the bridge decodes the status broadcast as `broadcast/KaStatus`
                 self.usable -= MESSAGES_SINCE_3
             self.usable -= superseded(self.usable)
-            # the bridge reads ebusd, which decodes the status broadcast as the hub's ebusd would
-            self.not_established = sorted(status_not_established(circuits_set) & set(self.model.messages))
+            # the bridge reads ebusd, which decodes the status broadcast as the hub's ebusd would; from 0.4.0 it says
+            # whether ebusd lists `ka/Status` next to a boiler's own status (definitions 3.2.0 and later)
+            self.manager_status = bool(data.get("manager_status"))
+            self.not_established = sorted(status_not_established(circuits_set, self.manager_status)
+                                          & set(self.model.messages))
             self.usable -= set(self.not_established)
             self._started_definitions = str(data.get("definitions_version") or "") or None
             self._info_event.set()

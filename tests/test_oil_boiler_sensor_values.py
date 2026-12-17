@@ -1,5 +1,6 @@
 """The oil boiler's info values i30, i31, i36, i37, i19 and i16 read in one telegram (definitions 3.1.1,
-`ob/SensorValues`, read only): six sensors of the oil boiler, named from the metadata.
+`ob/SensorValues`, read only): six sensors of the oil boiler, named from the metadata. Definitions 3.2.0 renamed i19
+`waterpressure` (`systempressure` before, `renamed_from`): test_definitions_3_2.py.
 
 Its `fluegastemp` is the third field of that name on the oil boiler: `ob/FlueGasTemp` (i31 in tenths) has one, and
 the status broadcast `ob/Status` had one until 3.1.0 (byte 6, retired as stale in 2.1.0, never moved). The three keep
@@ -24,10 +25,10 @@ from defs31 import OIL_BOILER, VERSION, fixture_text, metadata_3_1, oil_boiler_a
 from ha_common import make_entry, settled, setup, state_of
 
 KEY = "ob/SensorValues"
-FIELDS = ("supplytemp", "fluegastemp", "returntemp", "combustionairtemp", "systempressure",
+FIELDS = ("supplytemp", "fluegastemp", "returntemp", "combustionairtemp", "waterpressure",
           "combustionchamberpressure")
 UNITS = {"supplytemp": "°C", "fluegastemp": "°C", "returntemp": "°C", "combustionairtemp": "°C",
-         "systempressure": "bar", "combustionchamberpressure": "mbar"}
+         "waterpressure": "bar", "combustionchamberpressure": "mbar"}
 OTHER_SLAVES = ("15", "18", "35", "50", "51", "52", "75", "f5")  # of the golden installation: a manager and more
 
 
@@ -55,7 +56,7 @@ def test_sensor_values_in_the_metadata():
         assert description.translation_key == f"oil_boiler_sensorvalues_{name}"
     fields = {f.name: f for f in message.fields}
     assert {name: fields[name].unit for name in FIELDS} == UNITS
-    assert fields["systempressure"].divisor == fields["combustionchamberpressure"].divisor == 10
+    assert fields["waterpressure"].divisor == fields["combustionchamberpressure"].divisor == 10
     # three flue gas temperatures on the oil boiler, of which the status's is gone since 3.1.0
     keys = {d.key: d.translation_key for d in model.value_entities if d.message.device == "oil-boiler"}
     assert keys["ob/FlueGasTemp/value"] == "oil_boiler_fluegastemp"
@@ -103,7 +104,7 @@ async def test_single_oil_boiler_reads_its_sensor_values(hass, fake):
         assert entity.device_id == device.id and entity.entity_category is None
         assert entity.translation_key == f"oil_boiler_sensorvalues_{name}"
     assert values == {"supplytemp": 50.0, "fluegastemp": 28.0, "returntemp": 27.0, "combustionairtemp": 25.0,
-                      "systempressure": 1.9, "combustionchamberpressure": 0.2}
+                      "waterpressure": 1.9, "combustionchamberpressure": 0.2}
     # two flue gas sensors on the oil boiler, each of its own message
     tenths = state_of(hass, entry, "ob/FlueGasTemp/value")
     assert tenths.entity_id != state_of(hass, entry, f"{KEY}/fluegastemp").entity_id
@@ -168,12 +169,12 @@ async def test_through_the_bridge(hass):
         entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, _uid(entry, f"{KEY}/fluegastemp"))
         assert hass.states.get(entity_id).state == "unknown"
         bus.emit("weishaupt/ob/state", {"SensorValues": {"supplytemp": 50, "fluegastemp": 28, "returntemp": 27,
-                                                         "combustionairtemp": 25, "systempressure": 1.9,
+                                                         "combustionairtemp": 25, "waterpressure": 1.9,
                                                          "combustionchamberpressure": 0.2}})
         await hass.async_block_till_done()
         assert entry.runtime_data.reading(KEY) == ("0", "50", "28", "27", "25", "1.9", "0.2")
         assert float(hass.states.get(entity_id).state) == 28.0
-        pressure = state_of(hass, entry, f"{KEY}/systempressure")
+        pressure = state_of(hass, entry, f"{KEY}/waterpressure")
         assert float(pressure.state) == 1.9 and pressure.attributes[ATTR_UNIT_OF_MEASUREMENT] == "bar"
     finally:
         assert await hass.config_entries.async_unload(entry.entry_id)

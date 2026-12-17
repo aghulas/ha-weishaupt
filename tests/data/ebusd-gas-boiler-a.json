@@ -1,6 +1,6 @@
 {
  "note": "Answers of a real ebusd without a bus device; see scripts/capture_gas_boiler_a.py",
- "definitions_version": "3.1.2",
+ "definitions_version": "3.2.1",
  "circuits": {
   "ga12": {
    "info": "address 08: slave #11, scanned \"MF=Kromschroeder;ID=W-;SW=1200;HW=0401\", loaded \"kromschroeder/08.w.ga12.SW1200.csv\"",

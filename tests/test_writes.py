@@ -123,7 +123,7 @@ def test_every_captured_write_telegram_is_built_byte_for_byte(specs, captured):
     assert covered == set(specs)
     # from 3.0.0 the six captured writes of the control variation too, by the name of the entry; from 3.1.0 the two
     # of the de-couple maximum
-    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 154
+    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 155  # 3.2.1: the write test of the de-couple minimum
 
 
 def test_the_changes_of_the_telegram_log(specs):
@@ -197,14 +197,15 @@ def test_structural_settings_are_never_writable(model):
 
 @pytest.mark.parametrize("build", ["fork", "stock"])
 def test_the_simulation_answers_writes_as_the_real_ebusd(golden, build):
-    """770 write commands asked of the real ebusd without a bus (scripts/capture_ebusd.py): the simulated ebusd
+    """774 write commands asked of the real ebusd without a bus (scripts/capture_ebusd.py): the simulated ebusd
     gives the same answer to each, for the fork's build and for a stock one. Without a bus a matched telegram ends
     in `no signal`: it would have been sent."""
     fake = FakeEbusd(golden)
     fake.runtime_checksum = build == "fork"
     fake.signal = False
     recorded = golden["writes"][build]
-    assert len(recorded) == 770  # 3.1.0: 8 more, the four forms of the two writes of the de-couple maximum
+    # 3.1.0: 8 more, the four forms of the two writes of the de-couple maximum; 3.2.1: 4 of the minimum
+    assert len(recorded) == 774
     for command, answer in recorded.items():
         assert fake.answer(command) == answer, command
     assert fake.writes == []

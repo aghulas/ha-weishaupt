@@ -197,7 +197,7 @@ def _under_a_manager(fake) -> None:
             fake.remove_address(address)
     gas_boiler_a_at_08(fake, "ga12")
     fake.definitions["ka"] = "\n".join(line for line in fake.definitions["ka"].splitlines()
-                                       if not line.startswith("u,ka,Status,"))
+                                       if not line.lower().startswith("u,ka,status,"))
     fake.reads["ga12/Status"] = STATUS_45A
 
 

@@ -1,4 +1,4 @@
-"""Definitions 3.2 (3.2.1 bundled from 2.3.0, 3.2.2 from 2.3.1: the metadata of 3.2.1).
+"""Definitions 3.2 (3.2.1 bundled from 2.3.0, 3.2.3 from 2.3.1: the metadata of 3.2.1).
 
 - 3.2.0 renames two names of the oil boiler WTC-OB, with `renamed_from`: the field `systempressure` of
   `ob/SensorValues` is `waterpressure`, the message `ob/SystemPressureMin` is `ob/WaterPressureMin` (same registers).
@@ -67,7 +67,7 @@ def _assert_moved(hass, entry, entity_ids: dict[str, str]) -> None:
 
 def test_the_metadata_names_the_renames():
     model = Model.load()
-    assert model.version == VERSION == "3.2.2"
+    assert model.version == VERSION == "3.2.3"
     assert model.messages["ob/WaterPressureMin"].renamed_from == "ob/SystemPressureMin"
     assert "ob/SystemPressureMin" not in model.messages
     assert {(d.platform, d.former_key, d.key) for d in model.value_entities if d.message.circuit == "ob"

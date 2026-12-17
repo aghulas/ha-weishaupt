@@ -24,7 +24,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.2.2"  # 3.2.2: the metadata of 3.2.1, the WRSol file dropped
+    assert model.version == "3.2.3"  # 3.2.2 and 3.2.3: the metadata of 3.2.1
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2
     assert len(model.messages) == 796
@@ -221,8 +221,9 @@ def test_fixtures_of_the_release(model, golden):
     # writes of the de-couple maximum) of 6 more messages; 3.1.1: one of ob/SensorValues, a third party's; 3.1.2:
     # two of ob/PumpLoad (pump off, pump just started), a third party's; 3.2.1: 10 of the input and output bits of
     # the gas boilers (4 of bc1/Inputs, 5 of bc1/Outputs, 1 of bc2/Outputs), a read and a write of the de-couple
-    # minimum (the write test of its new range); 3.2.0 renamed ob/SystemPressureMin, the same reading
-    assert len(readings) == 1179 and len(captured) == 750
+    # minimum (the write test of its new range); 3.2.0 renamed ob/SystemPressureMin, the same reading; 3.2.3: 2 of
+    # ga315/SupplyMinTemp and OutsideTempCorrection, a third party's, with the corrected request (the panel's values)
+    assert len(readings) == 1181 and len(captured) == 750
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was

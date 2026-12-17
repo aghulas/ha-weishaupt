@@ -29,7 +29,7 @@ def _single_oil_boiler(fake) -> None:
 
 def test_pump_load_in_the_metadata():
     model = Model.from_dict(metadata_3_1())
-    assert model.version == VERSION == "3.2.2"
+    assert model.version == VERSION == "3.2.3"
     message = model.messages[KEY]
     assert message.device == "oil-boiler" and message.read and not message.writable
     (description,) = [d for d in model.value_entities if d.message.key == KEY]  # the first answer byte: no entity
@@ -45,8 +45,8 @@ def test_pump_load_in_the_metadata():
 
 
 def test_the_recorded_answer_is_the_first_capture():
-    # recorded on the files of 3.2.1; 3.2.2 has the same metadata (it only drops the WRSol file, `tem/`)
-    assert OIL_BOILER["definitions_version"] == {"3.2.2": "3.2.1"}.get(VERSION, VERSION)
+    # recorded on the files of 3.2.1; 3.2.3 has the same metadata (it drops the WRSol file and corrects two requests of ga315)
+    assert OIL_BOILER["definitions_version"] == {"3.2.3": "3.2.1"}.get(VERSION, VERSION)
     assert OIL_BOILER["reads"][KEY] == fixture_text("ob", "PumpLoad") == "0;0"  # the pump off
     assert fixture_text("ob", "PumpLoad", 1) == "0;35"  # just started, burner off: the rating of P44
 

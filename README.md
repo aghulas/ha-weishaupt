@@ -1102,7 +1102,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.2.0 (not released yet): the [installation report](#installation-report), a button and the action
+- 2.2.0: the [installation report](#installation-report), a button and the action
   `weishaupt.prepare_report`: a fixed list of reads, raw bytes next to decoded values, redacted, with a link to a new
   issue.
 - 2.1.1: the definitions shipped are 3.1.2 (3.1.0 before). The oil boiler WTC-OB gets seven read-only sensors, all

@@ -8,6 +8,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    UnitOfEnergy,
     UnitOfPower,
     UnitOfPressure,
     UnitOfTemperature,
@@ -31,6 +32,10 @@ UNITS = {
     "K": (UnitOfTemperature.KELVIN, SensorDeviceClass.TEMPERATURE_DELTA),
     "%": (PERCENTAGE, None),
     "kW": (UnitOfPower.KILO_WATT, SensorDeviceClass.POWER),  # the oil boiler's burner load (2.5.0) and ratings
+    # the yields of the WRSol solar controller (definitions 3.4.0), counters: partial (kWh, reset on the controller)
+    # and total (MWh, never reset)
+    "kWh": (UnitOfEnergy.KILO_WATT_HOUR, SensorDeviceClass.ENERGY),
+    "MWh": (UnitOfEnergy.MEGA_WATT_HOUR, SensorDeviceClass.ENERGY),
     "h": (UnitOfTime.HOURS, SensorDeviceClass.DURATION),
     "min": (UnitOfTime.MINUTES, SensorDeviceClass.DURATION),
     "s": (UnitOfTime.SECONDS, SensorDeviceClass.DURATION),

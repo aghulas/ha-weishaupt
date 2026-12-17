@@ -36,6 +36,11 @@ Do the steps in this order. Nothing here writes to the heating system.
   README are those of the metadata 0.6.0 the integration ships; 0.6.1 has the same messages and the same counts. These definitions are not
   part of the official ebusd configuration yet: with a local `--configpath`, ebusd no longer uses the official
   online files.
+- A boiler alone on its bus (no system manager): ebusd scans an address only once another participant has
+  addressed it, and nothing addresses the boiler at `08`. Start ebusd with `--scanconfig=08` in place of
+  `--scanconfig`. Without it ebusd loads no file there: when no device is found, the integration asks `08` once
+  for its identification (`scan 08`, a read), and if a Weishaupt automat answers, the repair *No Weishaupt device
+  found: ebusd loaded no file at 08* names the setting.
 - With the add-on: each option of ebusd is one entry of *Additional ebusd options*, and a folder in the add-on's
   configuration folder (`/addon_configs/<prefix>_ebusd/` on the host) is `/config/…` for ebusd (the add-on's
   documentation, *App config folder*).
@@ -946,7 +951,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.3 | 3.2.1 (2.3.1: 3.2.3) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 2.3 | 3.2.1 (2.3.1: 3.2.3; 2.3.2: 3.3.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.0 – 2.2 | 3.1.2 (2.0: 3.0.1; 2.1.0: 3.1.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -958,8 +963,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.2.3 (`weishaupt-metadata-3.2.3.json`: 796 messages, of
-which 793 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 3.3.0 (`weishaupt-metadata-3.3.0.json`: 958 messages, of
+which 955 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -1010,7 +1015,7 @@ minimum `ob/SystemPressureMin` is `ob/WaterPressureMin` (same registers). Both e
 history and take the new name. With an ebusd still on 3.1.x the pressure is read as before (a field is read by
 position); the minimum is missing from ebusd: its sensor has no value and the repair on the definitions names it until
 3.2 is loaded. A bridge still on 3.1.x publishes the former names, which are read under the new ones. Load 3.2.1 or later in
-ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.3) before or with the update of the integration.
+ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.3, 0.4.2 bundles 3.3.0) before or with the update of the integration.
 
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
 written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
@@ -1113,6 +1118,14 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.3.2: the definitions shipped are 3.3.0: a cascade of up to four gas boilers WTC-GB (boilers C and D at `38` and
+  `78`, devices *Boiler 3* and *Boiler 4*) and up to eight heating circuits (heating modules 4 to 8 at `53` to `57`,
+  their settings read only). They get the entities of their type, as the others; nothing is ever written to a
+  boiler. A boiler alone on its bus: when no device is found, the integration asks `08` once for its identification
+  (`scan 08`, a read) and, if a Weishaupt automat answers, a repair names `--scanconfig=08` for ebusd. With the
+  MQTT bridge, the hourly write limit shown is the bridge's (`bridge/info`), not the entry's own option. Load the
+  definitions 3.3.0 in ebusd (the Weishaupt2MQTT add-on 0.4.2) with the update; with 3.2.x the new devices are not
+  found and nothing else changes.
 - 2.3.1: with the MQTT bridge, the switch **Writes** shows the bridge's own guard (`bridge/info`), also after the
   bridge restarts or when another client switches it; it could show *off* while the bridge's writes were on. It
   follows the bridge both ways: a bridge that starts with writes on (its option `writes_enabled`) or that another

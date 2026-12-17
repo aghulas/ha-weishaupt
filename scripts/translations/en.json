@@ -180,6 +180,10 @@
       "title": "No Weishaupt device found on the bus",
       "description": "ebusd answers, but none of the addresses the Weishaupt definitions describe is on its bus. Other addresses seen: {addresses}.\n\nCheck that ebusd has a signal and has scanned the bus, then reload the integration."
     },
+    "no_devices_not_scanned": {
+      "title": "No Weishaupt device found: ebusd loaded no file at {address}",
+      "description": "ebusd answers, but it has loaded no file of the Weishaupt definitions at the address {address}, where a Weishaupt automat is on the bus. Other addresses seen: {addresses}.\n\nebusd loads a file only for an address it scans while it starts, and it scans an address only once another participant on the bus has addressed it. A boiler alone on its bus, with no system manager, is never addressed at its address 08, so `--scanconfig` alone loads nothing there. Start ebusd with `{setting}` in place of `--scanconfig` (ebusd add-on: in the option Additional ebusd options), then reload the integration."
+    },
     "status_not_established": {
       "title": "A system manager and a boiler that decodes the status broadcast itself",
       "description": "ebusd decodes the status the system manager broadcasts with the boiler's file ({messages}), with the boiler's meaning, and does not load the system manager's own status. What it means on this combination is not established: neither status is shown. The other values of both devices are read as usual. With ebusd's definitions 3.2.0 or later (the add-on Weishaupt2MQTT 0.4.0 or later) ebusd decodes it as the system manager's status, which is then shown, and this issue goes."

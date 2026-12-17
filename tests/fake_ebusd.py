@@ -31,6 +31,7 @@ _READ = re.compile(r"^read (?:-m \d+|-f) -c (\S+) (\S+)$")
 _FIND = re.compile(r"^find -f (-w )?-c (\S+)$")
 _FIND_HEX = re.compile(r"^find -e -h -vvv -c (\S+) (\S+)$")
 _HEX = re.compile(r"^hex ([0-9a-f]+)$")
+_SCAN = re.compile(r"^scan ([0-9a-f]{2})$")
 _WRITE = re.compile(r"^write (?:-s ([0-9a-f]{2}) )?-c (\S+) -h ([0-9a-f]+)$")
 
 
@@ -88,6 +89,9 @@ class FakeEbusd:
         # (telegram -> slave bytes `NN data`), `ERR: no answer` otherwise; `last_telegram` holds what `read -f` sent
         self.hex_enabled = False
         self.hex_answers: dict[str, str] = {}
+        # `scan ZZ`: the identification an address answers (`ZZ;manufacturer;ident;software;hardware`), or an error
+        # (`ERR: …`); an address with none does not answer
+        self.scan_answers: dict[str, str] = {}
         self.last_telegram: dict[str, tuple[str, str]] = {}
         self.commands: list[tuple[float, str]] = []
         self.active = 0
@@ -219,6 +223,8 @@ class FakeEbusd:
             if not self.hex_enabled:
                 return "ERR: hex command not enabled"
             return self.hex_answers.get(match.group(1), "ERR: no answer")
+        if match := _SCAN.match(command):
+            return self.scan_answers.get(match.group(1), "ERR: read timeout")
         if match := _FIND.match(command):
             table = self.write_definitions if match.group(1) else self.definitions
             return table.get(match.group(2).lower()) or "ERR: element not found"

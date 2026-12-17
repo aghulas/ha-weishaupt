@@ -24,11 +24,13 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.2.3"  # 3.2.2 and 3.2.3: the metadata of 3.2.1
+    assert model.version == "3.3.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
-    # 3.2.1: Inputs and Outputs of bc1 and bc2
-    assert len(model.messages) == 796
-    assert sorted(model.devices) == ["boiler1", "boiler2", "gas-boiler-a", "manager", "module2", "module3",
+    # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
+    # bc2) and of the heating modules 4 to 8 (18 each)
+    assert len(model.messages) == 958
+    assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
+                                     "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
     # 0.8.0 group metadata: stored_only on room-unit DHW/circulation programs and pointer on boiler fault histories
@@ -106,14 +108,16 @@ def test_entities(model):
     assert not [k for k in keys if k.endswith("/firstbyte") or "/ukn" in k or "HCProgram" in k]
     assert "em1/RoomNormalTemp/value" not in by_key and "ka/RoomNormalTemp/value" in by_key
     groups = {e.key: e for e in model.group_entities}
-    assert len(groups) == 20  # 17 weekly programs, 3 fault histories (the oil boiler's from 2.4.0)
+    # 17 weekly programs, 5 fault histories (the oil boiler's from 2.4.0, those of bc3 and bc4 from 3.3.0)
+    assert len(groups) == 22
     assert not groups["fs1/group/heating1"].enabled_default and groups["bc1/group/fault_history"].enabled_default
     assert not by_key["ka/BlockingTime/value"].enabled_default and by_key["bc1/Counters/burnerstarts"].enabled_default
     enabled = [e for e in list(model.value_entities) + list(model.group_entities) if e.enabled_default]
     # of 722 (715 before 3.1.1): live values, states, operating counters, fault histories. 3.1.0: 12 of the status
     # of each gas boiler WTC-A (24), and the 5 flue gas sensors of the status, now the storage tank temperature,
-    # created disabled. 3.1.1: the 6 values of the oil boiler's ob/SensorValues; 3.1.2: its ob/PumpLoad
-    assert len(enabled) == 277
+    # created disabled. 3.1.1: the 6 values of the oil boiler's ob/SensorValues; 3.1.2: its ob/PumpLoad. 3.3.0: 128
+    # of the boilers C and D and the heating modules 4 to 8, as those of bc1, bc2 and em3
+    assert len(enabled) == 405
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
     assert len([e for e in enabled if e.key.startswith("ob/")]) == 42
@@ -228,7 +232,11 @@ def test_fixtures_of_the_release(model, golden):
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
     uncaptured = read - captured
-    # (3.2.1: bc2/Inputs, read only on bc1 as a burner started and stopped, bc2 being off)
+    # (3.2.1: bc2/Inputs, read only on bc1 as a burner started and stopped, bc2 being off; 3.3.0: the 162 messages
+    # of bc3, bc4 and em4 to em8, an installation of that size not read yet, the files of bc1, bc2 and em2 or em3)
+    new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8"}
+    assert len([key for key in uncaptured if key.split("/")[0] in new]) == 162
+    uncaptured = {key for key in uncaptured if key.split("/")[0] not in new}
     assert len(uncaptured) == 45 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "bc2"}
     assert {key for key in uncaptured if key.startswith("ga12/")} == {"ga12/InstallerParameters"}
     assert {key for key in uncaptured if key.startswith("bc2/")} == {"bc2/Inputs"}

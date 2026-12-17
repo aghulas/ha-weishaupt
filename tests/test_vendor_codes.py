@@ -40,7 +40,8 @@ def test_codes_of_the_release():
     assert model.vendor_codes(counters, counters.field("operatinghours")) == ()
     on_messages = [m for m in model.messages.values() if m.vendor_codes]
     on_fields = [(m, f) for m in model.messages.values() for f in m.fields if f.vendor_codes]
-    assert (len(on_messages), len(on_fields)) == (221, 48)  # 2.x: 24 settings of the controllers, fan speed
+    # 2.x: 24 settings of the controllers, fan speed; 3.3.0: 48 and 48 more on bc3 and bc4, as on bc1 and bc2
+    assert (len(on_messages), len(on_fields)) == (269, 96)
     assert not any(m.vendor_codes and any(f.vendor_codes for f in m.fields) for m in model.messages.values())
     # every code names a scheme of the release; from 1.6.0 `wcm` numbers the fault codes of a code list only
     assert {c.scheme for m in on_messages for c in m.vendor_codes} | {
@@ -48,12 +49,11 @@ def test_codes_of_the_release():
 
 
 def test_many_values_may_share_one_code():
-    """A code is not a key: i31 is on FlueGasTemp and on the flue gas field of Temperatures, of both boilers."""
+    """A code is not a key: i31 is on FlueGasTemp and on the flue gas field of Temperatures, of every boiler."""
     model = Model.load()
     found = sorted(e.key for e in model.value_entities
                    if any(c.key == ("wtc-gb", "i31") for c in model.vendor_codes(e.message, e.field)))
-    assert found == ["bc1/FlueGasTemp/value", "bc1/Temperatures/fluegastemp",
-                     "bc2/FlueGasTemp/value", "bc2/Temperatures/fluegastemp"]
+    assert found == [f"bc{n}/{key}" for n in range(1, 5) for key in ("FlueGasTemp/value", "Temperatures/fluegastemp")]
 
 
 def test_codes_compare_without_case_and_spaces():

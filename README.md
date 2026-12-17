@@ -922,10 +922,11 @@ register they do not describe is not shown. Limits a second installation should 
   code list), and a sensor it does not have reads −40.0 °C as a number (the definitions do not mark that value on
   its fields yet; the panel shows "no sensor").
 - **Gas boiler WTC-A**: read only, from third-party data (one WTC 45-A for 12.00, one WTC 25-A for 03.15); not
-  tested on an installation here. Under a system manager its status is not shown: ebusd decodes the manager's
-  status broadcast with the boiler's file and meaning and does not load the manager's own status (definitions 3.1,
-  as with a WTC-OB). Neither status is shown there, a repair says that this combination is not established, and
-  every other value of both devices is read. No such installation is on record.
+  tested on an installation here. Under a system manager, with definitions 3.2.0 and later, ebusd decodes the
+  manager's status broadcast as the manager's status (`ka/Status`) and leaves the boiler's own empty: the manager's
+  status is shown, the boiler's is not (as with a WTC-OB). With the files of 3.1 ebusd decoded it with the boiler's
+  file and did not load the manager's status: neither was shown, and a repair said that this combination is not
+  established; it still does with an ebusd (or a bridge before 0.4.0) on 3.1. No such installation is on record.
 - **An automat the definitions do not cover** (at `08`, ebusd loads upstream's Wolf file `08..hc`): no device is
   shown for it, and `08` is listed in the diagnostics among the addresses without definitions. Its status
   broadcast is still read as `KaStatus` on the *Installation* device when no system manager is on the bus.
@@ -944,7 +945,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.0, 2.1 | 3.1.2 (2.0: 3.0.1; 2.1.0: 3.1.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 2.3 | 3.2.1 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 2.0 – 2.2 | 3.1.2 (2.0: 3.0.1; 2.1.0: 3.1.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.6 | 1.6.0 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -955,8 +957,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.1.2 (`weishaupt-metadata-3.1.2.json`: 792 messages, of
-which 791 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 3.2.1 (`weishaupt-metadata-3.2.1.json`: 796 messages, of
+which 793 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -979,7 +981,7 @@ When a message or a field is renamed, its entity keeps its entity id and history
 had.
 
 **An ebusd still on definitions 2.x** (the ebusd mode, with an ebusd you run yourself or an add-on not yet updated)
-keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.1.2, sees what differs:
+keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.x, sees what differs:
 
 - `ka/Status`, `HolidayStartYear` and `HolidayEndYear` are missing from ebusd, and the repair *The definitions loaded
   by ebusd are not those this integration expects* names them with the other differences;
@@ -1000,6 +1002,14 @@ their sensors (flame, operating phase, flow temperature…) stay unavailable unt
 definitions 3.1 in ebusd at the same time as you update the integration. A bridge Weishaupt2MQTT still on 3.0.x
 publishes `fluegastemp`, which is not taken for the storage tank: only that sensor reads unknown until the bridge
 runs 3.1.
+
+**Definitions 3.2 and an ebusd or a bridge still on 3.1.x.** 3.2.0 renames two values of the oil boiler WTC-OB:
+the system pressure of its info values is the water pressure (`ob/SensorValues` field `waterpressure`), and its
+minimum `ob/SystemPressureMin` is `ob/WaterPressureMin` (same registers). Both entities keep their entity id and
+history and take the new name. With an ebusd still on 3.1.x the pressure is read as before (a field is read by
+position); the minimum is missing from ebusd: its sensor has no value and the repair on the definitions names it until
+3.2 is loaded. A bridge still on 3.1.x publishes the former names, which are read under the new ones. Load 3.2.1 in
+ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles it) before or with the update of the integration.
 
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
 written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
@@ -1102,6 +1112,14 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.3.0: the definitions shipped are 3.2.1 (3.1.2 before). Oil boiler WTC-OB: the system pressure is the water
+  pressure and its minimum `WaterPressureMin` (3.2.0); the entities keep their entity id and history. Under a system
+  manager, with a WTC-OB or a WTC-A, the manager's status (`ka/Status`) is read where ebusd lists it (3.2.0), and
+  the repair *A system manager and a boiler that decodes the status broadcast itself* goes. System manager: the
+  de-couple minimum takes 8 to 78 °C (0 to 50 before). Gas boilers WTC-GB: inputs and outputs of the automat (air
+  pressure switch, flame, gas valves, ignition, MFA1), diagnostic binary sensors, disabled by default, read on
+  demand. Load 3.2.1 in ebusd, or update the Weishaupt2MQTT add-on to 0.4.0, first or together: see
+  [Compatibility](#compatibility).
 - 2.2.0: the [installation report](#installation-report), a button and the action
   `weishaupt.prepare_report`: a fixed list of reads, raw bytes next to decoded values, redacted, with a link to a new
   issue.

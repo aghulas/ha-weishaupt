@@ -136,3 +136,25 @@ async def test_the_solar_controller_with_the_bridge(hass):
         assert await hass.config_entries.async_unload(entry.entry_id)
         for p in patches:
             p.stop()
+
+
+async def test_a_circuit_the_bundled_metadata_does_not_know(hass):
+    """A newer bridge listing a circuit the bundled metadata does not know (as 2.3.2 sees `sol`): the entry sets up,
+    the panel answers, and nothing is made for the unknown circuit."""
+    circuits = ["ga315", "zz9", "em2", "fs1", "fs2", "broadcast"]
+    entry, bus, patches = await _mqtt_entry(hass, circuits, version="3.5.0")
+    try:
+        hub = entry.runtime_data
+        before = set(hub.devices)
+        bus.emit("weishaupt/zz9/state", {"Unknown": 1.0})
+        await hass.async_block_till_done()
+        assert set(hub.devices) == before and "solar" not in before
+        registry = er.async_get(hass)
+        assert not [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if "zz9" in e.unique_id]
+        shown = tree(hass, hub)["devices"]
+        assert {d["id"] for d in shown} == before
+        assert not [r for d in shown for r in d["rows"] if r["key"].startswith("zz9/")]
+    finally:
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        for p in patches:
+            p.stop()

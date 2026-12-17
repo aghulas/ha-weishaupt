@@ -542,6 +542,9 @@
     "room3": {
       "name": "Fernbedienstation 3"
     },
+    "solar": {
+      "name": "Solarregler WRSol"
+    },
     "system": {
       "name": "Anlage"
     }
@@ -4186,6 +4189,27 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "solar_bufferbottomtemp": {
+        "name": "Pufferspeichertemperatur unten"
+      },
+      "solar_buffertoptemp": {
+        "name": "Pufferspeichertemperatur oben"
+      },
+      "solar_collectormaxtemp": {
+        "name": "Maximale Kollektortemperatur"
+      },
+      "solar_collectorpumphours": {
+        "name": "Betriebsstunden Solarpumpe"
+      },
+      "solar_collectortemp": {
+        "name": "Kollektortemperatur"
+      },
+      "solar_yieldpartial": {
+        "name": "Teilertrag Kollektor"
+      },
+      "solar_yieldtotal": {
+        "name": "Gesamtertrag Kollektor"
       },
       "system_kastatus_dhwtemp": {
         "name": "Warmwassertemperatur"

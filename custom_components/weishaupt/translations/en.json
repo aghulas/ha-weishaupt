@@ -542,6 +542,9 @@
     "room3": {
       "name": "Room unit 3"
     },
+    "solar": {
+      "name": "Solar controller WRSol"
+    },
     "system": {
       "name": "Installation"
     }
@@ -4186,6 +4189,27 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "solar_bufferbottomtemp": {
+        "name": "Buffer tank bottom temperature"
+      },
+      "solar_buffertoptemp": {
+        "name": "Buffer tank top temperature"
+      },
+      "solar_collectormaxtemp": {
+        "name": "Collector maximum temperature"
+      },
+      "solar_collectorpumphours": {
+        "name": "Solar pump operating hours"
+      },
+      "solar_collectortemp": {
+        "name": "Collector temperature"
+      },
+      "solar_yieldpartial": {
+        "name": "Collector partial energy"
+      },
+      "solar_yieldtotal": {
+        "name": "Collector cumulated energy"
       },
       "system_kastatus_dhwtemp": {
         "name": "Hot water temperature"

@@ -542,6 +542,9 @@
     "room3": {
       "name": "Afstandsbedieningseenheid 3"
     },
+    "solar": {
+      "name": "Zonneregelaar WRSol"
+    },
     "system": {
       "name": "Installatie"
     }
@@ -4186,6 +4189,27 @@
             "name": "Codeschema van de fabrikant"
           }
         }
+      },
+      "solar_bufferbottomtemp": {
+        "name": "Buffervattemperatuur onder"
+      },
+      "solar_buffertoptemp": {
+        "name": "Buffervattemperatuur boven"
+      },
+      "solar_collectormaxtemp": {
+        "name": "Maximale collectortemperatuur"
+      },
+      "solar_collectorpumphours": {
+        "name": "Bedrijfsuren zonnepomp"
+      },
+      "solar_collectortemp": {
+        "name": "Collectortemperatuur"
+      },
+      "solar_yieldpartial": {
+        "name": "Deelopbrengst collector"
+      },
+      "solar_yieldtotal": {
+        "name": "Totale opbrengst collector"
       },
       "system_kastatus_dhwtemp": {
         "name": "Warmwatertemperatuur"

@@ -201,16 +201,16 @@ async def test_a_file_labelled_in_german_beside_the_configuration(hass, fake, lo
     hass.config.language = "de"
     _newer_file_with_a_new_message(hass, fake, refused=False)
     folder = Path(hass.config.path("weishaupt"))
-    data = json.loads((folder / "weishaupt-metadata-3.3.1.json").read_text())
+    data = json.loads((folder / "weishaupt-metadata-3.4.1.json").read_text())
     data.setdefault("status", {})["languages"] = {"de": {"status": "proposed"}, "nl": {"status": "proposed"}}
     data["messages"]["ka/BlockingTimeCopy"]["label"].update(de="Sperrzeit Kopie", nl="Blokkeertijd kopie")
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-3.3.1.json").write_bytes(text)
-    (folder / "sha256sums-3.3.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.3.1.json\n")
+    (folder / "weishaupt-metadata-3.4.1.json").write_bytes(text)
+    (folder / "sha256sums-3.4.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.4.1.json\n")
     entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
     await setup(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "3.3.1" and hub.metadata_refused == {}
+    assert hub.model.version == "3.4.1" and hub.metadata_refused == {}
     registry = er.async_get(hass)
     entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_ka/BlockingTimeCopy/value")
     assert registry.async_get(entity_id).original_name == "Sperrzeit Kopie"

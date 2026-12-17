@@ -24,7 +24,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.2.1"
+    assert model.version == "3.2.2"  # 3.2.2: the metadata of 3.2.1, the WRSol file dropped
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2
     assert len(model.messages) == 796

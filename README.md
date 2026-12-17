@@ -946,7 +946,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.3 | 3.2.1 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
+| 2.3 | 3.2.1 (2.3.1: 3.2.2) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.0 – 2.2 | 3.1.2 (2.0: 3.0.1; 2.1.0: 3.1.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.7 | 2.4.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -958,7 +958,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.2.1 (`weishaupt-metadata-3.2.1.json`: 796 messages, of
+The integration ships the metadata file of definitions 3.2.2 (`weishaupt-metadata-3.2.2.json`: 796 messages, of
 which 793 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
@@ -1009,8 +1009,8 @@ the system pressure of its info values is the water pressure (`ob/SensorValues` 
 minimum `ob/SystemPressureMin` is `ob/WaterPressureMin` (same registers). Both entities keep their entity id and
 history and take the new name. With an ebusd still on 3.1.x the pressure is read as before (a field is read by
 position); the minimum is missing from ebusd: its sensor has no value and the repair on the definitions names it until
-3.2 is loaded. A bridge still on 3.1.x publishes the former names, which are read under the new ones. Load 3.2.1 in
-ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles it) before or with the update of the integration.
+3.2 is loaded. A bridge still on 3.1.x publishes the former names, which are read under the new ones. Load 3.2.1 or later in
+ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.2) before or with the update of the integration.
 
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
 written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
@@ -1116,7 +1116,8 @@ The release notes on GitHub give each version in full; here only what changed wh
 - 2.3.1: with the MQTT bridge, the switch **Writes** shows the bridge's own guard (`bridge/info`), also after the
   bridge restarts or when another client switches it; it could show *off* while the bridge's writes were on. With
   the add-on up to 0.4.0, a restart of the add-on could bring writes back on from its stored state: update the
-  add-on to 0.4.1.
+  add-on to 0.4.1. The definitions shipped are 3.2.2: the metadata of 3.2.1, the definitions without the file of
+  the WRSol solar controller (`tem/15..sol.SW2522`), which ebusd refused; nothing changes in the integration.
 - 2.3.0: the definitions shipped are 3.2.1 (3.1.2 before). Oil boiler WTC-OB: the system pressure is the water
   pressure and its minimum `WaterPressureMin` (3.2.0); the entities keep their entity id and history. Under a system
   manager, with a WTC-OB or a WTC-A, the manager's status (`ka/Status`) is read where ebusd lists it (3.2.0), and

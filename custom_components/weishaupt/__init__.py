@@ -36,7 +36,7 @@ from .const import (
 from .devices import DeviceWatch
 from .ebusd import EbusdClient, EbusdError
 from .entity import device_identifier, hub_identifier
-from .hub import Hub, WeishauptConfigEntry
+from .hub import Hub, WeishauptConfigEntry, scan_setting
 from .metadata_file import FOLDER as METADATA_FOLDER, choose
 from .model import ACCEPTED_DEFINITIONS, BOILER_STATUS, WEEKDAYS, superseded
 from .mqtt_bridge import MqttHub, MqttWriter
@@ -387,10 +387,14 @@ def _update_issues(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
     if hub.devices:
         ir.async_delete_issue(hass, DOMAIN, no_devices)
     else:
+        # a Weishaupt device ebusd has not scanned (a boiler alone on its bus): the repair names the option to add
+        placeholders = {"addresses": ", ".join(a.address for a in hub.unknown_slaves) or "-"}
+        if hub.not_scanned:
+            placeholders |= {"address": ", ".join(hub.not_scanned), "setting": scan_setting(hub.not_scanned)}
         ir.async_create_issue(
             hass, DOMAIN, no_devices, is_fixable=False, severity=ir.IssueSeverity.WARNING,
-            translation_key="no_devices", learn_more_url=DOCUMENTATION_URL,
-            translation_placeholders={"addresses": ", ".join(a.address for a in hub.unknown_slaves) or "-"})
+            translation_key="no_devices_not_scanned" if hub.not_scanned else "no_devices",
+            learn_more_url=DOCUMENTATION_URL, translation_placeholders=placeholders)
     _update_status_issue(hass, entry, hub)
     if not hub.mismatches:
         ir.async_delete_issue(hass, DOMAIN, mismatch)

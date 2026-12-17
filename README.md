@@ -36,6 +36,10 @@ Do the steps in this order. Nothing here writes to the heating system.
   README are those of the metadata 0.6.0 the integration ships; 0.6.1 has the same messages and the same counts. These definitions are not
   part of the official ebusd configuration yet: with a local `--configpath`, ebusd no longer uses the official
   online files.
+- A boiler alone on its bus (no system manager): ebusd scans an address only once another participant has
+  addressed it, and nothing addresses the boiler at `08`. Start ebusd with `--scanconfig=08` in place of
+  `--scanconfig`; without it ebusd loads no file there, and the repair *No Weishaupt device found: ebusd has not
+  scanned 08* says so.
 - With the add-on: each option of ebusd is one entry of *Additional ebusd options*, and a folder in the add-on's
   configuration folder (`/addon_configs/<prefix>_ebusd/` on the host) is `/config/…` for ebusd (the add-on's
   documentation, *App config folder*).

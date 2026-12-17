@@ -274,6 +274,60 @@ async def test_no_known_device(hass, fake):
     assert [d.name for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)] == ["ebusd"]
 
 
+
+def _bus_of(fake, *lines: str) -> None:
+    """A bus where ebusd loaded no file: only ebusd's own addresses and `lines` in its `info`."""
+    fake.info = "\n".join(line for line in fake.info.splitlines()
+                          if not line.startswith("address ") or line.endswith(", ebusd"))
+    fake.info += "".join(f"\n{line}" for line in lines)
+    fake.definitions = {}
+
+
+async def _no_devices_issue(hass, fake):
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED and not entry.runtime_data.devices
+    return entry.runtime_data, ir.async_get(hass).async_get_issue(DOMAIN, f"no_devices_{entry.entry_id}")
+
+
+async def test_lone_automat_not_scanned(hass, fake):
+    """A boiler alone on its bus broadcasts its status from `f1`, and nothing addresses its slave address `08`:
+    with a plain `--scanconfig` ebusd never scans it (the bench of the definitions, profile `wtc-ob-alone`). The
+    repair names the option that makes ebusd scan it."""
+    _bus_of(fake, "address f1: master #9", "address f6: slave #9")
+    hub, issue = await _no_devices_issue(hass, fake)
+    assert hub.not_scanned == ["08"]
+    assert issue.translation_key == "no_devices_not_scanned"
+    assert issue.translation_placeholders == {"addresses": "f6", "address": "08", "setting": "--scanconfig=08"}
+
+
+async def test_address_seen_not_scanned(hass, fake):
+    """ebusd lists `08` and `18` with no scan answer and no file: both are named, and ebusd takes one address
+    only, so the option is a full scan."""
+    _bus_of(fake, "address 08: slave #11", "address 18: slave #12")
+    hub, issue = await _no_devices_issue(hass, fake)
+    assert issue.translation_key == "no_devices_not_scanned"
+    assert issue.translation_placeholders == {
+        "addresses": "08, 18", "address": "08, 18", "setting": "--scanconfig=full"}
+
+
+async def test_other_file_loaded_is_not_a_scan_to_add(hass, fake):
+    """At `08` ebusd scanned the automat and loaded upstream's Wolf file: the scan is not what is missing, and the
+    repair stays the general one, even with a master at `f1`."""
+    _bus_of(fake, "address f1: master #9",
+            'address 08: slave #11, scanned "MF=Kromschroeder;ID=W;SW=0520;HW=5103", loaded "wolf/08.hc.csv"')
+    hub, issue = await _no_devices_issue(hass, fake)
+    assert hub.not_scanned == []
+    assert issue.translation_key == "no_devices"
+
+
+async def test_no_master_at_f1_no_address_named(hass, fake):
+    """Neither an address of the metadata nor the automat's master: nothing to name, the general repair."""
+    _bus_of(fake, "address 03: master #11", "address 0c: slave")
+    hub, issue = await _no_devices_issue(hass, fake)
+    assert hub.not_scanned == [] and issue.translation_key == "no_devices"
+    assert issue.translation_placeholders == {"addresses": "0c"}
+
 async def test_ebusd_unreachable_at_start(hass, fake):
     entry = make_entry(hass, fake)
     await fake.stop()

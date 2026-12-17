@@ -98,6 +98,35 @@ class ReadJob:
     ended: float | None = None
 
 
+
+# A Weishaupt automat alone on its bus (no system manager) broadcasts its status from the master address `f1`, and
+# answers at the slave address `08` (evidence `wtc-ob-third-party-reads` of the definitions: a WTC-OB 35-B, and a
+# boiler with the software 11.04). Nothing on such a bus addresses `08`, and ebusd scans a slave only once it has
+# seen it or its own master (`03`): with a plain `--scanconfig` it never scans `08` and loads no file there.
+LONE_AUTOMAT = ("f1", "08")
+
+
+def not_scanned(model: Model, info: EbusdInfo) -> list[str]:
+    """Addresses of the metadata ebusd has not scanned, where `--scanconfig=<address>` makes it scan one at start.
+
+    Asked only when no device of the metadata is present. An address of the metadata that ebusd lists as a slave
+    with no scan answer and no file loaded (its scan has not run or failed); with none of those listed at all, the
+    automat's slave address `08` when a master broadcasts from `f1` (`LONE_AUTOMAT`). An address ebusd scanned, or
+    loaded another file at (upstream's Wolf file `08..hc`), is not one: the scan is not what is missing there."""
+    ours = {c.address for d in model.devices.values() for c in d.circuits if c.address != "fe"}
+    seen = [a for a in info.addresses.values() if a.role == "slave" and not a.own and a.address in ours]
+    if seen:
+        return sorted(a.address for a in seen if not a.scanned and not a.files)
+    master, slave = LONE_AUTOMAT
+    found = info.addresses.get(master)
+    return [slave] if found is not None and found.role == "master" and slave in ours else []
+
+
+def scan_setting(addresses: list[str]) -> str:
+    """The ebusd option that scans `addresses` at start: ebusd takes one address, or `full` for every one."""
+    return f"--scanconfig={addresses[0]}" if len(addresses) == 1 else "--scanconfig=full"
+
+
 class Hub:
     # whether a read on demand also asks what enabled entities read: not with ebusd, whose reader keeps those up to
     # date; with the bridge, whose own loop is the only reader (`MqttHub`)
@@ -114,6 +143,7 @@ class Hub:
         self.device_id: str | None = None  # of the hub device, set when it is registered
         self.devices: dict[str, Device] = {}
         self.unknown_slaves: list[BusAddress] = []
+        self.not_scanned: list[str] = []  # addresses of the metadata ebusd has not scanned (`not_scanned`)
         self.loaded_at: dict[str, set[str]] = {}  # address -> the circuits ebusd loaded a file of there
         self.mismatches: list[Mismatch] = []
         self.not_established: list[str] = []  # status messages not read on this bus (`status_not_established`)
@@ -211,6 +241,7 @@ class Hub:
         # an address where ebusd loaded no file of the metadata: another make, or an automat the definitions do not
         # cover yet (at `08`, upstream's Wolf file `08..hc`)
         self.unknown_slaves = [self.info.addresses[a] for a in sorted(slaves - {c.address for c in answering})]
+        self.not_scanned = [] if self.devices else not_scanned(self.model, self.info)
         circuits = {c.circuit for c in answering}
         loaded = {circuit: loaded.get(circuit) or [] for circuit in circuits}
         for circuit in sorted(circuits):

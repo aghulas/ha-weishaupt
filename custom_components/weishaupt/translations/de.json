@@ -497,6 +497,12 @@
     "boiler2": {
       "name": "Kessel 2"
     },
+    "boiler3": {
+      "name": "Kessel 3"
+    },
+    "boiler4": {
+      "name": "Kessel 4"
+    },
     "gas-boiler-a": {
       "name": "Gas-Brennwertkessel WTC-A"
     },
@@ -508,6 +514,21 @@
     },
     "module3": {
       "name": "Erweiterungsmodul 3"
+    },
+    "module4": {
+      "name": "Erweiterungsmodul 4"
+    },
+    "module5": {
+      "name": "Erweiterungsmodul 5"
+    },
+    "module6": {
+      "name": "Erweiterungsmodul 6"
+    },
+    "module7": {
+      "name": "Erweiterungsmodul 7"
+    },
+    "module8": {
+      "name": "Erweiterungsmodul 8"
     },
     "oil-boiler": {
       "name": "Öl-Brennwertkessel WTC-OB"

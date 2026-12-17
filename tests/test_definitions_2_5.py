@@ -19,6 +19,7 @@ from weishaupt_core.model import Model
 RELEASE = Path(__file__).resolve().parent / "data" / "release-2.4.0"
 NEW = {"Load", "OutsideWeightedTemp", "HeatDemandTemp", "FlueGasTemp", "OutsideTemp", "DHWTemp", "PumpStatus",
        "ErrorStatus", "SupplyMaxTemp"}
+NEW_3_3 = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8"}
 
 
 @pytest.fixture(scope="module")
@@ -70,15 +71,22 @@ def _of_3_2(key: str) -> bool:
         or (circuit in ("bc1", "bc2") and message in ("Inputs", "Outputs"))
 
 
+def _of_3_3(key: str) -> bool:
+    """What definitions 3.3.0 added: the boilers C and D of a cascade (`bc3`, `bc4`) and the heating modules 4 to 8
+    (`em4` to `em8`): tested in test_definitions_3_3.py."""
+    return key.split("/")[0] in NEW_3_3
+
+
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert after.version == "3.2.3"  # the bundled metadata: 2.5.x and what 3.0.x, 3.1.x and 3.2.x changed
+    assert after.version == "3.3.0"  # the bundled metadata: 2.5.x and what 3.0.x, 3.1.x, 3.2.x and 3.3.x changed
     old, new = _entities(before), _entities(after)
-    later = (_of_3_0, _of_3_1, _of_3_2)
+    later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3)
     old = {key: value for key, value in old.items() if not any(f(key) for f in later)}
     assert {key: new.get(key) for key in old} == old  # gas installations and existing oil boilers alike
     assert {key for key in set(new) - set(old) if not any(f(key) for f in later)} == {
         f"ob/{name}/value" for name in NEW}
-    assert set(after.devices) - set(before.devices) == {"gas-boiler-a"}  # 3.1.0
+    assert set(after.devices) - set(before.devices) == {  # 3.1.0, 3.3.0
+        "gas-boiler-a", "boiler3", "boiler4", *(f"module{n}" for n in range(4, 9))}
     assert set(before.devices) <= set(after.devices)
     assert {d: [c.circuit for c in device.circuits] for d, device in before.devices.items()} == {
         d: [c.circuit for c in device.circuits] for d, device in after.devices.items() if d in before.devices}

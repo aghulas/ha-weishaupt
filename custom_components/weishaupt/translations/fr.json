@@ -497,6 +497,12 @@
     "boiler2": {
       "name": "Chaudière 2"
     },
+    "boiler3": {
+      "name": "Chaudière 3"
+    },
+    "boiler4": {
+      "name": "Chaudière 4"
+    },
     "gas-boiler-a": {
       "name": "Chaudière gaz WTC-A"
     },
@@ -508,6 +514,21 @@
     },
     "module3": {
       "name": "Module d'extension 3"
+    },
+    "module4": {
+      "name": "Module d'extension 4"
+    },
+    "module5": {
+      "name": "Module d'extension 5"
+    },
+    "module6": {
+      "name": "Module d'extension 6"
+    },
+    "module7": {
+      "name": "Module d'extension 7"
+    },
+    "module8": {
+      "name": "Module d'extension 8"
     },
     "oil-boiler": {
       "name": "Chaudière fioul WTC-OB"

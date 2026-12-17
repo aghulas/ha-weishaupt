@@ -497,6 +497,12 @@
     "boiler2": {
       "name": "Ketel 2"
     },
+    "boiler3": {
+      "name": "Ketel 3"
+    },
+    "boiler4": {
+      "name": "Ketel 4"
+    },
     "gas-boiler-a": {
       "name": "Gascondensatieketel WTC-A"
     },
@@ -508,6 +514,21 @@
     },
     "module3": {
       "name": "Uitbreidingsmodule 3"
+    },
+    "module4": {
+      "name": "Uitbreidingsmodule 4"
+    },
+    "module5": {
+      "name": "Uitbreidingsmodule 5"
+    },
+    "module6": {
+      "name": "Uitbreidingsmodule 6"
+    },
+    "module7": {
+      "name": "Uitbreidingsmodule 7"
+    },
+    "module8": {
+      "name": "Uitbreidingsmodule 8"
     },
     "oil-boiler": {
       "name": "Stookoliecondensatieketel WTC-OB"

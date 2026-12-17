@@ -497,6 +497,12 @@
     "boiler2": {
       "name": "Boiler 2"
     },
+    "boiler3": {
+      "name": "Boiler 3"
+    },
+    "boiler4": {
+      "name": "Boiler 4"
+    },
     "gas-boiler-a": {
       "name": "Gas boiler WTC-A"
     },
@@ -508,6 +514,21 @@
     },
     "module3": {
       "name": "Heating module 3"
+    },
+    "module4": {
+      "name": "Heating module 4"
+    },
+    "module5": {
+      "name": "Heating module 5"
+    },
+    "module6": {
+      "name": "Heating module 6"
+    },
+    "module7": {
+      "name": "Heating module 7"
+    },
+    "module8": {
+      "name": "Heating module 8"
     },
     "oil-boiler": {
       "name": "Oil boiler WTC-OB"

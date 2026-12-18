@@ -120,6 +120,44 @@ def test_plan_of_other_devices():
     assert ids.count(("08", "xram_e316")) == 1  # the oil boiler only (hardware 5103)
 
 
+def test_no_telegram_twice():
+    pairs = [(r.target, r.body) for r in rc.REQUESTS]
+    assert len(set(pairs)) == len(pairs)
+
+
+# the registers of tem/15..sol.SW2522 (definitions 3.4.0 and later), as ebusd's `find -f` gives them
+SOL_FIND = "\n".join(f"r,sol,{name},{name},,15,0900,{ident},value,s,SIN,10,°C," for name, ident in (
+    ("BufferTopTemp", "8af402"), ("BufferBottomTemp", "8ef402"), ("CollectorTemp", "28f502"),
+    ("YieldPartial", "46f502"), ("YieldTotal", "4af502"), ("CollectorPumpHours", "4cf502"),
+    ("CollectorMaxTemp", "96f502")))
+
+
+def test_wrsol_reads():
+    """A WRSol 2.0 at 15 gets the seven registers of its file (read through the definitions, no --enablehex), the
+    open candidates (clock, fault area) and a few 12-byte blocks; every one a `09 00` / `09 02` read of 16 bytes at
+    most; and an installation like the one they were asked of (a boiler 3.15, the WRSol, a room unit and a mixer
+    module) stays within the cap."""
+    wrsol = [r for r in rc.REQUESTS if r.target == "wrsol"]
+    assert {r.body[:4] for r in wrsol} <= {"0900", "0902"}
+    bodies = {r.body for r in wrsol}
+    for address in ("8af4", "8ef4", "28f5", "46f5", "4af5", "4cf5", "96f5",  # the file's registers
+                    "3cf5", "3ef5", "42f5", "48f5", "98f5"):  # the candidates
+        assert f"090003{address}02" in bodies, address
+    assert "09000300fc04" in bodies and "09000330f40c" in bodies  # clock, fault area
+    assert sum(1 for r in wrsol if r.body.endswith("0c")) >= 6  # the blocks (with the fault area)
+    definitions = rc.parse_read_definitions(SOL_FIND)
+    matched = {r.id for r in wrsol if rc.definition_for(definitions, r.telegram("15"))}
+    assert len(matched) == 7 and "wrsol_f48a_09_00" in matched
+    slaves = [rc.Slave("08", "Kromschroeder", "W", "0315", "0301", ("bc1",)),
+              rc.Slave("15", "TEM", "19146", "2522", "1112", ("sol",)),
+              rc.Slave("35", "Kromschroeder", "W", "0110", "0301", ("fs1",)),
+              rc.Slave("51", "Kromschroeder", "W", "0210", "0301", ("em1",))]
+    planned = rc.plan(slaves)
+    assert sum(1 for a, _ in planned if a == "15") == len(wrsol) + 1  # with the identification
+    assert len(planned) <= rc.MAX_REQUESTS
+    assert {a for a, _ in planned} == {"08", "15", "35", "51"}
+
+
 def test_definition_matching():
     text = ("r,bc1,Load,load,,08,5022,d85010,,s,UCH,,%,\n"
             "w,bc1,SupplyMaxTemp,x,,08,5023,f42700,,m,UIN,10,°C,\n"

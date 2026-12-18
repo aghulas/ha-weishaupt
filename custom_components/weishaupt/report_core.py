@@ -37,7 +37,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Protocol
 
-LIST_VERSION = 1  # raise with every change of REQUESTS or TARGETS; the bridge's copy must carry the same
+LIST_VERSION = 2  # raise with every change of REQUESTS or TARGETS; the bridge's copy must carry the same
 MAX_REQUESTS = 80
 DEFAULT_GAP = 2.0  # seconds between two requests that go to the bus
 MASTER_ADDRESSES = frozenset({0x00, 0x10, 0x30, 0x70, 0xf0, 0x01, 0x11, 0x31, 0x71, 0xf1, 0x03, 0x13, 0x33, 0x73,
@@ -199,6 +199,32 @@ REQUESTS: tuple[Request, ...] = (
     Request("wrsol_f48a_09_00", "wrsol", "0900038af402", "09 00 at 0xf48a (buffer top?)"),
     Request("wrsol_f484_09_02", "wrsol", "09020384f402", "09 02 at 0xf484"),
     Request("wrsol_f484_09_00", "wrsol", "09000384f402", "09 00 at 0xf484"),
+    # WRSol 2.0, software 2522: the other registers of tem/15..sol.SW2522 (definitions 3.4.0 and later), byte for
+    # byte as the file sends them, so that they go through the definition (no --enablehex needed)
+    Request("wrsol_f48e", "wrsol", "0900038ef402", "09 00 at 0xf48e (BufferBottomTemp)"),
+    Request("wrsol_f528", "wrsol", "09000328f502", "09 00 at 0xf528 (CollectorTemp)"),
+    Request("wrsol_f546", "wrsol", "09000346f502", "09 00 at 0xf546 (YieldPartial)"),
+    Request("wrsol_f54a", "wrsol", "0900034af502", "09 00 at 0xf54a (YieldTotal)"),
+    Request("wrsol_f54c", "wrsol", "0900034cf502", "09 00 at 0xf54c (CollectorPumpHours)"),
+    Request("wrsol_f596", "wrsol", "09000396f502", "09 00 at 0xf596 (CollectorMaxTemp)"),
+    # WRSol 2.0: candidates still open, the vendor's RAM map (v2.40) shifted by +0x0c; compare with the panel
+    Request("wrsol_f53c", "wrsol", "0900033cf502", "09 00 at 0xf53c (solar pump speed?)"),
+    Request("wrsol_f53e", "wrsol", "0900033ef502", "09 00 at 0xf53e (solar pump average speed?)"),
+    Request("wrsol_f542", "wrsol", "09000342f502", "09 00 at 0xf542 (collector power?)"),
+    Request("wrsol_f548", "wrsol", "09000348f502", "09 00 at 0xf548 (total yield, low part?)"),
+    Request("wrsol_f598", "wrsol", "09000398f502", "09 00 at 0xf598 (flow rate?)"),
+    Request("wrsol_fc00", "wrsol", "09000300fc04", "09 00 at 0xfc00, 4 bytes (clock and weekday?)"),
+    Request("wrsol_f430", "wrsol", "09000330f40c", "09 00 at 0xf430, 12 bytes (fault bits?)"),
+    # WRSol 2.0: 12-byte blocks around the registers and candidates, for what is not yet identified
+    Request("wrsol_block_f480", "wrsol", "09000380f40c", "09 00 at 0xf480, 12 bytes (tank top, 0xf48a)"),
+    Request("wrsol_block_f48c", "wrsol", "0900038cf40c", "09 00 at 0xf48c, 12 bytes (tank bottom, 0xf48e)"),
+    Request("wrsol_block_f4f0", "wrsol", "090003f0f40c", "09 00 at 0xf4f0, 12 bytes (buffer TPO/TPU unshifted?)"),
+    Request("wrsol_block_f534", "wrsol", "09000334f50c", "09 00 at 0xf534, 12 bytes (pump speed, power?)"),
+    Request("wrsol_block_f540", "wrsol", "09000340f50c", "09 00 at 0xf540, 12 bytes (yields)"),
+    Request("wrsol_block_f574", "wrsol", "09000374f50c", "09 00 at 0xf574, 12 bytes (collector flow/return?)"),
+    Request("wrsol_block_f594", "wrsol", "09000394f50c", "09 00 at 0xf594, 12 bytes (collector maximum, flow?)"),
+    Request("wrsol_block_f5b8", "wrsol", "090003b8f50c", "09 00 at 0xf5b8, 12 bytes (heat source lock?)"),
+    Request("wrsol_block_f5d0", "wrsol", "090003d0f50c", "09 00 at 0xf5d0, 12 bytes"),
     # room units WCM-FS
     Request("room_temp", "room", "502203ec1100", "room temperature"),
     Request("room_setpoint", "room", "502203081200", "room setpoint"),

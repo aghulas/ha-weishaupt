@@ -1108,8 +1108,16 @@ list of read requests, each with the raw bytes the device answered next to the v
 - **Redacted** as the diagnostics are: no address of ebusd, no title you gave the entry, no entry or user id, even
   inside texts or error messages. Read the file before attaching it.
 
+- **Solar controller WRSol 2.0** (slave `15`, answering as TEM): the report reads the seven registers of the
+  definitions (3.4.0 and later; through the definitions, so with any ebusd), the values still being identified
+  (pump speed and average speed, collector power, the low part of the total yield, flow rate, the clock, the fault
+  area) and a few 12-byte blocks of its memory, 26 reads in all. All but the seven need `--enablehex`. Note at the
+  same moment what the controller's display shows (collector and tank temperatures, pump speed, power, yields,
+  clock, any fault), and add it to the issue: the reads are compared with it.
+
 Without the integration, `report_core.py` runs on its own against ebusd's TCP port and writes the same raw part:
-download it into an empty folder and run `python3 report_core.py --host <ebusd host> --port 8888`.
+download it into an empty folder and run `python3 report_core.py --host <ebusd host> --port 8888`. It needs nothing
+but Python 3: with a stock ebusd started with `--enablehex`, it gives the WRSol reads above in one file.
 
 ## Coming from 0.1
 

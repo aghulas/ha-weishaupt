@@ -24,11 +24,12 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.4.0"
+    assert model.version == "3.5.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
-    # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller
-    assert len(model.messages) == 965
+    # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
+    # (InstallerParameters2 and 3, P20 and P30 from the EEPROM)
+    assert len(model.messages) == 967
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "solar", "system"]
@@ -238,8 +239,11 @@ def test_fixtures_of_the_release(model, golden):
     new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8"}
     assert len([key for key in uncaptured if key.split("/")[0] in new]) == 162
     uncaptured = {key for key in uncaptured if key.split("/")[0] not in new}
-    assert len(uncaptured) == 45 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "bc2"}
+    # 3.5.0: the two EEPROM reads of ga315, of which the fixtures hold no telegram
+    assert len(uncaptured) == 47 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "ga315", "bc2"}
     assert {key for key in uncaptured if key.startswith("ga12/")} == {"ga12/InstallerParameters"}
+    assert {key for key in uncaptured if key.startswith("ga315/")} == {
+        "ga315/InstallerParameters2", "ga315/InstallerParameters3"}
     assert {key for key in uncaptured if key.startswith("bc2/")} == {"bc2/Inputs"}
     texts: dict[str, set[str]] = {}
     for reading in readings:

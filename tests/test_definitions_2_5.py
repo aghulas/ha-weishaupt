@@ -84,7 +84,7 @@ def _of_3_4(key: str) -> bool:
 
 
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert after.version == "3.4.0"  # the bundled metadata: 2.5.x and what 3.0.x, 3.1.x, 3.2.x, 3.3.x and 3.4.x changed
+    assert after.version == "3.5.0"  # the bundled metadata: 2.5.x and what 3.0.x, 3.1.x, 3.2.x, 3.3.x, 3.4.x and 3.5.x changed
     old, new = _entities(before), _entities(after)
     later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3, _of_3_4)
     old = {key: value for key, value in old.items() if not any(f(key) for f in later)}

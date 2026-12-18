@@ -47,7 +47,7 @@ SOL_FIND = "\n".join(
 
 def test_the_solar_controller_in_the_bundled_metadata():
     model = Model.load()
-    assert model.version == "3.4.0"
+    assert model.version in ("3.4.0", "3.5.0")  # 3.5.0 changes nothing of the WRSol
     device = model.devices["solar"]
     assert device.type == "solar" and MODELS["solar"] == "WRSol"
     assert [(c.circuit, c.address, c.file) for c in device.circuits] == [("sol", "15", "15..sol.SW2522")]

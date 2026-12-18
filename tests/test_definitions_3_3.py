@@ -38,7 +38,7 @@ READ_ONLY = {"sensor", "binary_sensor"}
 
 def test_the_new_devices_in_the_bundled_metadata():
     model = Model.load()
-    assert model.version in ("3.3.0", "3.4.0", "3.5.0")  # 3.4.0 adds the WRSol, 3.5.0 HcMode and two ga315 reads: nothing of these
+    assert model.version in ("3.3.0", "3.4.0", "3.5.0", "3.7.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
     devices = model.devices
     assert {d: devices[d].type for d in NEW_BOILERS} == {"boiler3": "boiler", "boiler4": "boiler"}
     assert {devices[d].type for d in NEW_MODULES} == {"module"}

@@ -962,6 +962,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.5 | 3.7.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.4 | 3.4.0 (2.4.1: 3.5.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.3 | 3.2.1 (2.3.1: 3.2.3; 2.3.2: 3.3.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.0 – 2.2 | 3.1.2 (2.0: 3.0.1; 2.1.0: 3.1.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -975,8 +976,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.5.0 (`weishaupt-metadata-3.5.0.json`: 967 messages, of
-which 964 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 3.7.0 (`weishaupt-metadata-3.7.0.json`: 972 messages, of
+which 947 are read by request and 24 are broadcasts received) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -1027,7 +1028,7 @@ minimum `ob/SystemPressureMin` is `ob/WaterPressureMin` (same registers). Both e
 history and take the new name. With an ebusd still on 3.1.x the pressure is read as before (a field is read by
 position); the minimum is missing from ebusd: its sensor has no value and the repair on the definitions names it until
 3.2 is loaded. A bridge still on 3.1.x publishes the former names, which are read under the new ones. Load 3.2.1 or later in
-ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.3, 0.4.2 bundles 3.3.0, 0.4.3 bundles 3.4.0, 0.4.4 bundles 3.5.0) before or with the update of the integration.
+ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.3, 0.4.2 bundles 3.3.0, 0.4.3 bundles 3.4.0, 0.4.4 bundles 3.5.0, 0.4.5 bundles 3.7.0) before or with the update of the integration.
 
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
 written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
@@ -1143,6 +1144,15 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.5.0: the definitions shipped are 3.7.0. The WRSol solar controller's circuit is named `wrsol` (it was `sol`)
+  and its tank temperatures *Storage top* and *Storage bottom* (they were *Buffer top* and *Buffer bottom*): the
+  seven sensors keep their entity id and history and take the new names. Through the bridge, a bridge still on
+  3.4 to 3.6 (circuit `sol`) is still read, under the new names. The gas boiler WTC-A gains read-only installer
+  parameters from its memory, disabled by default: two of the automat 12.00, three more of the automat 03.15. The
+  heating modules and room units show the operating mode 20 (boiler standby). The installation report reads the
+  WRSol's memory as well, asks at most 120 requests and names any it left out. Load the definitions 3.7.0 in ebusd
+  with the update (the Weishaupt2MQTT add-on 0.4.5): with an ebusd on 3.4 to 3.6 the WRSol is not found and its
+  sensors stay without value until 3.7.0 is loaded; nothing else changes.
 - 2.4.1: the definitions shipped are 3.5.0. The heating modules' *Requested flow setpoint* and *Room temperature*
   (from `HcMode`) are read one byte later, as they are sent: the setpoint keeps its fraction (shown with two
   decimals), the room temperature is in whole degrees, and a room unit without a sensor still reads unknown. The

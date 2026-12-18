@@ -686,6 +686,17 @@ class Model:
         more = self.continuations(group)
         return tuple(key for member in group.members for key in (member, *(m.key for m in more.get(member, ()))))
 
+    def former_circuits(self) -> dict[str, str]:
+        """Former circuit -> circuit now, for a circuit a release renamed (definitions 3.7.0: `sol` became `wrsol`):
+        a message of it carries `renamed_from` under the former circuit, which no message of this metadata has."""
+        circuits = {m.circuit for m in self.messages.values()}
+        out: dict[str, str] = {}
+        for message in self.messages.values():
+            former = (message.renamed_from or "").partition("/")[0]
+            if former and former != message.circuit and former not in circuits:
+                out[former] = message.circuit
+        return out
+
     def present_devices(self, slave_addresses: set[str],
                         loaded: dict[str, set[str]] | None = None) -> dict[str, Device]:
         """Devices with at least one circuit that answers on the bus (`answers`). The device of the broadcast

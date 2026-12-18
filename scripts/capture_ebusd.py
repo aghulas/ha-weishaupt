@@ -41,6 +41,11 @@ CONTAINER = "weishaupt-capture"
 # messages a device's own file decodes in place of a broadcast one (custom_components/weishaupt/model.py)
 SUPERSEDES = {"ka/Status": "broadcast/KaStatus", "ob/Status": "broadcast/KaStatus"}
 PORT = 18888
+# The circuits of the recording: the test installation (two WTC-GB, the system manager, three heating modules, three
+# room units) and the files ebusd may load at 08 in place of bc1. The devices of later definitions at other
+# addresses (bc3, bc4, em4 to em8 from 3.3.0, the WRSol at 15 from 3.4.0) are left out, so that the recording keeps
+# the installation the tests are written for; `--circuits all` records every circuit of the metadata.
+REFERENCE = ("bc1", "bc2", "ob", "ga12", "ga315", "ka", "em1", "em2", "em3", "fs1", "fs2", "fs3", "broadcast")
 # Scan answer of every device: manufacturer 0x50, identification "W", software 11.04 as the scan of the test
 # installation reports; the hardware version is made up (the scan answer is all the simulated ebusd needs).
 SCAN_ANSWER = "0a50570000000011040102"
@@ -174,10 +179,15 @@ def main() -> None:
     parser.add_argument("--fixtures", type=Path, default=ROOT / "tests" / "data" / "fixtures.json")
     parser.add_argument("--out", type=Path, default=ROOT / "tests" / "data" / "ebusd-golden.json")
     parser.add_argument("--stock-image", default="", help="image of a stock ebusd, to record its write answers")
+    parser.add_argument("--circuits", default=",".join(REFERENCE),
+                        help="circuits to record, comma-separated (default: the test installation), or all")
     args = parser.parse_args()
 
     metadata = json.loads(METADATA.read_text())
     circuits = {c["circuit"]: c["address"] for d in metadata["devices"].values() for c in d["circuits"]}
+    if args.circuits != "all":
+        wanted = args.circuits.split(",")
+        circuits = {c: a for c, a in circuits.items() if c in wanted}
     scans = [f"ff{address}070400/{SCAN_ANSWER}" for address in circuits.values() if address != "fe"]
 
     run(args.ebusd.resolve(), args.config.resolve(), scans)

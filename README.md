@@ -72,6 +72,10 @@ Only the devices of your installation appear. Then read one value, for example `
 definitions expect: do not go on with it, the integration will name its messages as missing. From definitions 1.4.0
 the boiler files are those of the automat software the definitions were checked on, 11.04 (`SW=1104` in the scan):
 a boiler with another software version does not load them, and the integration names its messages as missing.
+A file the definitions mark as holding part of its device's messages (`subset_files` of the metadata, from 4.0.0:
+`fc..wrsol.SW2422`, the WRSol 2.40 at `fc`, which has no collector power) is not such a case: what it leaves out is
+not read and not named as missing, its entities are removed, and the settings it reads only are not offered for
+writing. This needs ebusd's `info` (the integration connected to ebusd); through the bridge the file is not known.
 
 ### 2. Let Home Assistant reach ebusd
 
@@ -1208,7 +1212,9 @@ The release notes on GitHub give each version in full; here only what changed wh
   created disabled, named *… (experimental, unverified)*, with the claim and what to compare on the panel as
   attributes, and as rows marked experimental in the panel; they are never written, never compared with ebusd's
   definitions, and gone again when the reads are turned off. The installation report fills the issue's *Values on
-  the displays* with them. Names in Polish and Italian from the metadata.
+  the displays* with them. Names in Polish and Italian from the metadata. A file that holds part of its device's
+  messages (`subset_files`, from 4.0.0-rc.1: the WRSol 2.40's `fc..wrsol.SW2422`, without the collector power) is
+  known when connected to ebusd: what it leaves out is no longer named as missing nor offered for writing.
 - 2.6.0: the definitions shipped are 3.9.0. The holiday years of the room units are settings: *Holiday start year
   (setting)* and *Holiday end year (setting)* on room units 1 to 3, 0 to 99 (the year in two digits, 0: no holiday
   period), at regulation level like the holiday days and months: with the switch **Writes** on, a change waits for a

@@ -311,13 +311,21 @@ class Writer:
         self.not_writable = {r.key: r.reason for r in refused}
         for key in specs.keys() - self.specs.keys():
             self.not_writable[key] = "its read definition differs from the metadata"
+        # the file ebusd loaded for the device holds part of its circuit (`subset_files`): it leaves these
+        # settings out, or reads them without a write line, on purpose (companion contract, "A file that holds part
+        # of its circuit")
+        for key in self.not_writable.keys() & self.hub.omitted:
+            self.not_writable[key] = "left out of the file ebusd loaded for this device"
+        for key in self.not_writable.keys() & self.hub.unwritten:
+            self.not_writable[key] = "read only in the file ebusd loaded for this device"
+        quiet = self.hub.omitted | self.hub.unwritten
         not_offered = {r.key for r in refused if not r.exposed}
         for key, reason in self.not_writable.items():
             if key in not_offered:
                 continue
             # a setting the definitions give no range (its meaning is open): read-only as intended, not a problem;
             # it is listed in the diagnostics and on the panel's definitions page
-            log = _LOGGER.debug if reason == "no range" else _LOGGER.warning
+            log = _LOGGER.debug if reason == "no range" or key in quiet else _LOGGER.warning
             log("%s stays read-only: %s", key, reason)
         programs, slots, refused_programs = program_specs(self.hub.model, loaded)
         self.programs = {key: program for key, program in programs.items()
@@ -333,7 +341,9 @@ class Writer:
             if definition is not None:
                 self.placeholders[key] = definition.id[:2].lower()
         for reason in refused_programs:
-            _LOGGER.warning("program stays read-only: %s", reason)
+            group = self.hub.model.groups.get(reason.split(":", 1)[0])
+            log = _LOGGER.debug if group is not None and set(group.members) <= quiet else _LOGGER.warning
+            log("program stays read-only: %s", reason)
         message = self.hub.model.messages.get(CLOCK_KEY)
         self.clock_writable = bool(
             message is not None and message.write is not None and message.write.source == "31"

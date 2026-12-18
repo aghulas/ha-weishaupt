@@ -322,6 +322,19 @@ class Circuit:
 
 
 @dataclass(frozen=True)
+class SubsetFile:
+    """A file of a circuit that holds part of its messages (`subset_files`, definitions 4.0.0: `fc..wrsol.SW2422`,
+    the WRSol 2.40 at `fc`, without the collector power): ebusd loads it in place of the circuit's main file for one
+    kind of device, and the messages it does not hold are left out on purpose."""
+
+    file: str
+    circuit: str
+    address: str
+    holds: frozenset[str]
+    writes: frozenset[str]
+
+
+@dataclass(frozen=True)
 class Device:
     id: str
     type: str
@@ -593,6 +606,7 @@ class Model:
     experimental_entities: tuple[ValueEntity, ...] = ()  # the values of the hypotheses (definitions 4.0.0 and later)
     group_entities: tuple[GroupEntity, ...] = ()
     setting_entities: tuple[NumberDescription, ...] = ()
+    subset_files: dict[str, SubsetFile] = field(default_factory=dict)  # file name -> part of a circuit it holds
 
     @property
     def number_entities(self) -> tuple[NumberDescription, ...]:
@@ -633,7 +647,8 @@ class Model:
         if data.get("schema") != SCHEMA:
             raise ValueError(f"metadata schema {data.get('schema')!r}, this version reads schema {SCHEMA}")
         devices = {
-            key: Device(key, d["type"], d["label"], tuple(Circuit(**c) for c in d["circuits"]))
+            key: Device(key, d["type"], d["label"], tuple(Circuit(c["circuit"], c["address"], c["file"])
+                                                          for c in d["circuits"]))
             for key, d in data["devices"].items()}
         messages = {key: _message(key, m) for key, m in data["messages"].items()}
         groups = {
@@ -654,6 +669,9 @@ class Model:
             if isinstance(s, dict) and isinstance(s.get("label"), dict) and s["label"].get("en")}
         model.code_lists = _code_lists(data.get("vendor_code_lists"))
         model.curves, model.curve_problems = parse_curves(data, set(messages))
+        model.subset_files = {
+            name: SubsetFile(name, f["circuit"], f["address"].lower(), frozenset(f["holds"]), frozenset(f["writes"]))
+            for name, f in (data.get("subset_files") or {}).items()}
         model.value_entities = _value_entities(model)
         model.experimental_entities = _experimental_entities(model)
         model.group_entities = _group_entities(model)
@@ -773,6 +791,32 @@ class Model:
         """Whether a circuit answers on the bus: its address does, and ebusd loaded the file of this circuit there
         (`present_devices`)."""
         return c.address in slave_addresses and c.circuit in (loaded or {}).get(c.address, set())
+
+    def subsets_loaded(self, files_by_address: dict[str, tuple[str, ...]]) -> list[SubsetFile]:
+        """The files of `subset_files` ebusd loaded at their address (`files_by_address`: address -> the file names
+        of `info`, `tem/fc..wrsol.SW2422.csv`)."""
+        found = []
+        for address, files in files_by_address.items():
+            for name in files:
+                subset = self.subset_files.get(name.rsplit("/", 1)[-1].removesuffix(".csv"))
+                if subset is not None and subset.address == address.lower():
+                    found.append(subset)
+        return found
+
+    def left_out(self, subsets: list[SubsetFile]) -> tuple[set[str], set[str]]:
+        """Of the files `subsets` ebusd loaded: the keys of the messages of their circuits they do not hold, and the
+        keys of the messages they hold and do not write. Neither is a mismatch: the file leaves them out on purpose
+        (companion contract, "A file that holds part of its circuit")."""
+        omitted, unwritten = set(), set()
+        for subset in subsets:
+            for key, message in self.messages.items():
+                if message.circuit != subset.circuit:
+                    continue
+                if message.name not in subset.holds:
+                    omitted.add(key)
+                elif message.name not in subset.writes:
+                    unwritten.add(key)
+        return omitted, unwritten
 
     def compare(self, circuits: set[str], loaded: dict[str, list]) -> list[Mismatch]:
         """Compare the messages of `circuits` with the definitions ebusd loaded (`loaded`: circuit -> list of

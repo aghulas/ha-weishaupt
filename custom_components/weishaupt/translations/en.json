@@ -5545,6 +5545,9 @@
       "solar_collectorpumphours": {
         "name": "Solar pump operating hours"
       },
+      "solar_collectorpumpspeed": {
+        "name": "Solar pump speed"
+      },
       "solar_collectortemp": {
         "name": "Collector temperature"
       },

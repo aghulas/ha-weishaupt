@@ -5545,6 +5545,9 @@
       "solar_collectorpumphours": {
         "name": "Heures de marche pompe solaire"
       },
+      "solar_collectorpumpspeed": {
+        "name": "Vitesse pompe solaire"
+      },
       "solar_collectortemp": {
         "name": "Température capteur"
       },

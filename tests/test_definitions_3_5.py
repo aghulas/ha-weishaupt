@@ -40,7 +40,7 @@ HCMODE = {"em1": (49.301, 27), "em2": (5.898, 23), "em3": (27.699, 23)}
 
 def test_the_bundled_metadata_is_3_5():
     model = Model.load()
-    assert model.version in ("3.5.0", "3.7.0")  # 3.7.0 keeps the layout of 3.5.0
+    assert model.version in ("3.5.0", "3.7.0", "3.8.0")  # 3.7.0 and 3.8.0 keep the layout of 3.5.0
     for em in MODULES:
         fields = {f.name: f for f in model.messages[f"{em}/HcMode"].fields}
         assert (fields["supplyhcsettemp"].type, fields["supplyhcsettemp"].divisor) == ("SIR", 256), em

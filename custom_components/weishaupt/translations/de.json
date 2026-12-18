@@ -5545,6 +5545,9 @@
       "solar_collectorpumphours": {
         "name": "Betriebsstunden Solarpumpe"
       },
+      "solar_collectorpumpspeed": {
+        "name": "Drehzahl Solarpumpe"
+      },
       "solar_collectortemp": {
         "name": "Kollektortemperatur"
       },

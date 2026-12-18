@@ -29,7 +29,7 @@ def _field(model: Model, key: str, name: str = "value"):
 
 def test_lists_of_the_release():
     model = Model.load()
-    assert sorted(model.code_lists) == ["wcm-faults", "wtc-gb-faults"]
+    assert sorted(model.code_lists) == ["wcm-faults", "wtc-gb-faults", "wtc-ob-faults"]  # the oil list from 3.8.0
     boiler, wcm = model.code_lists["wtc-gb-faults"], model.code_lists["wcm-faults"]
     assert (boiler.scheme, len(boiler.entries), min(boiler.entries), max(boiler.entries)) == ("wtc-gb", 44, 11, 89)
     assert (wcm.scheme, len(wcm.entries), min(wcm.entries), max(wcm.entries)) == ("wcm", 36, 130, 202)
@@ -39,11 +39,12 @@ def test_lists_of_the_release():
         ("W15", "F15"), {"en": "Flow/return difference too large", "fr": "Écart départ/retour trop élevé"})
     # the fields that read a fault number name their lists, in order
     fields = {f"{m.key}/{f.name}": f.code_lists for m in model.messages.values() for f in m.fields if f.code_lists}
-    assert len(fields) == 29  # 3.3.0: the six slots of bc3 and of bc4
+    assert len(fields) == 45  # 3.3.0: the six slots of bc3 and of bc4; 3.8.0: the sixteen entries of ob
     assert fields["bc1/FaultHistorySlot1/number"] == fields["bc2/FaultHistorySlot6/number"] == ("wtc-gb-faults",)
     assert fields["bc3/FaultHistorySlot1/number"] == fields["bc4/FaultHistorySlot6/number"] == ("wtc-gb-faults",)
     for key in ("em1/ErrorCode", "fs1/ErrorCode", "fs2/ErrorCode", "fs3/ErrorCode", "ka/ErrorStatus"):
         assert fields[f"{key}/value"] == ("wtc-gb-faults", "wcm-faults")
+    assert fields["ob/FaultHistoryEntry1/number"] == fields["ob/FaultHistoryEntry16/number"] == ("wtc-ob-faults",)
 
 
 def test_a_number_is_looked_up_in_each_list_of_its_field():

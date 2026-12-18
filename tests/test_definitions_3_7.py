@@ -31,6 +31,17 @@ DATA = Path(__file__).parent / "data"
 RENAMED = {"StorageTopTemp": "BufferTopTemp", "StorageBottomTemp": "BufferBottomTemp", "CollectorTemp": "CollectorTemp",
            "CollectorMaxTemp": "CollectorMaxTemp", "YieldPartial": "YieldPartial", "YieldTotal": "YieldTotal",
            "CollectorPumpHours": "CollectorPumpHours"}
+# WRSol messages a later release adds, without a former name (3.8.0: the solar pump speed)
+ADDED_LATER = {"CollectorPumpSpeed"}
+
+
+def wrsol_names() -> set[str]:
+    return {m.name for m in Model.load().messages.values() if m.circuit == "wrsol"}
+
+
+SOLAR_ENTITIES = 7 + len(ADDED_LATER & wrsol_names())  # one entity per WRSol message of the bundled release
+
+
 NEW = ("ga12/InstallerParameters2", "ga12/InstallerParameters3", "ga315/InstallerParameters0",
        "ga315/InstallerParameters4", "ga315/InstallerParameters5")
 MODES = tuple(f"em{n}/OperatingMode" for n in range(2, 9)) + tuple(f"fs{n}/OperatingMode" for n in range(1, 4))
@@ -47,7 +58,7 @@ def _readings(device: str) -> list[dict]:
 
 def test_the_bundled_release():
     model = Model.load()
-    assert model.version == "3.7.0" and len(model.messages) == 972
+    assert model.version in ("3.7.0", "3.8.0")  # 3.8.0 keeps what 3.7.0 renamed (test_definitions_3_8)
 
 
 def test_the_wrsol_renamed():
@@ -56,16 +67,17 @@ def test_the_wrsol_renamed():
     assert [(c.circuit, c.address, c.file) for c in device.circuits] == [
         ("wrsol", "15", "15..wrsol.SW2522"), ("wrsol", "fc", "fc..wrsol.SW2422")]
     wrsol = {m.name: m for m in model.messages.values() if m.circuit == "wrsol"}
-    assert set(wrsol) == set(RENAMED)
+    assert set(RENAMED) <= set(wrsol) and set(wrsol) - set(RENAMED) <= ADDED_LATER
     for name, former in RENAMED.items():
         assert wrsol[name].renamed_from == f"sol/{former}", name
     assert not [m for m in model.messages.values() if m.circuit == "sol"]
     assert model.former_circuits() == {"sol": "wrsol"}
     entities = {d.message.name: d for d in model.value_entities if d.message.circuit == "wrsol"}
-    assert {n: d.former_key for n, d in entities.items()} == {n: f"sol/{f}/value" for n, f in RENAMED.items()}
+    assert {n: d.former_key for n, d in entities.items() if n in RENAMED} == {
+        n: f"sol/{f}/value" for n, f in RENAMED.items()}
     specs, _, _ = write_specs(model, {})
     assert not [key for key in specs if key.startswith("wrsol/")]
-    assert {(r["circuit"], r["message"]) for r in _readings("solar")} == {("wrsol", n) for n in RENAMED}
+    assert {(r["circuit"], r["message"]) for r in _readings("solar")} >= {("wrsol", n) for n in RENAMED}
     assert loaded_circuits({"15": ("tem/15..wrsol.SW2522.csv",)}) == {"15": {"wrsol"}}
     assert set(model.present_devices({"15"}, {"15": {"wrsol"}})) == {"solar", "system"}
 
@@ -95,8 +107,9 @@ def _wrsol_at_15(fake) -> None:
     fake.definitions["wrsol"] = "\n".join(
         f"r,wrsol,{r['message']},x,,15,0900,{r['master'].replace(' ', '')},value,s,"
         + ("SIN,10,°C," if "Temp" in r["message"] else "UIN,10,MWh," if r["message"] == "YieldTotal"
-           else "UIN,,kWh," if r["message"] == "YieldPartial" else "UIN,,h,")
-        for r in _readings("solar"))
+           else "UIN,,kWh," if r["message"] == "YieldPartial" else "UIN,10,%," if r["message"] == "CollectorPumpSpeed"
+           else "UIN,,h,")
+        for r in {r["message"]: r for r in _readings("solar")}.values())
     fake.definitions["ka"] = fake.definitions["em1"] = "ERR: element not found"
     for name in RENAMED:
         fake.reads[f"wrsol/{name}"] = fixture_text("wrsol", name)
@@ -122,7 +135,7 @@ async def test_upgrade_from_3_5_keeps_the_entities_through_ebusd(hass, fake):
         assert now == before[name], name
         assert float(hass.states.get(now).state) == VALUES[name], name
     _, entities = _entities_of(hass, entry, "solar")
-    assert len(entities) == 7  # no second entity beside the one kept
+    assert len(entities) == SOLAR_ENTITIES  # no second entity beside the one kept
 
 
 async def test_upgrade_with_the_bridge_still_on_3_5(hass):
@@ -174,7 +187,7 @@ def _sol_at_15(fake) -> None:
     lines = fake.definitions.pop("wrsol").splitlines()
     fake.definitions["sol"] = "\n".join(
         line.replace("r,wrsol,", "r,sol,", 1).replace(f",{name},", f",{RENAMED[name]},", 1)
-        for line in lines for name in [line.split(",")[2]])
+        for line in lines for name in [line.split(",")[2]] if name in RENAMED)  # 3.6 had no later additions
     for name, former in RENAMED.items():
         fake.reads[f"sol/{former}"] = fake.reads.pop(f"wrsol/{name}")
 
@@ -189,14 +202,15 @@ async def test_ebusd_still_on_3_6_reads_the_wrsol_under_its_former_names(hass, f
         await settled(hass, entry)
     hub = entry.runtime_data
     assert "solar" in hub.devices and "wrsol" in hub.circuits and "sol" not in hub.circuits
-    assert not [m for m in hub.mismatches if m.key.startswith("wrsol/")]
+    # what a later release adds is missing from the files of 3.6, and only that
+    assert {m.key for m in hub.mismatches if m.key.startswith("wrsol/")} <= {f"wrsol/{n}" for n in ADDED_LATER}
     assert {f"wrsol/{n}" for n in RENAMED} <= hub.usable
     assert hub.ebusd_name(hub.model.messages["wrsol/StorageTopTemp"]) == ("sol", "BufferTopTemp")
     assert "read under the former names" in caplog.text
     for name in RENAMED:
         assert float(state_of(hass, entry, f"wrsol/{name}/value").state) == VALUES[name], name
     _, entities = _entities_of(hass, entry, "solar")
-    assert len(entities) == 7
+    assert len(entities) == 7  # the messages of 3.6, as ebusd loaded them
 
 
 async def test_upgrade_from_2_4_with_ebusd_still_on_3_5(hass, fake):
@@ -218,7 +232,7 @@ async def test_upgrade_from_2_4_with_ebusd_still_on_3_5(hass, fake):
         assert now == before[name], name
         assert float(hass.states.get(now).state) == VALUES[name], name
     _, entities = _entities_of(hass, entry, "solar")
-    assert len(entities) == 7
+    assert len(entities) == 7  # the messages of 3.6, as ebusd loaded them
 
 
 def test_where_ebusd_loaded_both_the_circuit_now_is_read():
@@ -231,7 +245,7 @@ def test_where_ebusd_loaded_both_the_circuit_now_is_read():
     files = {"15": {"sol"}}
     names = Hub._former_names(hub, files)
     assert files == {"15": {"wrsol"}} and names["wrsol/StorageBottomTemp"] == ("sol", "BufferBottomTemp")
-    assert names["wrsol/YieldTotal"] == ("sol", "YieldTotal") and len(names) == 7
+    assert names["wrsol/YieldTotal"] == ("sol", "YieldTotal") and len(names) == SOLAR_ENTITIES
 
 
 async def _unique_ids(hass, server) -> tuple[set[str], list]:
@@ -289,7 +303,7 @@ async def test_the_bridge_0_4_5_with_its_alias(hass):
         for name, value in VALUES.items():
             assert float(state_of(hass, entry, f"wrsol/{name}/value").state) == value, name
         _, entities = _entities_of(hass, entry, "solar")
-        assert len(entities) == 7
+        assert len(entities) == SOLAR_ENTITIES
         assert not [e for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
                     if "_sol/" in e.unique_id]
         assert hub._bridge_name("wrsol/StorageTopTemp") == "wrsol/StorageTopTemp"

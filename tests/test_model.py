@@ -24,13 +24,13 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.7.0"
+    assert model.version == "3.8.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
     # (InstallerParameters2 and 3, P20 and P30 from the EEPROM); 3.7.0: 5 EEPROM reads of ga12 (2, 3) and ga315
-    # (0, 4, 5), the WRSol's 7 renamed (`sol` to `wrsol`, not counted again)
-    assert len(model.messages) == 972
+    # (0, 4, 5), the WRSol's 7 renamed (`sol` to `wrsol`, not counted again); 3.8.0: the WRSol's pump speed
+    assert len(model.messages) == 973
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "solar", "system"]
@@ -119,8 +119,8 @@ def test_entities(model):
     # of each gas boiler WTC-A (24), and the 5 flue gas sensors of the status, now the storage tank temperature,
     # created disabled. 3.1.1: the 6 values of the oil boiler's ob/SensorValues; 3.1.2: its ob/PumpLoad. 3.3.0: 128
     # of the boilers C and D and the heating modules 4 to 8, as those of bc1, bc2 and em3. 3.4.0: the 7 values of the
-    # WRSol
-    assert len(enabled) == 412
+    # WRSol; 3.8.0: its pump speed
+    assert len(enabled) == 413
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
     assert len([e for e in enabled if e.key.startswith("ob/")]) == 42
@@ -235,8 +235,9 @@ def test_fixtures_of_the_release(model, golden):
     # the gas boilers (4 of bc1/Inputs, 5 of bc1/Outputs, 1 of bc2/Outputs), a read and a write of the de-couple
     # minimum (the write test of its new range); 3.2.0 renamed ob/SystemPressureMin, the same reading; 3.2.3: 2 of
     # ga315/SupplyMinTemp and OutsideTempCorrection, a third party's, with the corrected request (the panel's values); 3.4.0: the 7 reads of the WRSol, one per message;
-    # 3.7.0: 7 more telegrams of messages already captured, the WRSol's under its new circuit
-    assert len(readings) == 1195 and len(captured) == 757
+    # 3.7.0: 7 more telegrams of messages already captured, the WRSol's under its new circuit; 3.8.0: 20 more, 2 of
+    # the WRSol's pump speed (a new message) and 18 of messages already captured (a second WTC-OB installation)
+    assert len(readings) == 1215 and len(captured) == 758
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was

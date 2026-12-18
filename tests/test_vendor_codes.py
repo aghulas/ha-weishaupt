@@ -23,7 +23,7 @@ def _without_codes(data: dict) -> dict:
 
 def test_codes_of_the_release():
     model = Model.load()
-    assert sorted(model.vendor_schemes) == ["wcm", "wcm-fs-2", "wcm-ka-3", "wtc-gb"]
+    assert sorted(model.vendor_schemes) == ["wcm", "wcm-fs-2", "wcm-ka-3", "wtc-gb", "wtc-ob"]  # wtc-ob from 3.8.0
     boiler = model.vendor_schemes["wtc-gb"]
     assert {k: boiler.label[k] for k in ("en", "fr")} == {"en": "WTC-GB boiler automat", "fr": "Automate de la chaudière WTC-GB"}
     assert boiler.document == "83251704"
@@ -46,7 +46,8 @@ def test_codes_of_the_release():
     assert not any(m.vendor_codes and any(f.vendor_codes for f in m.fields) for m in model.messages.values())
     # every code names a scheme of the release; from 1.6.0 `wcm` numbers the fault codes of a code list only
     assert {c.scheme for m in on_messages for c in m.vendor_codes} | {
-        c.scheme for _, f in on_fields for c in f.vendor_codes} == set(model.vendor_schemes) - {"wcm"}
+        c.scheme for _, f in on_fields for c in f.vendor_codes} == set(model.vendor_schemes) - {"wcm", "wtc-ob"}
+    # `wcm` and (3.8.0) `wtc-ob` number fault codes of a code list only
 
 
 def test_many_values_may_share_one_code():

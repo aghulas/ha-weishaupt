@@ -50,6 +50,11 @@ def now(name: str) -> str:
     return _NOW.get(name, name)
 
 
+def later() -> set[str]:
+    """WRSol messages a later release adds (3.8.0: the pump speed), not in the file of 3.4.0."""
+    return {m.name for m in _BUNDLED.messages.values() if m.circuit == SOL} - {now(n) for n in VALUES}
+
+
 SOL_LINE = f'address 15: slave #2, scanned "MF=TEM;ID=19146;SW=2522;HW=1112", loaded "tem/{SOL_FILE}.csv"'
 # ebusd's `find -f` of the WRSol's file of the release
 SOL_FIND = "\n".join(
@@ -63,18 +68,18 @@ SOL_FIND = "\n".join(
 
 def test_the_solar_controller_in_the_bundled_metadata():
     model = Model.load()
-    assert model.version in ("3.4.0", "3.5.0", "3.7.0")  # 3.7.0 renames, the values are those of 3.4.0
+    assert model.version in ("3.4.0", "3.5.0", "3.7.0", "3.8.0")  # 3.7.0 renames, the values are those of 3.4.0
     device = model.devices["solar"]
     assert device.type == "solar" and MODELS["solar"] == "WRSol"
     assert (device.circuits[0].circuit, device.circuits[0].address, device.circuits[0].file) == (SOL, "15", SOL_FILE)
     assert device.label["en"] == "Solar controller WRSol" and device.label["fr"] == "Régulation solaire WRSol"
     messages = {m.name: m for m in model.messages.values() if m.circuit == SOL}
-    assert set(messages) == {now(n) for n in VALUES}
+    assert set(messages) == {now(n) for n in VALUES} | later()
     assert {n for n, m in messages.items() if m.kind == "counter"} == {now(n) for n in COUNTERS}
     entities = {d.message.name: d for d in model.value_entities if d.message.circuit == SOL}
-    assert set(entities) == {now(n) for n in VALUES} and {d.platform for d in entities.values()} == {"sensor"}
+    assert set(entities) == {now(n) for n in VALUES} | later() and {d.platform for d in entities.values()} == {"sensor"}
     assert all(d.enabled_default for d in entities.values())
-    assert {d.translation_key for d in entities.values()} == {f"solar_{now(n).lower()}" for n in VALUES}
+    assert {d.translation_key for d in entities.values()} == {f"solar_{n.lower()}" for n in {now(n) for n in VALUES} | later()}
     # read only: no write conditions, no write spec even if ebusd loaded a write line
     assert not [m.key for m in messages.values() if m.writable]
     specs, _, _ = write_specs(model, {})
@@ -108,10 +113,12 @@ async def test_the_solar_controller_through_ebusd(hass, fake):
     await settled(hass, entry)
     hub = entry.runtime_data
     assert "solar" in hub.devices and "manager" not in hub.devices
-    assert SOL in hub.circuits and not [m for m in hub.mismatches if m.key.startswith(f"{SOL}/")]
+    # the file of 3.4.0 lacks only what a later release adds
+    assert SOL in hub.circuits and {m.key for m in hub.mismatches if m.key.startswith(f"{SOL}/")} <= {
+        f"{SOL}/{n}" for n in later()}
     device, entities = _entities_of(hass, entry, "solar")
     assert device is not None and device.model == "WRSol" and device.name == "Solar controller WRSol"
-    assert {e.domain for e in entities} == {"sensor"} and len(entities) == 7  # nothing to set
+    assert {e.domain for e in entities} == {"sensor"} and len(entities) == 7  # nothing to set; what ebusd's file lacks is not created
     for name, value in VALUES.items():
         state = state_of(hass, entry, f"{SOL}/{now(name)}/value")
         assert state is not None and float(state.state) == value, name
@@ -123,7 +130,7 @@ async def test_the_solar_controller_through_ebusd(hass, fake):
     # the panel shows the device under its one menu, with no write
     (shown,) = [d for d in tree(hass, hub)["devices"] if d["id"] == "solar"]
     assert shown["type"] == "solar" and [menu["id"] for menu in shown["menus"]] == ["info"]
-    assert {row["key"].split("/")[1] for row in shown["rows"]} == {now(n) for n in VALUES}
+    assert {row["key"].split("/")[1] for row in shown["rows"]} >= {now(n) for n in VALUES}
     assert not [row for row in shown["rows"] if row.get("write")]
 
 
@@ -137,7 +144,7 @@ async def test_the_solar_controller_with_the_bridge(hass):
         assert "solar" in hub.devices and "manager" not in hub.devices
         device, entities = _entities_of(hass, entry, "solar")
         assert device is not None and device.model == "WRSol"
-        assert {e.domain for e in entities} == {"sensor"} and len(entities) == 7
+        assert {e.domain for e in entities} == {"sensor"} and len(entities) == 7 + len(later())
         assert not [k for k in hub.not_named if k.startswith(f"{SOL}/")]
         bus.emit("weishaupt/sol/state", VALUES)
         await hass.async_block_till_done()
@@ -146,7 +153,7 @@ async def test_the_solar_controller_with_the_bridge(hass):
             entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{SOL}/{now(name)}/value")
             assert entity_id is not None and float(hass.states.get(entity_id).state) == value, name
         (shown,) = [d for d in tree(hass, hub)["devices"] if d["id"] == "solar"]
-        assert len(shown["rows"]) == 7
+        assert len(shown["rows"]) == 7 + len(later())
         assert json.dumps(shown)  # the panel's answer is plain JSON
     finally:
         assert await hass.config_entries.async_unload(entry.entry_id)

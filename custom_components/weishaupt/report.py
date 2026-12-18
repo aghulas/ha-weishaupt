@@ -195,6 +195,11 @@ def summary(version: str, diagnostics: dict[str, Any], raw: dict[str, Any]) -> d
         "slaves_without_definitions": diagnostics["slaves_without_definitions"],
         "mismatches": [m["key"] for m in definitions["mismatches"]],
         "list_version": raw.get("list_version"),
+        # a bridge reads its own copy of the list: say when it is not the integration's
+        "list_differs": (raw.get("list_version") is not None
+                         and (raw.get("list_version"), raw.get("list_fingerprint"))
+                         != (report_core.LIST_VERSION, report_core.list_fingerprint())),
+        "not_sent_over_cap": list(raw.get("not_sent_over_cap") or []),
         "raw_reads": raw.get("raw_reads"),
         "requests_sent": sum(1 for r in requests if r.get("at")),
         "answered": sum(1 for r in requests if r.get("answer") or r.get("decoded")),
@@ -217,6 +222,10 @@ def summary_text(data: dict[str, Any]) -> str:
     lines.append(f"- Definitions that differ from the metadata: {', '.join(data['mismatches']) or '-'}")
     lines.append(f"- Report list {data['list_version']}: {data['requests_sent']} requests sent, {data['answered']} "
                  f"answered, raw reads {data['raw_reads']}")
+    if data["list_differs"]:
+        lines.append(f"- The bridge's report list is not the integration's (list {report_core.LIST_VERSION})")
+    if data["not_sent_over_cap"]:
+        lines.append(f"- Left out (over the cap of {report_core.MAX_REQUESTS}): {', '.join(data['not_sent_over_cap'])}")
     if data["failed"]:
         lines.append(f"- Failed: {', '.join(data['failed'])}")
     return "\n".join(lines)

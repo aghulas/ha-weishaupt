@@ -1099,8 +1099,13 @@ list of read requests, each with the raw bytes the device answered next to the v
   was started with `--enablehex`; without it the report says so and keeps the rest. With the bridge, the bridge
   reads its own copy of the list (Weishaupt2MQTT 0.3.0 and later; its option `report_raw_reads` allows the `hex`
   part).
-- **Load.** Run once, when you press the button: one request every *gap between requests* (2 s at least), 80 at
-  most, about two to three minutes on a full installation. Not again within ten minutes.
+- **Load.** Run once, when you press the button: one request every *gap between requests* (2 s at least), 120 at
+  most, about two to four minutes on a full installation. Not again within ten minutes. The largest installation
+  the list is meant for (two boilers, a WRSol, three room units, four mixer modules) plans 99. Should one plan more,
+  the device with the longest list gives up its last requests first, and the issue's summary names what was left
+  out.
+- **Same list with the bridge.** The bridge carries a copy of the list; the issue's summary says when the bridge's
+  is not the integration's (update the bridge or the add-on).
 - **Sending it.** Nothing is sent by the integration. A notification gives a download link (valid one hour; the
   report is also in the diagnostics download) and a link to a new issue on
   [aghulas/weishaupt-ebus](https://github.com/aghulas/weishaupt-ebus/issues) with a short summary filled in:

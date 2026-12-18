@@ -12,6 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from custom_components.weishaupt import report as report_module
+from custom_components.weishaupt import report_core
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.diagnostics import async_get_config_entry_diagnostics
 from custom_components.weishaupt.report import ReportRefused, async_prepare_report
@@ -168,6 +169,16 @@ async def test_report_through_the_bridge(hass):
         report = await async_prepare_report(hass, entry, notify=False)
         assert report["raw"] == bridge_raw and report["summary"]["raw_reads"] == "enabled"
         assert report["summary"]["transport"] == "mqtt"
+        assert report["summary"]["list_differs"]  # a bridge on list 1: said in the issue's text
+        assert "not the integration's" in report_module.summary_text(report["summary"])
+        entry.runtime_data.report_done = None
+        bridge_raw.update(list_version=report_core.LIST_VERSION, list_fingerprint=report_core.list_fingerprint(),
+                          not_sent_over_cap=["75:curve_slope"])
+        report = await async_prepare_report(hass, entry, notify=False)
+        assert not report["summary"]["list_differs"]
+        text = report_module.summary_text(report["summary"])
+        assert "not the integration's" not in text and "Left out (over the cap of " in text
+        assert "75:curve_slope" in text
         entry.runtime_data.report_done = None
         mode[0] = "old"
         report = await async_prepare_report(hass, entry, notify=False)

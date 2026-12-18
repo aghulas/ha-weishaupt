@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "3.3.0",
-  "commit": "aba714e",
-  "messages": 958
+  "version": "3.4.0",
+  "commit": "620132f",
+  "messages": 965
  },
  "verified": {
   "by": "ebusd",
@@ -11,17 +11,17 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 958,
-  "covered": 750,
-  "readings": 1189,
+  "messages": 965,
+  "covered": 757,
+  "readings": 1196,
   "by_kind": {
    "live": {
-    "messages": 102,
-    "covered": 72
+    "messages": 106,
+    "covered": 76
    },
    "counter": {
-    "messages": 43,
-    "covered": 23
+    "messages": 46,
+    "covered": 26
    },
    "diagnostic": {
     "messages": 174,
@@ -108,6 +108,10 @@
    "room3": {
     "messages": 160,
     "covered": 160
+   },
+   "solar": {
+    "messages": 7,
+    "covered": 7
    },
    "system": {
     "messages": 2,
@@ -31472,6 +31476,153 @@
    "text": "0;on;off;on;on;on;1;1;1",
    "evidence": "boiler-firing-values",
    "date": "2026-11-22"
+  },
+  {
+   "circuit": "sol",
+   "message": "BufferTopTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "8a f4 02",
+   "slave": "17 02",
+   "telegram": "31150900038af402/021702",
+   "device": "solar",
+   "expect": {
+    "value": 53.5
+   },
+   "decoded": {
+    "value": 53.5
+   },
+   "text": "53.5",
+   "evidence": "sol-identification",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "sol",
+   "message": "BufferBottomTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "8e f4 02",
+   "slave": "23 01",
+   "telegram": "31150900038ef402/022301",
+   "device": "solar",
+   "expect": {
+    "value": 29.1
+   },
+   "decoded": {
+    "value": 29.1
+   },
+   "text": "29.1",
+   "evidence": "sol-identification",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "sol",
+   "message": "CollectorTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "28 f5 02",
+   "slave": "21 01",
+   "telegram": "311509000328f502/022101",
+   "device": "solar",
+   "expect": {
+    "value": 28.9
+   },
+   "decoded": {
+    "value": 28.9
+   },
+   "text": "28.9",
+   "evidence": "sol-identification",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "sol",
+   "message": "YieldPartial",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "46 f5 02",
+   "slave": "2c 1e",
+   "telegram": "311509000346f502/022c1e",
+   "device": "solar",
+   "expect": {
+    "value": 7724
+   },
+   "decoded": {
+    "value": 7724
+   },
+   "text": "7724",
+   "evidence": "sol-identification",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "sol",
+   "message": "YieldTotal",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "4a f5 02",
+   "slave": "35 04",
+   "telegram": "31150900034af502/023504",
+   "device": "solar",
+   "expect": {
+    "value": 107.7
+   },
+   "decoded": {
+    "value": 107.7
+   },
+   "text": "107.7",
+   "evidence": "sol-identification",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "sol",
+   "message": "CollectorPumpHours",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "4c f5 02",
+   "slave": "01 56",
+   "telegram": "31150900034cf502/020156",
+   "device": "solar",
+   "expect": {
+    "value": 22017
+   },
+   "decoded": {
+    "value": 22017
+   },
+   "text": "22017",
+   "evidence": "sol-identification",
+   "date": "2026-12-17"
+  },
+  {
+   "circuit": "sol",
+   "message": "CollectorMaxTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "96 f5 02",
+   "slave": "1c 02",
+   "telegram": "311509000396f502/021c02",
+   "device": "solar",
+   "expect": {
+    "value": 54.0
+   },
+   "decoded": {
+    "value": 54.0
+   },
+   "text": "54.0",
+   "evidence": "sol-identification",
+   "date": "2026-12-17"
   }
  ]
 }

@@ -892,6 +892,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
+| WRSol 2.0 solar controller, software 2522 (definitions 3.4.0 and later) | 15 | buffer top and bottom, collector and its daily maximum, partial and total yield, collector pump hours | — |
 
 What is read or written is decided by the definitions release, message by message, with evidence; a device or a
 register they do not describe is not shown. Limits a second installation should know:
@@ -927,6 +928,11 @@ register they do not describe is not shown. Limits a second installation should 
   yet. Its entities take their names from the definitions shipped (English, French); its fault codes have no vendor labels yet (the definitions hold no oil-boiler
   code list), and a sensor it does not have reads −40.0 °C as a number (the definitions do not mark that value on
   its fields yet; the panel shows "no sensor").
+- **Solar controller WRSol**: read only, from one installation's reads compared with the controller's display
+  (definitions 3.4.0). It answers at `15`, as a system manager does: the file ebusd loaded there decides which
+  device is shown. The total yield (MWh, never reset) suits the Energy dashboard; the partial yield (kWh) goes back
+  to zero when it is reset on the controller, which Home Assistant counts as a new cycle. Pump speed and collector
+  power are not read yet.
 - **Gas boiler WTC-A**: read only, from third-party data (one WTC 45-A for 12.00, one WTC 25-A for 03.15); not
   tested on an installation here. Under a system manager, with definitions 3.2.0 and later, ebusd decodes the
   manager's status broadcast as the manager's status (`ka/Status`) and leaves the boiler's own empty: the manager's
@@ -954,6 +960,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.4 | 3.4.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.3 | 3.2.1 (2.3.1: 3.2.3; 2.3.2: 3.3.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.0 – 2.2 | 3.1.2 (2.0: 3.0.1; 2.1.0: 3.1.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 1.8 | 2.5.1 | 0.6.0 to 2.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -966,8 +973,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.3.0 (`weishaupt-metadata-3.3.0.json`: 958 messages, of
-which 955 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 3.4.0 (`weishaupt-metadata-3.4.0.json`: 965 messages, of
+which 962 can be read) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -1018,7 +1025,7 @@ minimum `ob/SystemPressureMin` is `ob/WaterPressureMin` (same registers). Both e
 history and take the new name. With an ebusd still on 3.1.x the pressure is read as before (a field is read by
 position); the minimum is missing from ebusd: its sensor has no value and the repair on the definitions names it until
 3.2 is loaded. A bridge still on 3.1.x publishes the former names, which are read under the new ones. Load 3.2.1 or later in
-ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.3, 0.4.2 bundles 3.3.0) before or with the update of the integration.
+ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.3, 0.4.2 bundles 3.3.0, 0.4.3 bundles 3.4.0) before or with the update of the integration.
 
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
 written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
@@ -1121,6 +1128,12 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.4.0: the definitions shipped are 3.4.0: the WRSol 2.0 solar controller (software 2522, at `15`) is a device
+  *Solar controller WRSol* with seven sensors: buffer top and bottom, collector and its daily maximum
+  temperatures, partial yield (kWh) and total yield (MWh) as energy, collector pump hours as a duration; the
+  yields and the pump hours are counters (`total_increasing`). Nothing is written to it. Load the definitions
+  3.4.0 in ebusd (the Weishaupt2MQTT add-on 0.4.3) with the update; with 3.3.x the WRSol is not found and nothing
+  else changes.
 - 2.3.2: the definitions shipped are 3.3.0: a cascade of up to four gas boilers WTC-GB (boilers C and D at `38` and
   `78`, devices *Boiler 3* and *Boiler 4*) and up to eight heating circuits (heating modules 4 to 8 at `53` to `57`,
   their settings read only). They get the entities of their type, as the others; nothing is ever written to a

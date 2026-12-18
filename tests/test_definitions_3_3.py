@@ -38,7 +38,7 @@ READ_ONLY = {"sensor", "binary_sensor"}
 
 def test_the_new_devices_in_the_bundled_metadata():
     model = Model.load()
-    assert model.version == "3.3.0"
+    assert model.version in ("3.3.0", "3.4.0")  # 3.4.0 adds the WRSol, nothing of these
     devices = model.devices
     assert {d: devices[d].type for d in NEW_BOILERS} == {"boiler3": "boiler", "boiler4": "boiler"}
     assert {devices[d].type for d in NEW_MODULES} == {"module"}
@@ -62,11 +62,11 @@ def test_no_write_spec_for_the_new_devices():
     assert not [key for key in specs if key.split("/")[0] in new]
 
 
-async def _mqtt_entry(hass, circuits: list[str]):
+async def _mqtt_entry(hass, circuits: list[str], version: str = "3.3.0"):
     bus = _FakeMqttBus()
     bus.retained["weishaupt/bridge/state"] = "online"
     info = _bridge_info(circuits)
-    info["definitions_version"] = "3.3.0"
+    info["definitions_version"] = version
     bus.retained["weishaupt/bridge/info"] = json.dumps(info)
     entry = MockConfigEntry(domain=DOMAIN, title="Weishaupt", unique_id="mqtt:weishaupt",
                             data={CONF_TRANSPORT: TRANSPORT_MQTT, CONF_BASE_TOPIC: "weishaupt"},

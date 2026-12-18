@@ -24,14 +24,14 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.3.0"
+    assert model.version == "3.4.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
-    # bc2) and of the heating modules 4 to 8 (18 each)
-    assert len(model.messages) == 958
+    # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller
+    assert len(model.messages) == 965
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
-                                     "oil-boiler", "room1", "room2", "room3", "system"]
+                                     "oil-boiler", "room1", "room2", "room3", "solar", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
     # 0.8.0 group metadata: stored_only on room-unit DHW/circulation programs and pointer on boiler fault histories
     assert model.groups["fs1/dhw_stored"].stored_only is True
@@ -116,8 +116,9 @@ def test_entities(model):
     # of 722 (715 before 3.1.1): live values, states, operating counters, fault histories. 3.1.0: 12 of the status
     # of each gas boiler WTC-A (24), and the 5 flue gas sensors of the status, now the storage tank temperature,
     # created disabled. 3.1.1: the 6 values of the oil boiler's ob/SensorValues; 3.1.2: its ob/PumpLoad. 3.3.0: 128
-    # of the boilers C and D and the heating modules 4 to 8, as those of bc1, bc2 and em3
-    assert len(enabled) == 405
+    # of the boilers C and D and the heating modules 4 to 8, as those of bc1, bc2 and em3. 3.4.0: the 7 values of the
+    # WRSol
+    assert len(enabled) == 412
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
     assert len([e for e in enabled if e.key.startswith("ob/")]) == 42
@@ -226,8 +227,8 @@ def test_fixtures_of_the_release(model, golden):
     # two of ob/PumpLoad (pump off, pump just started), a third party's; 3.2.1: 10 of the input and output bits of
     # the gas boilers (4 of bc1/Inputs, 5 of bc1/Outputs, 1 of bc2/Outputs), a read and a write of the de-couple
     # minimum (the write test of its new range); 3.2.0 renamed ob/SystemPressureMin, the same reading; 3.2.3: 2 of
-    # ga315/SupplyMinTemp and OutsideTempCorrection, a third party's, with the corrected request (the panel's values)
-    assert len(readings) == 1181 and len(captured) == 750
+    # ga315/SupplyMinTemp and OutsideTempCorrection, a third party's, with the corrected request (the panel's values); 3.4.0: the 7 reads of the WRSol, one per message
+    assert len(readings) == 1188 and len(captured) == 757
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was

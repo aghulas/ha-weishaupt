@@ -40,7 +40,7 @@ FAILURES_BEFORE_UNKNOWN = 3  # consecutive failed readings before the value of a
 MANUFACTURER = "Weishaupt"
 # a device type not listed (a later release of the definitions) has no model, nothing else
 MODELS = {"boiler": "WTC", "oil_boiler": "WTC-OB", "gas_boiler_a": "WTC-A", "manager": "WCM-KA", "module": "WCM-EM",
-          "room": "WCM-FS"}
+          "room": "WCM-FS", "solar": "WRSol"}
 # the boiler automats, gas (08/18; the WTC-A series at 08, definitions 3.1.0 and later) and oil (WTC-OB at 08,
 # definitions 2.4.0 and later): never written, even on a stock ebusd
 BOILER_DEVICE_TYPES = frozenset({"boiler", "oil_boiler", "gas_boiler_a"})

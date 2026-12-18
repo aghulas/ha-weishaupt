@@ -542,6 +542,9 @@
     "room3": {
       "name": "Commande à distance 3"
     },
+    "solar": {
+      "name": "Régulation solaire WRSol"
+    },
     "system": {
       "name": "Installation"
     }
@@ -4186,6 +4189,27 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "solar_bufferbottomtemp": {
+        "name": "Température en bas du stock tampon"
+      },
+      "solar_buffertoptemp": {
+        "name": "Température en haut du stock tampon"
+      },
+      "solar_collectormaxtemp": {
+        "name": "Température maxi capteur"
+      },
+      "solar_collectorpumphours": {
+        "name": "Heures de marche pompe solaire"
+      },
+      "solar_collectortemp": {
+        "name": "Température capteur"
+      },
+      "solar_yieldpartial": {
+        "name": "Énergie partielle capteur"
+      },
+      "solar_yieldtotal": {
+        "name": "Énergie cumulée capteur"
       },
       "system_kastatus_dhwtemp": {
         "name": "Température ECS"

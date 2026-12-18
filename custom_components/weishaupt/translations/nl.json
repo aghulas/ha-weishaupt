@@ -1883,6 +1883,12 @@
       "clock_offset": {
         "name": "Klokafwijking van de installatie"
       },
+      "gas_boiler_a_installerparameters2": {
+        "name": "Buitenvoeler-correctie (P20, EEPROM)"
+      },
+      "gas_boiler_a_installerparameters3": {
+        "name": "Minimale vertrektemperatuur (P30, EEPROM)"
+      },
       "gas_boiler_a_installerparameters_pumploadmax": {
         "name": "Maximaal pomptoerental (P43)"
       },

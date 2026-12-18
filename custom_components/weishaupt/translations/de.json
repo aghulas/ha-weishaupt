@@ -1883,6 +1883,12 @@
       "clock_offset": {
         "name": "Uhrzeitabweichung der Anlage"
       },
+      "gas_boiler_a_installerparameters2": {
+        "name": "Außenfühler-Korrektur (P20, EEPROM)"
+      },
+      "gas_boiler_a_installerparameters3": {
+        "name": "Minimale Vorlauftemperatur (P30, EEPROM)"
+      },
       "gas_boiler_a_installerparameters_pumploadmax": {
         "name": "Maximale Pumpendrehzahl (P43)"
       },

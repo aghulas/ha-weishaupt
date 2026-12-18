@@ -1883,6 +1883,12 @@
       "clock_offset": {
         "name": "Clock offset of the installation"
       },
+      "gas_boiler_a_installerparameters2": {
+        "name": "Outside sensor correction (P20, EEPROM)"
+      },
+      "gas_boiler_a_installerparameters3": {
+        "name": "Minimum flow temperature (P30, EEPROM)"
+      },
       "gas_boiler_a_installerparameters_pumploadmax": {
         "name": "Maximum pump speed (P43)"
       },

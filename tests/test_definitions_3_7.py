@@ -161,3 +161,112 @@ async def test_the_bridge_on_3_7(hass):
         assert await hass.config_entries.async_unload(entry.entry_id)
         for p in patches:
             p.stop()
+
+
+SOL_LINE = 'address 15: slave #2, scanned "MF=TEM;ID=19146;SW=2522;HW=1112", loaded "tem/15..sol.SW2522.csv"'
+
+
+def _sol_at_15(fake) -> None:
+    """The simulated ebusd as `_wrsol_at_15`, but still on the files of 3.4 to 3.6: `tem/15..sol.SW2522` loaded, the
+    WRSol's messages under the circuit `sol` and their former names."""
+    _wrsol_at_15(fake)
+    fake.info = "\n".join(SOL_LINE if line.startswith("address 15:") else line for line in fake.info.splitlines())
+    lines = fake.definitions.pop("wrsol").splitlines()
+    fake.definitions["sol"] = "\n".join(
+        line.replace("r,wrsol,", "r,sol,", 1).replace(f",{name},", f",{RENAMED[name]},", 1)
+        for line in lines for name in [line.split(",")[2]])
+    for name, former in RENAMED.items():
+        fake.reads[f"sol/{former}"] = fake.reads.pop(f"wrsol/{name}")
+
+
+async def test_ebusd_still_on_3_6_reads_the_wrsol_under_its_former_names(hass, fake, caplog):
+    """The integration 2.5.0 before ebusd is updated: ebusd still loads `sol`. The WRSol is there with the
+    entities of 3.7.0, its values read as `sol/<former name>`, no repair; one line in the log says so."""
+    _sol_at_15(fake)
+    entry = make_entry(hass, fake)
+    with caplog.at_level("INFO", logger="custom_components.weishaupt.hub"):
+        await setup(hass, entry)
+        await settled(hass, entry)
+    hub = entry.runtime_data
+    assert "solar" in hub.devices and "wrsol" in hub.circuits and "sol" not in hub.circuits
+    assert not [m for m in hub.mismatches if m.key.startswith("wrsol/")]
+    assert {f"wrsol/{n}" for n in RENAMED} <= hub.usable
+    assert hub.ebusd_name(hub.model.messages["wrsol/StorageTopTemp"]) == ("sol", "BufferTopTemp")
+    assert "read under the former names" in caplog.text
+    for name in RENAMED:
+        assert float(state_of(hass, entry, f"wrsol/{name}/value").state) == VALUES[name], name
+    _, entities = _entities_of(hass, entry, "solar")
+    assert len(entities) == 7
+
+
+async def test_upgrade_from_2_4_with_ebusd_still_on_3_5(hass, fake):
+    """The integration updated from 2.4.1 (entities `sol/...`) while ebusd still runs 3.5.0: no entity is lost, each
+    keeps its entity id, takes the unique id of 3.7.0 and shows the value read under the former name. When ebusd
+    is then updated, the same entities go on (`test_upgrade_from_3_5_keeps_the_entities_through_ebusd`)."""
+    _sol_at_15(fake)
+    entry = make_entry(hass, fake)
+    registry = er.async_get(hass)
+    before = {name: registry.async_get_or_create(
+        "sensor", DOMAIN, f"{entry.entry_id}_sol/{former}/value", config_entry=entry,
+        suggested_object_id=f"solar_controller_wrsol_{former.lower()}").entity_id
+        for name, former in RENAMED.items()}
+    await setup(hass, entry)
+    await settled(hass, entry)
+    for name, former in RENAMED.items():
+        assert registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_sol/{former}/value") is None
+        now = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_wrsol/{name}/value")
+        assert now == before[name], name
+        assert float(hass.states.get(now).state) == VALUES[name], name
+    _, entities = _entities_of(hass, entry, "solar")
+    assert len(entities) == 7
+
+
+def test_where_ebusd_loaded_both_the_circuit_now_is_read():
+    """A former circuit is taken only where the circuit now is not loaded."""
+    from types import SimpleNamespace
+    from custom_components.weishaupt.hub import Hub
+    hub = SimpleNamespace(model=Model.load())
+    files = {"15": {"sol", "wrsol"}}
+    assert Hub._former_names(hub, files) == {} and files == {"15": {"sol", "wrsol"}}
+    files = {"15": {"sol"}}
+    names = Hub._former_names(hub, files)
+    assert files == {"15": {"wrsol"}} and names["wrsol/StorageBottomTemp"] == ("sol", "BufferBottomTemp")
+    assert names["wrsol/YieldTotal"] == ("sol", "YieldTotal") and len(names) == 7
+
+
+async def _unique_ids(hass, server) -> tuple[set[str], list]:
+    await server.start()
+    try:
+        entry = make_entry(hass, server)
+        await setup(hass, entry)
+        await settled(hass, entry)
+        ids = {e.unique_id.split("_", 1)[1] for e in er.async_entries_for_config_entry(er.async_get(hass),
+                                                                                       entry.entry_id)}
+        mismatches = list(entry.runtime_data.mismatches)
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        return ids, mismatches
+    finally:
+        await server.stop()
+
+
+async def test_ebusd_still_on_3_5_loses_no_entity(hass, golden, socket_enabled):
+    """The integration 2.5.0 against an ebusd still on 3.5.0 (the capture of 2.4.1, `ebusd-golden-3.5.0.json`):
+    every entity it has with ebusd on 3.7.0 is there. The operating mode of the room units and heating modules,
+    whose value 20 ebusd does not list yet, is compared as the same message, not as one that differs."""
+    from fake_ebusd import FakeEbusd
+    older = json.loads((DATA / "ebusd-golden-3.5.0.json").read_text(encoding="utf-8"))
+    assert older["definitions_version"] == "3.5.0"
+    now, _ = await _unique_ids(hass, FakeEbusd(golden))
+    before, mismatches = await _unique_ids(hass, FakeEbusd(older))
+    assert now == before
+    assert {m.key for m in mismatches if m.reason == "differs"} == set()
+    assert {"fs1/OperatingMode/value", "em2/OperatingMode/value"} & now
+
+
+def test_a_value_list_of_an_earlier_release_is_the_same_message():
+    from custom_components.weishaupt.model import _fewer_values
+    ours = {"1": "Standby", "3": "HeatingOperation", "20": "BoilerStandby"}
+    assert _fewer_values("1=Standby;3=HeatingOperation", ours)
+    assert not _fewer_values("1=Standby;3=Heating", ours)  # a name changed
+    assert not _fewer_values("1=Standby;7=Other", ours)  # a value the metadata does not know
+    assert not _fewer_values("10", ours) and not _fewer_values("1=Standby", None)

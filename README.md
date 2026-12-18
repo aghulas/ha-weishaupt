@@ -983,7 +983,10 @@ integration compares, message by message, what ebusd loaded with that file:
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
 - a message that ebusd did not load, or loaded with other fields, types or units, gets **no entity**, and one repair
   names the messages and the release expected. Load a release of the accepted range in ebusd, then reload the
-  integration.
+  integration. A list of values that only lacks values a later release added (the operating mode 20 of 3.7.0) is
+  the same message: it is read, and a value it lacks is shown as ebusd gives it;
+- a device whose circuit a later release renamed (the WRSol's `sol`, `wrsol` from 3.7.0) is read under its former
+  circuit and names while ebusd runs the earlier release, on the entities of now.
 
 The counts of messages differ by what is counted: ebusd counts 1073 messages in release 0.6.0 (`--checkconfig`, every
 device's file, write definitions included); the metadata describes 669 (one per message
@@ -1146,13 +1149,14 @@ The release notes on GitHub give each version in full; here only what changed wh
 
 - 2.5.0: the definitions shipped are 3.7.0. The WRSol solar controller's circuit is named `wrsol` (it was `sol`)
   and its tank temperatures *Storage top* and *Storage bottom* (they were *Buffer top* and *Buffer bottom*): the
-  seven sensors keep their entity id and history and take the new names. Through the bridge, a bridge still on
-  3.4 to 3.6 (circuit `sol`) is still read, under the new names. The gas boiler WTC-A gains read-only installer
+  seven sensors keep their entity id and history and take the new names. An ebusd or a bridge still on 3.4 to 3.6
+  (circuit `sol`) is still read, under the new names (the log says so once at start): the WRSol stays whatever is
+  updated first. The gas boiler WTC-A gains read-only installer
   parameters from its memory, disabled by default: two of the automat 12.00, three more of the automat 03.15. The
   heating modules and room units show the operating mode 20 (boiler standby). The installation report reads the
   WRSol's memory as well, asks at most 120 requests and names any it left out. Load the definitions 3.7.0 in ebusd
-  with the update (the Weishaupt2MQTT add-on 0.4.5): with an ebusd on 3.4 to 3.6 the WRSol is not found and its
-  sensors stay without value until 3.7.0 is loaded; nothing else changes.
+  (the Weishaupt2MQTT add-on 0.4.5) when convenient: with 3.4 to 3.6 only the new settings and the mode 20 are
+  missing (a repair names the settings).
 - 2.4.1: the definitions shipped are 3.5.0. The heating modules' *Requested flow setpoint* and *Room temperature*
   (from `HcMode`) are read one byte later, as they are sent: the setpoint keeps its fraction (shown with two
   decimals), the room temperature is in whole degrees, and a room unit without a sensor still reads unknown. The

@@ -270,3 +270,30 @@ def test_a_value_list_of_an_earlier_release_is_the_same_message():
     assert not _fewer_values("1=Standby;3=Heating", ours)  # a name changed
     assert not _fewer_values("1=Standby;7=Other", ours)  # a value the metadata does not know
     assert not _fewer_values("10", ours) and not _fewer_values("1=Standby", None)
+
+
+async def test_the_bridge_0_4_5_with_its_alias(hass):
+    """The bridge 0.4.5 publishes the WRSol on `wrsol/state` and, for the integration 2.4, on `sol/state` under
+    the former names; `bridge/info` lists both circuits. The integration 2.5 reads `wrsol` and ignores the alias:
+    one entity per message, the value of `wrsol/state` wins."""
+    circuits = ["ga315", "wrsol", "em2", "fs1", "fs2", "broadcast", "sol"]
+    entry, bus, patches = await _mqtt_entry(hass, circuits, version="3.7.0")
+    try:
+        hub = entry.runtime_data
+        assert "solar" in hub.devices and "wrsol" in hub.circuits and "sol" not in hub.circuits
+        bus.emit("weishaupt/wrsol/state", {n: {"value": v} for n, v in VALUES.items()})
+        await hass.async_block_till_done()
+        # the alias after the state of now, with other values: not taken
+        bus.emit("weishaupt/sol/state", {former: {"value": 1} for former in RENAMED.values()})
+        await hass.async_block_till_done()
+        for name, value in VALUES.items():
+            assert float(state_of(hass, entry, f"wrsol/{name}/value").state) == value, name
+        _, entities = _entities_of(hass, entry, "solar")
+        assert len(entities) == 7
+        assert not [e for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+                    if "_sol/" in e.unique_id]
+        assert hub._bridge_name("wrsol/StorageTopTemp") == "wrsol/StorageTopTemp"
+    finally:
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        for p in patches:
+            p.stop()

@@ -1150,8 +1150,9 @@ The release notes on GitHub give each version in full; here only what changed wh
 - 2.5.0: the definitions shipped are 3.7.0. The WRSol solar controller's circuit is named `wrsol` (it was `sol`)
   and its tank temperatures *Storage top* and *Storage bottom* (they were *Buffer top* and *Buffer bottom*): the
   seven sensors keep their entity id and history and take the new names. An ebusd or a bridge still on 3.4 to 3.6
-  (circuit `sol`) is still read, under the new names (the log says so once at start): the WRSol stays whatever is
-  updated first. The gas boiler WTC-A gains read-only installer
+  (circuit `sol`) is still read, under the new names (the log says so once at start); the bridge 0.4.5 publishes
+  the WRSol under both circuits (`sol` kept for the integration 2.4 until the bridge 0.6.0), of which `wrsol` is
+  read. The WRSol stays whatever is updated first. The gas boiler WTC-A gains read-only installer
   parameters from its memory, disabled by default: two of the automat 12.00, three more of the automat 03.15. The
   heating modules and room units show the operating mode 20 (boiler standby). The installation report reads the
   WRSol's memory as well, asks at most 120 requests and names any it left out. Load the definitions 3.7.0 in ebusd

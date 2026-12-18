@@ -455,6 +455,10 @@ class MqttHub(Hub):
         if len(parts) != 2 or parts[1] != "state" or parts[0] == "bridge":
             return
         circuit = parts[0]
+        if self._former_circuits.get(circuit) in self.bridge_circuits:
+            # the former circuit a bridge also publishes for clients of the earlier release (bridge 0.4.5: `sol`
+            # beside `wrsol`): the circuit of now is read, the copy is not
+            return
         try:
             data = json.loads(msg.payload)
         except (ValueError, TypeError):

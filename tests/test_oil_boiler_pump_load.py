@@ -29,7 +29,7 @@ def _single_oil_boiler(fake) -> None:
 
 def test_pump_load_in_the_metadata():
     model = Model.from_dict(metadata_3_1())
-    assert model.version == VERSION == "3.5.0"
+    assert model.version == VERSION == "3.8.0"
     message = model.messages[KEY]
     assert message.device == "oil-boiler" and message.read and not message.writable
     (description,) = [d for d in model.value_entities if d.message.key == KEY]  # the first answer byte: no entity

@@ -686,6 +686,17 @@ class Model:
         more = self.continuations(group)
         return tuple(key for member in group.members for key in (member, *(m.key for m in more.get(member, ()))))
 
+    def former_circuits(self) -> dict[str, str]:
+        """Former circuit -> circuit now, for a circuit a release renamed (definitions 3.7.0: `sol` became `wrsol`):
+        a message of it carries `renamed_from` under the former circuit, which no message of this metadata has."""
+        circuits = {m.circuit for m in self.messages.values()}
+        out: dict[str, str] = {}
+        for message in self.messages.values():
+            former = (message.renamed_from or "").partition("/")[0]
+            if former and former != message.circuit and former not in circuits:
+                out[former] = message.circuit
+        return out
+
     def present_devices(self, slave_addresses: set[str],
                         loaded: dict[str, set[str]] | None = None) -> dict[str, Device]:
         """Devices with at least one circuit that answers on the bus (`answers`). The device of the broadcast
@@ -863,11 +874,21 @@ def _difference(message: Message, definition) -> str:
             expected = ";".join(f"{raw}={name}" for raw, name in sorted(ours.values.items(), key=lambda i: int(i[0])))
         else:
             expected = "" if ours.divisor is None else str(ours.divisor)
-        if theirs.divisor_or_values != expected:
+        if theirs.divisor_or_values != expected and not _fewer_values(theirs.divisor_or_values, ours.values):
             return f"{ours.name}: divisor or values {theirs.divisor_or_values!r}, expected {expected!r}"
         if theirs.unit != (ours.unit or ""):
             return f"{ours.name}: unit {theirs.unit!r}, expected {ours.unit!r}"
     return ""
+
+
+def _fewer_values(loaded: str, ours: dict[str, str] | None) -> bool:
+    """Whether ebusd's value list (`1=Standby;3=…`) is part of the metadata's, each value under the same name: the
+    definitions of an earlier release, before a value was added (the operating mode 20 in 3.7.0). A value read is
+    decoded alike, and the one added is shown as ebusd gives it until ebusd loads the release."""
+    if not ours or not loaded or "=" not in loaded:
+        return False
+    pairs = [item.partition("=") for item in loaded.split(";")]
+    return all(sep and ours.get(raw) == name for raw, sep, name in pairs)
 
 
 def _value_entities(model: Model) -> tuple[ValueEntity, ...]:

@@ -23,7 +23,7 @@ def _without_codes(data: dict) -> dict:
 
 def test_codes_of_the_release():
     model = Model.load()
-    assert sorted(model.vendor_schemes) == ["wcm", "wcm-fs-2", "wcm-ka-3", "wtc-gb"]
+    assert sorted(model.vendor_schemes) == ["wcm", "wcm-fs-2", "wcm-ka-3", "wtc-gb", "wtc-ob"]  # wtc-ob from 3.8.0
     boiler = model.vendor_schemes["wtc-gb"]
     assert {k: boiler.label[k] for k in ("en", "fr")} == {"en": "WTC-GB boiler automat", "fr": "Automate de la chaudière WTC-GB"}
     assert boiler.document == "83251704"
@@ -40,12 +40,14 @@ def test_codes_of_the_release():
     assert model.vendor_codes(counters, counters.field("operatinghours")) == ()
     on_messages = [m for m in model.messages.values() if m.vendor_codes]
     on_fields = [(m, f) for m in model.messages.values() for f in m.fields if f.vendor_codes]
-    # 2.x: 24 settings of the controllers, fan speed; 3.3.0: 48 and 48 more on bc3 and bc4, as on bc1 and bc2
-    assert (len(on_messages), len(on_fields)) == (269, 96)
+    # 2.x: 24 settings of the controllers, fan speed; 3.3.0: 48 and 48 more on bc3 and bc4, as on bc1 and bc2;
+    # 3.7.0: 13 more settings of the room units and the heating modules (the vendor tool's forms)
+    assert (len(on_messages), len(on_fields)) == (282, 96)
     assert not any(m.vendor_codes and any(f.vendor_codes for f in m.fields) for m in model.messages.values())
     # every code names a scheme of the release; from 1.6.0 `wcm` numbers the fault codes of a code list only
     assert {c.scheme for m in on_messages for c in m.vendor_codes} | {
-        c.scheme for _, f in on_fields for c in f.vendor_codes} == set(model.vendor_schemes) - {"wcm"}
+        c.scheme for _, f in on_fields for c in f.vendor_codes} == set(model.vendor_schemes) - {"wcm", "wtc-ob"}
+    # `wcm` and (3.8.0) `wtc-ob` number fault codes of a code list only
 
 
 def test_many_values_may_share_one_code():

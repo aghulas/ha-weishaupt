@@ -11,7 +11,7 @@ import asyncio
 import logging
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -194,6 +194,9 @@ class Hub:
         self._job_of: dict[str, str] = {}  # key queued once -> the job that queued it
         self._job_counter = 0
         self.circuits: set[str] = set()  # circuits of the devices present, whose definitions were compared
+        # key -> (circuit, name) ebusd knows a message by, where ebusd runs definitions from before a rename of
+        # its circuit (`sol` before 3.7.0, `wrsol` since): `_former_names`
+        self.former_names: dict[str, tuple[str, str]] = {}
         self.named_entities: set[str] = set()  # unique ids of the entities named from the metadata
         self._due: dict[str, float] = {}
         self._failures: dict[str, int] = {}
@@ -263,6 +266,10 @@ class Hub:
                     found.add(circuit)
             if len(found) == 1:
                 files[address] = found
+        self.former_names = self._former_names(files)
+        if self.former_names:
+            _LOGGER.info("ebusd runs definitions from before the renaming of %s: read under the former names",
+                         ", ".join(sorted({c for c, _ in self.former_names.values()})))
         self.loaded_at = files
         self.devices = self.model.present_devices(slaves, files)
         # of a device with two circuits at one address (the gas boiler WTC-A, `ga12` or `ga315`), the one ebusd
@@ -277,7 +284,7 @@ class Hub:
         loaded = {circuit: loaded.get(circuit) or [] for circuit in circuits}
         for circuit in sorted(circuits):
             if not loaded[circuit]:
-                loaded[circuit] = await self.client.definitions(circuit)
+                loaded[circuit] = await self._definitions(circuit)
         # a device seen before that is not present: its address does not answer yet, or answers with no file of its
         # circuit loaded there yet (ebusd still scanning it)
         waited = [self.model.devices[device_id] for device_id in sorted((expected or set()) - set(self.devices))
@@ -305,6 +312,40 @@ class Hub:
         # `broadcast/KaStatus` no longer gets it there, and is not read
         self.usable -= superseded(self.usable)
         self.usable -= set(self.not_established)
+
+    def _former_names(self, files: dict[str, set[str]]) -> dict[str, tuple[str, str]]:
+        """Where ebusd loaded at an address the file of a circuit a later release renamed (the WRSol's `sol` of
+        definitions 3.4 to 3.6, `wrsol` from 3.7.0) and not the file of its circuit now: take the circuit now there
+        (`files` is changed in place) and return key -> (former circuit, former name) of its messages, from their
+        `renamed_from`. The messages keep their keys, so their entities and history are those of the release now;
+        where ebusd loaded both, the circuit now is read."""
+        out: dict[str, tuple[str, str]] = {}
+        for former, now in self.model.former_circuits().items():
+            for circuits in files.values():
+                if former in circuits and now not in circuits:
+                    circuits.discard(former)
+                    circuits.add(now)
+                    for key, message in self.model.messages.items():
+                        if message.circuit == now:
+                            circuit, _, name = (message.renamed_from or "").partition("/")
+                            out[key] = (former, name) if circuit == former and name else (former, message.name)
+        return out
+
+    def ebusd_name(self, message: Message) -> tuple[str, str]:
+        """The circuit and name ebusd knows `message` by (`former_names`)."""
+        return self.former_names.get(message.key, (message.circuit, message.name))
+
+    async def _definitions(self, circuit: str) -> list[Definition]:
+        """`find -f` of `circuit`; of a circuit read under its former name, the definitions of the former circuit,
+        renamed to the names of now so that they compare with the metadata."""
+        names = {former: self.model.messages[key].name
+                 for key, (_, former) in self.former_names.items() if self.model.messages[key].circuit == circuit}
+        if not names:
+            return await self.client.definitions(circuit)
+        former_circuit = next(c for key, (c, _) in self.former_names.items()
+                              if self.model.messages[key].circuit == circuit)
+        return [replace(d, circuit=circuit, name=names.get(d.name, d.name))
+                for d in await self.client.definitions(former_circuit)]
 
     async def _not_scanned(self) -> list[str]:
         """Addresses where a Weishaupt automat answers and ebusd loaded no file, for the repair that names
@@ -521,7 +562,7 @@ class Hub:
             self._last_request = now
             self.statistics.bus_requests += 1
         try:
-            values = await self.client.read(message.circuit, message.name, max_age)
+            values = await self.client.read(*self.ebusd_name(message), max_age)
         except EbusdNoData:
             self._done(message)
             self._due[key] = now + interval  # passive message not seen yet: nothing wrong

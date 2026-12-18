@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "3.5.0",
-  "commit": "90ab70c",
-  "messages": 967
+  "version": "3.8.0",
+  "commit": "8945928",
+  "messages": 973
  },
  "verified": {
   "by": "ebusd",
@@ -11,13 +11,13 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 967,
-  "covered": 757,
-  "readings": 1196,
+  "messages": 973,
+  "covered": 758,
+  "readings": 1223,
   "by_kind": {
    "live": {
-    "messages": 106,
-    "covered": 76
+    "messages": 107,
+    "covered": 77
    },
    "counter": {
     "messages": 46,
@@ -28,7 +28,7 @@
     "covered": 98
    },
    "setting": {
-    "messages": 252,
+    "messages": 257,
     "covered": 183
    },
    "state": {
@@ -46,7 +46,7 @@
     "covered": 36
    },
    "gas-boiler-a": {
-    "messages": 8,
+    "messages": 13,
     "covered": 5
    },
    "oil-boiler": {
@@ -110,8 +110,8 @@
     "covered": 160
    },
    "solar": {
-    "messages": 7,
-    "covered": 7
+    "messages": 8,
+    "covered": 8
    },
    "system": {
     "messages": 2,
@@ -120,6 +120,11 @@
   },
   "not_covered": [
    "ga12/InstallerParameters",
+   "ga12/InstallerParameters2",
+   "ga12/InstallerParameters3",
+   "ga315/InstallerParameters0",
+   "ga315/InstallerParameters4",
+   "ga315/InstallerParameters5",
    "ga315/InstallerParameters2",
    "ga315/InstallerParameters3",
    "ob/FaultHistoryEntry1",
@@ -31073,6 +31078,433 @@
    "note": "P20 0 K, as on the panel"
   },
   {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 00 47 08 3c 62 ff 5e 00 07 aa 05 08",
+   "telegram": "f1fe500a0d010047083c62ff5e0007aa0508/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "status1": 1,
+    "operatingphase": "BurnerOff",
+    "flame": "off",
+    "gasvalve1": "off",
+    "gasvalve2": "off",
+    "pump": "on",
+    "burnerrunning": "off",
+    "load": 60,
+    "supplytemp": 49.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 7.0,
+    "outsideweightedtemp": 5.66,
+    "supplysettemp": 8
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerOff",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "off",
+    "gasvalve1": "off",
+    "gasvalve2": "off",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 0,
+    "ukn3_3": 0,
+    "ukn3_4": 1,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "off",
+    "ukn3_8": 0,
+    "load": 60,
+    "supplytemp": 49.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 7.0,
+    "outsideweightedtemp": 5.664,
+    "supplysettemp": 8
+   },
+   "text": "1;BurnerOff;1;1;1;off;off;off;on;0;0;0;0;1;0;0;off;0;60;49.0;-;47.0;7.000;5.664;8",
+   "evidence": "wtc15a-sw0315-third-party-data",
+   "date": "2026-12-10",
+   "note": "17:44:29 CET, about 1.5 min after a restart of the room unit; aa in the data, sent as a9 01",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 00 47 08 00 5c ff 5e 00 07 aa 05 2b",
+   "telegram": "f1fe500a0d01004708005cff5e0007aa052b/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "status1": 1,
+    "operatingphase": "BurnerOff",
+    "flame": "off",
+    "gasvalve1": "off",
+    "gasvalve2": "off",
+    "pump": "on",
+    "burnerrunning": "off",
+    "load": 0,
+    "supplytemp": 46.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 7.0,
+    "outsideweightedtemp": 5.66,
+    "supplysettemp": 43
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerOff",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "off",
+    "gasvalve1": "off",
+    "gasvalve2": "off",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 0,
+    "ukn3_3": 0,
+    "ukn3_4": 1,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "off",
+    "ukn3_8": 0,
+    "load": 0,
+    "supplytemp": 46.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 7.0,
+    "outsideweightedtemp": 5.664,
+    "supplysettemp": 43
+   },
+   "text": "1;BurnerOff;1;1;1;off;off;off;on;0;0;0;0;1;0;0;off;0;0;46.0;-;47.0;7.000;5.664;43",
+   "evidence": "wtc15a-sw0315-third-party-data",
+   "date": "2026-12-10",
+   "note": "17:44:59 CET; aa in the data, sent as a9 01",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 5a 29 50 ff 70 00 ff 75 01 28",
+   "telegram": "f1fe500a0d01067f5a2950ff7000ff750128/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "burnerrunning": "on",
+    "load": 41,
+    "supplytemp": 40.0,
+    "storagetemp": null,
+    "dhwtemp": 56.0,
+    "outsidetemp": -1.0,
+    "outsideweightedtemp": 1.46,
+    "supplysettemp": 40
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 1,
+    "ukn3_5": 1,
+    "ukn3_6": 0,
+    "burnerrunning": "on",
+    "ukn3_8": 0,
+    "load": 41,
+    "supplytemp": 40.0,
+    "storagetemp": null,
+    "dhwtemp": 56.0,
+    "outsidetemp": -1.0,
+    "outsideweightedtemp": 1.457,
+    "supplysettemp": 40
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;1;1;0;on;0;41;40.0;-;56.0;-1.000;1.457;40",
+   "evidence": "wtc15a-sw0315-third-party-data",
+   "date": "2026-12-12",
+   "note": "08:06:35 CET; the room unit's flow 40, outside -1",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 5a 20 4e ff 5e 00 03 1b 04 26",
+   "telegram": "f1fe500a0d01067f5a204eff5e00031b0426/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "burnerrunning": "on",
+    "load": 32,
+    "supplytemp": 39.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 3.0,
+    "outsideweightedtemp": 4.11,
+    "supplysettemp": 38
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 1,
+    "ukn3_5": 1,
+    "ukn3_6": 0,
+    "burnerrunning": "on",
+    "ukn3_8": 0,
+    "load": 32,
+    "supplytemp": 39.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 3.0,
+    "outsideweightedtemp": 4.105,
+    "supplysettemp": 38
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;1;1;0;on;0;32;39.0;-;47.0;3.000;4.105;38",
+   "evidence": "wtc15a-sw0315-third-party-data",
+   "date": "2026-12-14",
+   "note": "08:27:30 CET; the room unit's flow 39, outside 3",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 4a 29 48 ff 56 00 05 29 07 24",
+   "telegram": "f1fe500a0d01067f4a2948ff560005290724/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "burnerrunning": "on",
+    "load": 41,
+    "supplytemp": 36.0,
+    "storagetemp": null,
+    "dhwtemp": 43.0,
+    "outsidetemp": 5.0,
+    "outsideweightedtemp": 7.16,
+    "supplysettemp": 36
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 1,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "on",
+    "ukn3_8": 0,
+    "load": 41,
+    "supplytemp": 36.0,
+    "storagetemp": null,
+    "dhwtemp": 43.0,
+    "outsidetemp": 5.0,
+    "outsideweightedtemp": 7.16,
+    "supplysettemp": 36
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;1;0;0;on;0;41;36.0;-;43.0;5.000;7.160;36",
+   "evidence": "wtc15a-sw0315-third-party-data",
+   "date": "2026-12-16",
+   "note": "17:13:32 CET; the room unit's flow 36, outside 5",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 4a 21 4c ff 5c 00 05 78 05 24",
+   "telegram": "f1fe500a0d01067f4a214cff5c0005780524/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "burnerrunning": "on",
+    "load": 33,
+    "supplytemp": 38.0,
+    "storagetemp": null,
+    "dhwtemp": 46.0,
+    "outsidetemp": 5.0,
+    "outsideweightedtemp": 5.47,
+    "supplysettemp": 36
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 1,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "on",
+    "ukn3_8": 0,
+    "load": 33,
+    "supplytemp": 38.0,
+    "storagetemp": null,
+    "dhwtemp": 46.0,
+    "outsidetemp": 5.0,
+    "outsideweightedtemp": 5.469,
+    "supplysettemp": 36
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;1;0;0;on;0;33;38.0;-;46.0;5.000;5.469;36",
+   "evidence": "wtc15a-sw0315-third-party-data",
+   "date": "2026-12-17",
+   "note": "10:21:49 CET; the room unit's flow 37, outside 5",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 4a 20 4c ff 5e 00 07 e0 05 23",
+   "telegram": "f1fe500a0d01067f4a204cff5e0007e00523/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "burnerrunning": "on",
+    "load": 32,
+    "supplytemp": 38.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 7.0,
+    "outsideweightedtemp": 5.88,
+    "supplysettemp": 35
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 1,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "on",
+    "ukn3_8": 0,
+    "load": 32,
+    "supplytemp": 38.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 7.0,
+    "outsideweightedtemp": 5.875,
+    "supplysettemp": 35
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;1;0;0;on;0;32;38.0;-;47.0;7.000;5.875;35",
+   "evidence": "wtc15a-sw0315-third-party-data",
+   "date": "2026-12-17",
+   "note": "15:28:29 CET; the room unit's flow 38, outside 7",
+   "without": [
+    "ka"
+   ]
+  },
+  {
    "circuit": "ka",
    "message": "DeCoupleMinTemp",
    "type": "write",
@@ -31485,8 +31917,8 @@
    "date": "2026-11-22"
   },
   {
-   "circuit": "sol",
-   "message": "BufferTopTemp",
+   "circuit": "wrsol",
+   "message": "StorageTopTemp",
    "type": "read",
    "qq": "31",
    "zz": "15",
@@ -31506,8 +31938,8 @@
    "date": "2026-12-17"
   },
   {
-   "circuit": "sol",
-   "message": "BufferBottomTemp",
+   "circuit": "wrsol",
+   "message": "StorageBottomTemp",
    "type": "read",
    "qq": "31",
    "zz": "15",
@@ -31527,7 +31959,7 @@
    "date": "2026-12-17"
   },
   {
-   "circuit": "sol",
+   "circuit": "wrsol",
    "message": "CollectorTemp",
    "type": "read",
    "qq": "31",
@@ -31548,7 +31980,7 @@
    "date": "2026-12-17"
   },
   {
-   "circuit": "sol",
+   "circuit": "wrsol",
    "message": "YieldPartial",
    "type": "read",
    "qq": "31",
@@ -31569,7 +32001,7 @@
    "date": "2026-12-17"
   },
   {
-   "circuit": "sol",
+   "circuit": "wrsol",
    "message": "YieldTotal",
    "type": "read",
    "qq": "31",
@@ -31590,7 +32022,7 @@
    "date": "2026-12-17"
   },
   {
-   "circuit": "sol",
+   "circuit": "wrsol",
    "message": "CollectorPumpHours",
    "type": "read",
    "qq": "31",
@@ -31611,7 +32043,7 @@
    "date": "2026-12-17"
   },
   {
-   "circuit": "sol",
+   "circuit": "wrsol",
    "message": "CollectorMaxTemp",
    "type": "read",
    "qq": "31",
@@ -31630,6 +32062,438 @@
    "text": "54.0",
    "evidence": "sol-identification",
    "date": "2026-12-17"
+  },
+  {
+   "circuit": "wrsol",
+   "message": "CollectorPumpSpeed",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "3c f5 02",
+   "slave": "e8 03",
+   "telegram": "31150900033cf502/02e803",
+   "device": "solar",
+   "expect": {
+    "value": 100.0
+   },
+   "decoded": {
+    "value": 100.0
+   },
+   "text": "100.0",
+   "evidence": "sol-identification",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "wrsol",
+   "message": "CollectorPumpSpeed",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "3c f5 02",
+   "slave": "6f 00",
+   "telegram": "31150900033cf502/026f00",
+   "device": "solar",
+   "expect": {
+    "value": 11.1
+   },
+   "decoded": {
+    "value": 11.1
+   },
+   "text": "11.1",
+   "evidence": "sol-identification",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "em2",
+   "message": "SupplyHCTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "51",
+   "pbsb": "5022",
+   "master": "90 0f 00",
+   "slave": "ca 01",
+   "telegram": "3151502203900f00/02ca01",
+   "device": "module2",
+   "expect": {
+    "value": 45.8
+   },
+   "decoded": {
+    "value": 45.8
+   },
+   "text": "45.8",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "em2",
+   "message": "SupplyHCSetTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "51",
+   "pbsb": "5022",
+   "master": "2c 04 00",
+   "slave": "e0 01",
+   "telegram": "31515022032c0400/02e001",
+   "device": "module2",
+   "expect": {
+    "value": 48.0
+   },
+   "decoded": {
+    "value": 48.0
+   },
+   "text": "48.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "em2",
+   "message": "OperatingMode",
+   "type": "read",
+   "qq": "31",
+   "zz": "51",
+   "pbsb": "5022",
+   "master": "09 12 01",
+   "slave": "0b 00",
+   "telegram": "3151502203091201/020b00",
+   "device": "module2",
+   "expect": {
+    "value": "HeatingProgram1"
+   },
+   "decoded": {
+    "value": "HeatingProgram1"
+   },
+   "text": "HeatingProgram1",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs1",
+   "message": "RoomTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "ec 11 00",
+   "slave": "b9 00",
+   "telegram": "3135502203ec1100/02b900",
+   "device": "room1",
+   "expect": {
+    "value": 18.5
+   },
+   "decoded": {
+    "value": 18.5
+   },
+   "text": "18.5",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs1",
+   "message": "RoomSetpointTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "08 12 00",
+   "slave": "dc 00",
+   "telegram": "3135502203081200/02dc00",
+   "device": "room1",
+   "expect": {
+    "value": 22.0
+   },
+   "decoded": {
+    "value": 22.0
+   },
+   "text": "22.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs1",
+   "message": "RoomNormalTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "70 05 00",
+   "slave": "dc 00",
+   "telegram": "3135502203700500/02dc00",
+   "device": "room1",
+   "expect": {
+    "value": 22.0
+   },
+   "decoded": {
+    "value": 22.0
+   },
+   "text": "22.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs1",
+   "message": "GradientCurve",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "cd 0e 01",
+   "slave": "87 00",
+   "telegram": "3135502203cd0e01/028700",
+   "device": "room1",
+   "expect": {
+    "value": 13.5
+   },
+   "decoded": {
+    "value": 13.5
+   },
+   "text": "13.5",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs2",
+   "message": "RoomTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "ec 11 00",
+   "slave": "b9 00",
+   "telegram": "3175502203ec1100/02b900",
+   "device": "room2",
+   "expect": {
+    "value": 18.5
+   },
+   "decoded": {
+    "value": 18.5
+   },
+   "text": "18.5",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs2",
+   "message": "RoomSetpointTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "08 12 00",
+   "slave": "dc 00",
+   "telegram": "3175502203081200/02dc00",
+   "device": "room2",
+   "expect": {
+    "value": 22.0
+   },
+   "decoded": {
+    "value": 22.0
+   },
+   "text": "22.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs2",
+   "message": "RoomNormalTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "70 05 00",
+   "slave": "dc 00",
+   "telegram": "3175502203700500/02dc00",
+   "device": "room2",
+   "expect": {
+    "value": 22.0
+   },
+   "decoded": {
+    "value": 22.0
+   },
+   "text": "22.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs2",
+   "message": "GradientCurve",
+   "type": "read",
+   "qq": "31",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "cd 0e 01",
+   "slave": "8c 00",
+   "telegram": "3175502203cd0e01/028c00",
+   "device": "room2",
+   "expect": {
+    "value": 14.0
+   },
+   "decoded": {
+    "value": 14.0
+   },
+   "text": "14.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "ob",
+   "message": "Load",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "d8 50 10",
+   "slave": "73 00",
+   "telegram": "3108502203d85010/027300",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 11.5
+   },
+   "decoded": {
+    "value": 11.5
+   },
+   "text": "11.5",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "ob",
+   "message": "OutsideWeightedTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "7e 0c 0a",
+   "slave": "24 00",
+   "telegram": "31085022037e0c0a/022400",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 3.6
+   },
+   "decoded": {
+    "value": 3.6
+   },
+   "text": "3.6",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "ob",
+   "message": "HeatDemandTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "b8 02 00",
+   "slave": "58 02",
+   "telegram": "3108502203b80200/025802",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 60.0
+   },
+   "decoded": {
+    "value": 60.0
+   },
+   "text": "60.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "ob",
+   "message": "FlueGasTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "09 45 01",
+   "slave": "7c 01",
+   "telegram": "3108502203094501/027c01",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 38.0
+   },
+   "decoded": {
+    "value": 38.0
+   },
+   "text": "38.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "ob",
+   "message": "OutsideTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "74 0c 00",
+   "slave": "6e 00",
+   "telegram": "3108502203740c00/026e00",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 11.0
+   },
+   "decoded": {
+    "value": 11.0
+   },
+   "text": "11.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "ob",
+   "message": "DHWTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "cc 0e 00",
+   "slave": "4a 01",
+   "telegram": "3108502203cc0e00/024a01",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 33.0
+   },
+   "decoded": {
+    "value": 33.0
+   },
+   "text": "33.0",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "ob",
+   "message": "SensorValues",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "4e 06 e3 63 16",
+   "slave": "00 3d 27 21 1a d8 11 02",
+   "telegram": "31085000054e06e36316/08003d27211ad81102",
+   "device": "oil-boiler",
+   "expect": {
+    "firstbyte": 0,
+    "supplytemp": 61,
+    "fluegastemp": 39,
+    "returntemp": 33,
+    "combustionairtemp": 26,
+    "waterpressure": 1.7,
+    "combustionchamberpressure": 0.2
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplytemp": 61,
+    "fluegastemp": 39,
+    "returntemp": 33,
+    "combustionairtemp": 26,
+    "waterpressure": 1.7,
+    "combustionchamberpressure": 0.2
+   },
+   "text": "0;61;39;33;26;1.7;0.2",
+   "evidence": "report-issue-9",
+   "date": "2026-12-18"
   }
  ]
 }

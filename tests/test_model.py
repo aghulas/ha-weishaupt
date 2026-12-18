@@ -24,12 +24,13 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.5.0"
+    assert model.version == "3.8.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
-    # (InstallerParameters2 and 3, P20 and P30 from the EEPROM)
-    assert len(model.messages) == 967
+    # (InstallerParameters2 and 3, P20 and P30 from the EEPROM); 3.7.0: 5 EEPROM reads of ga12 (2, 3) and ga315
+    # (0, 4, 5), the WRSol's 7 renamed (`sol` to `wrsol`, not counted again); 3.8.0: the WRSol's pump speed
+    assert len(model.messages) == 973
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "solar", "system"]
@@ -118,8 +119,8 @@ def test_entities(model):
     # of each gas boiler WTC-A (24), and the 5 flue gas sensors of the status, now the storage tank temperature,
     # created disabled. 3.1.1: the 6 values of the oil boiler's ob/SensorValues; 3.1.2: its ob/PumpLoad. 3.3.0: 128
     # of the boilers C and D and the heating modules 4 to 8, as those of bc1, bc2 and em3. 3.4.0: the 7 values of the
-    # WRSol
-    assert len(enabled) == 412
+    # WRSol; 3.8.0: its pump speed
+    assert len(enabled) == 413
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
     assert len([e for e in enabled if e.key.startswith("ob/")]) == 42
@@ -208,6 +209,11 @@ def test_renamed_message(model):
         ("ka/DHWExcessTemp/value", "ka/DHWExceeded/value"),
         *((f"{room}/Holiday{edge}Year/value", f"{room}/Holiday{edge}Third/value")
           for room in ("fs1", "fs2", "fs3") for edge in ("Start", "End")),
+        # 3.7.0: the WRSol's circuit `sol` becomes `wrsol`, its tank temperatures Storage… (sensors TSO / TSU)
+        *((f"wrsol/{new}/value", f"sol/{old}/value") for new, old in (
+            ("StorageTopTemp", "BufferTopTemp"), ("StorageBottomTemp", "BufferBottomTemp"),
+            ("CollectorTemp", "CollectorTemp"), ("YieldPartial", "YieldPartial"), ("YieldTotal", "YieldTotal"),
+            ("CollectorPumpHours", "CollectorPumpHours"), ("CollectorMaxTemp", "CollectorMaxTemp"))),
         *((f"broadcast/KaStatus/{new}", f"broadcast/KaStatus/{old}") for new, old in bits)]
     assert "ka/DHWOperationMode" not in model.messages and "ka/DHWExceeded" not in model.messages
     assert "ob/SystemPressureMin" not in model.messages
@@ -228,8 +234,10 @@ def test_fixtures_of_the_release(model, golden):
     # two of ob/PumpLoad (pump off, pump just started), a third party's; 3.2.1: 10 of the input and output bits of
     # the gas boilers (4 of bc1/Inputs, 5 of bc1/Outputs, 1 of bc2/Outputs), a read and a write of the de-couple
     # minimum (the write test of its new range); 3.2.0 renamed ob/SystemPressureMin, the same reading; 3.2.3: 2 of
-    # ga315/SupplyMinTemp and OutsideTempCorrection, a third party's, with the corrected request (the panel's values); 3.4.0: the 7 reads of the WRSol, one per message
-    assert len(readings) == 1188 and len(captured) == 757
+    # ga315/SupplyMinTemp and OutsideTempCorrection, a third party's, with the corrected request (the panel's values); 3.4.0: the 7 reads of the WRSol, one per message;
+    # 3.7.0: 7 more telegrams of messages already captured, the WRSol's under its new circuit; 3.8.0: 20 more, 2 of
+    # the WRSol's pump speed (a new message) and 18 of messages already captured (a second WTC-OB installation)
+    assert len(readings) == 1215 and len(captured) == 758
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
@@ -239,11 +247,13 @@ def test_fixtures_of_the_release(model, golden):
     new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8"}
     assert len([key for key in uncaptured if key.split("/")[0] in new]) == 162
     uncaptured = {key for key in uncaptured if key.split("/")[0] not in new}
-    # 3.5.0: the two EEPROM reads of ga315, of which the fixtures hold no telegram
-    assert len(uncaptured) == 47 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "ga315", "bc2"}
-    assert {key for key in uncaptured if key.startswith("ga12/")} == {"ga12/InstallerParameters"}
+    # 3.5.0: the two EEPROM reads of ga315, of which the fixtures hold no telegram; 3.7.0: five more EEPROM reads
+    # of the WTC-A automats (ga12 2 and 3, ga315 0, 4 and 5), none in the fixtures either
+    assert len(uncaptured) == 52 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "ga315", "bc2"}
+    assert {key for key in uncaptured if key.startswith("ga12/")} == {
+        "ga12/InstallerParameters", "ga12/InstallerParameters2", "ga12/InstallerParameters3"}
     assert {key for key in uncaptured if key.startswith("ga315/")} == {
-        "ga315/InstallerParameters2", "ga315/InstallerParameters3"}
+        f"ga315/InstallerParameters{n}" for n in (0, 2, 3, 4, 5)}
     assert {key for key in uncaptured if key.startswith("bc2/")} == {"bc2/Inputs"}
     texts: dict[str, set[str]] = {}
     for reading in readings:

@@ -101,6 +101,13 @@ def scanned_config(config: Path, info: str) -> Path:
         relative = path.relative_to(copy).as_posix()
         if path.name[2:5] == ".w." and address in loaded and loaded[address] != relative:
             path.unlink()
+    # a scan reads only the folder of the manufacturer a device answers as (`tem/` for a WRSol): the folder of a
+    # manufacturer nothing on this bus answers as is left out (definitions 3.7.0: `tem/15..wrsol` and `tem/fc..wrsol`
+    # share their circuit and names, and loading both stops at a duplicate name)
+    manufacturers = {m.lower() for m in re.findall(r'scanned "MF=([^;"]+)', info)}
+    for path in list(copy.rglob("*.csv")):
+        if path.parent != copy and path.relative_to(copy).parts[0].lower() not in manufacturers:
+            path.unlink()
     kromschroeder = set(re.findall(r'address ([0-9a-f]{2}): [^\n]*scanned "MF=Kromschroeder;', info))
     for path in copy.rglob("*.csv"):
         resolve_conditions(path, kromschroeder)

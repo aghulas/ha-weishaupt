@@ -3,6 +3,10 @@ boiler or controller), and nothing but the list: every entry is parsed and check
 list is refused before anything is sent, by the list's checker and by the clients that send it."""
 from __future__ import annotations
 
+import json
+import re
+from pathlib import Path
+
 import pytest
 
 from weishaupt_core import report_core as rc
@@ -118,6 +122,118 @@ def test_plan_of_other_devices():
     assert ("53", "flow_temp") in ids and ("0c", "identification") in ids
     assert ("0c", "flow_temp") not in ids
     assert ids.count(("08", "xram_e316")) == 1  # the oil boiler only (hardware 5103)
+
+
+def test_no_telegram_twice():
+    pairs = [(r.target, r.body) for r in rc.REQUESTS]
+    assert len(set(pairs)) == len(pairs)
+
+
+# the WRSol's registers as the bundled release reads them (its fixtures, device `solar`), in ebusd's `find -f` form:
+# circuit and message names come from the release, so a rename of the circuit or a message follows
+SOLAR = [r for r in json.loads((Path(__file__).parent / "data" / "fixtures.json").read_text())["readings"]
+         if r.get("device") == "solar" and r["type"] == "read"]
+SOL_FIND = "\n".join(f"r,{r['circuit']},{r['message']},x,,{r['zz']},{r['pbsb']},{r['master'].replace(' ', '')},"
+                     "value,s,SIN,10,°C," for r in SOLAR)
+
+
+def test_wrsol_reads():
+    """A WRSol 2.0 at 15 gets the seven registers of its file (read through the definitions, no --enablehex), the
+    open candidates (clock, fault area) and a few 12-byte blocks; every one a `09 00` / `09 02` read of 16 bytes at
+    most; and an installation like the one they were asked of (a boiler 3.15, the WRSol, a room unit and a mixer
+    module) stays within the cap."""
+    wrsol = [r for r in rc.REQUESTS if r.target == "wrsol"]
+    assert {r.body[:4] for r in wrsol} <= {"0900", "0902"}
+    bodies = {r.body for r in wrsol}
+    for address in ("8af4", "8ef4", "28f5", "46f5", "4af5", "4cf5", "96f5",  # the file's registers
+                    "3cf5", "3ef5", "42f5", "48f5", "98f5"):  # the candidates
+        assert f"090003{address}02" in bodies, address
+    assert "09000300fc04" in bodies and "09000330f40c" in bodies  # clock, fault area
+    assert sum(1 for r in wrsol if r.body.endswith("0c")) >= 6  # the blocks (with the fault area)
+    definitions = rc.parse_read_definitions(SOL_FIND)
+    matched = {r.id for r in wrsol if rc.definition_for(definitions, r.telegram("15"))}
+    messages = {r["message"] for r in SOLAR}  # 3.8.0: the pump speed, two readings of one message
+    assert len(messages) == 8 and len(matched) == 8 and "wrsol_f48a_09_00" in matched
+    slaves = [rc.Slave("08", "Kromschroeder", "W", "0315", "0301", ("bc1",)),
+              rc.Slave("15", "TEM", "19146", "2522", "1112", ("sol",)),
+              rc.Slave("35", "Kromschroeder", "W", "0110", "0301", ("fs1",)),
+              rc.Slave("51", "Kromschroeder", "W", "0210", "0301", ("em1",))]
+    planned = rc.plan(slaves)
+    assert sum(1 for a, _ in planned if a == "15") == len(wrsol) + 1  # with the identification
+    assert len(planned) <= rc.MAX_REQUESTS
+    assert {a for a, _ in planned} == {"08", "15", "35", "51"}
+
+
+# LIST_VERSION -> list_fingerprint(). The bridge (weishaupt2mqtt, tests/test_report.py) pins the same table: a list
+# changed without its version raised, or one copy changed and not the other, fails here or there.
+FINGERPRINTS = {2: "0d03679007ee81c0"}
+BRIDGE_COPY = Path(__file__).resolve().parents[2] / "weishaupt2mqtt" / "src" / "weishaupt2mqtt" / "report_core.py"
+
+
+def test_the_list_is_pinned():
+    assert rc.list_fingerprint() == FINGERPRINTS[rc.LIST_VERSION]
+
+
+@pytest.mark.skipif(not BRIDGE_COPY.is_file(), reason="no checkout of weishaupt2mqtt beside this one")
+def test_the_bridge_copy_of_the_same_version_is_the_same_file():
+    """With a checkout of the bridge beside this one: a copy that carries the same LIST_VERSION is this file."""
+    text = BRIDGE_COPY.read_text(encoding="utf-8")
+    version = re.search(r"^LIST_VERSION = (\d+)", text, re.M)
+    if version is None or int(version.group(1)) != rc.LIST_VERSION:
+        pytest.skip("the bridge's checkout carries another list version")
+    assert text == Path(rc.__file__).read_text(encoding="utf-8")
+
+
+def _largest_installation() -> list[rc.Slave]:
+    """Every address of every target: an oil boiler at 08 (one request more than a gas boiler), the WRSol at 15
+    (more than a system manager), three room units, four mixer modules."""
+    return ([rc.Slave("08", "Kromschroeder", "W", "0500", "5103", ("ob",)),
+             rc.Slave("18", "Kromschroeder", "W", "0315", "0301", ("ga315",)),
+             rc.Slave("15", "TEM", "19146", "2522", "1112", ("sol",))]
+            + [rc.Slave(a, "Kromschroeder", "W", "0110", "0301") for a in ("35", "75", "f5", "50", "51", "52", "53")])
+
+
+def test_the_largest_installation_fits_with_room_to_spare():
+    slaves = _largest_installation()
+    addresses = set().union(*(t.addresses for t in rc.TARGETS.values()))
+    assert addresses <= {s.address for s in slaves}  # no target left out of the worst case
+    planned = rc.plan(slaves)
+    assert len(planned) == 99
+    others = [rc.Slave(a, "Vaillant", "x") for a in ("06", "0c", "16", "26", "36", "46", "56", "76", "86", "96", "a6",
+                                                       "b6", "c6", "d6", "e6", "f6", "0d", "1d", "2d", "3d", "4d")]
+    assert len(rc.plan(slaves + others)) == rc.MAX_REQUESTS  # 21 other slaves: their identification only
+    kept, left = rc.cap(rc.plan(slaves + others[:12]))
+    assert len(kept) == 111 and not left
+
+
+def test_over_the_cap_the_longest_device_gives_way():
+    slaves = _largest_installation()
+    planned = rc.plan(slaves)
+    kept, left = rc.cap(planned, 60)
+    assert len(kept) == 60 and len(left) == 39 and sorted(kept + left, key=planned.index) == planned
+    assert [p for p in planned if p in kept] == kept  # the plan's order
+    per_device = {s.address: sum(1 for a, _ in kept if a == s.address) for s in slaves}
+    assert all(per_device.values()) and all((a, "identification") in {(x, r.id) for x, r in kept} for a in per_device)
+    # the short lists (mixer modules, 4) are whole; the long ones were cut to within one of each other
+    assert all(per_device[a] == 4 for a in ("50", "51", "52", "53"))
+    cut = [per_device[a] for a in ("08", "15", "18", "35", "75", "f5")]
+    assert max(cut) - min(cut) <= 1
+    assert not {a for a, _ in left} & {"50", "51", "52", "53"}
+    assert rc.cap(planned, 200) == (planned, [])
+
+
+async def test_what_is_left_out_is_reported():
+    class Ebusd:
+        async def command(self, text):
+            return "ERR: hex command not enabled"
+
+    async def slot():
+        return None
+
+    raw = await rc.collect(Ebusd(), _largest_installation(), [], slot, max_requests=50)
+    assert len(raw["requests"]) == 50 and raw["planned"] == 99 and len(raw["not_sent_over_cap"]) == 49
+    assert "15:wrsol_block_f5d0" in raw["not_sent_over_cap"] and "53:identification" not in raw["not_sent_over_cap"]
+    assert raw["list_version"] == rc.LIST_VERSION and raw["list_fingerprint"] == rc.list_fingerprint()
 
 
 def test_definition_matching():

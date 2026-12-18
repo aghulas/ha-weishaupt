@@ -3,6 +3,7 @@ link to a new issue. Against the simulated ebusd: with `hex` refused (ebusd with
 from __future__ import annotations
 
 import json
+import time
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -12,6 +13,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from custom_components.weishaupt import report as report_module
+from custom_components.weishaupt import report_core
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.diagnostics import async_get_config_entry_diagnostics
 from custom_components.weishaupt.report import ReportRefused, async_prepare_report
@@ -98,16 +100,28 @@ def _short_report_gap(monkeypatch):
 
 
 async def test_paced_by_the_request_gap(hass, fake, monkeypatch):
-    """The hub's gap, shared with the reader, and the report's floor when the option is shorter."""
+    """The hub's gap, shared with the reader, and the report's floor when the option is shorter. The times are
+    those at which each request takes its slot, just before it is sent: the times at which the simulated ebusd
+    receives them carry the jitter of the socket, a few milliseconds either way, which made the test fail now and
+    then though the requests were paced."""
     monkeypatch.setattr(report_module, "REPORT_GAP", 0.1)
     fake.hex_enabled = True
     entry = make_entry(hass, fake, gap=0.05)
     await setup(hass, entry)
+    hub = entry.runtime_data
+    taken: list[float] = []
+    slot = hub.async_bus_slot
+
+    async def recorded() -> None:
+        await slot()
+        taken.append(time.monotonic())
+
+    monkeypatch.setattr(hub, "async_bus_slot", recorded)
     fake.commands.clear()
     await async_prepare_report(hass, entry, notify=False)
-    times = [t for t, c in fake.commands if c.startswith(("hex ", "read -f "))]
-    gaps = [b - a for a, b in zip(times, times[1:])]
-    assert len(times) > 10 and min(gaps) >= 0.095
+    sent = [c for _, c in fake.commands if c.startswith(("hex ", "read -f "))]
+    gaps = [b - a for a, b in zip(taken, taken[1:])]
+    assert len(sent) > 10 and len(taken) >= len(sent) and min(gaps) >= 0.1 - 1e-3
 
 
 async def test_button_action_and_download(hass, fake, hass_client):
@@ -168,6 +182,16 @@ async def test_report_through_the_bridge(hass):
         report = await async_prepare_report(hass, entry, notify=False)
         assert report["raw"] == bridge_raw and report["summary"]["raw_reads"] == "enabled"
         assert report["summary"]["transport"] == "mqtt"
+        assert report["summary"]["list_differs"]  # a bridge on list 1: said in the issue's text
+        assert "not the integration's" in report_module.summary_text(report["summary"])
+        entry.runtime_data.report_done = None
+        bridge_raw.update(list_version=report_core.LIST_VERSION, list_fingerprint=report_core.list_fingerprint(),
+                          not_sent_over_cap=["75:curve_slope"])
+        report = await async_prepare_report(hass, entry, notify=False)
+        assert not report["summary"]["list_differs"]
+        text = report_module.summary_text(report["summary"])
+        assert "not the integration's" not in text and "Left out (over the cap of " in text
+        assert "75:curve_slope" in text
         entry.runtime_data.report_done = None
         mode[0] = "old"
         report = await async_prepare_report(hass, entry, notify=False)

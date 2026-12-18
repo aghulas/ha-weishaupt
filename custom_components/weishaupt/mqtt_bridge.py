@@ -307,6 +307,8 @@ class MqttHub(Hub):
         self._reload_asked = False
         self._stop_event = asyncio.Event()
         self._former_keys = {m.renamed_from: key for key, m in model.messages.items() if m.renamed_from}
+        self._former_circuits = model.former_circuits()
+        self.bridge_circuits: set[str] = set()  # the circuits `bridge/info` lists, as the bridge names them
         self._refreshes: dict[str, asyncio.Future[dict[str, Any]]] = {}  # correlation id -> its `bridge/result`
         self._refresh_lock = asyncio.Lock()  # one chunk at a time on the bridge, writes in between
         # messages the bridge publishes on topics of their own (`<circuit>/program/<id>`, `<circuit>/faults`), which
@@ -359,7 +361,11 @@ class MqttHub(Hub):
         if isinstance(self.writer, MqttWriter) and isinstance(writes, dict) and "max_per_hour" in writes:
             self.writer.follow_bridge_limit(writes["max_per_hour"])
         circuits_list = list(data.get("circuits") or [])
-        circuits_set = set(circuits_list)
+        # a bridge on older definitions lists a circuit a release renamed under its former name (`sol` before 3.7.0):
+        # it is the circuit of now; its state keys are taken under their new names (`_former_keys`), and the reads on
+        # demand ask it for the former ones (`_bridge_name`)
+        self.bridge_circuits = set(circuits_list)
+        circuits_set = {self._former_circuits.get(c, c) for c in circuits_list}
 
         addresses: dict[str, BusAddress] = {"31": BusAddress("31", "master", own=True)}
         for dev in self.model.devices.values():
@@ -449,6 +455,10 @@ class MqttHub(Hub):
         if len(parts) != 2 or parts[1] != "state" or parts[0] == "bridge":
             return
         circuit = parts[0]
+        if self._former_circuits.get(circuit) in self.bridge_circuits:
+            # the former circuit a bridge also publishes for clients of the earlier release (bridge 0.4.5: `sol`
+            # beside `wrsol`): the circuit of now is read, the copy is not
+            return
         try:
             data = json.loads(msg.payload)
         except (ValueError, TypeError):
@@ -619,6 +629,9 @@ class MqttHub(Hub):
         message = self.model.messages[key]
         if (self.bridge_major or 0) < 3 and message.renamed_from:
             return message.renamed_from
+        if message.renamed_from and message.circuit not in self.bridge_circuits \
+                and message.renamed_from.partition("/")[0] in self.bridge_circuits:
+            return message.renamed_from  # a circuit the bridge still knows by its former name (`sol`, 3.6 and older)
         return key
 
     @property

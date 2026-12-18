@@ -3,6 +3,7 @@ link to a new issue. Against the simulated ebusd: with `hex` refused (ebusd with
 from __future__ import annotations
 
 import json
+import time
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -99,16 +100,28 @@ def _short_report_gap(monkeypatch):
 
 
 async def test_paced_by_the_request_gap(hass, fake, monkeypatch):
-    """The hub's gap, shared with the reader, and the report's floor when the option is shorter."""
+    """The hub's gap, shared with the reader, and the report's floor when the option is shorter. The times are
+    those at which each request takes its slot, just before it is sent: the times at which the simulated ebusd
+    receives them carry the jitter of the socket, a few milliseconds either way, which made the test fail now and
+    then though the requests were paced."""
     monkeypatch.setattr(report_module, "REPORT_GAP", 0.1)
     fake.hex_enabled = True
     entry = make_entry(hass, fake, gap=0.05)
     await setup(hass, entry)
+    hub = entry.runtime_data
+    taken: list[float] = []
+    slot = hub.async_bus_slot
+
+    async def recorded() -> None:
+        await slot()
+        taken.append(time.monotonic())
+
+    monkeypatch.setattr(hub, "async_bus_slot", recorded)
     fake.commands.clear()
     await async_prepare_report(hass, entry, notify=False)
-    times = [t for t, c in fake.commands if c.startswith(("hex ", "read -f "))]
-    gaps = [b - a for a, b in zip(times, times[1:])]
-    assert len(times) > 10 and min(gaps) >= 0.095
+    sent = [c for _, c in fake.commands if c.startswith(("hex ", "read -f "))]
+    gaps = [b - a for a, b in zip(taken, taken[1:])]
+    assert len(sent) > 10 and len(taken) >= len(sent) and min(gaps) >= 0.1 - 1e-3
 
 
 async def test_button_action_and_download(hass, fake, hass_client):

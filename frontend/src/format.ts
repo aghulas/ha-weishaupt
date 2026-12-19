@@ -73,6 +73,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     write_hint: "Change a setting with its button Change (the writes switch must be on). Comfort: written at once and read back; regulation: after a confirmation in this panel. Open shows the entity.",
     description: "Description",
     no_sensor: "no sensor",
+    setting_off: "off",
     kept: "kept from before the reload, read again soon",
     through: "through {circuit}",
     read_now: "Read now",
@@ -412,6 +413,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     write_hint: "Modifiez un réglage avec son bouton Modifier (l'interrupteur d'écriture doit être allumé). Confort : écrit aussitôt et relu ; régulation : après une confirmation dans ce panneau. Ouvrir affiche l'entité.",
     description: "Description",
     no_sensor: "pas de sonde",
+    setting_off: "arrêt",
     kept: "conservée d'avant le rechargement, relue bientôt",
     through: "par {circuit}",
     read_now: "Lire maintenant",
@@ -751,6 +753,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     write_hint: "Ändern Sie eine Einstellung mit ihrer Schaltfläche Ändern (der Schreibschalter muss eingeschaltet sein). Komfort: sofort geschrieben und zurückgelesen; Regelung: nach einer Bestätigung in diesem Panel. Öffnen zeigt die Entität.",
     description: "Beschreibung",
     no_sensor: "kein Sensor",
+    setting_off: "aus",
     kept: "von vor dem Neuladen übernommen, wird bald neu gelesen",
     through: "über {circuit}",
     read_now: "Jetzt lesen",
@@ -1090,6 +1093,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     write_hint: "Wijzig een instelling met haar knop Wijzigen (de schrijfschakelaar moet aan staan). Comfort: meteen geschreven en teruggelezen; regeling: na een bevestiging in dit paneel. Openen toont de entiteit.",
     description: "Beschrijving",
     no_sensor: "geen sensor",
+    setting_off: "uit",
     kept: "behouden van vóór de herlading, wordt binnenkort opnieuw gelezen",
     through: "via {circuit}",
     read_now: "Nu lezen",
@@ -1405,13 +1409,22 @@ export function noneSent(row: Pick<Row, "absent" | "absent_below">, raw: string)
   return row.absent_below !== null && row.absent_below !== undefined && value < row.absent_below;
 }
 
-/** The value of a row as the device holds it: a value-list entry by its label, a number with its unit. */
+/** Whether a raw value is the one a setting holds for "off", outside its range (definitions 3.9.0 and later: the
+ * room units' frost protection limit, 1.0). */
+export function isOff(row: Pick<Row, "off">, raw: string): boolean {
+  const value = Number(raw);
+  return raw !== "" && Number.isFinite(value) && row.off !== null && row.off !== undefined && value === row.off;
+}
+
+/** The value of a row as the device holds it: a value-list entry by its label, a number with its unit; "off" for
+ * the value a setting holds for off. */
 export function formatValue(row: Row, reading: Reading | null | undefined, language: string): string | null {
   if (!reading) return null;
   const raw = reading.values[row.index];
   if (raw === undefined) return null;
   if (raw === NOT_AVAILABLE) return t(language, "not_available");
   if (noneSent(row, raw)) return t(language, "no_sensor");
+  if (isOff(row, raw)) return t(language, "setting_off");
   if (row.values) {
     const entry = row.values[raw];
     return entry ? label(entry, language) : raw;
@@ -1450,10 +1463,11 @@ export function notUsable(items: { key: string; reason: string }[], language: st
 }
 
 /** What the edit field of a setting starts with: only ever the value read from the device (a choice: its raw
- * value). Nothing read yet, or not available: an empty field, and Write stays disabled until a value is entered. */
+ * value). Nothing read yet, not available, or off (outside the range, never written): an empty field, and Write
+ * stays disabled until a value is entered. */
 export function initialDraft(row: Row, reading: Reading | null | undefined): string {
   const raw = reading?.values[row.index];
-  if (raw === undefined || raw === "" || raw === NOT_AVAILABLE) return "";
+  if (raw === undefined || raw === "" || raw === NOT_AVAILABLE || isOff(row, raw)) return "";
   const options = row.writable?.options;
   if (options) {
     const found = options.find((o) => o.name === raw);

@@ -3583,6 +3583,12 @@
           }
         }
       },
+      "manager_dhwmaxload": {
+        "name": "Charge max. ECS"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "ECS maximum"
+      },
       "manager_dhwsetbacktemp": {
         "name": "Consigne ECS réduite",
         "state_attributes": {
@@ -3679,9 +3685,6 @@
             "name": "Numérotation du code constructeur"
           }
         }
-      },
-      "manager_errorid": {
-        "name": "Entrée sélectionnée de l'historique des défauts"
       },
       "manager_errorminute": {
         "name": "Minute du défaut",
@@ -3798,6 +3801,25 @@
           }
         }
       },
+      "manager_historyselector": {
+        "name": "Sélecteur de l'historique (entrée affichée)"
+      },
+      "manager_inputh1function": {
+        "name": "Fonction entrée H1",
+        "state": {
+          "heating_release": "Validation chauffage",
+          "dhwrelease": "Validation ECS",
+          "system_standby": "Installation en veille",
+          "special_level": "Niveau spécial"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Signal entrée N1",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
       "manager_legionellacirculationtime": {
         "name": "Temps de circulation anti-légionelle",
         "state_attributes": {
@@ -3873,6 +3895,36 @@
           "vendor_scheme": {
             "name": "Numérotation du code constructeur"
           }
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Fonction sortie MFA 1",
+        "state": {
+          "fault": "Défaut",
+          "dhwpump": "Pompe ECS",
+          "circulation_pump": "Pompe de bouclage",
+          "feed_pump": "Pompe d'alimentation",
+          "neutralisation_pump": "Pompe de neutralisation"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Fonction sortie MFA 2",
+        "state": {
+          "fault": "Défaut",
+          "dhwpump": "Pompe ECS",
+          "circulation_pump": "Pompe de bouclage",
+          "feed_pump": "Pompe d'alimentation",
+          "neutralisation_pump": "Pompe de neutralisation"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Fonction sortie VA",
+        "state": {
+          "fault": "Défaut",
+          "dhwpump": "Pompe ECS",
+          "circulation_pump": "Pompe de bouclage",
+          "feed_pump": "Pompe d'alimentation",
+          "neutralisation_pump": "Pompe de neutralisation"
         }
       },
       "manager_outsidetemp": {
@@ -3961,6 +4013,15 @@
           "vendor_scheme": {
             "name": "Numérotation du code constructeur"
           }
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Changement de séquence",
+        "state": {
+          "sequence1": "Séquence 1",
+          "sequence2": "Séquence 2",
+          "by_time": "Par durée",
+          "by_load": "Par charge"
         }
       },
       "manager_status_decoupletemp": {
@@ -4244,6 +4305,9 @@
           }
         }
       },
+      "module_normalsupplytemp": {
+        "name": "Consigne départ normale"
+      },
       "module_operatingmode": {
         "name": "Mode de fonctionnement",
         "state": {
@@ -4263,6 +4327,20 @@
           "vendor_scheme": {
             "name": "Numérotation du code constructeur"
           }
+        }
+      },
+      "module_pumpcontrol": {
+        "name": "Commande de la pompe",
+        "state": {
+          "stepped": "Étagée",
+          "pwm": "PWM"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Fonctionnement en réduit",
+        "state": {
+          "antifreeze": "Hors-gel",
+          "setback": "Réduit"
         }
       },
       "module_roomfrostprotectiontemp": {
@@ -4300,6 +4378,17 @@
       },
       "module_roomthermostattemp": {
         "name": "Température du thermostat d'ambiance"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Consigne départ réduite"
+      },
+      "module_solaryieldhc": {
+        "name": "Apport solaire circuit",
+        "state": {
+          "off": "Arrêt",
+          "heating_program3": "Programme de chauffage 3",
+          "supply_max": "Départ max."
+        }
       },
       "module_summerwinterchangeovertemp": {
         "name": "Commutation été/hiver",
@@ -4891,6 +4980,13 @@
           }
         }
       },
+      "room_buildingconstruction": {
+        "name": "Type de construction",
+        "state": {
+          "heavy": "Lourde",
+          "light": "Légère"
+        }
+      },
       "room_controlvariation": {
         "name": "Variante de régulation",
         "state": {
@@ -5028,9 +5124,6 @@
           }
         }
       },
-      "room_errorid": {
-        "name": "Entrée sélectionnée de l'historique des défauts"
-      },
       "room_errorminute": {
         "name": "Minute du défaut",
         "state_attributes": {
@@ -5135,6 +5228,9 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "room_historyselector": {
+        "name": "Sélecteur de l'historique (entrée affichée)"
       },
       "room_holidayendday": {
         "name": "Jour de fin des vacances",
@@ -5299,6 +5395,13 @@
       "room_powerdemand_status": {
         "name": "État de la demande"
       },
+      "room_reducedoperation": {
+        "name": "Fonctionnement en réduit",
+        "state": {
+          "antifreeze": "Hors-gel",
+          "setback": "Réduit"
+        }
+      },
       "room_roomfrostprotectiontemp": {
         "name": "Température ambiante hors-gel",
         "state_attributes": {
@@ -5319,6 +5422,14 @@
           "vendor_scheme": {
             "name": "Numérotation du code constructeur"
           }
+        }
+      },
+      "room_roomsensorconfig": {
+        "name": "Sonde d'ambiance",
+        "state": {
+          "external_room_sensor": "Sonde d'ambiance externe",
+          "internal_room_sensor": "Sonde d'ambiance interne",
+          "sensor_in_boiler": "Commande dans la chaudière"
         }
       },
       "room_roomsetbacktemp": {
@@ -5541,6 +5652,12 @@
       },
       "solar_collectormaxtemp": {
         "name": "Température maxi capteur"
+      },
+      "solar_collectorpower": {
+        "name": "Puissance capteurs"
+      },
+      "solar_collectorpumpaveragespeed": {
+        "name": "Vitesse moyenne pompe solaire"
       },
       "solar_collectorpumphours": {
         "name": "Heures de marche pompe solaire"

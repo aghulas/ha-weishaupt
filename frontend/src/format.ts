@@ -73,6 +73,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     write_hint: "Change a setting with its button Change (the writes switch must be on). Comfort: written at once and read back; regulation: after a confirmation in this panel. Open shows the entity.",
     description: "Description",
     no_sensor: "no sensor",
+    setting_off: "off",
     kept: "kept from before the reload, read again soon",
     through: "through {circuit}",
     read_now: "Read now",
@@ -294,6 +295,39 @@ export const STRINGS: Record<string, Record<string, string>> = {
     copy_write: "Write {n} days",
     copy_write_one: "Write 1 day",
     snapshots: "Settings snapshots",
+    logger: "Data logger",
+    logger_intro: "Values of one device against time, from Home Assistant's history: nothing is asked from the bus. A value has a point each time the integration polls it (every 5 minutes by default), so this shows trends, not an ignition sequence; a later fast mode will sample more often.",
+    logger_device: "Device",
+    logger_presets: "Presets",
+    preset_gas_boiler: "Gas boiler",
+    preset_oil_boiler: "Oil boiler WTC-OB",
+    preset_heating_circuit: "Heating circuit",
+    logger_series: "Values",
+    logger_onoff: "On / off",
+    logger_clear: "None",
+    logger_period: "Period",
+    logger_1h: "1 h",
+    logger_6h: "6 h",
+    logger_24h: "24 h",
+    logger_7d: "7 days",
+    logger_custom: "Custom",
+    logger_from: "From",
+    logger_to: "To",
+    logger_custom_invalid: "Choose a start and an end after it.",
+    logger_refresh: "Refresh",
+    logger_csv: "Export CSV",
+    logger_choose: "Choose a preset or some values to plot.",
+    logger_no_channels: "No device has a followed sensor with a history yet: follow some in the device tables.",
+    logger_no_recorder: "Home Assistant's history does not answer (no recorder?): there is nothing to plot.",
+    logger_no_data: "No history in this period for: {names}.",
+    logger_gap: "no data",
+    logger_hourly: "Over more than two days, numbers are the hourly means of Home Assistant's long-term statistics where it keeps them; on/off states and sensors without statistics come from the history.",
+    logger_hide_hint: "Click a value in the legend to hide or show it.",
+    logger_time: "Time",
+    logger_onoff_unit: "on = 1",
+    logger_hourly_mean: "hourly mean",
+    logger_on: "on",
+    logger_off: "off",
     snapshots_hint: "A snapshot keeps the settings as read now ({read} of {total} read), to compare them later with the installation or another snapshot. A setting not read is not in it: read the devices once first for a complete snapshot. Nothing is asked from the bus.",
     snapshot_name: "Name",
     snapshot_take: "Take a snapshot of {n} settings",
@@ -412,6 +446,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     write_hint: "Modifiez un réglage avec son bouton Modifier (l'interrupteur d'écriture doit être allumé). Confort : écrit aussitôt et relu ; régulation : après une confirmation dans ce panneau. Ouvrir affiche l'entité.",
     description: "Description",
     no_sensor: "pas de sonde",
+    setting_off: "arrêt",
     kept: "conservée d'avant le rechargement, relue bientôt",
     through: "par {circuit}",
     read_now: "Lire maintenant",
@@ -633,6 +668,39 @@ export const STRINGS: Record<string, Record<string, string>> = {
     copy_write: "Écrire {n} jours",
     copy_write_one: "Écrire 1 jour",
     snapshots: "Instantanés des réglages",
+    logger: "Enregistreur",
+    logger_intro: "Les valeurs d'un appareil dans le temps, tirées de l'historique de Home Assistant : rien n'est demandé au bus. Une valeur a un point à chaque interrogation par l'intégration (toutes les 5 minutes par défaut) : on y voit des tendances, pas une séquence d'allumage ; un mode rapide viendra plus tard.",
+    logger_device: "Appareil",
+    logger_presets: "Préréglages",
+    preset_gas_boiler: "Chaudière gaz",
+    preset_oil_boiler: "Chaudière fioul WTC-OB",
+    preset_heating_circuit: "Circuit de chauffage",
+    logger_series: "Valeurs",
+    logger_onoff: "Marche / arrêt",
+    logger_clear: "Aucune",
+    logger_period: "Période",
+    logger_1h: "1 h",
+    logger_6h: "6 h",
+    logger_24h: "24 h",
+    logger_7d: "7 jours",
+    logger_custom: "Personnalisée",
+    logger_from: "Du",
+    logger_to: "Au",
+    logger_custom_invalid: "Choisissez un début et une fin postérieure.",
+    logger_refresh: "Actualiser",
+    logger_csv: "Exporter en CSV",
+    logger_choose: "Choisissez un préréglage ou des valeurs à tracer.",
+    logger_no_channels: "Aucun appareil n'a encore de capteur suivi avec un historique : suivez-en dans les tableaux des appareils.",
+    logger_no_recorder: "L'historique de Home Assistant ne répond pas (pas d'enregistreur ?) : rien à tracer.",
+    logger_no_data: "Pas d'historique sur cette période pour : {names}.",
+    logger_gap: "pas de données",
+    logger_hourly: "Au-delà de deux jours, les nombres sont les moyennes horaires des statistiques long terme de Home Assistant, quand il en garde ; les états marche / arrêt et les capteurs sans statistiques viennent de l'historique.",
+    logger_hide_hint: "Cliquez une valeur de la légende pour la masquer ou l'afficher.",
+    logger_time: "Heure",
+    logger_onoff_unit: "marche = 1",
+    logger_hourly_mean: "moyenne horaire",
+    logger_on: "marche",
+    logger_off: "arrêt",
     snapshots_hint: "Un instantané garde les réglages tels qu'ils sont lus maintenant ({read} sur {total} lus), pour les comparer plus tard avec l'installation ou un autre instantané. Un réglage non lu n'y figure pas : lisez d'abord les appareils une fois pour un instantané complet. Rien n'est demandé au bus.",
     snapshot_name: "Nom",
     snapshot_take: "Prendre un instantané de {n} réglages",
@@ -751,6 +819,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     write_hint: "Ändern Sie eine Einstellung mit ihrer Schaltfläche Ändern (der Schreibschalter muss eingeschaltet sein). Komfort: sofort geschrieben und zurückgelesen; Regelung: nach einer Bestätigung in diesem Panel. Öffnen zeigt die Entität.",
     description: "Beschreibung",
     no_sensor: "kein Sensor",
+    setting_off: "aus",
     kept: "von vor dem Neuladen übernommen, wird bald neu gelesen",
     through: "über {circuit}",
     read_now: "Jetzt lesen",
@@ -972,6 +1041,39 @@ export const STRINGS: Record<string, Record<string, string>> = {
     copy_write: "{n} Tage schreiben",
     copy_write_one: "1 Tag schreiben",
     snapshots: "Momentaufnahmen der Einstellungen",
+    logger: "Datenlogger",
+    logger_intro: "Werte eines Geräts über die Zeit, aus dem Verlauf von Home Assistant: vom Bus wird nichts abgefragt. Ein Wert hat einen Punkt bei jeder Abfrage durch die Integration (standardmäßig alle 5 Minuten): das zeigt Verläufe, keine Zündsequenz; ein schneller Modus folgt später.",
+    logger_device: "Gerät",
+    logger_presets: "Vorlagen",
+    preset_gas_boiler: "Gaskessel",
+    preset_oil_boiler: "Ölkessel WTC-OB",
+    preset_heating_circuit: "Heizkreis",
+    logger_series: "Werte",
+    logger_onoff: "Ein / Aus",
+    logger_clear: "Keine",
+    logger_period: "Zeitraum",
+    logger_1h: "1 h",
+    logger_6h: "6 h",
+    logger_24h: "24 h",
+    logger_7d: "7 Tage",
+    logger_custom: "Benutzerdefiniert",
+    logger_from: "Von",
+    logger_to: "Bis",
+    logger_custom_invalid: "Wählen Sie einen Beginn und ein späteres Ende.",
+    logger_refresh: "Aktualisieren",
+    logger_csv: "Als CSV exportieren",
+    logger_choose: "Wählen Sie eine Vorlage oder Werte zum Darstellen.",
+    logger_no_channels: "Noch kein Gerät hat einen verfolgten Sensor mit Verlauf: verfolgen Sie welche in den Gerätetabellen.",
+    logger_no_recorder: "Der Verlauf von Home Assistant antwortet nicht (kein Recorder?): nichts darzustellen.",
+    logger_no_data: "Kein Verlauf in diesem Zeitraum für: {names}.",
+    logger_gap: "keine Daten",
+    logger_hourly: "Über mehr als zwei Tage sind Zahlen die Stundenmittel der Langzeitstatistik von Home Assistant, wo sie geführt wird; Ein/Aus-Zustände und Sensoren ohne Statistik kommen aus dem Verlauf.",
+    logger_hide_hint: "Klicken Sie einen Wert in der Legende an, um ihn aus- oder einzublenden.",
+    logger_time: "Zeit",
+    logger_onoff_unit: "ein = 1",
+    logger_hourly_mean: "Stundenmittel",
+    logger_on: "ein",
+    logger_off: "aus",
     snapshots_hint: "Eine Momentaufnahme bewahrt die Einstellungen wie jetzt gelesen ({read} von {total} gelesen), um sie später mit der Anlage oder einer anderen Momentaufnahme zu vergleichen. Eine nicht gelesene Einstellung ist nicht darin enthalten: Lesen Sie die Geräte zuerst einmal für eine vollständige Momentaufnahme. Es wird nichts vom Bus angefragt.",
     snapshot_name: "Name",
     snapshot_take: "Momentaufnahme von {n} Einstellungen erstellen",
@@ -1090,6 +1192,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     write_hint: "Wijzig een instelling met haar knop Wijzigen (de schrijfschakelaar moet aan staan). Comfort: meteen geschreven en teruggelezen; regeling: na een bevestiging in dit paneel. Openen toont de entiteit.",
     description: "Beschrijving",
     no_sensor: "geen sensor",
+    setting_off: "uit",
     kept: "behouden van vóór de herlading, wordt binnenkort opnieuw gelezen",
     through: "via {circuit}",
     read_now: "Nu lezen",
@@ -1311,6 +1414,39 @@ export const STRINGS: Record<string, Record<string, string>> = {
     copy_write: "{n} dagen schrijven",
     copy_write_one: "1 dag schrijven",
     snapshots: "Momentopnamen van de instellingen",
+    logger: "Datalogger",
+    logger_intro: "Waarden van één apparaat in de tijd, uit de geschiedenis van Home Assistant: er wordt niets van de bus gevraagd. Een waarde heeft een punt bij elke uitlezing door de integratie (standaard elke 5 minuten): dit toont trends, geen ontstekingsvolgorde; een snelle modus volgt later.",
+    logger_device: "Apparaat",
+    logger_presets: "Voorinstellingen",
+    preset_gas_boiler: "Gasketel",
+    preset_oil_boiler: "Olieketel WTC-OB",
+    preset_heating_circuit: "Verwarmingscircuit",
+    logger_series: "Waarden",
+    logger_onoff: "Aan / uit",
+    logger_clear: "Geen",
+    logger_period: "Periode",
+    logger_1h: "1 u",
+    logger_6h: "6 u",
+    logger_24h: "24 u",
+    logger_7d: "7 dagen",
+    logger_custom: "Aangepast",
+    logger_from: "Van",
+    logger_to: "Tot",
+    logger_custom_invalid: "Kies een begin en een later einde.",
+    logger_refresh: "Vernieuwen",
+    logger_csv: "Exporteren als CSV",
+    logger_choose: "Kies een voorinstelling of waarden om te tekenen.",
+    logger_no_channels: "Nog geen apparaat heeft een gevolgde sensor met geschiedenis: volg er enkele in de tabellen van de apparaten.",
+    logger_no_recorder: "De geschiedenis van Home Assistant antwoordt niet (geen recorder?): er is niets te tekenen.",
+    logger_no_data: "Geen geschiedenis in deze periode voor: {names}.",
+    logger_gap: "geen gegevens",
+    logger_hourly: "Over meer dan twee dagen zijn getallen de uurgemiddelden van de langetermijnstatistieken van Home Assistant, waar die worden bijgehouden; aan/uit-toestanden en sensoren zonder statistieken komen uit de geschiedenis.",
+    logger_hide_hint: "Klik op een waarde in de legenda om ze te verbergen of te tonen.",
+    logger_time: "Tijd",
+    logger_onoff_unit: "aan = 1",
+    logger_hourly_mean: "uurgemiddelde",
+    logger_on: "aan",
+    logger_off: "uit",
     snapshots_hint: "Een momentopname bewaart de instellingen zoals ze nu gelezen zijn ({read} van {total} gelezen), om ze later te vergelijken met de installatie of een andere momentopname. Een niet gelezen instelling zit er niet in: lees de apparaten eerst één keer voor een volledige momentopname. Er wordt niets aan de bus gevraagd.",
     snapshot_name: "Naam",
     snapshot_take: "Een momentopname van {n} instellingen maken",
@@ -1405,13 +1541,22 @@ export function noneSent(row: Pick<Row, "absent" | "absent_below">, raw: string)
   return row.absent_below !== null && row.absent_below !== undefined && value < row.absent_below;
 }
 
-/** The value of a row as the device holds it: a value-list entry by its label, a number with its unit. */
+/** Whether a raw value is the one a setting holds for "off", outside its range (definitions 3.9.0 and later: the
+ * room units' frost protection limit, 1.0). */
+export function isOff(row: Pick<Row, "off">, raw: string): boolean {
+  const value = Number(raw);
+  return raw !== "" && Number.isFinite(value) && row.off !== null && row.off !== undefined && value === row.off;
+}
+
+/** The value of a row as the device holds it: a value-list entry by its label, a number with its unit; "off" for
+ * the value a setting holds for off. */
 export function formatValue(row: Row, reading: Reading | null | undefined, language: string): string | null {
   if (!reading) return null;
   const raw = reading.values[row.index];
   if (raw === undefined) return null;
   if (raw === NOT_AVAILABLE) return t(language, "not_available");
   if (noneSent(row, raw)) return t(language, "no_sensor");
+  if (isOff(row, raw)) return t(language, "setting_off");
   if (row.values) {
     const entry = row.values[raw];
     return entry ? label(entry, language) : raw;
@@ -1450,10 +1595,11 @@ export function notUsable(items: { key: string; reason: string }[], language: st
 }
 
 /** What the edit field of a setting starts with: only ever the value read from the device (a choice: its raw
- * value). Nothing read yet, or not available: an empty field, and Write stays disabled until a value is entered. */
+ * value). Nothing read yet, not available, or off (outside the range, never written): an empty field, and Write
+ * stays disabled until a value is entered. */
 export function initialDraft(row: Row, reading: Reading | null | undefined): string {
   const raw = reading?.values[row.index];
-  if (raw === undefined || raw === "" || raw === NOT_AVAILABLE) return "";
+  if (raw === undefined || raw === "" || raw === NOT_AVAILABLE || isOff(row, raw)) return "";
   const options = row.writable?.options;
   if (options) {
     const found = options.find((o) => o.name === raw);
@@ -1678,10 +1824,15 @@ export function reportHeaders(language: string): string[] {
  * those languages expect, the comma being the decimal separator there; values keep the device's decimal point),
  * quoted, with a byte-order mark so that spreadsheets read the accents. */
 export function toCsv(rows: ReportRow[], language: string): string {
+  return csvText([reportHeaders(language), ...rows.map((row) => COLUMNS.map((c) => row[c]))], language);
+}
+
+/** Lines of cells as the panel's CSV files: the separator of the language, quoted where needed, CRLF, a byte-order
+ * mark (see toCsv). */
+export function csvText(lines: string[][], language: string): string {
   const separator = language === "en" ? "," : ";";
   const quote = (text: string): string =>
     text.includes(separator) || /["\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  const lines = [reportHeaders(language), ...rows.map((row) => COLUMNS.map((c) => row[c]))];
   return "\ufeff" + lines.map((line) => line.map(quote).join(separator)).join("\r\n") + "\r\n";
 }
 

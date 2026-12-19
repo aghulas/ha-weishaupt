@@ -74,6 +74,9 @@ DISABLED_WHEN_CREATED = frozenset(f"{message}/storagetemp" for message in (
 # 3.0 (`SUPERSEDES`), and it reads and writes ControlVariation as a bare number, not as a name of its value list.
 MESSAGES_SINCE_3 = frozenset(SUPERSEDES)
 VALUES_SINCE_3 = frozenset({"ControlVariation"})
+# Settings whose range first came with a later release (message name -> first definitions version with it): a bridge
+# on earlier definitions has none and refuses to write them (definitions 3.9.0: the room units' holiday years, 0 to 99)
+RANGES_SINCE = {"HolidayStartYear": (3, 9), "HolidayEndYear": (3, 9)}
 
 ON_OFF = {"0": "off", "1": "on"}
 NAME_SEPARATOR = " – "
@@ -201,6 +204,13 @@ class Field:
     # a value strictly below this one means the device sent none (no sensor, or none sent), though it varies from
     # telegram to telegram so `absent` cannot name it (definitions 3.0.2 and later); checked after `absent`
     absent_below: float | None = None
+    # the value the device stores for "off", outside the range of the setting (definitions 3.9.0 and later: the
+    # frost protection limit of the room units, 1.0 below the range -20 to 0): read as off, never written
+    off: float | None = None
+
+    def is_off(self, value: float | None) -> bool:
+        """Whether `value` read from the device is this field's "off"."""
+        return value is not None and self.off is not None and float(value) == self.off
 
     @property
     def shown(self) -> bool:
@@ -764,7 +774,7 @@ def _message(key: str, data: dict[str, Any]) -> Message:
               f.get("divisor"), f.get("values"), f.get("value_labels"), bool(f.get("skip")), bool(f.get("guard")),
               f.get("min"), f.get("max"), f.get("step"), f.get("description"), f.get("absent"), f.get("renamed_from"),
               _vendor_codes(f.get("vendor_codes")), _names(f.get("code_lists")),
-              absent_below=_number(f.get("absent_below")))
+              absent_below=_number(f.get("absent_below")), off=_number(f.get("off")))
         for index, f in enumerate(data["fields"]))
     write = data.get("write")
     conditions = None if write is None else WriteConditions(

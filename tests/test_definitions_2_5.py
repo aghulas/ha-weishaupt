@@ -83,10 +83,26 @@ def _of_3_4(key: str) -> bool:
     return key.split("/")[0] in NEW_3_4
 
 
+# what definitions 3.9.0 added (read-only settings of the system manager, the heating modules 2 and 3 and the room
+# units) or renamed (`ErrorId`, the history selector, `renamed_from`: its entity moves); tested in
+# test_definitions_3_9.py
+ADDED_3_9 = {"ka": {"DHWMaxTemp", "DHWMaxLoad", "OutputMFA1Function", "OutputMFA2Function", "OutputVAFunction",
+                    "InputH1Function", "InputN1Signal", "SequenceChange"},
+             **{em: {"NormalSupplyTemp", "SetbackSupplyTemp", "ReducedOperation", "PumpControl", "SolarYieldHC"}
+                for em in ("em2", "em3")},
+             "fs1": {"ReducedOperation", "BuildingConstruction", "RoomSensorConfig"}, "fs2": {"ReducedOperation"},
+             "fs3": {"ReducedOperation", "BuildingConstruction", "RoomSensorConfig"}}
+
+
+def _of_3_9(key: str) -> bool:
+    circuit, message, _ = key.split("/")
+    return message in ("ErrorId", "HistorySelector") or message in ADDED_3_9.get(circuit, ())
+
+
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert after.version == "3.8.0"  # the bundled metadata: 2.5.x and what 3.0.x to 3.8.x changed
+    assert after.version == "3.9.0"  # the bundled metadata: 2.5.x and what 3.0.x to 3.9.x changed
     old, new = _entities(before), _entities(after)
-    later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3, _of_3_4)
+    later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3, _of_3_4, _of_3_9)
     old = {key: value for key, value in old.items() if not any(f(key) for f in later)}
     assert {key: new.get(key) for key in old} == old  # gas installations and existing oil boilers alike
     assert {key for key in set(new) - set(old) if not any(f(key) for f in later)} == {

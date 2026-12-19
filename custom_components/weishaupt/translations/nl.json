@@ -3583,6 +3583,12 @@
           }
         }
       },
+      "manager_dhwmaxload": {
+        "name": "Maximale belasting warm water"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "Warm water maximum"
+      },
       "manager_dhwsetbacktemp": {
         "name": "Verlaagde gewenste warmwatertemperatuur",
         "state_attributes": {
@@ -3679,9 +3685,6 @@
             "name": "Codeschema van de fabrikant"
           }
         }
-      },
-      "manager_errorid": {
-        "name": "Geselecteerde vermelding van de foutenhistoriek"
       },
       "manager_errorminute": {
         "name": "Minuut van de fout",
@@ -3798,6 +3801,25 @@
           }
         }
       },
+      "manager_historyselector": {
+        "name": "Keuze van de foutenhistoriek (getoonde vermelding)"
+      },
+      "manager_inputh1function": {
+        "name": "Functie ingang H1",
+        "state": {
+          "heating_release": "Vrijgave verwarming",
+          "dhwrelease": "Vrijgave warm water",
+          "system_standby": "Installatie stand-by",
+          "special_level": "Speciaal niveau"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Signaal ingang N1",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
       "manager_legionellacirculationtime": {
         "name": "Looptijd circulatie legionellenbescherming",
         "state_attributes": {
@@ -3873,6 +3895,36 @@
           "vendor_scheme": {
             "name": "Codeschema van de fabrikant"
           }
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Functie uitgang MFA 1",
+        "state": {
+          "fault": "Storing",
+          "dhwpump": "Warmwaterpomp",
+          "circulation_pump": "Circulatiepomp",
+          "feed_pump": "Toevoerpomp",
+          "neutralisation_pump": "Neutralisatiepomp"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Functie uitgang MFA 2",
+        "state": {
+          "fault": "Storing",
+          "dhwpump": "Warmwaterpomp",
+          "circulation_pump": "Circulatiepomp",
+          "feed_pump": "Toevoerpomp",
+          "neutralisation_pump": "Neutralisatiepomp"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Functie uitgang VA",
+        "state": {
+          "fault": "Storing",
+          "dhwpump": "Warmwaterpomp",
+          "circulation_pump": "Circulatiepomp",
+          "feed_pump": "Toevoerpomp",
+          "neutralisation_pump": "Neutralisatiepomp"
         }
       },
       "manager_outsidetemp": {
@@ -3961,6 +4013,15 @@
           "vendor_scheme": {
             "name": "Codeschema van de fabrikant"
           }
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Volgordewissel",
+        "state": {
+          "sequence1": "Volgorde 1",
+          "sequence2": "Volgorde 2",
+          "by_time": "Op tijd",
+          "by_load": "Op belasting"
         }
       },
       "manager_status_decoupletemp": {
@@ -4244,6 +4305,9 @@
           }
         }
       },
+      "module_normalsupplytemp": {
+        "name": "Gewenste vertrektemperatuur normaal"
+      },
       "module_operatingmode": {
         "name": "Werkingsstand",
         "state": {
@@ -4263,6 +4327,20 @@
           "vendor_scheme": {
             "name": "Codeschema van de fabrikant"
           }
+        }
+      },
+      "module_pumpcontrol": {
+        "name": "Pompsturing",
+        "state": {
+          "stepped": "Getrapt",
+          "pwm": "PWM"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Verlaagde werking",
+        "state": {
+          "antifreeze": "Vorst",
+          "setback": "Verlaagd"
         }
       },
       "module_roomfrostprotectiontemp": {
@@ -4300,6 +4378,17 @@
       },
       "module_roomthermostattemp": {
         "name": "Temperatuur van de ruimtethermostaat"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Gewenste vertrektemperatuur verlaagd"
+      },
+      "module_solaryieldhc": {
+        "name": "Zonne-opbrengst verwarmingskring",
+        "state": {
+          "off": "Uit",
+          "heating_program3": "Stookprogramma 3",
+          "supply_max": "Vertrek max."
+        }
       },
       "module_summerwinterchangeovertemp": {
         "name": "Zomer/winter-omschakeling",
@@ -4891,6 +4980,13 @@
           }
         }
       },
+      "room_buildingconstruction": {
+        "name": "Bouwwijze",
+        "state": {
+          "heavy": "Zwaar",
+          "light": "Licht"
+        }
+      },
       "room_controlvariation": {
         "name": "Regelvariante",
         "state": {
@@ -5028,9 +5124,6 @@
           }
         }
       },
-      "room_errorid": {
-        "name": "Geselecteerde vermelding van de foutenhistoriek"
-      },
       "room_errorminute": {
         "name": "Minuut van de fout",
         "state_attributes": {
@@ -5135,6 +5228,9 @@
             "name": "Codeschema van de fabrikant"
           }
         }
+      },
+      "room_historyselector": {
+        "name": "Keuze van de foutenhistoriek (getoonde vermelding)"
       },
       "room_holidayendday": {
         "name": "Einde vakantie, dag",
@@ -5299,6 +5395,13 @@
       "room_powerdemand_status": {
         "name": "Aanvraagstatus"
       },
+      "room_reducedoperation": {
+        "name": "Verlaagde werking",
+        "state": {
+          "antifreeze": "Vorst",
+          "setback": "Verlaagd"
+        }
+      },
       "room_roomfrostprotectiontemp": {
         "name": "Ruimtevorsttemperatuur",
         "state_attributes": {
@@ -5319,6 +5422,14 @@
           "vendor_scheme": {
             "name": "Codeschema van de fabrikant"
           }
+        }
+      },
+      "room_roomsensorconfig": {
+        "name": "Ruimtevoeler",
+        "state": {
+          "external_room_sensor": "Externe ruimtevoeler",
+          "internal_room_sensor": "Interne ruimtevoeler",
+          "sensor_in_boiler": "Bediening in de ketel"
         }
       },
       "room_roomsetbacktemp": {
@@ -5541,6 +5652,12 @@
       },
       "solar_collectormaxtemp": {
         "name": "Maximale collectortemperatuur"
+      },
+      "solar_collectorpower": {
+        "name": "Collectorvermogen"
+      },
+      "solar_collectorpumpaveragespeed": {
+        "name": "Gemiddeld toerental zonnepomp"
       },
       "solar_collectorpumphours": {
         "name": "Bedrijfsuren zonnepomp"

@@ -34,11 +34,13 @@ NEW_MODULES = {f"module{n}": f"em{n}" for n in range(4, 9)}
 LARGE = ["bc1", "bc2", "bc3", "bc4", "ka", "em1", "em2", "em3", "em4", "em5", "em6", "em7", "em8", "fs1", "fs2",
          "fs3", "broadcast"]
 READ_ONLY = {"sensor", "binary_sensor"}
+# read-only settings definitions 3.9.0 adds on the heating modules 2 and 3, not on 4 to 8
+ADDED_3_9_MODULES = {"NormalSupplyTemp", "SetbackSupplyTemp", "ReducedOperation", "PumpControl", "SolarYieldHC"}
 
 
 def test_the_new_devices_in_the_bundled_metadata():
     model = Model.load()
-    assert model.version in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
+    assert model.version in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
     devices = model.devices
     assert {d: devices[d].type for d in NEW_BOILERS} == {"boiler3": "boiler", "boiler4": "boiler"}
     assert {devices[d].type for d in NEW_MODULES} == {"module"}
@@ -46,11 +48,12 @@ def test_the_new_devices_in_the_bundled_metadata():
     # every boiler address the stock-ebusd gate refuses, taken from the device types as the writer takes them
     assert {c.address for d in devices.values() if d.type in BOILER_DEVICE_TYPES for c in d.circuits} == {
         "08", "18", "38", "78"}
-    # bc3 and em5 have the entities of bc1 and em3, under their own keys and translation keys of their type
+    # bc3 and em5 have the entities of bc1 and em3, under their own keys and translation keys of their type, but
+    # for the read-only settings 3.9.0 adds on em2 and em3 only (read there, not on a module 4 to 8)
     for new, old in (("bc3", "bc1"), ("em5", "em3")):
         keys = {d.key.split("/", 1)[1]: d.translation_key for d in model.value_entities if d.message.circuit == new}
-        assert keys and keys == {d.key.split("/", 1)[1]: d.translation_key
-                                 for d in model.value_entities if d.message.circuit == old}, new
+        assert keys and keys == {d.key.split("/", 1)[1]: d.translation_key for d in model.value_entities
+                                 if d.message.circuit == old and d.message.name not in ADDED_3_9_MODULES}, new
 
 
 def test_no_write_spec_for_the_new_devices():
@@ -103,7 +106,8 @@ async def test_four_boilers_and_eight_circuits_with_the_bridge(hass):
             found, entities = _entities_of(hass, entry, device)
             assert found is not None and entities
             assert {e.domain for e in entities} <= READ_ONLY, device  # settings read only in 3.3.0
-            assert len(entities) == len([e for e in of_em3 if e.domain in READ_ONLY])
+            assert len(entities) == len([e for e in of_em3 if e.domain in READ_ONLY
+                                         and e.unique_id.split("/")[1] not in ADDED_3_9_MODULES])
         # every new entity is named from the metadata
         assert not [k for k in hub.not_named if k.split("/")[0] in {*NEW_BOILERS.values(), *NEW_MODULES.values()}]
         bus.emit("weishaupt/bc3/state", {"SupplyTemp": 61.5, "ReturnTemp": 42.0})

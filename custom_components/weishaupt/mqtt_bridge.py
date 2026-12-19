@@ -21,8 +21,8 @@ from .const import DEFAULT_BASE_TOPIC, DOMAIN
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
 from .hub import Hub, ReadJob, WeishauptConfigEntry
-from .model import (MESSAGES_SINCE_3, VALUES_SINCE_3, Message, Model, single_setting, status_not_established,
-                    superseded)
+from .model import (MESSAGES_SINCE_3, RANGES_SINCE, VALUES_SINCE_3, Message, Model, single_setting,
+                    status_not_established, superseded)
 from .programs import (
     SLOTS,
     DayError,
@@ -160,10 +160,12 @@ def _fault_values(message: Message, entry: dict[str, Any] | None, *, member: boo
     return tuple(out)
 
 
-def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str],
-                      bridge_major: int | None = None) -> tuple[dict[str, WriteSpec], dict[str, str]]:
+def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str], bridge_major: int | None = None,
+                      bridge_version: tuple[int, ...] | None = None) -> tuple[dict[str, WriteSpec], dict[str, str]]:
     """Build `WriteSpec` objects purely from metadata for circuits present on the MQTT bridge. A bridge on
-    definitions before 3.0 (`bridge_major`) would send a name of a value list it does not have: not written."""
+    definitions before 3.0 (`bridge_major`) would send a name of a value list it does not have: not written. A setting
+    whose range came with later definitions than the bridge's (`RANGES_SINCE`, `bridge_version`) has none there, and
+    the bridge refuses it: not offered."""
     specs: dict[str, WriteSpec] = {}
     not_writable: dict[str, str] = {}
     for message in model.messages.values():
@@ -179,6 +181,11 @@ def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str],
             continue
         if message.name in VALUES_SINCE_3 and (bridge_major is None or bridge_major < 3):
             not_writable[message.key] = "the bridge's definitions predate 3.0: a bare number there"
+            continue
+        since = RANGES_SINCE.get(message.name)
+        if since is not None and (bridge_version is None or bridge_version[:len(since)] < since):
+            not_writable[message.key] = (f"the bridge's definitions predate {'.'.join(map(str, since))}: "
+                                         "no range there")
             continue
         conditions = message.write
         if conditions.risk not in RISKS or conditions.source not in ("ff", "31"):
@@ -345,6 +352,15 @@ class MqttHub(Hub):
         """The first number of the definitions the bridge runs (`bridge/info`), None when it does not say."""
         try:
             return int(str(self.bridge_info.get("definitions_version", "")).split(".")[0])
+        except ValueError:
+            return None
+
+    @property
+    def bridge_version(self) -> tuple[int, ...] | None:
+        """The version of the definitions the bridge runs (`bridge/info`, `3.9.0` -> (3, 9, 0)), None when it does
+        not say."""
+        try:
+            return tuple(int(part) for part in str(self.bridge_info.get("definitions_version", "")).split("."))
         except ValueError:
             return None
 
@@ -746,7 +762,7 @@ class MqttWriter(Writer):
         self.guard.restore(await self._store.async_load())
         self.changes = await async_load_changes(self.hass, self.hub.entry.entry_id)
         self.specs, self.not_writable = _mqtt_write_specs(self.hub.model, self.hub.circuits, self.hub.usable,
-                                                          self._mqtt_hub.bridge_major)
+                                                          self._mqtt_hub.bridge_major, self._mqtt_hub.bridge_version)
         self.programs, self.slot_specs = _mqtt_program_specs(self.hub.model, self.hub.circuits, self.hub.usable)
         self.clock_writable = False
         self.capability = self.hub.build_capability

@@ -3583,6 +3583,12 @@
           }
         }
       },
+      "manager_dhwmaxload": {
+        "name": "Maximum load for hot water"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "Hot water maximum"
+      },
       "manager_dhwsetbacktemp": {
         "name": "Reduced hot water setpoint",
         "state_attributes": {
@@ -3679,9 +3685,6 @@
             "name": "Vendor code scheme"
           }
         }
-      },
-      "manager_errorid": {
-        "name": "Selected fault-log entry"
       },
       "manager_errorminute": {
         "name": "Fault minute",
@@ -3798,6 +3801,25 @@
           }
         }
       },
+      "manager_historyselector": {
+        "name": "History selector (entry shown)"
+      },
+      "manager_inputh1function": {
+        "name": "Input H1 function",
+        "state": {
+          "heating_release": "Heating release",
+          "dhwrelease": "Hot water release",
+          "system_standby": "System standby",
+          "special_level": "Special level"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Input N1 signal",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
       "manager_legionellacirculationtime": {
         "name": "Legionella circulation time",
         "state_attributes": {
@@ -3873,6 +3895,36 @@
           "vendor_scheme": {
             "name": "Vendor code scheme"
           }
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Output MFA 1 function",
+        "state": {
+          "fault": "Fault",
+          "dhwpump": "Hot water pump",
+          "circulation_pump": "Circulation pump",
+          "feed_pump": "Feed pump",
+          "neutralisation_pump": "Neutralisation pump"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Output MFA 2 function",
+        "state": {
+          "fault": "Fault",
+          "dhwpump": "Hot water pump",
+          "circulation_pump": "Circulation pump",
+          "feed_pump": "Feed pump",
+          "neutralisation_pump": "Neutralisation pump"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Output VA function",
+        "state": {
+          "fault": "Fault",
+          "dhwpump": "Hot water pump",
+          "circulation_pump": "Circulation pump",
+          "feed_pump": "Feed pump",
+          "neutralisation_pump": "Neutralisation pump"
         }
       },
       "manager_outsidetemp": {
@@ -3961,6 +4013,15 @@
           "vendor_scheme": {
             "name": "Vendor code scheme"
           }
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Sequence change",
+        "state": {
+          "sequence1": "Sequence 1",
+          "sequence2": "Sequence 2",
+          "by_time": "By time",
+          "by_load": "By load"
         }
       },
       "manager_status_decoupletemp": {
@@ -4244,6 +4305,9 @@
           }
         }
       },
+      "module_normalsupplytemp": {
+        "name": "Normal flow setpoint"
+      },
       "module_operatingmode": {
         "name": "Operating mode",
         "state": {
@@ -4263,6 +4327,20 @@
           "vendor_scheme": {
             "name": "Vendor code scheme"
           }
+        }
+      },
+      "module_pumpcontrol": {
+        "name": "Pump control",
+        "state": {
+          "stepped": "Stepped",
+          "pwm": "PWM"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Reduced operation",
+        "state": {
+          "antifreeze": "Antifreeze",
+          "setback": "Setback"
         }
       },
       "module_roomfrostprotectiontemp": {
@@ -4300,6 +4378,17 @@
       },
       "module_roomthermostattemp": {
         "name": "Room-thermostat temperature"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Setback flow setpoint"
+      },
+      "module_solaryieldhc": {
+        "name": "Solar yield heating circuit",
+        "state": {
+          "off": "Off",
+          "heating_program3": "Heating program 3",
+          "supply_max": "Maximum flow"
+        }
       },
       "module_summerwinterchangeovertemp": {
         "name": "Summer / winter changeover",
@@ -4891,6 +4980,13 @@
           }
         }
       },
+      "room_buildingconstruction": {
+        "name": "Building construction",
+        "state": {
+          "heavy": "Heavy",
+          "light": "Light"
+        }
+      },
       "room_controlvariation": {
         "name": "Control variation",
         "state": {
@@ -5028,9 +5124,6 @@
           }
         }
       },
-      "room_errorid": {
-        "name": "Selected fault-log entry"
-      },
       "room_errorminute": {
         "name": "Fault minute",
         "state_attributes": {
@@ -5135,6 +5228,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "room_historyselector": {
+        "name": "History selector (entry shown)"
       },
       "room_holidayendday": {
         "name": "Holiday end day",
@@ -5299,6 +5395,13 @@
       "room_powerdemand_status": {
         "name": "Request state"
       },
+      "room_reducedoperation": {
+        "name": "Reduced operation",
+        "state": {
+          "antifreeze": "Antifreeze",
+          "setback": "Setback"
+        }
+      },
       "room_roomfrostprotectiontemp": {
         "name": "Frost protection room temperature",
         "state_attributes": {
@@ -5319,6 +5422,14 @@
           "vendor_scheme": {
             "name": "Vendor code scheme"
           }
+        }
+      },
+      "room_roomsensorconfig": {
+        "name": "Room sensor",
+        "state": {
+          "external_room_sensor": "External room sensor",
+          "internal_room_sensor": "Internal room sensor",
+          "sensor_in_boiler": "Unit in the boiler"
         }
       },
       "room_roomsetbacktemp": {
@@ -5541,6 +5652,12 @@
       },
       "solar_collectormaxtemp": {
         "name": "Collector maximum temperature"
+      },
+      "solar_collectorpower": {
+        "name": "Collector power"
+      },
+      "solar_collectorpumpaveragespeed": {
+        "name": "Solar pump average speed"
       },
       "solar_collectorpumphours": {
         "name": "Solar pump operating hours"

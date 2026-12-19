@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  addDragged, faultCode, initialDraft, queuedText, dayTextEntities, writeSwitch, isoWeekday, isProgramSensor, weekFromAttributes, reportHtml, reportRows, toCsv, bars, formatAge, formatDay, parseDay, formatRange, formatValue, languageOf, menuTree, missingReason, noneSent, notUsable, readingOf, redundant,
+  addDragged, faultCode, initialDraft, queuedText, dayTextEntities, writeSwitch, isoWeekday, isProgramSensor, weekFromAttributes, reportHtml, reportRows, toCsv, bars, formatAge, formatDay, parseDay, formatRange, formatValue, isOff, languageOf, menuTree, missingReason, noneSent, notUsable, readingOf, redundant,
   STRINGS, t, journalLine,
 } from "../src/format.ts";
 import type { Row, Tree } from "../src/types.ts";
@@ -389,4 +389,19 @@ test("a room unit that sends no room temperature: about -100, so anything below 
   assert.equal(formatValue(room, { values: ["23.301"], when: 0 }, "en"), "23.301 °C");
   assert.ok(!noneSent(row(), "-99.3"), "a field without the rule shows what it reads");
   assert.ok(!noneSent(room, "-"));
+});
+
+test("a setting that reads its off value (the frost protection limit's 1.0): off, and an empty edit field", () => {
+  const frost = row({
+    key: "fs1/FrostProtectionLimitTemp/value", message: "fs1/FrostProtectionLimitTemp", absent: -100, off: 1,
+    range: { min: -20, max: 0, step: 0.5 },
+  });
+  const off = { values: ["1.0"], when: 0 };
+  assert.ok(isOff(frost, "1.0") && isOff(frost, "1") && !isOff(frost, "0.0") && !isOff(frost, "") && !isOff(frost, "-"));
+  assert.ok(!isOff(row(), "1.0"), "a field without the key reads its value");
+  assert.equal(formatValue(frost, off, "en"), "off");
+  assert.deepEqual(["fr", "de", "nl"].map((lang) => formatValue(frost, off, lang)), ["arrêt", "aus", "uit"]);
+  assert.equal(formatValue(frost, { values: ["-2.5"], when: 0 }, "en"), "-2.5 °C");
+  assert.equal(initialDraft(frost, off), ""); // 1.0 is outside -20 to 0: never offered as the start value
+  assert.equal(initialDraft(frost, { values: ["-2.5"], when: 0 }), "-2.5");
 });

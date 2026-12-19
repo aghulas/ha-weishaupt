@@ -97,7 +97,7 @@ async def test_client_against_the_simulated_ebusd(fake):
     client = EbusdClient("127.0.0.1", fake.port)
     info = await client.info()
     assert info.signal and info.slave("15") is not None
-    assert len(await client.definitions("ka")) == 51  # with ka/Status from 3.0.0
+    assert len(await client.definitions("ka")) == 59  # with ka/Status from 3.0.0; 3.9.0: 8 read-only settings
     assert await client.definitions("nothing") == []
     assert await client.read("bc1", "Temperatures", 300) == ("0", "60", "52", "63", "15")
     assert await client.read("ka", "Boiler1Power", 900) == ("54", "23", "100")

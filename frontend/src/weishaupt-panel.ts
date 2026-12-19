@@ -59,6 +59,12 @@ import {
 } from "./curve.ts";
 import { entryPageUrl } from "./entry.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
+import {
+  buildPreset, channelName, channels, historyPoints, loadChoice, localStamp, loggerCsv, periodRange, PERIODS, PRESETS, saveChoice,
+  spliceTail, statisticPoints, STATISTICS_FROM, validChoice, valueAt, type Channel, type LoggerChoice, type Period, type Point,
+  type StatisticRow,
+} from "./logger.ts";
+import { chart, LEFT, PLOT, TOP, WIDTH, xOf, type ChartSeries } from "./logger-chart.ts";
 import type {
   Curve, Days, Device, Estimate, FaultTable, Follow, FollowAnswer, Hass, Installation, JobProgress, JournalEntry, LiveEvent,
   Program, Reading,
@@ -85,6 +91,22 @@ const SNAPSHOTS_KEEP = 20; // as the integration keeps them (panel.py)
 const NOW = "__now__"; // the settings read now, as the other side of a comparison
 const JOURNAL_KEEP = 500; // as the integration keeps them (writer.py)
 const FAULTS = "__faults__";
+const LOGGER = "__logger__";
+// the colours of the logger's series, in the order chosen (distinct in light and dark themes)
+const LOGGER_COLORS = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948", "#b07aa1", "#ff9da7",
+  "#9c755f", "#86bcb6", "#d37295", "#a0cbe8"];
+
+/** What the logger fetched: the period, the points of each series, those from hourly statistics. */
+interface LoggerData {
+  sig: string; // the choice it answers
+  start: number;
+  end: number;
+  points: Record<string, Point[]>;
+  hourly: string[];
+  error?: boolean; // the history did not answer
+  loading: boolean;
+  at: number; // when it was fetched, ms
+}
 
 /** Whether `menu` is under `ancestor` in the menus of a device. */
 function descends(menus: { id: string; parent: string }[], menu: string, ancestor: string): boolean {
@@ -138,6 +160,9 @@ export class WeishauptPanel extends LitElement {
     _compare: { state: true },
     _snapshotError: { state: true },
     _deleting: { state: true },
+    _logger: { state: true },
+    _loggerData: { state: true },
+    _loggerHover: { state: true },
   };
 
   declare hass: Hass;
@@ -179,6 +204,11 @@ export class WeishauptPanel extends LitElement {
   declare _compare: { a: Snapshot; b: Snapshot | typeof NOW } | undefined;
   declare _snapshotError: string | undefined;
   declare _deleting: string | undefined; // the snapshot whose deletion waits for a second click
+  declare _logger: LoggerChoice | undefined; // the logger's device, values and period, kept per installation
+  declare _loggerData: LoggerData | undefined;
+  declare _loggerHover: number | undefined; // the time pointed at in the logger's plot, seconds
+  private _loggerRequest = 0;
+  private _loggerChart?: { key: unknown[]; result: ReturnType<typeof chart> };
   private _snapshotCache: Record<string, Snapshot> = {};
   // the copy of a weekly program being prepared: its source, the target chosen, the result of the write
   declare _copy: { from: string; to: string; result?: { text: string; error: boolean } } | undefined;
@@ -248,6 +278,8 @@ export class WeishauptPanel extends LitElement {
     if (changed.has("_menu") && this._menu === JOURNAL) void this._loadJournal();
     if (changed.has("_menu") && this._menu === SNAPSHOTS) void this._loadSnapshots();
     if (changed.has("_menu") || changed.has("_device") || changed.has("_tree")) void this._loadHistory();
+    if (this._menu === LOGGER && this._tree
+      && ["_menu", "_logger", "_tree", "_tick"].some((k) => changed.has(k))) void this._loadLogger();
     if (changed.has("_dialog") && this._dialog) {
       this.renderRoot.querySelector<HTMLButtonElement>(".dialog button.cancel")?.focus();
     } else if (changed.has("_editing") && this._editing) {
@@ -1559,6 +1591,8 @@ export class WeishauptPanel extends LitElement {
           ? this._journalView()
           : this._menu === SNAPSHOTS
           ? this._snapshotsView(tree)
+          : this._menu === LOGGER
+          ? this._loggerView(tree)
           : this._menu === DEFINITIONS
           ? this._definitions(tree)
           : this._menu === FAULTS
@@ -1636,6 +1670,9 @@ export class WeishauptPanel extends LitElement {
           <option value=${`${this._device ?? ""}|${SNAPSHOTS}`} ?selected=${this._menu === SNAPSHOTS}>
             ${t(lang, "snapshots")}
           </option>
+          <option value=${`${this._device ?? ""}|${LOGGER}`} ?selected=${this._menu === LOGGER}>
+            ${t(lang, "logger")}
+          </option>
           <option value=${`${this._device ?? ""}|${DEFINITIONS}`} ?selected=${this._menu === DEFINITIONS}>
             ${t(lang, "definitions")}
           </option>
@@ -1678,6 +1715,7 @@ export class WeishauptPanel extends LitElement {
       <li class="nav-sep" role="separator"></li>
       ${item(this._device ?? "", JOURNAL, t(lang, "journal"), 0)}
       ${item(this._device ?? "", SNAPSHOTS, t(lang, "snapshots"), 0)}
+      ${item(this._device ?? "", LOGGER, t(lang, "logger"), 0)}
       ${item(this._device ?? "", DEFINITIONS, t(lang, "definitions"), 0)}
     </ul>`;
   }
@@ -2057,6 +2095,292 @@ export class WeishauptPanel extends LitElement {
     event.preventDefault();
     history.pushState(null, "", url);
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+  }
+
+  // ---- data logger --------------------------------------------------------------------------------------------------
+
+  /** The channels of a device, as the logger offers them (a unit Home Assistant gives the entity wins). */
+  private _of = (device: Device): Channel[] => channels(device, this.hass);
+
+  /** Whether a channel's entity holds a value now (not unavailable, not a sensor that is not fitted). */
+  private _usable = (channel: Channel): boolean => {
+    const state = this.hass.states[channel.entity_id]?.state;
+    if (channel.onoff) return state === "on" || state === "off";
+    const value = Number(state);
+    return state !== undefined && state !== "" && Number.isFinite(value)
+      && !(channel.absent !== null && Math.abs(value - channel.absent) < 0.05)
+      && !(channel.absent_below !== null && value < channel.absent_below);
+  };
+
+  private _storage(): Storage | undefined {
+    try {
+      return window.localStorage;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** A change of the logger's choice, kept on this browser for the installation shown. */
+  private _setLogger(change: Partial<LoggerChoice>): void {
+    if (!this._logger || !this._entryId) return;
+    this._logger = { ...this._logger, ...change };
+    this._loggerHover = undefined;
+    saveChoice(this._storage(), this._entryId, this._logger);
+  }
+
+  /** Fetches the values chosen from Home Assistant's history (numbers over more than two days from the hourly
+   * long-term statistics), once per choice and again every five minutes for a period that ends now. Nothing is asked
+   * from the bus. An answer to a choice since replaced is dropped. */
+  private async _loadLogger(): Promise<void> {
+    const tree = this._tree;
+    if (!tree || !this._entryId) return;
+    if (!this._logger) {
+      this._logger = validChoice(loadChoice(this._storage(), this._entryId), tree, this._of);
+      return; // updated() comes back with the choice
+    }
+    const choice = this._logger;
+    const all = new Map(tree.devices.flatMap(this._of).map((c) => [c.key, c]));
+    const chosen = choice.keys.map((k) => all.get(k)).filter((c): c is Channel => c !== undefined);
+    const now = Date.now() / 1000;
+    const range = periodRange(choice.period, now, choice.from, choice.to);
+    const sig = JSON.stringify([this._entryId, chosen.map((c) => c.entity_id), choice.period, choice.from, choice.to]);
+    const data = this._loggerData;
+    const stale = data !== undefined && !data.loading && choice.period !== "custom" && Date.now() - data.at > 5 * 60_000;
+    if (data?.sig === sig && !stale) return;
+    if (!chosen.length || !range) {
+      this._loggerData = undefined;
+      return;
+    }
+    const request = ++this._loggerRequest;
+    const [start, end] = range;
+    this._loggerData = { ...(data?.sig === sig ? data : { points: {}, hourly: [] }), sig, start, end, loading: true, at: Date.now() };
+    const startTime = new Date(start * 1000).toISOString();
+    const endTime = new Date(end * 1000).toISOString();
+    let stats: Record<string, StatisticRow[]> = {};
+    const numbers = chosen.filter((c) => !c.onoff);
+    if (end - start > STATISTICS_FROM && numbers.length) {
+      try {
+        stats = await this.hass.callWS<Record<string, StatisticRow[]>>({
+          // from the start of the hour under way at the start, so that its mean covers the first minutes
+          type: "recorder/statistics_during_period", start_time: new Date(Math.floor(start / 3600) * 3600_000).toISOString(),
+          end_time: endTime,
+          statistic_ids: numbers.map((c) => c.entity_id), period: "hour", types: ["mean", "state"],
+        });
+      } catch {
+        stats = {}; // no long-term statistics: the history instead
+      }
+    }
+    const fromHistory = chosen.filter((c) => !stats[c.entity_id]?.length);
+    const ask = async (ids: string[], from: number): Promise<Record<string, HistoryState[]>> =>
+      this.hass.callWS<Record<string, HistoryState[]>>({
+        type: "history/history_during_period", start_time: new Date(from * 1000).toISOString(), end_time: endTime,
+        entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false,
+      });
+    let history: Record<string, HistoryState[]> = {};
+    let error = false;
+    if (fromHistory.length) {
+      try {
+        history = await ask(fromHistory.map((c) => c.entity_id), start);
+      } catch {
+        error = true; // no recorder
+      }
+    }
+    // the statistics end with the last hour that is over: the history gives the rest, up to now
+    const points: Record<string, Point[]> = {};
+    const hourly: string[] = [];
+    const tails: { channel: Channel; from: number }[] = [];
+    for (const channel of chosen) {
+      const rows = stats[channel.entity_id];
+      if (rows?.length) {
+        points[channel.key] = statisticPoints(rows, channel);
+        hourly.push(channel.key);
+        const from = points[channel.key][points[channel.key].length - 1][0];
+        if (from < end) tails.push({ channel, from });
+      } else points[channel.key] = historyPoints(history[channel.entity_id], channel);
+    }
+    if (tails.length) {
+      try {
+        const tail = await ask(tails.map((x) => x.channel.entity_id), Math.min(...tails.map((x) => x.from)));
+        for (const { channel, from } of tails) {
+          points[channel.key] = spliceTail(points[channel.key], historyPoints(tail[channel.entity_id], channel), from);
+        }
+      } catch {
+        // the last hour stays without data
+      }
+    }
+    if (request !== this._loggerRequest) return;
+    this._loggerData = { sig, start, end, points, hourly, error, loading: false, at: Date.now() };
+  }
+
+  private _loggerView(tree: Tree): TemplateResult {
+    const lang = this._lang;
+    const locale = localeOf(lang);
+    const head = html`<h2>${t(lang, "logger")}</h2><p class="secondary">${t(lang, "logger_intro")}</p>`;
+    const choice = this._logger;
+    if (!choice) return html`${head}<p class="secondary">${t(lang, "loading")}</p>`;
+    const devices = tree.devices.filter((d) => this._of(d).length);
+    const device = devices.find((d) => d.id === choice.device);
+    if (!device) return html`${head}<p class="secondary">${t(lang, "logger_no_channels")}</p>`;
+    const all = new Map(tree.devices.flatMap(this._of).map((c) => [c.key, c]));
+    const own = this._of(device);
+    const chosen = choice.keys.map((k) => all.get(k)).filter((c): c is Channel => c !== undefined);
+    const elsewhere = chosen.filter((c) => c.device !== device.id);
+    const presets = PRESETS.map((p) => [p.id, buildPreset(p, tree, device.id, this._of, this._usable)] as const).filter(([, k]) => k.length);
+    const color = (key: string) => LOGGER_COLORS[Math.max(0, choice.keys.indexOf(key)) % LOGGER_COLORS.length];
+    const name = (c: Channel) => channelName(c, tree, device.id, lang);
+    const toggle = (key: string) =>
+      this._setLogger(choice.keys.includes(key)
+        ? { keys: choice.keys.filter((k) => k !== key), hidden: choice.hidden.filter((k) => k !== key) }
+        : { keys: [...choice.keys, key] });
+    const check = (c: Channel) => html`<label class="check">
+      <input type="checkbox" .checked=${choice.keys.includes(c.key)} @change=${() => toggle(c.key)} />
+      ${name(c)}${c.unit ? html` <span class="secondary">(${c.unit})</span>` : nothing}
+    </label>`;
+    const local = (seconds: number | undefined) => {
+      if (seconds === undefined) return "";
+      const d = new Date(seconds * 1000);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+    };
+    const parse = (value: string) => (value ? new Date(value).getTime() / 1000 : undefined);
+    const setPeriod = (period: Period) => {
+      const now = Math.floor(Date.now() / 1000);
+      this._setLogger(period === "custom" && (choice.from === undefined || choice.to === undefined)
+        ? { period, from: now - 86400, to: now }
+        : { period });
+    };
+    const data = this._loggerData;
+    const visible = chosen.filter((c) => !choice.hidden.includes(c.key));
+    const empty = data && !data.loading && !data.error
+      ? visible.filter((c) => !(data.points[c.key] ?? []).some(([, v]) => v !== null))
+      : [];
+    const invalid = choice.period === "custom" && !periodRange("custom", Date.now() / 1000, choice.from, choice.to);
+    const controls = html`<div class="logger-controls">
+        <label>${t(lang, "logger_device")}
+          <select @change=${(e: Event) => this._setLogger({ device: (e.target as HTMLSelectElement).value })}>
+            ${devices.map((d) => html`<option value=${d.id} ?selected=${d.id === device.id}>${label(d.label, lang)}</option>`)}
+          </select>
+        </label>
+        ${presets.length
+          ? html`<span class="logger-group" role="group" aria-label=${t(lang, "logger_presets")}>
+              <span class="secondary">${t(lang, "logger_presets")}</span>
+              ${presets.map(([id, keys]) => html`<button type="button" class="filter-pill"
+                @click=${() => this._setLogger({ keys: [...keys], hidden: [] })}>${t(lang, `preset_${id}`)}</button>`)}
+            </span>`
+          : nothing}
+        <span class="logger-group" role="group" aria-label=${t(lang, "logger_period")}>
+          <span class="secondary">${t(lang, "logger_period")}</span>
+          ${PERIODS.map((p) => html`<button type="button" class="filter-pill ${choice.period === p ? "active" : ""}"
+            aria-pressed=${choice.period === p ? "true" : "false"} @click=${() => setPeriod(p)}>${t(lang, `logger_${p}`)}</button>`)}
+        </span>
+        ${choice.period === "custom"
+          ? html`<span class="logger-group">
+              <label>${t(lang, "logger_from")} <input type="datetime-local" .value=${local(choice.from)}
+                @change=${(e: Event) => this._setLogger({ from: parse((e.target as HTMLInputElement).value) })} /></label>
+              <label>${t(lang, "logger_to")} <input type="datetime-local" .value=${local(choice.to)}
+                @change=${(e: Event) => this._setLogger({ to: parse((e.target as HTMLInputElement).value) })} /></label>
+            </span>`
+          : nothing}
+        <span class="logger-group">
+          <button type="button" class="filter-pill" ?disabled=${!chosen.length || invalid}
+            @click=${() => { this._loggerData = undefined; void this._loadLogger(); }}>${t(lang, "logger_refresh")}</button>
+          <button type="button" class="filter-pill" ?disabled=${!data || data.loading || !visible.length}
+            @click=${() => this._loggerCsv(visible, name)}>${t(lang, "logger_csv")}</button>
+        </span>
+      </div>
+      <details class="logger-series" ?open=${!chosen.length}>
+        <summary>${t(lang, "logger_series")} (${chosen.length})</summary>
+        <div class="checks">${own.filter((c) => !c.onoff).map(check)}</div>
+        ${own.some((c) => c.onoff)
+          ? html`<p class="secondary">${t(lang, "logger_onoff")}</p><div class="checks">${own.filter((c) => c.onoff).map(check)}</div>`
+          : nothing}
+        ${elsewhere.length ? html`<div class="checks">${elsewhere.map(check)}</div>` : nothing}
+        ${chosen.length
+          ? html`<button type="button" class="link" @click=${() => this._setLogger({ keys: [], hidden: [] })}>${t(lang, "logger_clear")}</button>`
+          : nothing}
+      </details>`;
+    if (invalid) return html`${head}${controls}<p class="secondary">${t(lang, "logger_custom_invalid")}</p>`;
+    if (!chosen.length) return html`${head}${controls}<p class="secondary">${t(lang, "logger_choose")}</p>`;
+    if (!data) return html`${head}${controls}<p class="secondary">${t(lang, "loading")}</p>`;
+    if (data.error) return html`${head}${controls}<p class="error" role="status">${t(lang, "logger_no_recorder")}</p>`;
+    const { start, end } = data;
+    const shown: ChartSeries[] = visible.map((c) => ({
+      key: c.key, name: name(c), unit: c.unit, onoff: c.onoff, color: color(c.key), points: data.points[c.key] ?? [],
+    }));
+    const span = end - start;
+    const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
+    const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+    const number = (v: number) => v.toLocaleString(locale, { maximumFractionDigits: 2 });
+    const key = [data, choice.keys, choice.hidden, lang];
+    const drawn = this._loggerChart && this._loggerChart.key.every((k, i) => k === key[i])
+      ? this._loggerChart.result
+      : chart({
+          shown, start, end, offset: -new Date(start * 1000).getTimezoneOffset() * 60,
+          tickText: (at, step) => step >= 86400 ? day.format(at * 1000)
+            : span > 86400 ? `${day.format(at * 1000)} ${time.format(at * 1000)}` : time.format(at * 1000),
+          valueText: number, gapText: t(lang, "logger_gap"), onText: t(lang, "logger_on"),
+        });
+    this._loggerChart = { key, result: drawn };
+    const hover = this._loggerHover;
+    const tip = hover === undefined || !shown.length ? nothing : (() => {
+      const left = ((xOf(hover, start, end)) / WIDTH) * 100;
+      const side = left > 60 ? `right:${100 - left}%` : `left:${left}%`;
+      return html`<div class="logger-tip" style=${side} role="status">
+        <div class="when">${new Date(hover * 1000).toLocaleString(locale)}</div>
+        ${shown.map((s) => {
+          const value = valueAt(s.points, hover);
+          const text = value === null ? t(lang, "logger_gap")
+            : s.onoff ? t(lang, value ? "logger_on" : "logger_off")
+            : `${number(value)}${s.unit ? ` ${s.unit}` : ""}`;
+          return html`<div><span class="swatch" style=${`background:${s.color}`}></span>${s.name}: <b>${text}</b></div>`;
+        })}
+      </div>`;
+    })();
+    const pointer = (e: PointerEvent) => {
+      const box = (e.currentTarget as HTMLElement).querySelector("svg")?.getBoundingClientRect();
+      if (!box || !box.width) return;
+      const vx = ((e.clientX - box.left) / box.width) * WIDTH;
+      this._loggerHover = vx < LEFT || vx > LEFT + PLOT ? undefined : start + ((vx - LEFT) / PLOT) * span;
+    };
+    return html`${head}${controls}
+      ${data.loading ? html`<p class="secondary">${t(lang, "loading")}</p>` : nothing}
+      <div class="logger-chart" @pointermove=${pointer} @pointerleave=${() => (this._loggerHover = undefined)}>
+        <svg viewBox=${`0 0 ${WIDTH} ${drawn.height}`} role="img" aria-label=${t(lang, "logger")}>
+          ${drawn.body}
+          ${hover !== undefined
+            ? svg`<line class="cursor" x1=${xOf(hover, start, end)} x2=${xOf(hover, start, end)} y1=${TOP} y2=${drawn.axisTop}></line>`
+            : nothing}
+        </svg>
+        ${tip}
+      </div>
+      <ul class="logger-legend">
+        ${chosen.map((c) => {
+          const off = choice.hidden.includes(c.key);
+          return html`<li><button type="button" class=${off ? "off" : ""} aria-pressed=${off ? "false" : "true"}
+            @click=${() => this._setLogger({ hidden: off ? choice.hidden.filter((k) => k !== c.key) : [...choice.hidden, c.key] })}>
+            <span class="swatch" style=${`background:${color(c.key)}`}></span>${name(c)}${c.unit ? ` (${c.unit})` : ""}
+          </button></li>`;
+        })}
+        <li class="secondary"><span class="swatch gap"></span>${t(lang, "logger_gap")}</li>
+      </ul>
+      <p class="secondary">${t(lang, "logger_hide_hint")}</p>
+      ${empty.length ? html`<p class="secondary">${t(lang, "logger_no_data", { names: empty.map(name).join(", ") })}</p>` : nothing}
+      ${data.hourly.length ? html`<p class="secondary">${t(lang, "logger_hourly")}</p>` : nothing}`;
+  }
+
+  /** The series shown as a CSV file, in the separator of the panel's language. */
+  private _loggerCsv(visible: Channel[], name: (c: Channel) => string): void {
+    const data = this._loggerData;
+    if (!data) return;
+    const text = loggerCsv(visible.map((c) => ({
+      label: name(c), unit: c.unit, onoff: c.onoff, hourly: data.hourly.includes(c.key), points: data.points[c.key] ?? [],
+    })), data.start, data.end, this._lang);
+    const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    const from = localStamp(data.start).slice(0, 16).replace(" ", "T").replace(":", "");
+    link.download = `weishaupt-logger-${this._logger?.device ?? ""}-${from}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
   // ---- settings snapshots ------------------------------------------------------------------------------------------
@@ -2608,6 +2932,129 @@ export class WeishauptPanel extends LitElement {
     }
     .copy-preview tr.changed td {
       font-weight: 500;
+    }
+    .logger-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      margin: 8px 0;
+    }
+    .logger-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .filter-pill:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    details.logger-series {
+      margin: 4px 0 8px;
+    }
+    details.logger-series .checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 2px 12px;
+      margin: 4px 0;
+    }
+    details.logger-series p {
+      margin: 6px 0 0;
+    }
+    .logger-chart {
+      position: relative;
+      max-width: 1100px;
+      touch-action: pan-y;
+    }
+    .logger-chart svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .logger-chart text {
+      fill: var(--secondary-text-color);
+      font-size: 14px;
+    }
+    .logger-chart text.lane-name {
+      font-size: 12px;
+    }
+    .logger-chart .grid line,
+    .logger-chart .time line {
+      stroke: var(--divider-color);
+      stroke-width: 1;
+    }
+    .logger-chart rect.frame {
+      fill: none;
+      stroke: var(--divider-color);
+    }
+    .logger-chart path.series {
+      fill: none;
+      stroke-width: 2;
+      stroke-linejoin: round;
+    }
+    .logger-chart .lane line.base {
+      stroke: var(--divider-color);
+    }
+    .logger-chart pattern line {
+      stroke: var(--secondary-text-color);
+      stroke-width: 1;
+      opacity: 0.45;
+    }
+    .logger-chart line.cursor {
+      stroke: var(--primary-text-color);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+      pointer-events: none;
+    }
+    .logger-tip {
+      position: absolute;
+      top: 8px;
+      margin: 0 8px;
+      padding: 6px 8px;
+      max-width: 320px;
+      background: var(--card-background-color, var(--primary-background-color));
+      border: 1px solid var(--divider-color);
+      border-radius: 6px;
+      font-size: 0.85em;
+      pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+    .logger-tip .when {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .logger-tip .swatch,
+    .logger-legend .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-inline-end: 6px;
+      vertical-align: middle;
+    }
+    .logger-legend .swatch.gap {
+      background: repeating-linear-gradient(45deg, var(--secondary-text-color) 0 1px, transparent 1px 4px);
+      opacity: 0.6;
+    }
+    ul.logger-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      list-style: none;
+      padding: 0;
+      margin: 6px 0;
+      font-size: 0.9em;
+    }
+    .logger-legend button {
+      background: none;
+      border: none;
+      padding: 2px 0;
+      cursor: pointer;
+    }
+    .logger-legend button.off {
+      opacity: 0.45;
+      text-decoration: line-through;
     }
     section.curve {
       margin: 8px 0 16px;

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  buildPreset, channels, gaps, historyPoints, layout, loadChoice, loggerCsv, niceScale, onStretches, periodRange,
+  buildPreset, channels, commonGaps, extentOf, gaps, historyPoints, layout, loadChoice, loggerCsv, niceScale, onStretches, periodRange,
   placeOf, PRESETS, saveChoice, statisticPoints, stepPath, timeTicks, validChoice, valueAt, type Channel,
 } from "../src/logger.ts";
 import type { Device, Row, Tree } from "../src/types.ts";
@@ -139,6 +139,7 @@ test("statistics: an hourly mean from each hour's start, a missing hour is a gap
   ], ch), [[3600, 40], [7200, 42], [10800, null], [14400, 45], [18000, null]]);
   assert.deepEqual(statisticPoints([{ start: "1970-01-01T01:00:00Z", mean: 1 }], ch), [[3600, 1], [7200, null]]);
   assert.deepEqual(statisticPoints(undefined, ch), []);
+  assert.deepEqual(statisticPoints([{ start: 0, mean: 60.49166666666667 }], ch)[0], [0, 60.492]);
 });
 
 test("the value in effect at a time holds until the next point; null in a gap and before the first", () => {
@@ -217,4 +218,12 @@ test("CSV: one row per time, the value in effect, the unit in the header, the la
   assert.equal(loggerCsv(series, 0, 400, "fr", stamp),
     "\ufeffHeure;Flow temperature (°C);Flame (marche = 1);\"Load; burner (%, moyenne horaire)\"\r\n"
     + "t0;50;0;20\r\nt300;50;1;20\r\n");
+});
+
+test("the extent of a series over a period, and the gaps all series of a band share", () => {
+  assert.deepEqual(extentOf([[-10, 5], [10, 8], [20, null], [30, 2], [200, 99]], 0, 100), [2, 8]);
+  assert.equal(extentOf([[10, null]], 0, 100), null);
+  assert.deepEqual(commonGaps([[[0, 50], [80, 100]], [[20, 90]]]), [[20, 50], [80, 90]]);
+  assert.deepEqual(commonGaps([[[0, 50]], []]), []);
+  assert.deepEqual(commonGaps([]), []);
 });

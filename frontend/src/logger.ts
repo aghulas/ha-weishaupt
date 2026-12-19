@@ -233,7 +233,7 @@ export interface StatisticRow {
   state?: number | null;
 }
 
-/** The points of hourly statistics: each hour's mean from its start; a missing hour is a gap. */
+/** The points of hourly statistics: each hour's mean (to three decimals) from its start; a missing hour is a gap. */
 export function statisticPoints(
   rows: StatisticRow[] | undefined, channel: Pick<Channel, "absent" | "absent_below">, period = 3600,
 ): Point[] {
@@ -244,7 +244,8 @@ export function statisticPoints(
     if (!Number.isFinite(when)) continue;
     if (last !== undefined && when - last > period * 1.5) out.push([last + period, null]);
     const mean = row.mean ?? row.state ?? null;
-    out.push([when, mean === null || !Number.isFinite(mean) || isAbsent(mean, channel) ? null : mean]);
+    const kept = mean === null || !Number.isFinite(mean) || isAbsent(mean, channel) ? null : Math.round(mean * 1000) / 1000;
+    out.push([when, kept]);
     last = when;
   }
   if (last !== undefined) out.push([last + period, null]); // an hour holds until its end, not beyond
@@ -372,6 +373,39 @@ function thin(points: Point[], start: number, end: number, width: number): Point
   }
   flush();
   return out;
+}
+
+/** The lowest and highest values a series takes over [start, end] (the value in effect at the start included); null
+ * without any. */
+export function extentOf(points: Point[], start: number, end: number): [number, number] | null {
+  let low = Infinity;
+  let high = -Infinity;
+  const first = valueAt(points, start);
+  if (first !== null) low = high = first;
+  for (const [when, value] of points) {
+    if (when <= start || when >= end || value === null) continue;
+    if (value < low) low = value;
+    if (value > high) high = value;
+  }
+  return low <= high ? [low, high] : null;
+}
+
+/** The stretches where none of the series has data: the gaps they all share. */
+export function commonGaps(all: [number, number][][]): [number, number][] {
+  if (!all.length) return [];
+  let shared = all[0];
+  for (const next of all.slice(1)) {
+    const out: [number, number][] = [];
+    for (const [a1, a2] of shared) {
+      for (const [b1, b2] of next) {
+        const from = Math.max(a1, b1);
+        const to = Math.min(a2, b2);
+        if (to > from) out.push([from, to]);
+      }
+    }
+    shared = out;
+  }
+  return shared;
 }
 
 /** Time ticks over [start, end] on round local times, at most about `count`; `offset` is the local time's offset

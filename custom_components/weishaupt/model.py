@@ -74,6 +74,9 @@ DISABLED_WHEN_CREATED = frozenset(f"{message}/storagetemp" for message in (
 # 3.0 (`SUPERSEDES`), and it reads and writes ControlVariation as a bare number, not as a name of its value list.
 MESSAGES_SINCE_3 = frozenset(SUPERSEDES)
 VALUES_SINCE_3 = frozenset({"ControlVariation"})
+# Settings whose range first came with a later release (message name -> first definitions version with it): a bridge
+# on earlier definitions has none and refuses to write them (definitions 3.9.0: the room units' holiday years, 0 to 99)
+RANGES_SINCE = {"HolidayStartYear": (3, 9), "HolidayEndYear": (3, 9)}
 
 ON_OFF = {"0": "off", "1": "on"}
 NAME_SEPARATOR = " – "

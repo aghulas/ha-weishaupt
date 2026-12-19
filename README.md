@@ -432,6 +432,21 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
 - **Sparklines**: under the value of each followed row whose sensor holds a number, its last 24 hours, from Home
   Assistant's history (one request for the table shown, nothing from the bus). Its tooltip gives the lowest and
   highest values; a click opens Home Assistant's history of that sensor. Without the recorder there is none.
+- **Data logger**: the values of one device against time, like the graph window of the vendor's service tool, from
+  Home Assistant's history: nothing is asked from the bus. Choose a device, then its values (its followed sensors
+  with a number or an on/off state), or a preset built from the values this installation has: *Gas boiler* (flow,
+  return, flue gas and outside temperatures, burner load, ionisation, pump rating, fan set and actual speed), *Oil
+  boiler WTC-OB* (the `SensorValues` temperatures and pressures, pump rating, load in %, flame, solenoid valves and the
+  other on/off states of its status), *Heating circuit* (flow, flow setpoint, the outside temperature of the device
+  that reads it, pump). Periods: 1 h, 6 h, 24 h, 7 days or a custom start and end. Temperatures are on the left axis,
+  speeds (1/s), percentages and other numbers on the right one, each pressure unit (bar, mbar) in a band of its own,
+  on/off states as lanes at the bottom; stretches without data (unavailable, a sensor not fitted) are hatched, and
+  without the recorder the tab says so. The tooltip gives the time and every value then; a click on a value of the
+  legend hides or shows it. *Export CSV* writes the values shown, one row per time any of them changes, with their
+  units in the header, separated as the settings CSV (comma in English, semicolon in French, German and Dutch). Over
+  more than two days, numbers are the hourly means of the long-term statistics where Home Assistant keeps them (the
+  header says so). The device, values and period are kept per installation in the browser. A value has a point each
+  time the integration polls it (every 5 minutes by default): this shows trends, not an ignition sequence.
 - **Copying a weekly program**: *Copy to another program* on a program whose seven days are read copies its week to a
   program of the same kind (heating, hot water, circulation) on another device or circuit, one this panel may write.
   The panel first shows the target's week now and after the copy, the days that change and the writes they may need
@@ -1167,6 +1182,10 @@ The release notes on GitHub give each version in full; here only what changed wh
   speed (%), and 25 read-only settings of the system manager, the heating modules 2 and 3 and the room units,
   disabled by default. Load the definitions 3.9.0 in ebusd (the Weishaupt2MQTT add-on 0.5.2) when convenient: with
   3.8.0, `HistorySelector`, the two WRSol values and the new settings are missing (a repair names them).
+  The panel has a **Data logger** tab: the values of a device against time from Home
+  Assistant's history and long-term statistics, with presets after the vendor tool's graph window (gas boiler, oil
+  boiler WTC-OB, heating circuit), on/off lanes, gaps marked, a tooltip, a legend that hides a value and a CSV export.
+  It asks nothing from the bus; its points are as frequent as the polling (5 minutes by default).
 - 2.5.0: the definitions shipped are 3.8.0 (3.7.0 renamed the WRSol; 3.8.0 is compatible with it). The WRSol solar controller's circuit is named `wrsol` (it was `sol`)
   and its tank temperatures *Storage top* and *Storage bottom* (they were *Buffer top* and *Buffer bottom*): the
   seven sensors keep their entity id and history and take the new names. An ebusd or a bridge still on 3.4 to 3.6

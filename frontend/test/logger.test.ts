@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   buildPreset, channels, commonGaps, extentOf, gaps, historyPoints, layout, loadChoice, loggerCsv, niceScale, onStretches, periodRange,
-  placeOf, PRESETS, saveChoice, statisticPoints, stepPath, timeTicks, validChoice, valueAt, type Channel,
+  placeOf, PRESETS, saveChoice, spliceTail, statisticPoints, stepPath, timeTicks, validChoice, valueAt, type Channel,
 } from "../src/logger.ts";
 import type { Device, Row, Tree } from "../src/types.ts";
 
@@ -98,6 +98,22 @@ test("a preset gives only the values this installation has, in the order of the 
   assert.deepEqual(buildPreset(circuit, tree, "boiler1", of), []);
 });
 
+test("the heating circuit: offered on circuits only, the outside temperature from the manager before a boiler", () => {
+  const circuit = PRESETS[2];
+  const boiler = device("boiler2", "boiler", [row("bc2/OutsideTemp/value", "°C", { absent: -40 })]);
+  const oilOutside = device("oil-boiler", "oil_boiler", [row("ob/OutsideTemp/value", "°C")]);
+  const cascade = { devices: [boiler, oilOutside, module2, manager] } as unknown as Tree;
+  // an outside temperature of its own makes neither a boiler nor the manager a heating circuit
+  assert.deepEqual(buildPreset(circuit, cascade, "manager", of), []);
+  assert.deepEqual(buildPreset(circuit, cascade, "oil-boiler", of), []);
+  // the manager's outside temperature, though the boilers come first in the tree
+  assert.deepEqual(buildPreset(circuit, cascade, "module2", of)[2], "ka/OutsideTemp/value");
+  // without a manager, a boiler whose sensor reads "not fitted" is passed
+  const noManager = { devices: [boiler, oilOutside, module2] } as unknown as Tree;
+  const fitted = (c: Channel) => c.key !== "bc2/OutsideTemp/value";
+  assert.deepEqual(buildPreset(circuit, noManager, "module2", of, fitted)[2], "ob/OutsideTemp/value");
+});
+
 test("axes: temperatures left, speeds and percentages right, each pressure unit its own band, states as lanes", () => {
   assert.deepEqual(placeOf({ unit: "°C", onoff: false }, true), { band: "main", side: "left" });
   assert.deepEqual(placeOf({ unit: "1/s", onoff: false }, true), { band: "main", side: "right" });
@@ -142,6 +158,13 @@ test("statistics: an hourly mean from each hour's start, a missing hour is a gap
   assert.deepEqual(statisticPoints([{ start: 0, mean: 60.49166666666667 }], ch)[0], [0, 60.492]);
 });
 
+test("the history takes over where the hourly statistics end (the hour under way)", () => {
+  const stats: [number, number | null][] = [[0, 40], [3600, 42], [7200, null]];
+  assert.deepEqual(spliceTail(stats, [[7000, 43], [7500, 44], [7800, null]], 7200),
+    [[0, 40], [3600, 42], [7200, 43], [7500, 44], [7800, null]]);
+  assert.deepEqual(spliceTail(stats, [], 7200), stats);
+});
+
 test("the value in effect at a time holds until the next point; null in a gap and before the first", () => {
   const points: [number, number | null][] = [[100, 1], [200, null], [300, 3]];
   assert.equal(valueAt(points, 50), null);
@@ -183,6 +206,7 @@ test("periods: the last hours, or a custom one that ends after it starts", () =>
   assert.deepEqual(periodRange("custom", 100_000, 10, 200_000), [10, 100_000]);
   assert.equal(periodRange("custom", 100_000, 20, 10), null);
   assert.equal(periodRange("custom", 100_000), null);
+  assert.equal(periodRange("custom", 100_000, 150_000, 200_000), null); // a start in the future
 });
 
 test("the choice is kept per installation and checked against the tree on load", () => {

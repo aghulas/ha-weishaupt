@@ -113,10 +113,17 @@ export const PRESETS: Preset[] = [
 /** `<message>/<field>` of a row key, the circuit left out (the same value on boiler 1 or 4). */
 const shortKey = (key: string): string => key.split("/").slice(1).join("/");
 
+/** The order in which other devices are searched for a value a device lacks: the system manager and the system
+ * first (their outside sensor is the one the circuits use; a boiler's is often not fitted), then room units. */
+const ELSEWHERE = ["manager", "system", "room"];
+
 /** The keys a preset gives on a device, in its order: only the values this installation has and keeps a history of.
- * Empty when the preset does not apply. A value found on another device is taken only if the device itself has
- * some of the preset's other values. */
-export function buildPreset(preset: Preset, tree: Tree, deviceId: string, of: (device: Device) => Channel[]): string[] {
+ * Empty when the preset does not apply: the device must have one of the preset's own values (a value it may take
+ * from another device does not count). Elsewhere, a candidate `usable` refuses (a sensor not fitted) is passed. */
+export function buildPreset(
+  preset: Preset, tree: Tree, deviceId: string, of: (device: Device) => Channel[],
+  usable: (channel: Channel) => boolean = () => true,
+): string[] {
   const device = tree.devices.find((d) => d.id === deviceId);
   if (!device || (preset.types && !preset.types.includes(device.type))) return [];
   const own = of(device);
@@ -125,11 +132,12 @@ export function buildPreset(preset: Preset, tree: Tree, deviceId: string, of: (d
   for (const pick of preset.picks) {
     const fits = (c: Channel) => pick.any.includes(shortKey(c.key)) && (!pick.onoff || c.onoff);
     let hit = pick.any.map((k) => own.find((c) => fits(c) && shortKey(c.key) === k)).find(Boolean);
-    if (hit) found += 1;
-    else if (pick.elsewhere) {
-      for (const other of tree.devices) {
-        if (other.id === deviceId) continue;
-        hit = of(other).find(fits);
+    if (hit && !pick.elsewhere) found += 1;
+    else if (!hit && pick.elsewhere) {
+      const rank = (d: Device) => (ELSEWHERE.indexOf(d.type) + ELSEWHERE.length + 1) % (ELSEWHERE.length + 1);
+      const others = tree.devices.filter((d) => d.id !== deviceId).sort((a, b) => rank(a) - rank(b));
+      for (const other of others) {
+        hit = of(other).find((c) => fits(c) && usable(c));
         if (hit) break;
       }
     }
@@ -250,6 +258,16 @@ export function statisticPoints(
   }
   if (last !== undefined) out.push([last + period, null]); // an hour holds until its end, not beyond
   return tidy(out);
+}
+
+/** Hourly statistics exist only for hours that are over: from the end of the last one, the history's points take
+ * over (the value in effect then, and each change after it). Without them the series keeps its gap. */
+export function spliceTail(points: Point[], tail: Point[], from: number): Point[] {
+  if (!tail.length) return points;
+  const head = points.filter(([when]) => when < from);
+  const at = valueAt(tail, from);
+  return tidy([...head, ...(at === null && !tail.some(([w]) => w <= from) ? [] : [[from, at] as Point]),
+    ...tail.filter(([when]) => when > from)]);
 }
 
 /** Oldest first, one point per time (the last wins), no repeated gap. */
@@ -432,10 +450,9 @@ export const STATISTICS_FROM = 2 * 86400;
 /** The period in seconds since the epoch: the last hours up to `now`, or the custom one (null when not valid). */
 export function periodRange(period: Period, now: number, from?: number, to?: number): [number, number] | null {
   if (period !== "custom") return [now - HOURS[period] * 3600, now];
-  if (from === undefined || to === undefined || !Number.isFinite(from) || !Number.isFinite(to) || to <= from) {
-    return null;
-  }
-  return [from, Math.min(to, now)];
+  if (from === undefined || to === undefined || !Number.isFinite(from) || !Number.isFinite(to)) return null;
+  const end = Math.min(to, now);
+  return end > from ? [from, end] : null;
 }
 
 // ---- the choice kept per installation -----------------------------------------------------------------------------

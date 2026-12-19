@@ -61,7 +61,7 @@ import { entryPageUrl } from "./entry.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import {
   buildPreset, channelName, channels, historyPoints, loadChoice, localStamp, loggerCsv, periodRange, PERIODS, PRESETS, saveChoice,
-  statisticPoints, STATISTICS_FROM, validChoice, valueAt, type Channel, type LoggerChoice, type Period, type Point,
+  spliceTail, statisticPoints, STATISTICS_FROM, validChoice, valueAt, type Channel, type LoggerChoice, type Period, type Point,
   type StatisticRow,
 } from "./logger.ts";
 import { chart, LEFT, PLOT, TOP, WIDTH, xOf, type ChartSeries } from "./logger-chart.ts";
@@ -2102,6 +2102,16 @@ export class WeishauptPanel extends LitElement {
   /** The channels of a device, as the logger offers them (a unit Home Assistant gives the entity wins). */
   private _of = (device: Device): Channel[] => channels(device, this.hass);
 
+  /** Whether a channel's entity holds a value now (not unavailable, not a sensor that is not fitted). */
+  private _usable = (channel: Channel): boolean => {
+    const state = this.hass.states[channel.entity_id]?.state;
+    if (channel.onoff) return state === "on" || state === "off";
+    const value = Number(state);
+    return state !== undefined && state !== "" && Number.isFinite(value)
+      && !(channel.absent !== null && Math.abs(value - channel.absent) < 0.05)
+      && !(channel.absent_below !== null && value < channel.absent_below);
+  };
+
   private _storage(): Storage | undefined {
     try {
       return window.localStorage;
@@ -2151,7 +2161,9 @@ export class WeishauptPanel extends LitElement {
     if (end - start > STATISTICS_FROM && numbers.length) {
       try {
         stats = await this.hass.callWS<Record<string, StatisticRow[]>>({
-          type: "recorder/statistics_during_period", start_time: startTime, end_time: endTime,
+          // from the start of the hour under way at the start, so that its mean covers the first minutes
+          type: "recorder/statistics_during_period", start_time: new Date(Math.floor(start / 3600) * 3600_000).toISOString(),
+          end_time: endTime,
           statistic_ids: numbers.map((c) => c.entity_id), period: "hour", types: ["mean", "state"],
         });
       } catch {
@@ -2159,29 +2171,44 @@ export class WeishauptPanel extends LitElement {
       }
     }
     const fromHistory = chosen.filter((c) => !stats[c.entity_id]?.length);
+    const ask = async (ids: string[], from: number): Promise<Record<string, HistoryState[]>> =>
+      this.hass.callWS<Record<string, HistoryState[]>>({
+        type: "history/history_during_period", start_time: new Date(from * 1000).toISOString(), end_time: endTime,
+        entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false,
+      });
     let history: Record<string, HistoryState[]> = {};
     let error = false;
     if (fromHistory.length) {
       try {
-        history = await this.hass.callWS<Record<string, HistoryState[]>>({
-          type: "history/history_during_period", start_time: startTime, end_time: endTime,
-          entity_ids: fromHistory.map((c) => c.entity_id), minimal_response: true, no_attributes: true,
-          significant_changes_only: false,
-        });
+        history = await ask(fromHistory.map((c) => c.entity_id), start);
       } catch {
         error = true; // no recorder
       }
     }
-    if (request !== this._loggerRequest) return;
+    // the statistics end with the last hour that is over: the history gives the rest, up to now
     const points: Record<string, Point[]> = {};
     const hourly: string[] = [];
+    const tails: { channel: Channel; from: number }[] = [];
     for (const channel of chosen) {
       const rows = stats[channel.entity_id];
       if (rows?.length) {
         points[channel.key] = statisticPoints(rows, channel);
         hourly.push(channel.key);
+        const from = points[channel.key][points[channel.key].length - 1][0];
+        if (from < end) tails.push({ channel, from });
       } else points[channel.key] = historyPoints(history[channel.entity_id], channel);
     }
+    if (tails.length) {
+      try {
+        const tail = await ask(tails.map((x) => x.channel.entity_id), Math.min(...tails.map((x) => x.from)));
+        for (const { channel, from } of tails) {
+          points[channel.key] = spliceTail(points[channel.key], historyPoints(tail[channel.entity_id], channel), from);
+        }
+      } catch {
+        // the last hour stays without data
+      }
+    }
+    if (request !== this._loggerRequest) return;
     this._loggerData = { sig, start, end, points, hourly, error, loading: false, at: Date.now() };
   }
 
@@ -2198,7 +2225,7 @@ export class WeishauptPanel extends LitElement {
     const own = this._of(device);
     const chosen = choice.keys.map((k) => all.get(k)).filter((c): c is Channel => c !== undefined);
     const elsewhere = chosen.filter((c) => c.device !== device.id);
-    const presets = PRESETS.map((p) => [p.id, buildPreset(p, tree, device.id, this._of)] as const).filter(([, k]) => k.length);
+    const presets = PRESETS.map((p) => [p.id, buildPreset(p, tree, device.id, this._of, this._usable)] as const).filter(([, k]) => k.length);
     const color = (key: string) => LOGGER_COLORS[Math.max(0, choice.keys.indexOf(key)) % LOGGER_COLORS.length];
     const name = (c: Channel) => channelName(c, tree, device.id, lang);
     const toggle = (key: string) =>

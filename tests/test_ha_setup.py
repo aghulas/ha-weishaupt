@@ -17,8 +17,9 @@ async def test_entities_enabled_when_created(hass, fake):
     enabled = {e.unique_id.removeprefix(f"{entry.entry_id}_") for e in entities if not e.disabled_by}
     # 2.4.0: the room units' clock, five sensors each, disabled; 3.1.0: the weekday of room unit 1 (diagnostic), and
     # the storage tank temperature of three status messages, disabled where the flue gas was enabled; 2.2.0: the
-    # button of the installation report; 3.2.1: the input and output bits of the two gas boilers, diagnostics (14)
-    assert (len(entities), len(enabled)) == (578, 195)
+    # button of the installation report; 3.2.1: the input and output bits of the two gas boilers, diagnostics (14);
+    # 3.9.0: 25 read-only settings of the system manager, the heating modules and the room units, disabled
+    assert (len(entities), len(enabled)) == (603, 195)
     assert {"bc1/SupplyTemp/value", "ka/Boiler1Status/flame", "bc1/Counters/burnerstarts",
             "bc1/group/fault_history"} <= enabled
     assert not enabled & {"ka/BlockingTime/value", "fs1/group/heating1", "em1/group/dhw",
@@ -34,7 +35,8 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     assert entry.state is ConfigEntryState.LOADED
     # 793 readable, less the 75 of the oil boiler, the 6 of the gas boiler WTC-A and `broadcast/KaStatus`, which
     # `ka/Status` replaces under the system manager from definitions 3.0.0 (3.2.1: Inputs and Outputs of bc1 and bc2)
-    assert hub.mismatches == [] and len(hub.usable) == 711
+    # 3.9.0: 25 read-only settings more
+    assert hub.mismatches == [] and len(hub.usable) == 736
     assert "ka/Status" in hub.usable and "broadcast/KaStatus" not in hub.usable
     assert not ir.async_get(hass).issues
 
@@ -54,7 +56,7 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     # the button of the installation report
     present = ([e for e in hub.model.value_entities if e.message.key in hub.usable]
                + [g for g in hub.model.group_entities if g.group.circuit in hub.circuits])
-    assert "ob" not in hub.circuits and len(entities) == len(present) + 2 == 578
+    assert "ob" not in hub.circuits and len(entities) == len(present) + 2 == 603
     assert {e.domain for e in entities} == {"sensor", "binary_sensor", "button"}  # nothing that can be set
     assert [e.unique_id for e in entities if e.domain == "button"] == [f"{entry.entry_id}_prepare_report"]
     assert len({e.unique_id for e in entities}) == len(entities)
@@ -195,7 +197,7 @@ async def test_definitions_mismatch_raises_a_repair_issue(hass, fake):
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
     assert issue is not None and issue.severity is ir.IssueSeverity.WARNING and not issue.is_fixable
     assert issue.translation_placeholders == {
-        "count": "2", "missing": "1", "different": "1", "version": "3.8.0", "accepted": ">=0.6.0, <4.0",
+        "count": "2", "missing": "1", "different": "1", "version": "3.9.0", "accepted": ">=0.6.0, <4.0",
         "messages": "bc1/SupplyTemp, ka/BlockingTime"}
     registry = er.async_get(hass)
     # no broken entity for the two messages, the others are there
@@ -218,7 +220,7 @@ async def test_ebusd_with_other_definitions(hass, fake):
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
-    assert issue.severity is ir.IssueSeverity.ERROR and issue.translation_placeholders["count"] == "712"
+    assert issue.severity is ir.IssueSeverity.ERROR and issue.translation_placeholders["count"] == "737"
     # only the installation report's button, which reads nothing until pressed: what such a report is for
     assert [e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)] == [
         f"{entry.entry_id}_prepare_report"]
@@ -411,7 +413,7 @@ async def test_diagnostics_hold_nothing_of_the_site(hass, fake):
     text = json.dumps(data, default=str)
     assert "127.0.0.1" not in text and str(fake.port) in text  # the host is redacted, the port is not a secret
     assert data["entry"]["data"]["host"] == "**REDACTED**"
-    assert data["definitions"]["metadata_version"] == "3.8.0" and data["definitions"]["mismatches"] == []
+    assert data["definitions"]["metadata_version"] == "3.9.0" and data["definitions"]["mismatches"] == []
     assert not [key for key in data["readings"] if "Program" in key or key == "ka/BlockingTime"]  # disabled, not read
     assert data["ebusd"]["commands_sent"]["info"] == 1 and data["ebusd"]["commands_sent"]["find"] == 19
     # ten circuits, the clock, and the write definitions of eight circuits for the probe of the build

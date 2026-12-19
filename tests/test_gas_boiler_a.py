@@ -138,7 +138,7 @@ async def test_an_unknown_device_type_does_not_break_set_up(hass, fake, entity_r
     """A later release may add a device type this version does not know: the device is shown with no model and no
     type-specific handling; nothing is refused."""
     data = metadata_3_1()
-    data["definitions"]["version"] = "3.9.0"
+    data["definitions"]["version"] = "3.99.0"
     data["devices"]["boiler1"].update(type="heat_pump_z", label={"en": "Heat pump Z", "fr": "Pompe à chaleur Z"})
     write_beside(hass, data)
     entry = make_entry(hass, fake)
@@ -146,7 +146,7 @@ async def test_an_unknown_device_type_does_not_break_set_up(hass, fake, entity_r
     await settled(hass, entry)
     hub = entry.runtime_data
     assert not hub.metadata_refused, hub.metadata_refused
-    assert hub.model.version == "3.9.0" and "boiler1" in hub.devices
+    assert hub.model.version == "3.99.0" and "boiler1" in hub.devices
     created = _device(hass, entry, "boiler1")
     assert created is not None and created.model is None  # its name: the shipped translation of its id
     state = state_of(hass, entry, "bc1/SupplyTemp/value")

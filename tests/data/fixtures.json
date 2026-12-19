@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "3.8.0",
-  "commit": "8945928",
-  "messages": 973
+  "version": "3.9.0",
+  "commit": "b02cfe0",
+  "messages": 1000
  },
  "verified": {
   "by": "ebusd",
@@ -11,13 +11,13 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 973,
-  "covered": 758,
-  "readings": 1223,
+  "messages": 1000,
+  "covered": 764,
+  "readings": 1234,
   "by_kind": {
    "live": {
-    "messages": 107,
-    "covered": 77
+    "messages": 109,
+    "covered": 79
    },
    "counter": {
     "messages": 46,
@@ -28,8 +28,8 @@
     "covered": 98
    },
    "setting": {
-    "messages": 257,
-    "covered": 183
+    "messages": 282,
+    "covered": 187
    },
    "state": {
     "messages": 32,
@@ -54,27 +54,27 @@
     "covered": 34
    },
    "manager": {
-    "messages": 118,
-    "covered": 118
+    "messages": 126,
+    "covered": 119
    },
    "boiler2": {
     "messages": 36,
     "covered": 35
    },
    "room1": {
-    "messages": 163,
-    "covered": 163
+    "messages": 166,
+    "covered": 165
    },
    "boiler3": {
     "messages": 36,
     "covered": 0
    },
    "module2": {
-    "messages": 20,
+    "messages": 25,
     "covered": 20
    },
    "module3": {
-    "messages": 18,
+    "messages": 23,
     "covered": 18
    },
    "module4": {
@@ -98,7 +98,7 @@
     "covered": 0
    },
    "room2": {
-    "messages": 160,
+    "messages": 161,
     "covered": 160
    },
    "boiler4": {
@@ -106,12 +106,12 @@
     "covered": 0
    },
    "room3": {
-    "messages": 160,
-    "covered": 160
+    "messages": 163,
+    "covered": 161
    },
    "solar": {
-    "messages": 8,
-    "covered": 8
+    "messages": 10,
+    "covered": 10
    },
    "system": {
     "messages": 2,
@@ -170,7 +170,15 @@
    "ob/ParameterA39",
    "ob/ParameterA41",
    "ob/ParameterA43",
+   "ka/DHWMaxLoad",
+   "ka/OutputMFA1Function",
+   "ka/OutputMFA2Function",
+   "ka/OutputVAFunction",
+   "ka/InputH1Function",
+   "ka/InputN1Signal",
+   "ka/SequenceChange",
    "bc2/Inputs",
+   "fs1/RoomSensorConfig",
    "bc3/PowerDemand",
    "bc3/BurnerServiceHours",
    "bc3/SupplyTemp",
@@ -207,6 +215,16 @@
    "bc3/FaultHistorySlot4",
    "bc3/FaultHistorySlot5",
    "bc3/FaultHistorySlot6",
+   "em2/NormalSupplyTemp",
+   "em2/SetbackSupplyTemp",
+   "em2/ReducedOperation",
+   "em2/PumpControl",
+   "em2/SolarYieldHC",
+   "em3/NormalSupplyTemp",
+   "em3/SetbackSupplyTemp",
+   "em3/ReducedOperation",
+   "em3/PumpControl",
+   "em3/SolarYieldHC",
    "em4/HcMode",
    "em4/RoomNormalTemp",
    "em4/RoomSetbackTemp",
@@ -297,6 +315,7 @@
    "em8/CirculationReturnSetTemp",
    "em8/VersionMajor",
    "em8/VersionMinor",
+   "fs2/ReducedOperation",
    "bc4/PowerDemand",
    "bc4/BurnerServiceHours",
    "bc4/SupplyTemp",
@@ -333,6 +352,8 @@
    "bc4/FaultHistorySlot4",
    "bc4/FaultHistorySlot5",
    "bc4/FaultHistorySlot6",
+   "fs3/ReducedOperation",
+   "fs3/RoomSensorConfig",
    "broadcast/Datetime"
   ],
   "refused_by_ebusd": []
@@ -13205,7 +13226,7 @@
   },
   {
    "circuit": "em1",
-   "message": "ErrorId",
+   "message": "HistorySelector",
    "type": "read",
    "qq": "31",
    "zz": "50",
@@ -28063,7 +28084,7 @@
   },
   {
    "circuit": "fs1",
-   "message": "ErrorId",
+   "message": "HistorySelector",
    "type": "read",
    "qq": "31",
    "zz": "35",
@@ -28948,7 +28969,7 @@
   },
   {
    "circuit": "fs2",
-   "message": "ErrorId",
+   "message": "HistorySelector",
    "type": "read",
    "qq": "31",
    "zz": "75",
@@ -29410,7 +29431,7 @@
   },
   {
    "circuit": "fs3",
-   "message": "ErrorId",
+   "message": "HistorySelector",
    "type": "read",
    "qq": "31",
    "zz": "f5",
@@ -32106,6 +32127,153 @@
    "date": "2026-12-18"
   },
   {
+   "circuit": "wrsol",
+   "message": "CollectorPumpAverageSpeed",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "3e f5 02",
+   "slave": "1f 01",
+   "telegram": "31150900033ef502/021f01",
+   "device": "solar",
+   "expect": {
+    "value": 28.7
+   },
+   "decoded": {
+    "value": 28.7
+   },
+   "text": "28.7",
+   "evidence": "sol-identification",
+   "date": "2026-12-19"
+  },
+  {
+   "circuit": "wrsol",
+   "message": "CollectorPumpAverageSpeed",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "3e f5 02",
+   "slave": "2a 01",
+   "telegram": "31150900033ef502/022a01",
+   "device": "solar",
+   "expect": {
+    "value": 29.8
+   },
+   "decoded": {
+    "value": 29.8
+   },
+   "text": "29.8",
+   "evidence": "sol-identification",
+   "date": "2026-12-19"
+  },
+  {
+   "circuit": "wrsol",
+   "message": "CollectorPumpAverageSpeed",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "3e f5 02",
+   "slave": "3d 01",
+   "telegram": "31150900033ef502/023d01",
+   "device": "solar",
+   "expect": {
+    "value": 31.7
+   },
+   "decoded": {
+    "value": 31.7
+   },
+   "text": "31.7",
+   "evidence": "sol-identification",
+   "date": "2026-12-19"
+  },
+  {
+   "circuit": "wrsol",
+   "message": "CollectorPumpAverageSpeed",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "3e f5 02",
+   "slave": "45 01",
+   "telegram": "31150900033ef502/024501",
+   "device": "solar",
+   "expect": {
+    "value": 32.5
+   },
+   "decoded": {
+    "value": 32.5
+   },
+   "text": "32.5",
+   "evidence": "sol-identification",
+   "date": "2026-12-19"
+  },
+  {
+   "circuit": "wrsol",
+   "message": "CollectorPower",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "42 f5 02",
+   "slave": "09 00",
+   "telegram": "311509000342f502/020900",
+   "device": "solar",
+   "expect": {
+    "value": 0.9
+   },
+   "decoded": {
+    "value": 0.9
+   },
+   "text": "0.9",
+   "evidence": "sol-identification",
+   "date": "2026-12-19"
+  },
+  {
+   "circuit": "wrsol",
+   "message": "CollectorPower",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "42 f5 02",
+   "slave": "08 00",
+   "telegram": "311509000342f502/020800",
+   "device": "solar",
+   "expect": {
+    "value": 0.8
+   },
+   "decoded": {
+    "value": 0.8
+   },
+   "text": "0.8",
+   "evidence": "sol-identification",
+   "date": "2026-12-19"
+  },
+  {
+   "circuit": "wrsol",
+   "message": "CollectorPower",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "0900",
+   "master": "42 f5 02",
+   "slave": "07 00",
+   "telegram": "311509000342f502/020700",
+   "device": "solar",
+   "expect": {
+    "value": 0.7
+   },
+   "decoded": {
+    "value": 0.7
+   },
+   "text": "0.7",
+   "evidence": "sol-identification",
+   "date": "2026-12-19"
+  },
+  {
    "circuit": "em2",
    "message": "SupplyHCTemp",
    "type": "read",
@@ -32494,6 +32662,90 @@
    "text": "0;61;39;33;26;1.7;0.2",
    "evidence": "report-issue-9",
    "date": "2026-12-18"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWMaxTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "ad 81 01",
+   "slave": "58 02",
+   "telegram": "3115502203ad8101/025802",
+   "device": "manager",
+   "expect": {
+    "value": 60.0
+   },
+   "decoded": {
+    "value": 60.0
+   },
+   "text": "60.0",
+   "evidence": "ebusd-test-session-2026-12-18",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs3",
+   "message": "BuildingConstruction",
+   "type": "read",
+   "qq": "31",
+   "zz": "f5",
+   "pbsb": "5022",
+   "master": "65 28 01",
+   "slave": "01 00",
+   "telegram": "31f5502203652801/020100",
+   "device": "room3",
+   "expect": {
+    "value": "Light"
+   },
+   "decoded": {
+    "value": "Light"
+   },
+   "text": "Light",
+   "evidence": "ebusd-test-session-2026-12-18",
+   "date": "2026-12-18"
+  },
+  {
+   "circuit": "fs1",
+   "message": "BuildingConstruction",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "65 28 01",
+   "slave": "01 00",
+   "telegram": "3135502203652801/020100",
+   "device": "room1",
+   "expect": {
+    "value": "Light"
+   },
+   "decoded": {
+    "value": "Light"
+   },
+   "text": "Light",
+   "evidence": "raw-probe-2026-12-01",
+   "date": "2026-12-01"
+  },
+  {
+   "circuit": "fs1",
+   "message": "ReducedOperation",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "35 32 01",
+   "slave": "01 00",
+   "telegram": "3135502203353201/020100",
+   "device": "room1",
+   "expect": {
+    "value": "Setback"
+   },
+   "decoded": {
+    "value": "Setback"
+   },
+   "text": "Setback",
+   "evidence": "second-installation-ebus2mqtt",
+   "date": "2026-11-23"
   }
  ]
 }

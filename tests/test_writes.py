@@ -27,10 +27,8 @@ def loaded(golden):
 def specs(model, loaded):
     specs, refused, placeholders = write_specs(model, loaded)
     # settings the definitions give no range: read only. From 3.0.0 ControlVariation is a value list (a select);
-    # the holiday years keep no range
-    assert sorted((r.key, r.reason) for r in refused if r.exposed) == sorted(
-        (f"{room}/{name}", "no range") for room in ("fs1", "fs2", "fs3")
-        for name in ("HolidayStartYear", "HolidayEndYear"))
+    # from 3.9.0 the holiday years have the range 0 to 99: no setting is left without one
+    assert [(r.key, r.reason) for r in refused if r.exposed] == []
     assert specs["fs1/ControlVariation"].values == {0: "ConstantFlow", 1: "Outside", 2: "OutsideAndRoom", 3: "Room"}
     # program slots and the date and time broadcast: writable in the definitions, not offered here
     assert len([r for r in refused if not r.exposed]) == 253
@@ -44,21 +42,21 @@ def captured():
 
 
 def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
-    """87 settings of one value: 79 numbers and 8 choices (legionella day and circulation of ka, holiday
-    temperature level and, from definitions 3.0.0, control variation of the three room units). Six more, the holiday
-    years, are marked writable but carry no range: read only. From definitions 0.6.0 the setback and frost protection temperatures of room unit 2
+    """93 settings of one value: 85 numbers and 8 choices (legionella day and circulation of ka, holiday
+    temperature level and, from definitions 3.0.0, control variation of the three room units). The six holiday
+    years were marked writable without a range up to 3.8.0 (read only); from 3.9.0 they take 0 to 99. From definitions 0.6.0 the setback and frost protection temperatures of room unit 2
     have no write line (the room unit shares the store of em1). The program slots and the date and time broadcast
     are writable in the definitions and not offered by this version. From 3.1.0 the de-couple maximum of the system
     manager (`ka/DeCoupleMaxTemp`, parameter 553) is writable too."""
     marked = {key for key, message in model.messages.items() if single_setting(message) is not None}
-    assert set(specs) == {key for key in marked if not key.endswith(("HolidayStartYear", "HolidayEndYear"))}
-    assert len(specs) == 87 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
+    assert set(specs) == marked
+    assert len(specs) == 93 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
     assert {key for key, spec in specs.items() if spec.values} == {
         "ka/DHWLegionellaDay", "ka/CircWithLegionella", "fs1/HolidayTempLevel", "fs2/HolidayTempLevel",
         "fs3/HolidayTempLevel", "fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"}
     # the classes of the metadata, as they are: normal and setback room temperature and hot-water setpoint are
     # comfort on every device that has a write (15), the rest regulation
-    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 72, "comfort": 15}  # 3.1.0: DeCoupleMaxTemp
+    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 78, "comfort": 15}  # 3.1.0: DeCoupleMaxTemp; 3.9.0: the holiday years
     assert {key.split("/")[1] for key, spec in specs.items() if spec.risk == "comfort"} == {
         "RoomNormalTemp", "RoomSetbackTemp", "DHWSetpoint"}
     for key, spec in specs.items():
@@ -123,7 +121,7 @@ def test_every_captured_write_telegram_is_built_byte_for_byte(specs, captured):
     assert covered == set(specs)
     # from 3.0.0 the six captured writes of the control variation too, by the name of the entry; from 3.1.0 the two
     # of the de-couple maximum
-    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 155  # 3.2.1: the write test of the de-couple minimum
+    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 167  # 3.2.1: the write test of the de-couple minimum; 3.9.0: the 12 of the holiday years (24, then 0)
 
 
 def test_the_changes_of_the_telegram_log(specs):

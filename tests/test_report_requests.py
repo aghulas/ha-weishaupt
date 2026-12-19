@@ -152,8 +152,10 @@ def test_wrsol_reads():
     assert sum(1 for r in wrsol if r.body.endswith("0c")) >= 6  # the blocks (with the fault area)
     definitions = rc.parse_read_definitions(SOL_FIND)
     matched = {r.id for r in wrsol if rc.definition_for(definitions, r.telegram("15"))}
-    messages = {r["message"] for r in SOLAR}  # 3.8.0: the pump speed, two readings of one message
-    assert len(messages) == 8 and len(matched) == 8 and "wrsol_f48a_09_00" in matched
+    # 3.8.0: the pump speed, two readings of one message; 3.9.0: the average pump speed and the collector power,
+    # two of the candidates (f53e, f542) now in the file
+    messages = {r["message"] for r in SOLAR}
+    assert len(messages) == 10 and len(matched) == 10 and "wrsol_f48a_09_00" in matched
     slaves = [rc.Slave("08", "Kromschroeder", "W", "0315", "0301", ("bc1",)),
               rc.Slave("15", "TEM", "19146", "2522", "1112", ("sol",)),
               rc.Slave("35", "Kromschroeder", "W", "0110", "0301", ("fs1",)),

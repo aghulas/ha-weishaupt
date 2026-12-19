@@ -31,8 +31,9 @@ DATA = Path(__file__).parent / "data"
 RENAMED = {"StorageTopTemp": "BufferTopTemp", "StorageBottomTemp": "BufferBottomTemp", "CollectorTemp": "CollectorTemp",
            "CollectorMaxTemp": "CollectorMaxTemp", "YieldPartial": "YieldPartial", "YieldTotal": "YieldTotal",
            "CollectorPumpHours": "CollectorPumpHours"}
-# WRSol messages a later release adds, without a former name (3.8.0: the solar pump speed)
-ADDED_LATER = {"CollectorPumpSpeed"}
+# WRSol messages a later release adds, without a former name (3.8.0: the solar pump speed; 3.9.0: the average pump
+# speed and the collector power)
+ADDED_LATER = {"CollectorPumpSpeed", "CollectorPumpAverageSpeed", "CollectorPower"}
 
 
 def wrsol_names() -> set[str]:
@@ -58,7 +59,7 @@ def _readings(device: str) -> list[dict]:
 
 def test_the_bundled_release():
     model = Model.load()
-    assert model.version in ("3.7.0", "3.8.0")  # 3.8.0 keeps what 3.7.0 renamed (test_definitions_3_8)
+    assert model.version in ("3.7.0", "3.8.0", "3.9.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
 
 
 def test_the_wrsol_renamed():
@@ -107,8 +108,9 @@ def _wrsol_at_15(fake) -> None:
     fake.definitions["wrsol"] = "\n".join(
         f"r,wrsol,{r['message']},x,,15,0900,{r['master'].replace(' ', '')},value,s,"
         + ("SIN,10,°C," if "Temp" in r["message"] else "UIN,10,MWh," if r["message"] == "YieldTotal"
-           else "UIN,,kWh," if r["message"] == "YieldPartial" else "UIN,10,%," if r["message"] == "CollectorPumpSpeed"
-           else "UIN,,h,")
+           else "UIN,,kWh," if r["message"] == "YieldPartial"
+           else "UIN,10,%," if r["message"] in ("CollectorPumpSpeed", "CollectorPumpAverageSpeed")
+           else "UIN,10,kW," if r["message"] == "CollectorPower" else "UIN,,h,")
         for r in {r["message"]: r for r in _readings("solar")}.values())
     fake.definitions["ka"] = fake.definitions["em1"] = "ERR: element not found"
     for name in RENAMED:
@@ -272,7 +274,11 @@ async def test_ebusd_still_on_3_5_loses_no_entity(hass, golden, socket_enabled):
     assert older["definitions_version"] == "3.5.0"
     now, _ = await _unique_ids(hass, FakeEbusd(golden))
     before, mismatches = await _unique_ids(hass, FakeEbusd(older))
-    assert now == before
+    # but for what 3.9.0 added or renamed on these circuits (`ErrorId` is `HistorySelector`): missing from 3.5.0,
+    # named by the repair, no entity until ebusd loads it
+    later = {key for key in now - before if key.split("/")[1] == "HistorySelector"
+             or key.rsplit("/", 1)[0] in {m.key for m in mismatches if m.reason == "missing"}}
+    assert now - later == before and len(later) == 29  # 25 settings and the history selector of em1, fs1 to fs3
     assert {m.key for m in mismatches if m.reason == "differs"} == set()
     assert {"fs1/OperatingMode/value", "em2/OperatingMode/value"} & now
 

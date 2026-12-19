@@ -59,6 +59,7 @@ class SettingEntity(WeishauptEntity):
         super().__init__(hub, hub.model.device_of(message), description.key, description.translation_key,
                          (message.key,), description.name)
         self._spec = spec
+        self._field = description.field
         self._codes = code_attributes(hub, message, description.field)
 
     def _name_suffix(self, hub: Hub) -> str:
@@ -114,9 +115,23 @@ class SettingNumber(SettingEntity, NumberEntity):
 
     @property
     def native_value(self) -> float | None:
+        number = self._number()
+        if number is None or self._field.is_off(number):
+            return None  # "off" (the frost protection limit's 1.0) is outside the range: never shown as a value
+        return float(number)
+
+    def _number(self) -> int | float | None:
         values = self.hub.reading(self._spec.key)
-        number = parse_number(values[0]) if values else None
-        return None if number is None else float(number)
+        return parse_number(values[0]) if values else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Those of a setting, and `off: true` while the device holds the value the definitions give for "off"
+        (definitions 3.9.0 and later): it is outside the range, never offered nor written."""
+        attributes = super().extra_state_attributes
+        if self._field.is_off(self._number()):
+            attributes["off"] = True
+        return attributes
 
     async def async_set_native_value(self, value: float) -> None:
         await self._async_write(value)

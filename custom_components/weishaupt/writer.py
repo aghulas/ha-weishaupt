@@ -66,7 +66,7 @@ from . import clock
 from .ebusd import EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, ServiceToolState, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
-from .model import language_of
+from .model import Message, language_of, single_setting
 from .writes import WriteSpec, capability, linked, write_specs
 
 _LOGGER = logging.getLogger(__name__)
@@ -173,6 +173,9 @@ RANGE_WORDS = {
     "de": ("bis", "Schrittweite"),
     "nl": ("tot", "stap"),
 }
+# The current value of a setting that reads its "off" (definitions 3.9.0 and later: the frost protection limit's 1.0),
+# in the confirmation.
+OFF_TEXT = {"en": "off", "fr": "arrêt", "de": "aus", "nl": "uit"}
 # What the clock is set to, in the confirmation of the clock.
 CLOCK_TIME = {
     "en": "Home Assistant's time",
@@ -419,7 +422,7 @@ class Writer:
         pending.placeholders = {
             "setting": message.label.get(language, message.label["en"]),
             "device": device.label.get(language, device.label["en"]),
-            "current": self._current(spec, reading, language),
+            "current": self._current(spec, reading, language, message),
             "requested": _text(spec, value, language),
             "minimum": _text(spec, spec.minimum, language), "maximum": _text(spec, spec.maximum, language),
             "allowed": self._allowed(spec, language),
@@ -444,9 +447,15 @@ class Writer:
         raise ConfirmationPending(issue_id, pending.placeholders, pending.id)
 
     @staticmethod
-    def _current(spec: WriteSpec, reading: tuple[str, ...] | None, language: str) -> str:
+    def _current(spec: WriteSpec, reading: tuple[str, ...] | None, language: str,
+                 message: Message | None = None) -> str:
         raw = spec.raw_of_text(reading[0]) if reading and reading[0] not in ("", "-") else None
-        return "-" if raw is None else _text(spec, spec.value_of(raw), language)
+        if raw is None:
+            return "-"
+        fld = single_setting(message) if message is not None else None
+        if fld is not None and fld.is_off(spec.value_of(raw)):
+            return OFF_TEXT.get(language, OFF_TEXT["en"])
+        return _text(spec, spec.value_of(raw), language)
 
     @staticmethod
     def _allowed(spec: WriteSpec, language: str) -> str:

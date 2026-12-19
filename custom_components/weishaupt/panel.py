@@ -701,6 +701,7 @@ def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]
             "key": message.shared_with},
         "absent": fld.absent if fld.absent is not None else (ABSENT.get(device_type) if fld.unit == "°C" else None),
         "absent_below": fld.absent_below,  # and any value strictly below this one (a room unit's about -100)
+        "off": fld.off,  # the value a setting holds for "off", outside its range (3.9.0: the frost protection limit)
         "entity_id": next((entities[p] for p in LINK_ORDER if p in entities), None),
         "vendor_codes": _vendor_codes(hub, message, fld, twins),
     }

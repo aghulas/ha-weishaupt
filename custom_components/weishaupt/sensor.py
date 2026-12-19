@@ -114,6 +114,8 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         value = parse_number(text)
         if self._none_sent(value):
             return None  # no sensor fitted (unknown, not -40.0 °C), or nothing sent (a room unit's about -100)
+        if self._field.is_off(value):
+            return None  # the setting is off (the frost protection limit's 1.0): no temperature, the attribute says
         return value
 
     def _none_sent(self, value: int | float | None) -> bool:
@@ -125,7 +127,8 @@ class ValueSensor(WeishauptEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """The vendor code of the value and its scheme, when it has one; `no_sensor: true` while the device sends
-        the value the definitions give for a sensor not fitted; for a fault number that a code list of the
+        the value the definitions give for a sensor not fitted; `off: true` while a setting reads the value the
+        definitions give for "off" (definitions 3.9.0 and later, the state unknown); for a fault number that a code list of the
         definitions knows (1.6.0 and later), `fault_code` (`F36`) and `fault` (`F36 – System water pressure too
         low`). The state stays the number."""
         attributes: dict[str, Any] = dict(self._codes)
@@ -137,6 +140,9 @@ class ValueSensor(WeishauptEntity, SensorEntity):
             value = parse_number(values[self._index]) if values is not None else None
             if self._none_sent(value):
                 attributes["no_sensor"] = True
+        if self._field.off is not None and (values := self.hub.reading(self._key)) is not None \
+                and self._field.is_off(parse_number(values[self._index])):
+            attributes["off"] = True
         return attributes or None
 
 

@@ -655,7 +655,8 @@ hot-water parameters, the clock) wait for a person to confirm under *Settings �
   the integration reports *not taken over*.
 - **Not offered, on purpose**: the control variation and the third holiday registers of the room units (meaning not
   established; on the test installation, while a control variation of 0 was set, the heating modules raised their
-  flow setpoint, definitions notice), and
+  flow setpoint, definitions notice; the holiday registers are the years from definitions 3.0.0 and have a range from
+  3.9.0, offered since), and
   anything a device keeps in another device's store (room unit 2's setback and frost protection temperatures and its
   heating program 1, on the test installation: changed on room unit 1).
 - **30 writes an hour** by default. It is a precaution, not a measured limit: whether the controllers wear out
@@ -673,7 +674,9 @@ write conditions. The definitions notice counts 92 settings written on the test 
 0.6.0 gives all 92 write conditions; nine of them, the control variation and the two third holiday registers
 (start, end) of the three room units, have no range, their meaning not established: the integration keeps them read
 only. That leaves 83, 15 of them comfort, each with a change and its restore captured
-on the bus of the test installation (fixtures of the release):
+on the bus of the test installation (fixtures of the release). Definitions 3.9.0 give the six holiday years of the
+room units a range, 0 to 99 (the year in two digits; 0: no holiday period): from the integration 2.6.0 they are
+regulation settings too, *Holiday start year (setting)* and *Holiday end year (setting)*:
 
 | Device | Comfort | Regulation | Source |
 |---|---|---|---|
@@ -681,8 +684,8 @@ on the bus of the test installation (fixtures of the release):
 | System manager, own circuit (`em1`, 7) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover, minimum and maximum flow temperature | `ff` |
 | Heating modules 2 and 3 (`em2`, `em3`, 7 each) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover | `ff` |
 | Heating modules 2 and 3 | | maximum and minimum flow temperature | `31` |
-| Room units 1 and 3 (`fs1`, `fs3`, 15 each) | normal and setback room temperature, hot-water setpoint | frost protection room temperature, heating curve gradient, summer / winter changeover, maximum and minimum flow temperature, optimised switch-on lead time, frost protection limit, boiler boost offset, holiday start and end (day, month) | `ff` |
-| Room unit 2 (`fs2`, 13) | normal room temperature, hot-water setpoint | as room units 1 and 3, without the frost protection room temperature; its setback and frost protection room temperatures are kept by room unit 1 and changed there (definitions 0.6.0) | `ff` |
+| Room units 1 and 3 (`fs1`, `fs3`, 15 each; 17 from 3.9.0) | normal and setback room temperature, hot-water setpoint | frost protection room temperature, heating curve gradient, summer / winter changeover, maximum and minimum flow temperature, optimised switch-on lead time, frost protection limit, boiler boost offset, holiday start and end (day, month; year from definitions 3.9.0) | `ff` |
+| Room unit 2 (`fs2`, 13; 15 from 3.9.0) | normal room temperature, hot-water setpoint | as room units 1 and 3, without the frost protection room temperature; its setback and frost protection room temperatures are kept by room unit 1 and changed there (definitions 0.6.0) | `ff` |
 | System manager, choices (2) | | legionella protection day (off, Monday … Sunday), circulation during legionella protection (off, on): **selects** | `ff` |
 | Room units 1, 2, 3, choice (1 each) | | holiday temperature level (antifreeze, setback): **select** | `ff` |
 
@@ -752,7 +755,9 @@ definitions notice reports them taken from `ff` as well).
 The system manager's own circuit reads three registers of the system manager: the integration
 shows each register once. The maximum flow temperature, writable on both, has one number (through
 `ka`); the normal and setback room temperatures, proven written through `em1` only, have a number
-that writes through `em1`. So 77 numbers and 5 selects for 83 settings.
+that writes through `em1`. So 77 numbers and 5 selects for 83 settings. With definitions 3.9.0 there are 93
+settings of one value on the test installation, all offered: 84 numbers and 8 selects (the de-couple maximum from
+3.1.0, the control variation of the three room units as a select from 3.0.0, the six holiday years from 3.9.0).
 
 Ranges and steps are those of the definitions. Eleven settings cannot carry one in the CSV
 (setback room temperature of `em1`–`em3`, `fs1`, `fs3` and heating curve of `em1`–`em3`, `fs1`–`fs3`: fractional
@@ -962,6 +967,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.6 | 3.9.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.5 | 3.8.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.4 | 3.4.0 (2.4.1: 3.5.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.3 | 3.2.1 (2.3.1: 3.2.3; 2.3.2: 3.3.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -976,8 +982,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.8.0 (`weishaupt-metadata-3.8.0.json`: 973 messages, of
-which 948 are read by request and 24 are broadcasts received) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 3.9.0 (`weishaupt-metadata-3.9.0.json`: 1000 messages, of
+which 975 are read by request and 24 are broadcasts received) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -1031,7 +1037,7 @@ minimum `ob/SystemPressureMin` is `ob/WaterPressureMin` (same registers). Both e
 history and take the new name. With an ebusd still on 3.1.x the pressure is read as before (a field is read by
 position); the minimum is missing from ebusd: its sensor has no value and the repair on the definitions names it until
 3.2 is loaded. A bridge still on 3.1.x publishes the former names, which are read under the new ones. Load 3.2.1 or later in
-ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.3, 0.4.2 bundles 3.3.0, 0.4.3 bundles 3.4.0, 0.4.4 bundles 3.5.0, 0.4.5 bundles 3.7.0, 0.5.1 bundles 3.8.0) before or with the update of the integration.
+ebusd (the Weishaupt2MQTT add-on 0.4.0 bundles 3.2.1, 0.4.1 bundles 3.2.3, 0.4.2 bundles 3.3.0, 0.4.3 bundles 3.4.0, 0.4.4 bundles 3.5.0, 0.4.5 bundles 3.7.0, 0.5.1 bundles 3.8.0, 0.5.2 bundles 3.9.0) before or with the update of the integration.
 
 A bridge Weishaupt2MQTT still on 2.x keeps `KaStatus` too; its `ControlVariation` is read as the choice but not
 written. In the MQTT mode, definitions 3.x need the bridge 0.2.0 or later (the first to run them): `ka/Status` and
@@ -1147,6 +1153,20 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.6.0: the definitions shipped are 3.9.0. The holiday years of the room units are settings: *Holiday start year
+  (setting)* and *Holiday end year (setting)* on room units 1 to 3, 0 to 99 (the year in two digits, 0: no holiday
+  period), at regulation level like the holiday days and months: with the switch **Writes** on, a change waits for a
+  confirmation (*Settings → Repairs*, or the dialog of the panel). Through ebusd they are written with the files of
+  3.8.0 as well (same register). Through the bridge they need the Weishaupt2MQTT add-on 0.5.2 (bridge 0.4.7,
+  definitions 3.9.0) with its installer writes on; an earlier bridge has no range for them and refuses them, so they
+  stay read-only there, the panel says why. `ErrorId` of the system manager and the room units is named
+  `HistorySelector` (*History selector (entry shown)*): the four sensors keep their entity id and history, disabled
+  diagnostics as before. The room units' frost protection limit reads +1.0 when the frost protection is off: shown
+  as *off* (no value, attribute `off: true`), and 1.0 is never written (the range stays -20 to 0 °C). The storage
+  tank switching difference is held to 1 to 7 K. New: the WRSol's collector power (kW) and average collector pump
+  speed (%), and 25 read-only settings of the system manager, the heating modules 2 and 3 and the room units,
+  disabled by default. Load the definitions 3.9.0 in ebusd (the Weishaupt2MQTT add-on 0.5.2) when convenient: with
+  3.8.0, `HistorySelector`, the two WRSol values and the new settings are missing (a repair names them).
 - 2.5.0: the definitions shipped are 3.8.0 (3.7.0 renamed the WRSol; 3.8.0 is compatible with it). The WRSol solar controller's circuit is named `wrsol` (it was `sol`)
   and its tank temperatures *Storage top* and *Storage bottom* (they were *Buffer top* and *Buffer bottom*): the
   seven sensors keep their entity id and history and take the new names. An ebusd or a bridge still on 3.4 to 3.6

@@ -94,3 +94,31 @@ def test_the_newest_valid_file_wins(tmp_path):
 
 def test_accepted():
     assert accepted("0.6.0") and accepted("0.7.0") and accepted("1.3.0") and not accepted("0.5.15") and accepted("2.0.0") and accepted("2.9.9") and accepted("3.0.0") and accepted("3.9.9") and accepted("4.0.0") and accepted("4.9.9") and not accepted("5.0.0")
+
+
+def test_pre_releases():
+    """A pre-release of the definitions (`-rc.N`, a GitHub pre-release) counts as its release for the range, and
+    comes before it in the order of the files."""
+    from weishaupt_core.metadata_file import version_order, version_tuple
+    assert accepted("4.0.0-rc.1") and accepted("4.1.0-rc.2") and not accepted("5.0.0-rc.1")
+    assert version_tuple("4.0.0-rc.1") == (4, 0, 0)
+    assert version_order("4.0.0-rc.1") < version_order("4.0.0-rc.2") < version_order("4.0.0") < version_order("4.0.1-rc.1")
+    with pytest.raises(ValueError):
+        version_tuple("4.0.0-beta")
+
+
+def test_a_pre_release_file_is_used_and_its_release_wins(tmp_path):
+    folder = tmp_path / "weishaupt"
+    release(folder, "4.1.0-rc.1")
+    choice = choose(folder)
+    assert (choice.source, choice.model.version) == ("weishaupt-metadata-4.1.0-rc.1.json", "4.1.0-rc.1")
+    release(folder, "4.1.0-rc.2")
+    release(folder, "4.1.0")
+    assert choose(folder).model.version == "4.1.0"
+
+
+def test_a_pre_release_of_the_bundled_version_is_not_newer(tmp_path):
+    folder = tmp_path / "weishaupt"
+    bundled = BUNDLED["definitions"]["version"]
+    release(folder, f"{bundled}-rc.9")
+    assert "not newer" in choose(folder).refused[f"weishaupt-metadata-{bundled}-rc.9.json"]

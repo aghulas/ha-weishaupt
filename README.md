@@ -1084,6 +1084,11 @@ ships and within the range it accepts. Otherwise the shipped definitions are use
 says why; a file that is used raises none. The definitions in use go to an info line of the log
 (`definitions in use: …`) and to the diagnostics download.
 
+A pre-release of the definitions (`weishaupt-4.1.0-rc.1`, a GitHub pre-release) is taken the same way, from 2.7.0:
+`weishaupt-metadata-4.1.0-rc.1.json` counts as 4.1.0 for the range, and the release 4.1.0, once it is out and in
+the folder, wins over it. The Weishaupt2MQTT add-on can run its own bundled pre-release (its option
+`definitions_preview`); the installation report then says `definitions 4.1.0-rc.1 (preview)` on the bridge's line.
+
 Names: the translations shipped with the integration name an entity first. A message added in a
 newer release, which they do not name yet, gets the label of the definitions (in the
 language of Home Assistant where the definitions have it, English otherwise), so that it has an entity with no new release
@@ -1179,7 +1184,9 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.7.0: the definitions shipped are 4.0.0, and definitions up to 4.x are accepted. ebusd access levels: the 41
+- 2.7.0 (first as the beta 2.7.0b1, a GitHub pre-release: HACS shows it with *Show beta versions*): the definitions
+  shipped are 4.0.0, and definitions up to 4.x are accepted, their pre-releases (`4.0.0-rc.1`) too; the report
+  says when the add-on runs its bundled pre-release. ebusd access levels: the 41
   installer settings (the system manager's settings, its hot-water setpoint among them, the room units' flow limits,
   frost protection limit, boost offset and switch-on lead time…) carry the level `install`; ebusd lists their write
   only when it is started with `--accesslevel=install` (the add-on's installer writes do it), and a setting it does

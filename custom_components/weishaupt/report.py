@@ -205,6 +205,8 @@ def summary(version: str, diagnostics: dict[str, Any], raw: dict[str, Any]) -> d
         "ebusd": ebusd["version"] or bridge.get("ebusd_version"),
         "bridge": bridge.get("version"),
         "bridge_definitions": bridge.get("definitions_version"),
+        # `preview`: the add-on runs its bundled pre-release of the definitions (its option definitions_preview)
+        "bridge_definitions_set": bridge.get("definitions_set"),
         "run_time_checksum": ebusd["run_time_checksum"],
         "devices": [_device_line(d) for d in devices],
         "devices_set_up": diagnostics["devices"],
@@ -244,7 +246,8 @@ def summary_text(data: dict[str, Any]) -> str:
         f"- ebusd: {data['ebusd']}, run-time checksum: {data['run_time_checksum']}",
     ]
     if data["bridge"]:
-        lines.append(f"- Bridge: {data['bridge']}, definitions {data['bridge_definitions']}")
+        preview = " (preview)" if data.get("bridge_definitions_set") == "preview" else ""
+        lines.append(f"- Bridge: {data['bridge']}, definitions {data['bridge_definitions']}{preview}")
     lines.append("- Devices on the bus:")
     lines += [f"  - {line}" for line in data["devices"]]
     lines.append(f"- Devices set up: {', '.join(data['devices_set_up']) or '-'}")

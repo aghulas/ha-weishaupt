@@ -21,6 +21,7 @@ from .const import DEFAULT_BASE_TOPIC, DOMAIN
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
 from .hub import Hub, ReadJob, WeishauptConfigEntry
+from .metadata_file import version_tuple
 from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, RANGES_SINCE, VALUES_SINCE_3, Message, Model, single_setting,
                     status_not_established, superseded)
 from .programs import (
@@ -369,16 +370,16 @@ class MqttHub(Hub):
     def bridge_major(self) -> int | None:
         """The first number of the definitions the bridge runs (`bridge/info`), None when it does not say."""
         try:
-            return int(str(self.bridge_info.get("definitions_version", "")).split(".")[0])
+            return version_tuple(str(self.bridge_info.get("definitions_version", "")))[0]
         except ValueError:
             return None
 
     @property
     def bridge_version(self) -> tuple[int, ...] | None:
-        """The version of the definitions the bridge runs (`bridge/info`, `3.9.0` -> (3, 9, 0)), None when it does
-        not say."""
+        """The version of the definitions the bridge runs (`bridge/info`, `3.9.0` -> (3, 9, 0), a pre-release
+        `4.0.0-rc.1` -> (4, 0, 0)), None when it does not say."""
         try:
-            return tuple(int(part) for part in str(self.bridge_info.get("definitions_version", "")).split("."))
+            return version_tuple(str(self.bridge_info.get("definitions_version", "")))
         except ValueError:
             return None
 

@@ -96,6 +96,18 @@ def test_the_tier_follows_the_level_on_a_4_bridge_and_the_risk_before(model):
     assert on_3["ka/DHWSetpoint"].installer and on_3["em2/GradientCurve"].installer
 
 
+def test_a_bridge_on_a_pre_release_keeps_the_levels():
+    """The add-on's option definitions_preview: the bridge announces `4.0.0-rc.1` and the set `preview`."""
+    from custom_components.weishaupt.mqtt_bridge import MqttHub
+    hub = MqttHub.__new__(MqttHub)
+    hub.bridge_info = {"definitions_version": "4.0.0-rc.1", "definitions_set": "preview"}
+    assert (hub.bridge_major, hub.bridge_version) == (4, (4, 0, 0))
+    hub.bridge_info = {"definitions_version": "5.0.0-rc.1"}
+    assert hub.bridge_major == 5
+    data = dict(_summary(1), bridge_definitions="4.0.0-rc.1", bridge_definitions_set="preview")
+    assert "- Bridge: 0.5.0, definitions 4.0.0-rc.1 (preview)" in report_module.summary_text(data)
+
+
 async def _answer(bus, topic: str, target: str, before, read_back) -> None:
     for _ in range(200):
         await asyncio.sleep(0.01)

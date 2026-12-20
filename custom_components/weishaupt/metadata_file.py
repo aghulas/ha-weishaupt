@@ -27,15 +27,31 @@ from pathlib import Path
 from .model import ACCEPTED_DEFINITIONS, METADATA_FILE, SCHEMA, Model
 
 FOLDER = "weishaupt"
-_NAME = re.compile(r"^weishaupt-metadata-(\d+\.\d+\.\d+)\.json$")
+_NAME = re.compile(r"^weishaupt-metadata-(\d+\.\d+\.\d+(?:-rc\.\d+)?)\.json$")
+_PRE = re.compile(r"^(\d+(?:\.\d+)*)(?:-rc\.(\d+))?$")
 
 
 def version_tuple(text: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in text.split("."))
+    """The numbers of a release, a pre-release's suffix left out: `4.0.0-rc.1` -> (4, 0, 0). For ranges."""
+    match = _PRE.match(text.strip())
+    if match is None:
+        raise ValueError(f"not a definitions version: {text!r}")
+    return tuple(int(part) for part in match[1].split("."))
+
+
+def version_order(text: str) -> tuple[int, ...]:
+    """A key that orders releases and pre-releases (`-rc.N`, a GitHub pre-release of the definitions): 4.0.0-rc.1 <
+    4.0.0-rc.2 < 4.0.0 < 4.0.1."""
+    match = _PRE.match(text.strip())
+    if match is None:
+        raise ValueError(f"not a definitions version: {text!r}")
+    base = tuple(int(part) for part in match[1].split(".")) + (0,) * (3 - match[1].count(".") - 1)
+    return base + ((0, int(match[2])) if match[2] else (1, 0))
 
 
 def accepted(version: str, spec: str = ACCEPTED_DEFINITIONS) -> bool:
-    """`spec` like `>=0.5.3, <0.6`."""
+    """`spec` like `>=0.5.3, <0.6`. A pre-release counts as its release: `4.0.0-rc.1` is in `>=0.6.0, <5.0`,
+    `5.0.0-rc.1` is not (the next major may rename)."""
     value = version_tuple(version)
     for clause in spec.split(","):
         clause = clause.strip()
@@ -81,7 +97,7 @@ def _check(path: Path, bundled_version: str) -> tuple[Model | None, str]:
         return None, f"it says definitions {inner}, its name {version}"
     if not accepted(version):
         return None, f"definitions {version} are outside the range this version accepts ({ACCEPTED_DEFINITIONS})"
-    if version_tuple(version) <= version_tuple(bundled_version):
+    if version_order(version) <= version_order(bundled_version):
         return None, f"not newer than the bundled definitions {bundled_version}"
     try:
         return Model.from_dict(content), ""
@@ -96,7 +112,7 @@ def choose(folder: Path, bundled: Path = METADATA_FILE) -> Choice:
     if not folder.is_dir():
         return choice
     found = sorted((p for p in folder.iterdir() if _NAME.match(p.name)),
-                   key=lambda p: version_tuple(_NAME.match(p.name)[1]), reverse=True)
+                   key=lambda p: version_order(_NAME.match(p.name)[1]), reverse=True)
     for path in found:
         model, reason = _check(path, base.version)
         if model is None:

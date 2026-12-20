@@ -676,8 +676,9 @@ hot-water parameters, the clock) wait for a person to confirm under *Settings �
   established; on the test installation, while a control variation of 0 was set, the heating modules raised their
   flow setpoint, definitions notice; the holiday registers are the years from definitions 3.0.0 and have a range from
   3.9.0, offered since), and
-  anything a device keeps in another device's store (room unit 2's setback and frost protection temperatures and its
-  heating program 1, on the test installation: changed on room unit 1).
+  anything a device keeps in another device's store (room unit 2's setback and frost protection temperatures, its
+  heating program 1 and, from definitions 4.0.0-rc.2, its holiday dates, on the test installation: changed on room
+  unit 1).
 - **30 writes an hour** by default. It is a precaution, not a measured limit: whether the controllers wear out
   by writes is not known.
 - If the heating behaves unexpectedly after a change, set the former value again, or change it on the controller
@@ -704,7 +705,7 @@ regulation settings too, *Holiday start year (setting)* and *Holiday end year (s
 | Heating modules 2 and 3 (`em2`, `em3`, 7 each) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover | `ff` |
 | Heating modules 2 and 3 | | maximum and minimum flow temperature | `31` |
 | Room units 1 and 3 (`fs1`, `fs3`, 15 each; 17 from 3.9.0) | normal and setback room temperature, hot-water setpoint | frost protection room temperature, heating curve gradient, summer / winter changeover, maximum and minimum flow temperature, optimised switch-on lead time, frost protection limit, boiler boost offset, holiday start and end (day, month; year from definitions 3.9.0) | `ff` |
-| Room unit 2 (`fs2`, 13; 15 from 3.9.0) | normal room temperature, hot-water setpoint | as room units 1 and 3, without the frost protection room temperature; its setback and frost protection room temperatures are kept by room unit 1 and changed there (definitions 0.6.0) | `ff` |
+| Room unit 2 (`fs2`, 13; 15 from 3.9.0; 9 from 4.0.0-rc.2) | normal room temperature, hot-water setpoint | as room units 1 and 3, without the frost protection room temperature; its setback and frost protection room temperatures are kept by room unit 1 and changed there (definitions 0.6.0), and its holiday start and end too (one holiday period for both room units, definitions 4.0.0-rc.2) | `ff` |
 | System manager, choices (2) | | legionella protection day (off, Monday … Sunday), circulation during legionella protection (off, on): **selects** | `ff` |
 | Room units 1, 2, 3, choice (1 each) | | holiday temperature level (antifreeze, setback): **select** | `ff` |
 
@@ -930,8 +931,9 @@ register they do not describe is not shown. Limits a second installation should 
   2026-11-23; the boiler automats always need the build). Writes from the service tool's address also need the
   telegram log. Without a usable build or the option, everything is read only.
 - **Room unit 2 reads some values from room unit 1's store** (as on the tested installation): its heating
-  program 1 and its setback and frost protection room temperatures. A write sent to room unit 2 is acknowledged and
-  not kept: they are read only there, and the panel, the program sensor and the card say they are changed on room
+  program 1, its setback and frost protection room temperatures and, from definitions 4.0.0-rc.2, its holiday start
+  and end (one holiday period for the room units of heating circuits 1 and 2, set on room unit 1). A write sent to
+  room unit 2 is acknowledged and not kept: they are read only there, and the panel, the program sensor and the card say they are changed on room
   unit 1 (metadata `shared_with`). Its other programs have no write conditions; whether they are shared the same
   way is not established (definitions notice), so they are read only too, with no pointer. A room unit at `75` addressed for heating circuit 2 alone may keep its own: the definitions
   would have to say so.
@@ -986,7 +988,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.7 | 4.0.0 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
+| 2.7 | 4.0.0 (2.7.0b2: 4.0.0-rc.2) | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.6 | 3.9.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.5 | 3.8.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.4 | 3.4.0 (2.4.1: 3.5.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -1002,8 +1004,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.0.0 (`weishaupt-metadata-4.0.0.json`: 1061 messages, the
-1000 of 3.9.0 and 61 hypotheses read by the bridge's experimental reads only) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 4.0.0 (the beta 2.7.0b2: `weishaupt-metadata-4.0.0-rc.2.json`,
+1326 messages, the 1000 of 3.9.0 and 326 hypotheses read by the bridge's experimental reads only) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -1186,8 +1188,9 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.7.0 (first as the beta 2.7.0b1, tag `v2.7.0b1`, a GitHub pre-release: HACS shows it with *Show beta versions*): the definitions
-  shipped are 4.0.0, and definitions up to 4.x are accepted, their pre-releases (`4.0.0-rc.1`) too; the report
+- 2.7.0 (first as the betas 2.7.0b1 and 2.7.0b2, tags `v2.7.0b1` and `v2.7.0b2`, GitHub pre-releases: HACS shows them
+  with *Show beta versions*): the definitions shipped are 4.0.0 (2.7.0b2: the pre-release 4.0.0-rc.2), and
+  definitions up to 4.x are accepted, their pre-releases (`4.0.0-rc.1`) too; the report
   says when the add-on runs its bundled pre-release. ebusd access levels: the 41
   installer settings (the system manager's settings, its hot-water setpoint among them, the room units' flow limits,
   frost protection limit, boost offset and switch-on lead time…) carry the level `install`; ebusd lists their write
@@ -1196,8 +1199,12 @@ The release notes on GitHub give each version in full; here only what changed wh
   `bridge/metadata` says (its definitions may be older than the integration's), else by the level; the heating
   curves, frost protection room temperatures and summer / winter changeover are of the user level but still wait for
   a confirmation here. The holiday dates and temperature level of the room units are comfort settings from 4.0.0:
-  written at once. Experimental reads: with the Weishaupt2MQTT add-on 0.6.0 and its experimental reads on, the
-  values of the hypotheses of the definitions (61 messages; their meaning not verified) appear as diagnostic sensors,
+  written at once. Room unit 2 reads the holiday period of room unit 1 (2.7.0b2, definitions 4.0.0-rc.2): its six
+  holiday dates are sensors only, the panel points to room unit 1, and the six numbers *Room unit 2 Holiday …
+  (setting)* of 2.6.0 and 2.7.0b1 are removed at the first start (one you renamed stays, named in a repair; delete it by hand). Experimental reads: with the Weishaupt2MQTT add-on 0.6.0 and its experimental reads on, the
+  values of the hypotheses of the definitions (326 messages in 4.0.0-rc.2, among them the stored settings and
+  programs of the remote control WCM-FB and the automat values of the gas boilers WTC-A; their meaning not
+  verified) appear as diagnostic sensors,
   created disabled, named *… (experimental, unverified)*, with the claim and what to compare on the panel as
   attributes, and as rows marked experimental in the panel; they are never written, never compared with ebusd's
   definitions, and gone again when the reads are turned off. The installation report fills the issue's *Values on

@@ -161,10 +161,11 @@ def _fault_values(message: Message, entry: dict[str, Any] | None, *, member: boo
 
 
 def experimental_reads_on(info: dict[str, Any]) -> bool:
-    """Whether a bridge reads the hypotheses (`bridge/info` `experimental_reads`, bridge 0.5.0 and later): on, and
-    ebusd lists some of them."""
+    """Whether a bridge reads the hypotheses (`bridge/info` `experimental_reads`, bridge 0.5.0 and later): its option
+    on. Not `listed` (how many ebusd holds): a bridge just started says 0 until ebusd's definitions are listed, and
+    the entities a user enabled would go with a reload on it; without the level they only stay without a value."""
     reads = info.get("experimental_reads")
-    return isinstance(reads, dict) and reads.get("enabled") is True and bool(reads.get("listed"))
+    return isinstance(reads, dict) and reads.get("enabled") is True
 
 
 def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str], bridge_major: int | None = None,

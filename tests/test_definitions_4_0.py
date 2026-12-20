@@ -199,7 +199,9 @@ async def test_without_the_install_level_ebusd_lists_no_installer_write(hass, fa
 
 def test_experimental_reads_on():
     assert experimental_reads_on(EXPERIMENTAL_ON)
-    assert not experimental_reads_on({"experimental_reads": {"enabled": True, "listed": 0}})  # ebusd not granted
+    # `listed` 0: a bridge just started (ebusd's definitions not listed yet) or ebusd not granted the level: on all
+    # the same, so that a restart of the add-on neither reloads the entry nor removes the sensors a user enabled
+    assert experimental_reads_on({"experimental_reads": {"enabled": True, "listed": 0}})
     assert not experimental_reads_on({"experimental_reads": {"enabled": False, "listed": 61}})
     assert not experimental_reads_on({})  # a bridge before 0.5.0
 
@@ -245,7 +247,8 @@ async def test_experimental_reads_make_disabled_diagnostic_sensors(hass):
         registry.async_update_entity(entity_id, disabled_by=None)
         await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
-        bus.emit("weishaupt/bc1/state", {"AutomatDHWTemp": {"firstbyte": 0, "dhwtemp": 47}})
+        # as the bridge publishes it (engine.decode_message): the one value, the guard byte left out
+        bus.emit("weishaupt/bc1/state", {"AutomatDHWTemp": 47, "_experimental": ["AutomatDHWTemp"]})
         await hass.async_block_till_done()
         state = hass.states.get(entity_id)
         assert state is not None and float(state.state) == 47.0
@@ -267,6 +270,25 @@ async def test_turning_the_experimental_reads_on_reloads_the_entry(hass):
             bus.emit("weishaupt/bridge/info", info)
             await hass.async_block_till_done()
             assert reload.call_count == 1
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_a_bridge_restarting_keeps_the_experimental_sensors(hass):
+    """The add-on restarted: the bridge announces its reads on with `listed` 0 until ebusd's definitions are listed,
+    then 61. No reload, and the sensor the user enabled stays enabled."""
+    entry, bus, patches = await _mqtt(hass, "4.0.0", CIRCUITS, info_extra=EXPERIMENTAL_ON)
+    registry = er.async_get(hass)
+    try:
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_bc1/AutomatDHWTemp/dhwtemp")
+        registry.async_update_entity(entity_id, disabled_by=None)
+        info = json.loads(bus.retained["weishaupt/bridge/info"])
+        with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+            for listed in (0, 61):
+                bus.emit("weishaupt/bridge/info", info | {"experimental_reads": {"enabled": True, "listed": listed}})
+                await hass.async_block_till_done()
+            assert reload.call_count == 0
+        assert registry.async_get(entity_id).disabled_by is None
     finally:
         await _close(hass, entry, patches)
 
@@ -342,3 +364,20 @@ def test_the_issue_link_keeps_the_panel_values_first():
         displays = fields[report_module.ISSUE_FIELD_DISPLAYS][0]
         assert displays.count("- h0") == lines, lines
         assert fields[report_module.ISSUE_FIELD_SUMMARY][0].startswith("- Companion: 2.7.0")
+
+
+def test_the_issue_link_with_the_bridge_text_of_the_reference_installation():
+    """The bridge 0.5.0's own lines for the 51 hypotheses of the reference installation (its test fake: nothing of a
+    site), with a summary of five devices and a boiler in the title: every line kept, the summary down to the
+    versions; 5 882 characters of the 6 000."""
+    text = (Path(__file__).parent / "data" / "bridge-hypotheses-issue-text-4.0.0.txt").read_text().rstrip("\n")
+    data = _summary(51) | {"hypotheses": {"on": True, "read": 51, "answered": 51, "issue_text": text}}
+    data["devices"] = ["08 Kromschroeder 'W' SW 0501 HW 1104 (bc1)", "18 Kromschroeder 'W' SW 0501 HW 1104 (bc2)",
+                       "15 Kromschroeder 'W' SW 0102 HW 0201 (ka, em1)", "51 Kromschroeder 'W' SW 0102 HW 0201 (em2)",
+                       "35 Kromschroeder 'W' SW 0109 HW 0201 (fs1)"]
+    url = report_module.issue_url(data)
+    assert len(url) <= report_module.URL_LIMIT
+    fields = parse_qs(urlparse(url).query)
+    displays = fields[report_module.ISSUE_FIELD_DISPLAYS][0]
+    assert displays == text and displays.count("\n- h") == 51
+    assert fields[report_module.ISSUE_FIELD_SUMMARY][0].startswith("- Companion: 2.7.0, definitions 4.0.0")

@@ -1811,7 +1811,9 @@ export class WeishauptPanel extends LitElement {
                 <td class="secondary nowrap">
                   ${reading ? this._age(reading) : ""}${reading?.kept
                     ? html`<div class="kept">${t(lang, "kept")}</div>`
-                    : nothing}${row.passive ? html`<div>${t(lang, "passive")}</div>` : nothing}${reading?.once && !row.passive
+                    : nothing}${row.passive ? html`<div>${t(lang, "passive")}</div>` : nothing}${row.experimental
+                    ? html`<div class="kept">${row.experimental} — ${t(lang, "experimental")}</div>`
+                    : nothing}${reading?.once && !row.passive
                     ? html`<div class="kept">${t(lang, "read_once")}</div>`
                     : nothing}
                 </td>

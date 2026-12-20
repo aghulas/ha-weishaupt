@@ -23,7 +23,7 @@ from . import clock, faults
 from .ebusd import EbusdError
 from .entity import NOT_AVAILABLE, TEXT_TYPES, WeishauptEntity, code_attributes, parse_number
 from .hub import Hub, WeishauptConfigEntry
-from .model import NAME_SEPARATOR, WEEKDAYS, GroupEntity, ValueEntity
+from .model import NAME_SEPARATOR, WEEKDAYS, GroupEntity, ValueEntity, in_language, language_of
 
 PARALLEL_UPDATES = 0  # the entities never ask: the hub reads, one request at a time
 
@@ -59,6 +59,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry,
             entities.append(ProgramSensor(hub, description))
         elif description.group.family == "fault_history":
             entities.append(FaultHistorySensor(hub, description))
+    if hub.experimental_reads:  # the hypotheses the bridge reads (definitions 4.0.0, bridge 0.5.0 and later)
+        entities.extend(ExperimentalSensor(hub, description) for description in hub.model.experimental_entities
+                        if description.message.key in hub.usable)
     system = next((d for d in hub.devices.values() if d.type == "system"), None)
     if system is not None and hub.usable:
         entities.append(ClockOffsetSensor(hub, system))
@@ -144,6 +147,49 @@ class ValueSensor(WeishauptEntity, SensorEntity):
                 and self._field.is_off(parse_number(values[self._index])):
             attributes["off"] = True
         return attributes or None
+
+
+# what the name of an experimental read ends with, in the integration's languages (English for any other)
+EXPERIMENTAL_SUFFIX = {"en": " (experimental, unverified)", "fr": " (expérimental, à vérifier)",
+                       "de": " (experimentell, ungeprüft)", "nl": " (experimenteel, niet geverifieerd)"}
+
+
+class ExperimentalSensor(WeishauptEntity, SensorEntity):
+    """One value of a hypothesis (definitions 4.0.0 and later): a message whose meaning is not established, read by
+    the bridge's experimental reads. Read only (never a number or a select), a diagnostic created disabled, its state
+    the text the bridge decoded, named by the metadata's label and marked unverified; the claim, what to compare on
+    the panel and the hypothesis id are attributes."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, hub: Hub, description: ValueEntity) -> None:
+        message, fld = description.message, description.field
+        super().__init__(hub, hub.model.device_of(message), description.key, description.translation_key,
+                         (message.key,))
+        self._key, self._index, self._field = message.key, fld.index, fld
+        self._attr_translation_key = None  # the translations hold no names for hypotheses: the metadata's label
+        self._attr_name = hub.label(description.name) + EXPERIMENTAL_SUFFIX[language_of(hub.hass.config.language)]
+        self._attr_native_unit_of_measurement = fld.unit if not fld.values else None
+        self._hypothesis = message.hypothesis or {}
+
+    @property
+    def native_value(self) -> str | None:
+        values = self.hub.reading(self._key)
+        if values is None:
+            return None
+        text = values[self._index]
+        return None if text in (NOT_AVAILABLE, "") else text
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        compare = self._hypothesis.get("compare") or {}
+        language = self.hub.hass.config.language.split("-")[0]
+        what = compare.get("what")
+        return {"experimental": True, "hypothesis": self._hypothesis.get("id"),
+                "claim": self._hypothesis.get("claim"),
+                "compare": in_language(what, language) if isinstance(what, dict) else what,
+                "compare_code": compare.get("code")}
 
 
 class GroupSensor(WeishauptEntity, SensorEntity):

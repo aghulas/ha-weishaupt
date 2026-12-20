@@ -508,8 +508,10 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
         scan = hub.address_of(device)
         other = _other_circuits(hub, device)
         messages = [m for m in model.messages.values() if m.device == device.id and m.circuit not in other]
+        # the hypotheses (definitions 4.0.0) only while the bridge reads them, marked experimental
         rows = [_row(hub, message, fld, links, twins.get(message.key, []), device.type) for message in messages
                 if message.family != "program" and (message.read or message.passive) and not message.same_as
+                and (not message.experimental or hub.experimental_reads)
                 for fld in message.fields if fld.shown]
         programs = [{
             "key": group.key, "label": group.label,
@@ -604,6 +606,8 @@ def _not_usable(hub: Hub) -> list[dict[str, str]]:
             reason = "write_only"
         elif message.circuit not in hub.circuits:
             reason = "device_absent"
+        elif message.experimental:
+            reason = "experimental"  # a hypothesis (definitions 4.0.0): read by the bridge's experimental reads only
         elif key in hub.not_established:
             reason = "not_established"  # a system manager and a boiler decoding the status broadcast (3.1.0)
         elif key in bad:
@@ -645,7 +649,8 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
     writer = hub.writer
     spec = writer.specs.get(message.key) if writer is not None else None
     return {
-        "risk": write.risk, "source": write.source, "proof": write.proof,
+        "risk": write.risk, "source": write.source, "proof": write.proof, "level": write.level,
+        "installer": spec.installer if spec else None,
         "through": through.circuit if through else None, "key": message.key,
         "offered": spec is not None,
         "why_not": None if spec is not None else (
@@ -702,6 +707,8 @@ def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]
         "absent": fld.absent if fld.absent is not None else (ABSENT.get(device_type) if fld.unit == "°C" else None),
         "absent_below": fld.absent_below,  # and any value strictly below this one (a room unit's about -100)
         "off": fld.off,  # the value a setting holds for "off", outside its range (3.9.0: the frost protection limit)
+        # a hypothesis (definitions 4.0.0): its id; read only, its meaning not verified
+        "experimental": (message.hypothesis or {}).get("id") or "?" if message.experimental else None,
         "entity_id": next((entities[p] for p in LINK_ORDER if p in entities), None),
         "vendor_codes": _vendor_codes(hub, message, fld, twins),
     }

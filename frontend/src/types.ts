@@ -62,6 +62,7 @@ export interface Row {
   follow: Follow | null; // the sensor that keeps this row up to date, enabled or not
   listened: boolean; // an enabled entity reads it
   vendor_codes?: VendorCode[]; // definitions 1.4.0 and later
+  experimental?: string | null; // a hypothesis (definitions 4.0.0): its id, h001…; read only, meaning not verified
 }
 
 /** The number a vendor document prints for a value (P112, 535, i35): meaningful only with its scheme. */

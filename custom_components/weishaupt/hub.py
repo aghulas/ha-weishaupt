@@ -45,7 +45,7 @@ from .ebusd import (
     EbusdNoSignal,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import (Device, Message, Mismatch, Model, in_language, language_of, loaded_circuits,
+from .model import (Device, Message, Mismatch, Model, in_language, label_language_of, loaded_circuits,
                     manager_status_listed, status_not_established, superseded)
 
 _LOGGER = logging.getLogger(__name__)
@@ -179,6 +179,9 @@ class Hub:
         self.not_established: list[str] = []  # status messages not read on this bus (`status_not_established`)
         self.manager_status = False  # ebusd lists `ka/Status` next to a boiler's own status (`manager_status_listed`)
         self.usable: set[str] = set()  # keys of the messages ebusd loaded as the metadata describes them
+        # whether the bridge reads the hypotheses (definitions 4.0.0, bridge 0.5.0 `experimental_reads`): their
+        # entities exist only then; never with a direct ebusd
+        self.experimental_reads = False
         self.readings: dict[str, Reading] = {}
         self.statistics = Statistics()
         self.available = True
@@ -306,8 +309,10 @@ class Hub:
         self.mismatches = [m for m in self.model.compare(circuits, loaded) if m.key not in self.not_established]
         bad = {m.key for m in self.mismatches}
         self.circuits = circuits
+        # the hypotheses (definitions 4.0.0) are read by the bridge's experimental reads only, never here
         self.usable = {key for key, message in self.model.messages.items()
-                       if message.circuit in circuits and key not in bad and (message.read or message.passive)}
+                       if message.circuit in circuits and key not in bad and (message.read or message.passive)
+                       and not message.experimental}
         # the status broadcast as the manager's or the oil boiler's own file decodes it (definitions 3.0.0):
         # `broadcast/KaStatus` no longer gets it there, and is not read
         self.usable -= superseded(self.usable)
@@ -392,8 +397,9 @@ class Hub:
         return self.translated is not None and (platform, key) not in self.translated
 
     def label(self, text: dict[str, str]) -> str:
-        """A label of the metadata in the language of Home Assistant, English when it has none in that language."""
-        return in_language(text, language_of(self.hass.config.language))
+        """A label of the metadata in the language of Home Assistant, English when it has none in that language (the
+        metadata of definitions 4.0.0 labels in English, French, German, Dutch, Polish and Italian)."""
+        return in_language(text, label_language_of(self.hass.config.language))
 
     @property
     def capability(self) -> str:

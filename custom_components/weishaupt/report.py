@@ -44,6 +44,9 @@ ISSUE_TEMPLATE = "installation-report.yml"
 # ids of the fields of the issue form (.github/ISSUE_TEMPLATE/installation-report.yml of the workbench) that the link
 # fills in; the form must keep them
 ISSUE_FIELD_SUMMARY = "summary"
+# the field "Values on the displays": with the bridge's experimental reads on (bridge 0.5.0, definitions 4.0.0), one
+# line per hypothesis read, its panel value left as `?` (`hypotheses.issue_text` of the bridge's report)
+ISSUE_FIELD_DISPLAYS = "displays"
 URL_LIMIT = 6000  # characters of the link to the new issue; browsers and GitHub take about 8 000
 COOLDOWN = 600  # seconds after a report before another one may be read from the bus
 BRIDGE_TIMEOUT = 600.0  # seconds the bridge has to read its list and answer
@@ -96,6 +99,19 @@ RAW_STATE = {
            "bridge too old": "nicht möglich (Bridge älter als 0.3.0)", "no answer": "keine Antwort der Bridge"},
     "nl": {"enabled": "gedaan", "disabled": "niet mogelijk (ebusd zonder --enablehex)", "not needed": "niet nodig",
            "bridge too old": "niet mogelijk (bridge ouder dan 0.3.0)", "no answer": "geen antwoord van de bridge"},
+}
+
+
+# added to the notification when the bridge read the hypotheses: what the owner fills in
+HYPOTHESES_NOTE = {
+    "en": "\n\nExperimental reads: {read} hypotheses read. In the issue, the field *Values on the displays* lists "
+          "them: replace each ? by the value the panel or the boiler display shows.",
+    "fr": "\n\nLectures expérimentales : {read} hypothèses lues. Dans le ticket, le champ *Values on the displays* "
+          "les liste : remplacez chaque ? par la valeur qu'affiche le tableau ou l'afficheur de la chaudière.",
+    "de": "\n\nExperimentelle Lesungen: {read} Hypothesen gelesen. Im Issue listet das Feld *Values on the "
+          "displays* sie auf: ersetzen Sie jedes ? durch den Wert, den das Bedienteil oder die Kesselanzeige zeigt.",
+    "nl": "\n\nExperimentele uitlezingen: {read} hypothesen gelezen. In het issue somt het veld *Values on the "
+          "displays* ze op: vervang elk ? door de waarde die het bedieningspaneel of het ketelscherm toont.",
 }
 
 
@@ -204,7 +220,21 @@ def summary(version: str, diagnostics: dict[str, Any], raw: dict[str, Any]) -> d
         "requests_sent": sum(1 for r in requests if r.get("at")),
         "answered": sum(1 for r in requests if r.get("answer") or r.get("decoded")),
         "failed": sorted({f"{r['address']}:{r['id']}" for r in requests if r.get("error")}),
+        "hypotheses": _hypotheses(raw.get("hypotheses")),
     }
+
+
+def _hypotheses(section: Any) -> dict[str, Any] | None:
+    """What the summary says of the bridge's experimental reads (bridge 0.5.0, definitions 4.0.0): on, how many were
+    read and answered, and the lines for the issue's panel values; off, how many this bus has. None without them."""
+    if not isinstance(section, dict):
+        return None
+    if section.get("experimental_reads") is True:
+        text = section.get("issue_text")
+        return {"on": True, "read": section.get("read"), "answered": section.get("answered"),
+                "issue_text": text if isinstance(text, str) else ""}
+    available = section.get("available")
+    return {"on": False, "available": len(available) if isinstance(available, list) else 0}
 
 
 def summary_text(data: dict[str, Any]) -> str:
@@ -228,6 +258,12 @@ def summary_text(data: dict[str, Any]) -> str:
         lines.append(f"- Left out (over the cap of {report_core.MAX_REQUESTS}): {', '.join(data['not_sent_over_cap'])}")
     if data["failed"]:
         lines.append(f"- Failed: {', '.join(data['failed'])}")
+    hypotheses = data.get("hypotheses")
+    if hypotheses and hypotheses["on"]:
+        lines.append(f"- Experimental reads (hypotheses): on, {hypotheses['read']} read, {hypotheses['answered']} "
+                     "answered (the panel values: field Values on the displays)")
+    elif hypotheses:
+        lines.append(f"- Experimental reads (hypotheses): off, {hypotheses['available']} for the devices on this bus")
     return "\n".join(lines)
 
 
@@ -236,13 +272,26 @@ def issue_url(data: dict[str, Any]) -> str:
     boilers = [line for line in data["devices"] if line.startswith(("08 ", "18 "))]
     title = "Installation report: " + (boilers[0] if boilers else "no boiler on the bus")
     text = summary_text(data)
+    hypotheses = data.get("hypotheses") or {}
+    displays = hypotheses.get("issue_text") or ""  # the bridge's lines of the panel values, shortened first
     base = f"https://github.com/{ISSUE_REPOSITORY}/issues/new?"
     while True:
-        url = base + urlencode({"template": ISSUE_TEMPLATE, "title": title, ISSUE_FIELD_SUMMARY: text})
-        if len(url) <= URL_LIMIT or not text:
+        fields = {"template": ISSUE_TEMPLATE, "title": title, ISSUE_FIELD_SUMMARY: text}
+        if displays:
+            fields[ISSUE_FIELD_DISPLAYS] = displays
+        url = base + urlencode(fields)
+        if len(url) <= URL_LIMIT or not (text or displays):
             return url
-        text = text[: max(0, len(text) - 200)].rsplit("\n", 1)[0] + "\n- (shortened: see the attached file)"
-        text = text if len(text) > 60 else ""
+        if displays:
+            displays = _shorter(displays)
+        else:
+            text = _shorter(text)
+
+
+def _shorter(text: str) -> str:
+    """`text` less its last lines (about 200 characters), saying so; empty once nothing useful is left."""
+    text = text[: max(0, len(text) - 200)].rsplit("\n", 1)[0] + "\n- (shortened: see the attached file)"
+    return text if len(text) > 60 else ""
 
 
 def check_allowed(hub: Hub) -> None:
@@ -293,10 +342,12 @@ def _notify(hass: HomeAssistant, entry: WeishauptConfigEntry, report: dict[str, 
     else:  # no web server (a test instance): the diagnostics download of the integration page holds it too
         download = f"/config/integrations/integration/{DOMAIN}"
     raw = report["summary"]["raw_reads"]
-    persistent_notification.async_create(
-        hass, text.format(sent=report["summary"]["requests_sent"], raw=RAW_STATE[language].get(raw, raw),
-                          download=download, issue=report["issue_url"]),
-        title, f"{DOMAIN}_report_{entry.entry_id}")
+    text = text.format(sent=report["summary"]["requests_sent"], raw=RAW_STATE[language].get(raw, raw),
+                       download=download, issue=report["issue_url"])
+    hypotheses = report["summary"].get("hypotheses")
+    if hypotheses and hypotheses["on"]:
+        text += HYPOTHESES_NOTE[language].format(read=hypotheses["read"])
+    persistent_notification.async_create(hass, text, title, f"{DOMAIN}_report_{entry.entry_id}")
 
 
 class ReportView(HomeAssistantView):

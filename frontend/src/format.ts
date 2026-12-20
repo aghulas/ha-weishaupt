@@ -36,6 +36,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     hours_ago: "{n} h ago",
     days_ago: "{n} d ago",
     passive: "sent by the device",
+    experimental: "experimental: meaning not verified",
     clock_offset: "Clock master",
     clock_line: "{label}: {text}",
     clock_ahead: "{n} s ahead",
@@ -87,6 +88,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     reason_mismatch: "not loaded as described",
     reason_superseded: "decoded by the device's own message",
     reason_not_established: "manager and boiler on one bus: not established",
+    reason_experimental: "experimental read: only when the bridge's experimental reads are on",
     reason_other: "not read",
     disabled: "disabled",
     reloading: "The integration was reloaded: loading again…",
@@ -409,6 +411,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     hours_ago: "il y a {n} h",
     days_ago: "il y a {n} j",
     passive: "envoyé par l'appareil",
+    experimental: "expérimental : sens à vérifier",
     clock_offset: "Horloge maîtresse",
     clock_line: "{label} : {text}",
     clock_ahead: "{n} s d'avance",
@@ -460,6 +463,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     reason_mismatch: "non chargé comme décrit",
     reason_superseded: "décodé par le message propre à l'appareil",
     reason_not_established: "gestionnaire et chaudière sur un bus : non établi",
+    reason_experimental: "lecture expérimentale : seulement avec les lectures expérimentales du pont",
     reason_other: "non lu",
     disabled: "désactivée",
     reloading: "L'intégration a été rechargée : nouveau chargement…",
@@ -782,6 +786,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     hours_ago: "vor {n} h",
     days_ago: "vor {n} Tg.",
     passive: "vom Gerät gesendet",
+    experimental: "experimentell: Bedeutung ungeprüft",
     clock_offset: "Uhrzeit-Master",
     clock_line: "{label}: {text}",
     clock_ahead: "{n} s vor",
@@ -833,6 +838,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     reason_mismatch: "nicht wie beschrieben geladen",
     reason_superseded: "durch die geräteeigene Nachricht dekodiert",
     reason_not_established: "Manager und Kessel an einem Bus: nicht gesichert",
+    reason_experimental: "experimentelle Lesung: nur mit den experimentellen Lesungen der Bridge",
     reason_other: "nicht gelesen",
     disabled: "deaktiviert",
     reloading: "Die Integration wurde neu geladen: wird erneut geladen…",
@@ -1155,6 +1161,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     hours_ago: "{n} u geleden",
     days_ago: "{n} d geleden",
     passive: "verzonden door het apparaat",
+    experimental: "experimenteel: betekenis niet geverifieerd",
     clock_offset: "Klokmaster",
     clock_line: "{label}: {text}",
     clock_ahead: "{n} s voor",
@@ -1206,6 +1213,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
     reason_mismatch: "niet geladen zoals beschreven",
     reason_superseded: "gedecodeerd door het eigen bericht van het apparaat",
     reason_not_established: "manager en ketel op één bus: niet vastgesteld",
+    reason_experimental: "experimentele uitlezing: alleen met de experimentele uitlezingen van de bridge",
     reason_other: "niet gelezen",
     disabled: "uitgeschakeld",
     reloading: "De integratie werd herladen: opnieuw laden…",
@@ -1507,19 +1515,29 @@ export const WEEKDAYS: Record<string, string[]> = {
   fr: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
   de: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
   nl: ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"],
+  pl: ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"],
+  it: ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"],
 };
 
 /** The locale of numbers and dates for a language of the panel. */
-const LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", de: "de-DE", nl: "nl-NL" };
+const LOCALES: Record<string, string> = {
+  en: "en-GB", fr: "fr-FR", de: "de-DE", nl: "nl-NL", pl: "pl-PL", it: "it-IT",
+};
+
+/**
+ * Languages the metadata labels in (definitions 4.0.0) but the panel has no words in: the labels, day names and
+ * numbers follow them, the panel's own words are in English (`t`).
+ */
+export const LABEL_ONLY_LANGUAGES = ["pl", "it"];
 
 export function localeOf(language: string): string {
   return LOCALES[language] ?? LOCALES.en;
 }
 
-/** "fr-CA" -> "fr"; any language the panel has no words for -> "en". */
+/** "fr-CA" -> "fr", "pl-PL" -> "pl" (labels only); any other language -> "en". */
 export function languageOf(language: string | undefined): string {
   const base = (language ?? "en").split("-")[0];
-  return base in STRINGS ? base : "en";
+  return base in STRINGS || LABEL_ONLY_LANGUAGES.includes(base) ? base : "en";
 }
 
 export function t(language: string, key: string, values: Record<string, string | number> = {}): string {
@@ -2131,7 +2149,7 @@ export function journalLine(entry: JournalEntry, language: string): {
 } {
   const setting = label(entry.label, language) || entry.key;
   const device = label(entry.device, language);
-  const day = entry.day ? ` — ${WEEKDAYS[language]?.[entry.day - 1] ?? entry.day}` : "";
+  const day = entry.day ? ` — ${(WEEKDAYS[language] ?? WEEKDAYS.en)[entry.day - 1] ?? entry.day}` : "";
   return {
     what: `${device ? `${device} — ` : ""}${setting}${day}`,
     change: entry.before === null ? entry.after : `${entry.before} → ${entry.after}`,

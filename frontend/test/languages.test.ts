@@ -1,7 +1,9 @@
 // The languages of the panel and the cards: English, French, German and Dutch, English for anything missing.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatNumber, label, languageOf, localeOf, reportHeaders, STRINGS, t, toCsv, WEEKDAYS } from "../src/format.ts";
+import {
+  formatNumber, label, LABEL_ONLY_LANGUAGES, languageOf, localeOf, reportHeaders, STRINGS, t, toCsv, WEEKDAYS,
+} from "../src/format.ts";
 import type { ReportRow } from "../src/format.ts";
 
 const placeholders = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
@@ -16,7 +18,7 @@ test("every language has the English strings, with the same placeholders", () =>
       assert.ok(strings[key].trim() !== "", `${language} ${key} is empty`);
     }
   }
-  assert.deepEqual(Object.keys(WEEKDAYS).sort(), Object.keys(STRINGS).sort());
+  assert.deepEqual(Object.keys(WEEKDAYS).sort(), [...Object.keys(STRINGS), ...LABEL_ONLY_LANGUAGES].sort());
   for (const days of Object.values(WEEKDAYS)) assert.equal(new Set(days).size, 7);
 });
 
@@ -24,7 +26,9 @@ test("the language of Home Assistant, English for one the panel has no words in"
   assert.equal(languageOf("de"), "de");
   assert.equal(languageOf("de-CH"), "de");
   assert.equal(languageOf("nl-BE"), "nl");
-  assert.equal(languageOf("it"), "en");
+  assert.equal(languageOf("it"), "it"); // labels only (definitions 4.0.0): the panel's words in English
+  assert.equal(languageOf("pl-PL"), "pl");
+  assert.equal(languageOf("es"), "en");
   assert.equal(languageOf(undefined), "en");
 });
 
@@ -44,6 +48,17 @@ test("a string missing in a language, and a label of the metadata in English and
   const four = { en: "Flow temperature", fr: "Température de départ", de: "Vorlauftemperatur", nl: "Aanvoertemperatuur" };
   assert.equal(label(four, "de"), "Vorlauftemperatur");
   assert.equal(label(four, "nl"), "Aanvoertemperatuur");
+});
+
+test("Polish and Italian: the metadata's labels and day names, the panel's own words in English", () => {
+  const six = { en: "Flow temperature", fr: "Température de départ", pl: "Temperatura zasilania", it: "Temperatura di mandata" };
+  assert.equal(label(six, languageOf("pl")), "Temperatura zasilania");
+  assert.equal(label(six, languageOf("it-IT")), "Temperatura di mandata");
+  assert.equal(label({ en: "Flow temperature" }, "pl"), "Flow temperature");
+  assert.equal(t("pl", "loading"), STRINGS.en.loading);
+  assert.equal(WEEKDAYS.it[0], "Lunedì");
+  assert.equal(localeOf("pl"), "pl-PL");
+  assert.equal(formatNumber(-2.5, "it"), "−2,5");
 });
 
 test("numbers with a decimal comma, dates in the language, CSV separated by semicolons in German and Dutch", () => {

@@ -14,6 +14,7 @@ from homeassistant.helpers import entity_registry as er
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.panel import _fault_entry
 from test_oil_boiler import _mqtt_entry
+from defs31 import release_of
 from weishaupt_core.model import Model
 
 RELEASE = Path(__file__).resolve().parent / "data" / "release-2.4.0"
@@ -100,7 +101,7 @@ def _of_3_9(key: str) -> bool:
 
 
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert after.version == "4.0.0"  # the bundled metadata: 2.5.x and what 3.0.x to 4.0.x changed
+    assert release_of(after.version) == "4.0.0"  # the bundled metadata: 2.5.x and what 3.0.x to 4.0.x changed
     old, new = _entities(before), _entities(after)
     later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3, _of_3_4, _of_3_9)
     old = {key: value for key, value in old.items() if not any(f(key) for f in later)}
@@ -110,8 +111,11 @@ def test_no_entity_changes_its_key_or_translation_key(before, after):
     assert set(after.devices) - set(before.devices) == {  # 3.1.0, 3.3.0, 3.4.0
         "gas-boiler-a", "boiler3", "boiler4", *(f"module{n}" for n in range(4, 9)), "solar"}
     assert set(before.devices) <= set(after.devices)
+    # 4.0.0-rc.1: a second file of room units 1 and 2 at their address (`35.w.fs1.HW0000`, the remote control
+    # WCM-FB), same circuit: no device changes its circuits
     assert {d: [c.circuit for c in device.circuits] for d, device in before.devices.items()} == {
-        d: [c.circuit for c in device.circuits] for d, device in after.devices.items() if d in before.devices}
+        d: list(dict.fromkeys(c.circuit for c in device.circuits)) for d, device in after.devices.items()
+        if d in before.devices}
 
 
 def _en_fr(labels: dict[str, str]) -> dict[str, str]:

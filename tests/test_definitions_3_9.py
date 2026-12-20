@@ -18,18 +18,22 @@ from custom_components.weishaupt.model import Model
 from custom_components.weishaupt.writer import ConfirmationPending
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
-from defs31 import fixture_text
+from defs31 import fixture_text, release_of
 from test_definitions_3_7 import _wrsol_at_15
 from test_ha_writes import log, number_id, sent, writing  # noqa: F401 (the fixture)
 
 ROOMS = ("fs1", "fs2", "fs3")
 YEARS = [f"{room}/{name}" for room in ROOMS for name in ("HolidayStartYear", "HolidayEndYear")]
+# 4.0.0-rc.2: room unit 2 reads the holiday period of room unit 1 (`shared_with`, no write line): its two years are
+# read only, changed on room unit 1
+SHARED_YEARS = [key for key in YEARS if key.startswith("fs2/")]
+WRITABLE_YEARS = [key for key in YEARS if key not in SHARED_YEARS]
 HISTORY = [f"{c}/HistorySelector" for c in ("em1", *ROOMS)]
 
 
 def test_bundled_release():
     model = Model.load()
-    assert model.version == "4.0.0" and len(model.messages) == 1061  # 4.0.0: and 61 hypotheses
+    assert release_of(model.version) == "4.0.0" and len(model.messages) == 1326  # 4.0.0: and 326 hypotheses
     assert not [k for k in model.messages if k.endswith("/ErrorId")]
     for key in HISTORY:
         message = model.messages[key]
@@ -41,7 +45,10 @@ def test_bundled_release():
 
 def test_the_holiday_years_have_a_range():
     model = Model.load()
-    for key in YEARS:
+    for key in SHARED_YEARS:
+        message = model.messages[key]
+        assert message.write is None and message.shared_with == key.replace("fs2/", "fs1/")
+    for key in WRITABLE_YEARS:
         message = model.messages[key]
         fld = message.fields[0]
         # 4.0.0: user level (comfort), as the holiday days and months
@@ -50,17 +57,22 @@ def test_the_holiday_years_have_a_range():
 
 
 async def test_holiday_years_are_numbers(hass, fake, log):
-    """Six numbers (user level from 4.0.0: written at once), next to the holiday days and months; the sensors stay."""
+    """Four numbers (user level from 4.0.0: written at once), next to the holiday days and months; the sensors stay.
+    Room unit 2's two (4.0.0-rc.2: kept by room unit 1) are sensors only."""
     entry, writer = await writing(hass, fake, log)
     await settled(hass, entry)
-    for key in YEARS:
+    for key in SHARED_YEARS:
+        assert key not in writer.specs
+        assert er.async_get(hass).async_get_entity_id("number", DOMAIN, f"{entry.entry_id}_{key}/value") is None
+        assert er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{key}/value")
+    for key in WRITABLE_YEARS:
         spec = writer.specs[key]
         assert (spec.minimum, spec.maximum, spec.step, spec.risk) == (0, 99, 1, "comfort"), key
         state = hass.states.get(number_id(hass, entry, key))
         assert state.attributes["min"] == 0 and state.attributes["max"] == 99 and state.attributes["step"] == 1
         assert state.state == "24.0"  # the recorded reading
     assert number_id(hass, entry, "fs1/HolidayEndYear") == "number.room_unit_1_holiday_end_year_setting"
-    assert not set(YEARS) & set(writer.not_writable)
+    assert not set(WRITABLE_YEARS) & set(writer.not_writable)
 
 
 async def test_holiday_end_year_written_through_ebusd(hass, fake, log):
@@ -184,8 +196,9 @@ async def test_the_add_on_updated_while_running_offers_the_holiday_years(hass, e
             await hass.async_block_till_done()
             assert reload.call_count == 1
         writer = entry.runtime_data.writer
-        assert set(YEARS) <= set(writer.specs) and not set(YEARS) & set(writer.not_writable)
-        for key in YEARS:
+        assert set(WRITABLE_YEARS) <= set(writer.specs) and not set(WRITABLE_YEARS) & set(writer.not_writable)
+        assert not set(SHARED_YEARS) & set(writer.specs)
+        for key in WRITABLE_YEARS:
             assert er.async_get(hass).async_get_entity_id("number", DOMAIN, f"{entry.entry_id}_{key}/value")
     finally:
         await _close(hass, entry, patches)
@@ -282,7 +295,7 @@ async def test_update_from_2_5_keeps_the_entities(hass, fake, log):
     assert orphans == []
     numbers = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id)
                if e.domain == "number" and any(e.unique_id.endswith(f"_{k}/value") for k in YEARS)]
-    assert len(numbers) == 6  # one each, no duplicate beside the named one
+    assert len(numbers) == 4  # one each of room units 1 and 3, no duplicate beside the named one
 
 
 async def test_ebusd_still_on_3_8_after_the_update(hass, fake, log):

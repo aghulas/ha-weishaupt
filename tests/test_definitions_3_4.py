@@ -26,6 +26,7 @@ from defs31 import fixture_text
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_3 import _mqtt_entry
 from test_oil_boiler import _entities_of
+from defs31 import release_of
 from weishaupt_core.model import Model, loaded_circuits
 from weishaupt_core.writes import write_specs
 
@@ -68,7 +69,7 @@ SOL_FIND = "\n".join(
 
 def test_the_solar_controller_in_the_bundled_metadata():
     model = Model.load()
-    assert model.version in ("3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0")  # 3.7.0 renames, the values are those of 3.4.0
+    assert release_of(model.version) in ("3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0")  # 3.7.0 renames, the values are those of 3.4.0
     device = model.devices["solar"]
     assert device.type == "solar" and MODELS["solar"] == "WRSol"
     assert (device.circuits[0].circuit, device.circuits[0].address, device.circuits[0].file) == (SOL, "15", SOL_FILE)

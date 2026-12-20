@@ -53,8 +53,9 @@ def sent(fake) -> list[str]:
 
 
 async def test_entities_when_writes_are_enabled(hass, fake, log):
-    """84 number entities (85 settings of one number the definitions prove, one register shared by em1 and ka; 3.1.0:
-    the de-couple maximum; 3.9.0: the six holiday years), the write
+    """78 number entities (79 settings of one number the definitions prove, one register shared by em1 and ka; 3.1.0:
+    the de-couple maximum; 3.9.0: the six holiday years; 4.0.0-rc.2: room unit 2's six holiday dates kept by room
+    unit 1, no longer written), the write
     switch, off; the probe of the run-time
     checksum is the only write command at start-up, and it is refused by ebusd before sending."""
     entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
@@ -62,7 +63,7 @@ async def test_entities_when_writes_are_enabled(hass, fake, log):
     writer = entry.runtime_data.writer
     registry = er.async_get(hass)
     numbers = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "number"]
-    assert len(numbers) == 84
+    assert len(numbers) == 78
     # every number enabled when created: writes are enabled by a decision in the options already
     assert not [e for e in numbers if e.disabled_by]
     assert all(e.entity_category == "config" for e in numbers)
@@ -377,7 +378,7 @@ async def test_diagnostics_carry_the_writes(hass, fake, log):
     await writer.async_write("em2/RoomSetbackTemp", 21.0, None)
     data = await async_get_config_entry_diagnostics(hass, entry)
     writes = data["writes"]
-    assert writes["capability"] == "present" and len(writes["writable"]) == 93
+    assert writes["capability"] == "present" and len(writes["writable"]) == 87
     assert writes["journal"][0]["result"] == "ok" and log not in str(data)
 
 

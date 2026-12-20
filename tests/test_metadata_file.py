@@ -5,10 +5,14 @@ import json
 
 import pytest
 
-from weishaupt_core.metadata_file import accepted, choose
+from weishaupt_core.metadata_file import accepted, choose, version_tuple
 from weishaupt_core.model import METADATA_FILE
 
 BUNDLED = json.loads(METADATA_FILE.read_text(encoding="utf-8"))
+
+
+def _release_of(version: str) -> str:
+    return ".".join(map(str, version_tuple(version)))
 
 
 def release(folder, version: str, change=None, schema=None, sums: str | None = None, name: str | None = None):
@@ -101,7 +105,10 @@ def test_pre_releases():
     comes before it in the order of the files."""
     from weishaupt_core.metadata_file import version_order, version_tuple
     assert accepted("4.0.0-rc.1") and accepted("4.1.0-rc.2") and not accepted("5.0.0-rc.1")
-    assert version_tuple("4.0.0-rc.1") == (4, 0, 0)
+    assert version_tuple("4.0.0-rc.1") == version_tuple("4.0.0-rc.2") == (4, 0, 0)
+    assert accepted("4.0.0-rc.2") and version_order("4.0.0-rc.2") == (4, 0, 0, 0, 2)
+    # the bundled copy (2.7.0b2: 4.0.0-rc.2) is in the range the integration accepts
+    assert accepted(BUNDLED["definitions"]["version"])
     assert version_order("4.0.0-rc.1") < version_order("4.0.0-rc.2") < version_order("4.0.0") < version_order("4.0.1-rc.1")
     with pytest.raises(ValueError):
         version_tuple("4.0.0-beta")
@@ -118,7 +125,26 @@ def test_a_pre_release_file_is_used_and_its_release_wins(tmp_path):
 
 
 def test_a_pre_release_of_the_bundled_version_is_not_newer(tmp_path):
+    """The first pre-release of the bundled release is never newer than the bundled copy, whether that copy is the
+    release or a later pre-release of it (the beta 2.7.0b2 bundles 4.0.0-rc.2)."""
+    folder = tmp_path / "weishaupt"
+    first = f"{_release_of(BUNDLED['definitions']['version'])}-rc.1"
+    release(folder, first)
+    choice = choose(folder)
+    assert choice.source == "bundled" and "not newer" in choice.refused[f"weishaupt-metadata-{first}.json"]
+
+
+def test_the_release_of_a_bundled_pre_release_wins(tmp_path):
+    """A bundled pre-release (2.7.0b2: 4.0.0-rc.2): an older pre-release beside the configuration is refused, the
+    release it comes before is used."""
     folder = tmp_path / "weishaupt"
     bundled = BUNDLED["definitions"]["version"]
-    release(folder, f"{bundled}-rc.9")
-    assert "not newer" in choose(folder).refused[f"weishaupt-metadata-{bundled}-rc.9.json"]
+    release(folder, "4.0.0-rc.1")
+    assert "not newer" in choose(folder).refused["weishaupt-metadata-4.0.0-rc.1.json"]
+    release(folder, "4.0.0")
+    choice = choose(folder)
+    if bundled == "4.0.0":  # the final 2.7.0: the release itself is bundled
+        assert choice.source == "bundled"
+    else:
+        assert bundled.startswith("4.0.0-rc.")
+        assert (choice.source, choice.model.version, choice.refused) == ("weishaupt-metadata-4.0.0.json", "4.0.0", {})

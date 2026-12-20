@@ -22,6 +22,7 @@ from custom_components.weishaupt.model import (ACCEPTED_DEFINITIONS, HYPOTHESIS_
                                                label_language_of, language_of)
 from custom_components.weishaupt.mqtt_bridge import _mqtt_write_specs, experimental_reads_on
 from custom_components.weishaupt.writer import ConfirmationPending
+from defs31 import release_of
 from ha_common import make_entry, settled, setup
 from test_definitions_3_0 import _close, _mqtt
 from test_ha_writes import log, writing  # noqa: F401 (the fixture)
@@ -44,19 +45,23 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert model.version == "4.0.0" and model.write_levels
-    assert model.languages == ("en", "de", "fr", "nl", "pl", "it")
+    assert release_of(model.version) == "4.0.0" and model.write_levels
+    assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
-    assert len(hypotheses) == 61 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
+    # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
+    # WCM-FB (fs1 and fs2, 120 each) and 25 automat values of the gas boilers WTC-A (ga12, ga315)
+    assert len(hypotheses) == 326 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
     # never written, never compared with ebusd's definitions, never a normal entity
     assert all(m.write is None and m.hypothesis.get("id") for m in hypotheses.values())
     assert not {d.message.key for d in model.value_entities} & set(hypotheses)
     assert not {d.message.key for d in model.setting_entities} & set(hypotheses)
     assert {d.message.key for d in model.experimental_entities} == {
         k for k, m in hypotheses.items() if m.read or m.passive}
-    # the memory reads (50 00) of the boilers: h026 to h030, on bc1 to bc4
-    memory = {m.hypothesis["id"] for m in hypotheses.values() if m.hypothesis.get("memory")}
-    assert memory == {"h026", "h027", "h028", "h029", "h030"}
+    # the memory reads (50 00) of the boilers: h026 to h030, on bc1 to bc4; from 4.0.0-rc.1 those of the automat of
+    # the gas boilers WTC-A, h031 to h055 (13 on ga315, 12 on ga12)
+    memory = {m.hypothesis["id"]: m.circuit for m in hypotheses.values() if m.hypothesis.get("memory")}
+    assert set(memory) == {f"h{n:03}" for n in range(26, 56)}
+    assert {i for i, c in memory.items() if c.startswith("ga")} == {f"h{n:03}" for n in range(31, 56)}
     # the installer level: 41 settings, among them the system manager's hot-water setpoint; the holiday dates are
     # user settings (comfort) from 4.0.0
     levels = {k: m.write.level for k, m in model.messages.items() if m.write is not None}

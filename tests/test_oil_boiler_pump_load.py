@@ -14,7 +14,7 @@ from homeassistant.helpers import entity_registry as er
 
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.model import METADATA_FILE, Model
-from defs31 import OIL_BOILER, VERSION, fixture_text, metadata_3_1, oil_boiler_at_08
+from defs31 import OIL_BOILER, RELEASE, VERSION, release_of, fixture_text, metadata_3_1, oil_boiler_at_08
 from ha_common import make_entry, settled, setup, state_of
 
 KEY = "ob/PumpLoad"
@@ -29,7 +29,7 @@ def _single_oil_boiler(fake) -> None:
 
 def test_pump_load_in_the_metadata():
     model = Model.from_dict(metadata_3_1())
-    assert model.version == VERSION == "4.0.0"
+    assert model.version == VERSION and release_of(VERSION) == "4.0.0"
     message = model.messages[KEY]
     assert message.device == "oil-boiler" and message.read and not message.writable
     (description,) = [d for d in model.value_entities if d.message.key == KEY]  # the first answer byte: no entity
@@ -46,7 +46,7 @@ def test_pump_load_in_the_metadata():
 
 def test_the_recorded_answer_is_the_first_capture():
     # recorded on the files of 3.2.1; 3.2.3, 3.3.0 and 3.4.0 have the same metadata of the oil boiler
-    assert OIL_BOILER["definitions_version"] == {"3.2.3": "3.2.1", "3.3.0": "3.2.1", "3.4.0": "3.2.1", "4.0.0": "3.9.0"}.get(VERSION, VERSION)
+    assert OIL_BOILER["definitions_version"] == {"3.2.3": "3.2.1", "3.3.0": "3.2.1", "3.4.0": "3.2.1", "4.0.0": "3.9.0"}.get(RELEASE, VERSION)
     assert OIL_BOILER["reads"][KEY] == fixture_text("ob", "PumpLoad") == "0;0"  # the pump off
     assert fixture_text("ob", "PumpLoad", 1) == "0;35"  # just started, burner off: the rating of P44
 

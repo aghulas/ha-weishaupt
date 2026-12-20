@@ -24,6 +24,7 @@ from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_3 import _mqtt_entry
 from test_gas_boiler_a import _single_gas_boiler_a
 from test_oil_boiler import _entities_of
+from defs31 import release_of
 from weishaupt_core.model import Model
 from weishaupt_core.writes import write_specs
 
@@ -40,7 +41,7 @@ HCMODE = {"em1": (49.301, 27), "em2": (5.898, 23), "em3": (27.699, 23)}
 
 def test_the_bundled_metadata_is_3_5():
     model = Model.load()
-    assert model.version in ("3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0")  # 3.7.0 to 3.9.0 keep the layout of 3.5.0
+    assert release_of(model.version) in ("3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0")  # 3.7.0 to 3.9.0 keep the layout of 3.5.0
     for em in MODULES:
         fields = {f.name: f for f in model.messages[f"{em}/HcMode"].fields}
         assert (fields["supplyhcsettemp"].type, fields["supplyhcsettemp"].divisor) == ("SIR", 256), em

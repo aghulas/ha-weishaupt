@@ -16,7 +16,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.weishaupt.const import CONF_BASE_TOPIC, CONF_TRANSPORT, CONF_WRITES_ENABLED, DOMAIN, \
     TRANSPORT_MQTT
 from custom_components.weishaupt.model import KA_STATUS_FIELDS, Model, moved_from, superseded
-from defs31 import NEW_CSV, OLD_CSV
+from defs31 import NEW_CSV, OLD_CSV, release_of
 from fake_ebusd import FakeEbusd
 from ha_common import make_entry, settled, setup, state_of
 from test_mqtt import _bridge_info, _FakeMqttBus
@@ -103,7 +103,7 @@ async def test_the_two_power_request_bits_follow_their_rename(hass, fake, entity
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "4.0.0" and hub.mismatches == []
+    assert release_of(hub.model.version) == "4.0.0" and hub.mismatches == []
     for (old, new), entity_id in former.items():
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_{old}") is None, old
         assert state_of(hass, entry, new, platform="binary_sensor").entity_id == entity_id, new

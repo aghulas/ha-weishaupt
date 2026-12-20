@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 
 from custom_components.weishaupt.model import METADATA_FILE
+from weishaupt_core.metadata_file import version_tuple
 
 DATA = Path(__file__).parent / "data"
 STATUS = ("broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status", "ka/Status", "ob/Status")
@@ -33,6 +34,15 @@ def metadata_3_1() -> dict:
 
 
 VERSION = metadata_3_1()["definitions"]["version"]
+
+
+def release_of(version: str) -> str:
+    """The release a definitions version is or comes before: `4.0.0-rc.2` -> `4.0.0` (a beta of the integration
+    bundles a pre-release of the definitions; the tests name the release)."""
+    return ".".join(map(str, version_tuple(version)))
+
+
+RELEASE = release_of(VERSION)
 
 
 def fixture_text(circuit: str, message: str, case: int = 0) -> str:

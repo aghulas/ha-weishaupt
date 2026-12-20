@@ -393,3 +393,10 @@ def test_the_issue_link_with_the_bridge_text_of_the_reference_installation():
     displays = fields[report_module.ISSUE_FIELD_DISPLAYS][0]
     assert displays == text and displays.count("\n- h") == 51
     assert fields[report_module.ISSUE_FIELD_SUMMARY][0].startswith("- Companion: 2.7.0, definitions 4.0.0")
+
+
+def test_the_issue_link_prefills_the_problem_only_with_the_experimental_reads():
+    query = parse_qs(urlparse(report_module.issue_url(_summary(3))).query)
+    assert query[report_module.ISSUE_FIELD_PROBLEM] == [report_module.HYPOTHESES_PROBLEM]
+    plain = dict(_summary(3), hypotheses={})
+    assert report_module.ISSUE_FIELD_PROBLEM not in parse_qs(urlparse(report_module.issue_url(plain)).query)

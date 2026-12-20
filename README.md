@@ -1144,7 +1144,9 @@ list of read requests, each with the raw bytes the device answered next to the v
 - **Sending it.** Nothing is sent by the integration. A notification gives a download link (valid one hour; the
   report is also in the diagnostics download) and a link to a new issue on
   [aghulas/weishaupt-ebus](https://github.com/aghulas/weishaupt-ebus/issues) with a short summary filled in:
-  describe the problem, attach the file, and submit.
+  describe the problem, attach the file, and submit. With the bridge's experimental reads (2.7.0 and later) the
+  problem field reads "Experimental reads report" (change it as you like) and the panel-values field holds one line
+  per hypothesis read: replace each `?` by what the panel shows.
 - **Redacted** as the diagnostics are: no address of ebusd, no title you gave the entry, no entry or user id, even
   inside texts or error messages. Read the file before attaching it.
 
@@ -1184,7 +1186,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.7.0 (first as the beta 2.7.0b1, a GitHub pre-release: HACS shows it with *Show beta versions*): the definitions
+- 2.7.0 (first as the beta 2.7.0b1, tag `v2.7.0b1`, a GitHub pre-release: HACS shows it with *Show beta versions*): the definitions
   shipped are 4.0.0, and definitions up to 4.x are accepted, their pre-releases (`4.0.0-rc.1`) too; the report
   says when the add-on runs its bundled pre-release. ebusd access levels: the 41
   installer settings (the system manager's settings, its hot-water setpoint among them, the room units' flow limits,

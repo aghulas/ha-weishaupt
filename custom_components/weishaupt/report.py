@@ -47,6 +47,10 @@ ISSUE_FIELD_SUMMARY = "summary"
 # the field "Values on the displays": with the bridge's experimental reads on (bridge 0.5.0, definitions 4.0.0), one
 # line per hypothesis read, its panel value left as `?` (`hypotheses.issue_text` of the bridge's report)
 ISSUE_FIELD_DISPLAYS = "displays"
+# the form's required field "problem", prefilled (the owner can change it) when the link carries the experimental
+# reads; a report without them leaves it to the owner, who has a problem of their own to describe
+ISSUE_FIELD_PROBLEM = "problem"
+HYPOTHESES_PROBLEM = "Experimental reads report"
 URL_LIMIT = 6000  # characters of the link to the new issue; browsers and GitHub take about 8 000
 COOLDOWN = 600  # seconds after a report before another one may be read from the bus
 BRIDGE_TIMEOUT = 600.0  # seconds the bridge has to read its list and answer
@@ -281,6 +285,7 @@ def issue_url(data: dict[str, Any]) -> str:
     while True:
         fields = {"template": ISSUE_TEMPLATE, "title": title, ISSUE_FIELD_SUMMARY: text}
         if displays:
+            fields[ISSUE_FIELD_PROBLEM] = HYPOTHESES_PROBLEM
             fields[ISSUE_FIELD_DISPLAYS] = displays
         url = base + urlencode(fields)
         if len(url) <= URL_LIMIT or not (text or displays):
@@ -288,7 +293,7 @@ def issue_url(data: dict[str, Any]) -> str:
         # the summary is in the attached file too: it gives way first, down to its first lines (the versions); the
         # lines of the panel values, which the owner fills in on the issue, last
         if text.count("\n") > 3:
-            text = _shorter(text)
+            text = _shorter(text) or "\n".join(text.splitlines()[:3]) + "\n- (shortened: see the attached file)"
         elif displays:
             displays = _shorter(displays)
         else:

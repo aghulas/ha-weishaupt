@@ -16,7 +16,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.weishaupt.const import CONF_BASE_TOPIC, CONF_TRANSPORT, CONF_WRITES_ENABLED, DOMAIN, \
     TRANSPORT_MQTT
 from custom_components.weishaupt.model import KA_STATUS_FIELDS, Model, moved_from, superseded
-from defs31 import NEW_CSV, OLD_CSV
+from defs31 import NEW_CSV, OLD_CSV, release_of
 from fake_ebusd import FakeEbusd
 from ha_common import make_entry, settled, setup, state_of
 from test_mqtt import _bridge_info, _FakeMqttBus
@@ -103,7 +103,7 @@ async def test_the_two_power_request_bits_follow_their_rename(hass, fake, entity
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "3.9.0" and hub.mismatches == []
+    assert release_of(hub.model.version) == "4.0.0" and hub.mismatches == []
     for (old, new), entity_id in former.items():
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_{old}") is None, old
         assert state_of(hass, entry, new, platform="binary_sensor").entity_id == entity_id, new
@@ -189,12 +189,19 @@ async def test_an_ebusd_still_on_2_4_keeps_the_broadcast(hass, fake_2_4, entity_
 
 # ---- with the bridge Weishaupt2MQTT ---------------------------------------------------------------------------------
 
-async def _mqtt(hass, version: str, circuits: list[str] | None = None):
+async def _mqtt(hass, version: str, circuits: list[str] | None = None, info_extra: dict | None = None,
+                levels: dict[str, str] | None = None):
+    """An entry on a fake bridge running definitions `version`; `levels`: the `mqtt_level` of messages in the
+    bridge's retained `bridge/metadata` (none published without it)."""
     bus = _FakeMqttBus()
     bus.retained["weishaupt/bridge/state"] = "online"
     info = _bridge_info(circuits or ["bc1", "ka", "em2", "fs1", "broadcast"])
     info["definitions_version"] = version
+    info.update(info_extra or {})
     bus.retained["weishaupt/bridge/info"] = json.dumps(info)
+    if levels is not None:
+        bus.retained["weishaupt/bridge/metadata"] = json.dumps(
+            {"schema": 1, "messages": {key: {"mqtt_level": level} for key, level in levels.items()}})
     entry = MockConfigEntry(domain=DOMAIN, title="Weishaupt", unique_id="mqtt:weishaupt",
                             data={CONF_TRANSPORT: TRANSPORT_MQTT, CONF_BASE_TOPIC: "weishaupt"},
                             options={CONF_WRITES_ENABLED: True}, version=2, minor_version=3)

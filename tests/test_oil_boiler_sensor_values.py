@@ -21,7 +21,7 @@ from homeassistant.helpers import issue_registry as ir
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.model import METADATA_FILE, Model
 from custom_components.weishaupt.panel import tree
-from defs31 import OIL_BOILER, VERSION, fixture_text, metadata_3_1, oil_boiler_at_08
+from defs31 import OIL_BOILER, RELEASE, VERSION, fixture_text, metadata_3_1, oil_boiler_at_08
 from ha_common import make_entry, settled, setup, state_of
 
 KEY = "ob/SensorValues"
@@ -71,7 +71,7 @@ def test_sensor_values_in_the_metadata():
 
 def test_the_recorded_answer_is_the_capture_of_the_fixtures():
     # recorded on the files of 3.2.1; 3.2.3, 3.3.0 and 3.4.0 have the same metadata of the oil boiler
-    assert OIL_BOILER["definitions_version"] == {"3.2.3": "3.2.1", "3.3.0": "3.2.1", "3.4.0": "3.2.1"}.get(VERSION, VERSION)
+    assert OIL_BOILER["definitions_version"] == {"3.2.3": "3.2.1", "3.3.0": "3.2.1", "3.4.0": "3.2.1", "4.0.0": "3.9.0"}.get(RELEASE, VERSION)
     assert 'loaded "kromschroeder/08.w.ob.HW5103.csv"' in OIL_BOILER["info"]
     assert OIL_BOILER["reads"][KEY] == fixture_text("ob", "SensorValues") == "0;50;28;27;25;1.9;0.2"
 

@@ -45,7 +45,7 @@ from .ebusd import (
     EbusdNoSignal,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import (Device, Message, Mismatch, Model, in_language, language_of, loaded_circuits,
+from .model import (Device, Message, Mismatch, Model, in_language, label_language_of, loaded_circuits,
                     manager_status_listed, status_not_established, superseded)
 
 _LOGGER = logging.getLogger(__name__)
@@ -176,9 +176,16 @@ class Hub:
         self.not_scanned: list[str] = []  # addresses of the metadata ebusd has not scanned (`not_scanned`)
         self.loaded_at: dict[str, set[str]] = {}  # address -> the circuits ebusd loaded a file of there
         self.mismatches: list[Mismatch] = []
+        # of a file ebusd loaded that holds part of its circuit (`subset_files`, the WRSol 2.40 at `fc`): the
+        # messages it leaves out (not read, not a mismatch, their entities gone) and those it reads but does not write
+        self.omitted: set[str] = set()
+        self.unwritten: set[str] = set()
         self.not_established: list[str] = []  # status messages not read on this bus (`status_not_established`)
         self.manager_status = False  # ebusd lists `ka/Status` next to a boiler's own status (`manager_status_listed`)
         self.usable: set[str] = set()  # keys of the messages ebusd loaded as the metadata describes them
+        # whether the bridge reads the hypotheses (definitions 4.0.0, bridge 0.5.0 `experimental_reads`): their
+        # entities exist only then; never with a direct ebusd
+        self.experimental_reads = False
         self.readings: dict[str, Reading] = {}
         self.statistics = Statistics()
         self.available = True
@@ -303,11 +310,16 @@ class Hub:
         self.manager_status = manager_status_listed(circuits, {d.name for d in loaded.get("ka") or ()})
         self.not_established = sorted(status_not_established(circuits, self.manager_status)
                                       & set(self.model.messages))
-        self.mismatches = [m for m in self.model.compare(circuits, loaded) if m.key not in self.not_established]
+        self.omitted, self.unwritten = self.model.left_out(self.model.subsets_loaded(
+            {a.address: a.files for a in self.info.addresses.values() if a.address in slaves}))
+        self.mismatches = [m for m in self.model.compare(circuits, loaded)
+                           if m.key not in self.not_established and m.key not in self.omitted]
         bad = {m.key for m in self.mismatches}
         self.circuits = circuits
+        # the hypotheses (definitions 4.0.0) are read by the bridge's experimental reads only, never here
         self.usable = {key for key, message in self.model.messages.items()
-                       if message.circuit in circuits and key not in bad and (message.read or message.passive)}
+                       if message.circuit in circuits and key not in bad and key not in self.omitted
+                       and (message.read or message.passive) and not message.experimental}
         # the status broadcast as the manager's or the oil boiler's own file decodes it (definitions 3.0.0):
         # `broadcast/KaStatus` no longer gets it there, and is not read
         self.usable -= superseded(self.usable)
@@ -392,8 +404,14 @@ class Hub:
         return self.translated is not None and (platform, key) not in self.translated
 
     def label(self, text: dict[str, str]) -> str:
-        """A label of the metadata in the language of Home Assistant, English when it has none in that language."""
-        return in_language(text, language_of(self.hass.config.language))
+        """A label of the metadata in the language of Home Assistant, English when it has none in that language (the
+        metadata of definitions 4.0.0 labels in English, French, German, Dutch, Polish and Italian)."""
+        return in_language(text, label_language_of(self.hass.config.language))
+
+    def installer_topic(self, spec) -> bool:
+        """Whether a write of `spec` takes the bridge's installer topic: as this entry's metadata says (the MQTT hub
+        asks the bridge's own metadata first)."""
+        return spec.installer
 
     @property
     def capability(self) -> str:

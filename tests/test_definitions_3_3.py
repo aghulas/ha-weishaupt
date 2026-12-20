@@ -25,6 +25,7 @@ from custom_components.weishaupt.const import (
 )
 from test_mqtt import _bridge_info, _FakeMqttBus
 from test_oil_boiler import _entities_of
+from defs31 import release_of
 from weishaupt_core.model import Model
 from weishaupt_core.writes import write_specs
 
@@ -40,7 +41,7 @@ ADDED_3_9_MODULES = {"NormalSupplyTemp", "SetbackSupplyTemp", "ReducedOperation"
 
 def test_the_new_devices_in_the_bundled_metadata():
     model = Model.load()
-    assert model.version in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
+    assert release_of(model.version) in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
     devices = model.devices
     assert {d: devices[d].type for d in NEW_BOILERS} == {"boiler3": "boiler", "boiler4": "boiler"}
     assert {devices[d].type for d in NEW_MODULES} == {"module"}

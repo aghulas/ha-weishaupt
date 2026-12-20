@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from defs31 import release_of
 from weishaupt_core.ebusd import parse_definitions, parse_info
 from weishaupt_core.model import ON_OFF, Model, loaded_circuits, single_setting, slug
 
@@ -24,7 +25,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.9.0"
+    assert release_of(model.version) == "4.0.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -32,7 +33,9 @@ def test_model_of_the_release(model):
     # (0, 4, 5), the WRSol's 7 renamed (`sol` to `wrsol`, not counted again); 3.8.0: the WRSol's pump speed;
     # 3.9.0: 27 read-only messages (25 settings of ka, em2, em3 and the room units, 2 of the WRSol), `ErrorId` of
     # em1 and fs1 to fs3 renamed `HistorySelector` (not counted again)
-    assert len(model.messages) == 1000
+    # 4.0.0: 326 hypotheses (status hypothesis, level NOT_YET_CONFIRMED), read by the bridge's experimental reads
+    # only: 61, and from 4.0.0-rc.1 the 240 of the remote control WCM-FB (fs1, fs2) and 25 of the WTC-A automat
+    assert len(model.messages) == 1326 and len(model.hypotheses) == 326
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "solar", "system"]
@@ -132,14 +135,15 @@ def test_entities(model):
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
     """The value of a writable setting stays a sensor; the number entity comes on top, with writes enabled."""
     writable = [e for e in model.value_entities if e.message.writable]
-    assert len(writable) == 90 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
+    assert len(writable) == 84 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
     assert {e.message.key for e in writable if e.platform == "binary_sensor"} == {"ka/CircWithLegionella"}
     # the date and time broadcast has no read: no sensor
     assert not [e for e in model.value_entities if e.message.key == "broadcast/Datetime"]
 
 
 def test_one_number_per_writable_register(model):
-    """84 numbers and 8 selects for 93 writable settings (3.1.0: ka/DeCoupleMaxTemp): the system manager's own circuit (em1, address 50) reads three registers
+    """78 numbers and 8 selects for 87 writable settings (3.1.0: ka/DeCoupleMaxTemp; 4.0.0-rc.2: the six holiday dates
+    of room unit 2 kept by room unit 1, read only): the system manager's own circuit (em1, address 50) reads three registers
     of the system manager (ka, 15). Where both are writable (maximum flow temperature) the number of ka is the
     one; where only em1 is (normal and setback room temperature) the number writes through em1 and has the name
     of the sensor of ka."""
@@ -147,7 +151,7 @@ def test_one_number_per_writable_register(model):
     numbers = {n.message.key: n for n in model.number_entities}
     selects = {n.message.key: n for n in model.select_entities}
     # from 3.0.0 the control variation of the three room units is a value list: three selects, not numbers
-    assert len(writable) == 93 and len(numbers) == 84 and len(selects) == 8
+    assert len(writable) == 87 and len(numbers) == 78 and len(selects) == 8
     assert {"fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"} <= set(selects)
     variation = selects["fs1/ControlVariation"]
     assert variation.options == {"constant_flow": "0", "outside": "1", "outside_and_room": "2", "room": "3"}
@@ -235,7 +239,8 @@ def test_fixtures_of_the_release(model, golden):
     fixtures = json.loads((DATA / "fixtures.json").read_text())
     assert fixtures["schema"] == 2 and fixtures["definitions"]["version"] == model.version
     readings = fixtures["readings"]
-    read = {k for k, m in model.messages.items() if m.read or m.passive}  # the date and time broadcast has no read
+    # the date and time broadcast has no read; the hypotheses of 4.0.0 are what the experimental reads are for
+    read = {k for k, m in model.messages.items() if (m.read or m.passive) and not m.experimental}
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
     # 3.1.0: 30 more telegrams (the gas boilers WTC-A, a third party's oil boiler status, the room unit's weekday,
     # writes of the de-couple maximum) of 6 more messages; 3.1.1: one of ob/SensorValues, a third party's; 3.1.2:

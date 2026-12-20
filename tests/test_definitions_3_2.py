@@ -29,7 +29,7 @@ from custom_components.weishaupt import yielded
 from custom_components.weishaupt.model import Model, manager_status_listed, status_not_established, superseded
 from custom_components.weishaupt.panel import _not_usable
 from custom_components.weishaupt.writer import ConfirmationPending, WriteRefused
-from defs31 import VERSION, fixture_text, gas_boiler_a_at_08, oil_boiler_at_08
+from defs31 import VERSION, release_of, fixture_text, gas_boiler_a_at_08, oil_boiler_at_08
 from ha_common import make_entry, settled, setup, state_of
 from test_ha_writes import log, number_id, writing  # noqa: F401 (log: a fixture)
 
@@ -67,7 +67,7 @@ def _assert_moved(hass, entry, entity_ids: dict[str, str]) -> None:
 
 def test_the_metadata_names_the_renames():
     model = Model.load()
-    assert model.version == VERSION == "3.9.0"
+    assert model.version == VERSION and release_of(VERSION) == "4.0.0"
     assert model.messages["ob/WaterPressureMin"].renamed_from == "ob/SystemPressureMin"
     assert "ob/SystemPressureMin" not in model.messages
     assert {(d.platform, d.former_key, d.key) for d in model.value_entities if d.message.circuit == "ob"

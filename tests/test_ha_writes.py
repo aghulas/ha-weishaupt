@@ -53,8 +53,9 @@ def sent(fake) -> list[str]:
 
 
 async def test_entities_when_writes_are_enabled(hass, fake, log):
-    """84 number entities (85 settings of one number the definitions prove, one register shared by em1 and ka; 3.1.0:
-    the de-couple maximum; 3.9.0: the six holiday years), the write
+    """78 number entities (79 settings of one number the definitions prove, one register shared by em1 and ka; 3.1.0:
+    the de-couple maximum; 3.9.0: the six holiday years; 4.0.0-rc.2: room unit 2's six holiday dates kept by room
+    unit 1, no longer written), the write
     switch, off; the probe of the run-time
     checksum is the only write command at start-up, and it is refused by ebusd before sending."""
     entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
@@ -62,7 +63,7 @@ async def test_entities_when_writes_are_enabled(hass, fake, log):
     writer = entry.runtime_data.writer
     registry = er.async_get(hass)
     numbers = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "number"]
-    assert len(numbers) == 84
+    assert len(numbers) == 78
     # every number enabled when created: writes are enabled by a decision in the options already
     assert not [e for e in numbers if e.disabled_by]
     assert all(e.entity_category == "config" for e in numbers)
@@ -377,7 +378,7 @@ async def test_diagnostics_carry_the_writes(hass, fake, log):
     await writer.async_write("em2/RoomSetbackTemp", 21.0, None)
     data = await async_get_config_entry_diagnostics(hass, entry)
     writes = data["writes"]
-    assert writes["capability"] == "present" and len(writes["writable"]) == 93
+    assert writes["capability"] == "present" and len(writes["writable"]) == 87
     assert writes["journal"][0]["result"] == "ok" and log not in str(data)
 
 
@@ -639,17 +640,17 @@ async def test_new_definitions_with_a_reload_only(hass, fake, log):
     entity_id = number_id(hass, entry, "em2/RoomNormalTemp")
     assert hass.states.get(entity_id).attributes["max"] == 35
     data = copy.deepcopy(json.loads(METADATA_FILE.read_text()))
-    data["definitions"]["version"] = "3.9.1"
+    data["definitions"]["version"] = "4.0.1"
     data["messages"]["em2/RoomNormalTemp"]["fields"][0]["max"] = 30
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-3.9.1.json").write_bytes(text)
-    (folder / "sha256sums-3.9.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.9.1.json\n")
+    (folder / "weishaupt-metadata-4.0.1.json").write_bytes(text)
+    (folder / "sha256sums-4.0.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.0.1.json\n")
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     hub = entry.runtime_data
-    assert (hub.metadata_source, hub.model.version) == ("weishaupt-metadata-3.9.1.json", "3.9.1")
+    assert (hub.metadata_source, hub.model.version) == ("weishaupt-metadata-4.0.1.json", "4.0.1")
     assert hass.states.get(entity_id).attributes["max"] == 30
     assert hub.writer.specs["em2/RoomNormalTemp"].maximum == 30
     assert not [i for i in ir.async_get(hass).issues.values() if i.translation_key == "definitions_file"]
@@ -672,17 +673,17 @@ def _newer_file_with_a_new_message(hass, fake, refused: bool) -> None:
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     if refused:
-        (folder / "weishaupt-metadata-3.9.2.json").write_text("{}")
-        (folder / "sha256sums-3.9.2.txt").write_text("0" * 64 + "  weishaupt-metadata-3.9.2.json\n")
+        (folder / "weishaupt-metadata-4.0.2.json").write_text("{}")
+        (folder / "sha256sums-4.0.2.txt").write_text("0" * 64 + "  weishaupt-metadata-4.0.2.json\n")
     data = copy.deepcopy(json.loads(METADATA_FILE.read_text()))
-    data["definitions"]["version"] = "3.9.1"
+    data["definitions"]["version"] = "4.0.1"
     data["messages"]["ka/BlockingTimeCopy"] = dict(copy.deepcopy(data["messages"]["ka/BlockingTime"]),
                                                    name="BlockingTimeCopy")
     data["messages"]["ka/BlockingTimeCopy"].pop("write")
     data["messages"]["ka/BlockingTimeCopy"]["label"] = {"en": "Blocking time copy", "fr": "Copie du temps de blocage"}
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-3.9.1.json").write_bytes(text)
-    (folder / "sha256sums-3.9.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-3.9.1.json\n")
+    (folder / "weishaupt-metadata-4.0.1.json").write_bytes(text)
+    (folder / "sha256sums-4.0.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.0.1.json\n")
     line = next(row for row in fake.definitions["ka"].splitlines() if row.split(",")[2] == "BlockingTime")
     fake.definitions["ka"] += "\n" + line.replace(",BlockingTime,", ",BlockingTimeCopy,")
 
@@ -699,7 +700,7 @@ async def test_a_new_message_is_named_from_the_metadata(hass, fake, log, caplog)
     entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
     await setup(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "3.9.1" and hub.metadata_refused == {}
+    assert hub.model.version == "4.0.1" and hub.metadata_refused == {}
     assert hub.not_named == set() and hub.named_from_metadata == {"sensor.manager_blockingtimecopy"}
     entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_ka/BlockingTimeCopy/value")
     assert entity_id is not None
@@ -709,11 +710,11 @@ async def test_a_new_message_is_named_from_the_metadata(hass, fake, log, caplog)
     assert er.async_get(hass).async_get(named).translation_key is not None
     assert not [i for i in ir.async_get(hass).issues.values() if i.translation_key == "definitions_file"]
     line = next(r.getMessage() for r in caplog.records if r.getMessage().startswith("definitions in use"))
-    assert line == ("definitions in use: 3.9.1 (weishaupt-metadata-3.9.1.json); 1 entities named from the metadata, "
+    assert line == ("definitions in use: 4.0.1 (weishaupt-metadata-4.0.1.json); 1 entities named from the metadata, "
                     "0 waiting for a name")
     shown = (await async_get_config_entry_diagnostics(hass, entry))["definitions"]
     assert shown["entities_named_from_metadata"] == ["sensor.manager_blockingtimecopy"]
-    assert shown["metadata_version"] == "3.9.1" and shown["entities_waiting_for_names"] == []
+    assert shown["metadata_version"] == "4.0.1" and shown["entities_waiting_for_names"] == []
 
 
 async def test_a_refused_file_raises_an_issue(hass, fake, log):
@@ -722,8 +723,8 @@ async def test_a_refused_file_raises_an_issue(hass, fake, log):
     entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
     await setup(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "3.9.1", hub.metadata_refused
-    assert "weishaupt-metadata-3.9.2.json" in hub.metadata_refused
+    assert hub.model.version == "4.0.1", hub.metadata_refused
+    assert "weishaupt-metadata-4.0.2.json" in hub.metadata_refused
     entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_ka/BlockingTimeCopy/value")
     assert er.async_get(hass).async_get(entity_id).original_name == "Blocking time copy"
     issue = next(i for i in ir.async_get(hass).issues.values() if i.translation_key == "definitions_file")

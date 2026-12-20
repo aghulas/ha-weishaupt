@@ -16,7 +16,7 @@ import math
 from dataclasses import dataclass
 
 from .ebusd import Definition
-from .model import Message, Model, single_setting
+from .model import INSTALL_LEVEL, Message, Model, single_setting
 
 PBSB = "5023"
 WCRC_MARKER = "[WCRC]"
@@ -81,6 +81,9 @@ class WriteSpec:
     value_labels: dict[int, dict[str, str]] | None = None  # raw value -> label per language
     below: str | None = None  # sibling message on the same circuit this setting must stay at or below (0.8.0+)
     above: str | None = None  # sibling message on the same circuit this setting must stay at or above (0.8.0+)
+    # the installer tier (definitions 4.0.0 and later: `write.level` "install"; before, the risk class "regulation"):
+    # a bridge takes it on `<circuit>/installer/set` only, a user-level setting on `<circuit>/set`
+    installer: bool = False
 
     @property
     def decimals(self) -> int:
@@ -203,6 +206,8 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
     fld = fields[0]
     definition = next((d for d in definitions if d.name == message.name and d.direction == "w"), None)
     if definition is None:
+        if conditions.level == INSTALL_LEVEL:  # definitions 4.0.0: hidden from an ebusd not granted the level
+            return None, "ebusd lists no write definition: it was not granted the level install (--accesslevel=install)", ""
         return None, "ebusd did not load its write definition", ""
     loaded_fields = [f for f in definition.fields if not f.type.startswith("IGN")]
     divisor = fld.divisor or 1

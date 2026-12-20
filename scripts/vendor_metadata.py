@@ -17,7 +17,9 @@ integration itself: configuration, repair issues, day names, names of attributes
 entity names, value lists; the number entities of the writable settings take the names of their sensors; the names
 of the vendor-code attributes on the entities whose value has a code, and of the fault-code attributes on the
 entities of a fault number). A label the metadata lacks in a language (definitions 3.0.0 label in English and
-French only) is written in English. Only `scripts/translations/` is edited by hand.
+French only) is written in English. A language the metadata labels in but `scripts/translations/` has no file for
+(Polish and Italian, definitions 4.0.0) gets the names of the metadata and the integration's own texts in English.
+Only `scripts/translations/` is edited by hand.
 """
 from __future__ import annotations
 
@@ -63,7 +65,10 @@ def translations(model_module, language: str) -> dict:
     model = model_module.Model.load(PACKAGE / "metadata.json")
     if language not in model.languages:
         raise SystemExit(f"the metadata has no language {language!r}")
-    source = json.loads((SOURCES / f"{language}.json").read_text(encoding="utf-8"))
+    # a language the metadata labels in but the integration has no texts in (Polish and Italian, definitions 4.0.0):
+    # the names from the metadata in that language, the integration's own texts in English
+    own = SOURCES / f"{language}.json"
+    source = json.loads((own if own.exists() else SOURCES / "en.json").read_text(encoding="utf-8"))
     weekdays, attributes = source.pop("weekdays"), source.pop("attributes")
     code_names = {key: {"name": text} for key, text in source.pop("code_attributes").items()}
     fault_names = {key: {"name": text} for key, text in source.pop("fault_attributes").items()}
@@ -159,9 +164,11 @@ def main() -> None:
         vendor(args.release_dir, args.version)
     model_module = load_model_module()
     stale = []
-    for source in sorted(SOURCES.glob("*.json")):
-        target = PACKAGE / "translations" / source.name
-        text = render(translations(model_module, source.stem))
+    languages = {source.stem for source in SOURCES.glob("*.json")}
+    languages |= set(model_module.LABEL_LANGUAGES) & set(model_module.Model.load(PACKAGE / "metadata.json").languages)
+    for language in sorted(languages):
+        target = PACKAGE / "translations" / f"{language}.json"
+        text = render(translations(model_module, language))
         if args.check:
             if not target.exists() or target.read_text(encoding="utf-8") != text:
                 stale.append(target.name)

@@ -1,0 +1,52 @@
+Experimental reads (hypotheses), bridge 0.5.0, addon 0.6.0, definitions 4.0.0, ebusd ebusd 26.1.p20261120. Replace each ? by the value the panel shows:
+- h001 ka/OperatingMode @15: Standby [020b00]; panel operating mode the system m…: ?
+- h002 em2/RoomThermostatFunction @51: 0 [020b00]; panel P505 (circuit 1), P506 (cir…: ?
+- h002 em3/RoomThermostatFunction @52: 0 [020b00]; panel P505 (circuit 1), P506 (cir…: ?
+- h003 fs1/InputH1Function @35: StandbyFrostProtection [020b00]; panel P401: ?
+- h003 fs2/InputH1Function @75: StandbyFrostProtection [020b00]; panel P401: ?
+- h003 fs3/InputH1Function @f5: StandbyFrostProtection [020b00]; panel P401: ?
+- h004 fs1/WTCDelay @35: 0 [020b00]; panel P430 (circuit 1), P470 (cir…: ?
+- h004 fs2/WTCDelay @75: 0 [020b00]; panel P430 (circuit 1), P470 (cir…: ?
+- h004 fs3/WTCDelay @f5: 0 [020b00]; panel P430 (circuit 1), P470 (cir…: ?
+- h005 fs1/ScreedDryingFunction @35: DryingOff [020b00]; panel P441 (circuit 1), P481 (cir…: ?
+- h005 fs2/ScreedDryingFunction @75: DryingOff [020b00]; panel P441 (circuit 1), P481 (cir…: ?
+- h005 fs3/ScreedDryingFunction @f5: DryingOff [020b00]; panel P441 (circuit 1), P481 (cir…: ?
+- h006 ka/BufferTopTemp @15: 0 [020b00]; panel buffer temperature at the t…: ?
+- h007 ka/BufferBottomTemp @15: 0 [020b00]; panel buffer temperature at the b…: ?
+- h008 ka/InputN1Voltage @15: 0 [020b00]; panel P525 (input N1 type): ?
+- h009 ka/InputN1Current @15: 0 [020b00]; panel P525 (input N1 type): ?
+- h010 ka/InputH1State @15: off [020b00]; panel P303 / P523 (function of in…: ?
+- h011 ka/OutputMFA1State @15: off [020b00]; panel P301 / P521 (function of ou…: ?
+- h012 ka/OutputMFA2State @15: off [020b00]; panel P522 (function of output MF…: ?
+- h013 ka/OutputVAState @15: off [020b00]; panel P302 / P522 (function of ou…: ?
+- h014 em2/SolarSetpointReduction @51: 0 [020b00]; panel P114: ?
+- h014 em3/SolarSetpointReduction @52: 0 [020b00]; panel P114: ?
+- h015 em2/RoomInfluenceP @51: 0 [020b00]; panel P508: ?
+- h015 em3/RoomInfluenceP @52: 0 [020b00]; panel P508: ?
+- h016 em2/Adaptation @51: off [020b00]; panel P507: ?
+- h016 em3/Adaptation @52: off [020b00]; panel P507: ?
+- h017 em2/OutsideSensorCorrection @51: 0 [020b00]; panel P405: ?
+- h017 em3/OutsideSensorCorrection @52: 0 [020b00]; panel P405: ?
+- h018 em2/PumpSpeedVariant @51: ByOperatingLevel [020b00]; panel P469: ?
+- h018 em3/PumpSpeedVariant @52: ByOperatingLevel [020b00]; panel P469: ?
+- h019 em2/MixerOpening @51: off [020b00]; panel whether the mixer of the ci…: ?
+- h019 em3/MixerOpening @52: off [020b00]; panel whether the mixer of the ci…: ?
+- h020 em2/MixerClosing @51: off [020b00]; panel whether the mixer of the ci…: ?
+- h020 em3/MixerClosing @52: off [020b00]; panel whether the mixer of the ci…: ?
+- h021 em3/VoltageOutputState @52: ManualOff [020b00]; panel which output of the module …: ?
+- h022 em3/OutsideTemp @52: 0 [020b00]; panel outside temperature on the …: ?
+- h023 fs1/ErrorStatus @35: 0 [020b00]; panel fault code shown on the roo…: ?
+- h023 fs3/ErrorStatus @f5: 0 [020b00]; panel fault code shown on the roo…: ?
+- h024 fs1/SwitchOnAdvance @35: 0 [020b00]; panel P161: ?
+- h024 fs2/SwitchOnAdvance @75: 0 [020b00]; panel P161: ?
+- h025 fs3/CurrentStartOptimisation @f5: 0 [020b00]; panel P503: ?
+- h026 bc1/AutomatDHWDemand @08: 0;off [020b00]; panel hot-water demand shown on t…: ?
+- h026 bc2/AutomatDHWDemand @18: 0;off [020b00]; panel hot-water demand shown on t…: ?
+- h027 bc1/AutomatHeatingRelease @08: 0;off [020b00]; panel heating release (effective …: ?
+- h027 bc2/AutomatHeatingRelease @18: 0;off [020b00]; panel heating release (effective …: ?
+- h028 bc1/AutomatFaultCode @08: 0;0 [020b00]; panel the F or W code on the boil…: ?
+- h028 bc2/AutomatFaultCode @18: 0;0 [020b00]; panel the F or W code on the boil…: ?
+- h029 bc1/AutomatDHWTemp @08: 0;0 [020b00]; panel i34: ?
+- h029 bc2/AutomatDHWTemp @18: 0;0 [020b00]; panel i34: ?
+- h030 bc1/ManufacturerSettings @08: 0;off;off;off;0;off;off… [020b00]; panel the S codes of the manufact…: ?
+- h030 bc2/ManufacturerSettings @18: 0;off;off;off;0;off;off… [020b00]; panel the S codes of the manufact…: ?

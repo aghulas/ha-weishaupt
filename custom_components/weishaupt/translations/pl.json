@@ -1,0 +1,5886 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Weishaupt",
+        "description": "How does this Home Assistant reach the heating system? Through the bridge Weishaupt2MQTT (an add-on that holds ebusd, the Weishaupt definitions and the write guards, and publishes on MQTT), or through an ebusd you run yourself.",
+        "menu_options": {
+          "bridge": "Weishaupt2MQTT (MQTT bridge)",
+          "ebusd": "ebusd (add-on or address)"
+        }
+      },
+      "bridge": {
+        "title": "Weishaupt2MQTT (MQTT)",
+        "description": "Base topic of the bridge Weishaupt2MQTT. The bridge must be running and Home Assistant's MQTT integration must be set up on the same broker: the bridge is looked for on this topic before the entry is created. Nothing is published, and nothing is written to the heating system unless writes are enabled later in the options.",
+        "data": {
+          "base_topic": "Base MQTT topic"
+        },
+        "data_description": {
+          "base_topic": "Base topic configured in Weishaupt2MQTT (default: weishaupt)."
+        }
+      },
+      "manual": {
+        "title": "ebusd",
+        "description": "Address of the ebusd that is connected to the heating system. ebusd must have loaded a release of the Weishaupt definitions. Nothing is written to the heating system unless writes are enabled later in the options.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Host name or IP address of ebusd.",
+          "port": "TCP command port of ebusd, 8888 unless it was changed."
+        }
+      },
+      "reconfigure": {
+        "title": "Weishaupt",
+        "description": "The connection: the MQTT bridge (Weishaupt2MQTT), or the ebusd this entry uses. The load on the bus, the writes and the telegram log of each ebusd are under the entry's Configure button.",
+        "menu_options": {
+          "mqtt": "Weishaupt2MQTT (MQTT bridge)",
+          "endpoints": "ebusd (the list, and which one to use)"
+        }
+      },
+      "mqtt": {
+        "title": "Weishaupt2MQTT (MQTT)",
+        "description": "Connect to the heating system through Weishaupt2MQTT using Home Assistant's MQTT integration. Existing devices, entities, history and options are kept.",
+        "data": {
+          "base_topic": "Base MQTT topic"
+        },
+        "data_description": {
+          "base_topic": "Base topic configured in Weishaupt2MQTT (default: weishaupt)."
+        }
+      },
+      "endpoints": {
+        "title": "ebusd",
+        "description": "New address of the ebusd in use. The entry, its devices, entities, history and options are kept.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Host name or IP address of ebusd.",
+          "port": "TCP command port of ebusd, 8888 unless it was changed."
+        }
+      },
+      "addons": {
+        "title": "ebusd",
+        "description": "The ebusd add-ons found on this Home Assistant. Tick each one this integration may use: they run one at a time (one adapter), and the integration uses the one that is running. A stopped add-on is kept without being tested. You can also enter the address of an ebusd elsewhere. Nothing is written to the heating system unless writes are enabled later in the options.",
+        "data": {
+          "addons": "ebusd add-ons",
+          "host": "Other ebusd: host",
+          "port": "Other ebusd: port"
+        },
+        "data_description": {
+          "addons": "Name, host name and state of each ebusd add-on.",
+          "host": "Optional: host name or IP address of an ebusd that is not an add-on of this Home Assistant.",
+          "port": "TCP command port of that ebusd, 8888 unless it was changed."
+        }
+      },
+      "reconfigure_addons": {
+        "title": "ebusd",
+        "description": "The ebusd add-ons and the other ebusd this integration may use. The entry, its devices, entities, history and options are kept.",
+        "data": {
+          "addons": "ebusd add-ons",
+          "host": "Other ebusd: host",
+          "port": "Other ebusd: port"
+        },
+        "data_description": {
+          "addons": "Name, host name and state of each ebusd add-on.",
+          "host": "Optional: host name or IP address of an ebusd that is not an add-on of this Home Assistant. Empty: none.",
+          "port": "TCP command port of that ebusd, 8888 unless it was changed."
+        }
+      },
+      "reconfigure_use": {
+        "title": "Which ebusd",
+        "description": "Follow the running ebusd: the integration uses the one that answers with a signal on the bus, and moves to another known one when the one in use stops answering. Pinned: it uses that one only. The entry reloads: entities and history are kept, the write switch is off, the build is checked again.",
+        "data": {
+          "use": "ebusd to use"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No ebusd answers at this address.",
+      "no_endpoint": "Choose at least one ebusd.",
+      "mqtt_not_available": "Home Assistant's MQTT integration is not set up. Add it (Settings > Devices & services > Add integration > MQTT) on the broker the bridge publishes to, then try again.",
+      "no_bridge": "No Weishaupt2MQTT bridge was found on this base topic: bridge/state did not read online, or bridge/info did not arrive within 5 seconds. Check that the bridge is started, its base topic, and that it uses the same broker as Home Assistant.",
+      "bridge_offline": "The Weishaupt2MQTT bridge on this base topic is offline (bridge/state reads offline). Start it, then try again.",
+      "invalid_topic": "Not a base topic: no +, no # and no empty level."
+    },
+    "abort": {
+      "already_configured": "This ebusd is already configured.",
+      "bridge_already_configured": "The bridge on this base topic is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "menu_options": {
+          "settings": "Bus load and writes",
+          "mqtt": "Weishaupt2MQTT (MQTT bridge)",
+          "ebusd": "Which ebusd",
+          "telegram_log": "Telegram log of each ebusd"
+        }
+      },
+      "mqtt": {
+        "title": "Weishaupt2MQTT (MQTT)",
+        "description": "Switch this entry to Weishaupt2MQTT over MQTT, or change the base MQTT topic.",
+        "data": {
+          "base_topic": "Base MQTT topic"
+        }
+      },
+      "settings": {
+        "title": "Bus load and writes",
+        "data": {
+          "request_gap": "Time between two requests",
+          "cyclic_interval": "Interval of the live values",
+          "counter_interval": "Interval of the counters and fault memories",
+          "writes_enabled": "Enable writes of the proven settings",
+          "allow_stock_writes": "Allow writes on a stock ebusd (non-boiler controllers)",
+          "max_writes_per_hour": "Maximum writes per hour"
+        },
+        "data_description": {
+          "request_gap": "The integration never sends two requests closer together than this.",
+          "cyclic_interval": "How often temperatures and other live values are read. Settings and programs are read far less often, counters at the interval below.",
+          "counter_interval": "How often the operating counters (hours, burner starts), the fault memories and the fault counters of the boilers are read: 10 minutes to 1 hour, 1 hour by default. Faster than 10 minutes they would take the bus from the live values; slower than an hour leaves empty hours in Home Assistant's statistics. With ebusd only: the bridge Weishaupt2MQTT reads them every hour by itself.",
+          "writes_enabled": "Creates a number entity for each setting a release of the definitions proves writable, and the write switch (off). By default a write needs an ebusd build that computes the run-time checksum (john30/ebusd#1825), checked without sending anything to the bus; the option below lifts that for the non-boiler controllers. Regulation settings are written only after a confirmation in Settings > Repairs.",
+          "allow_stock_writes": "Allow writes to the non-boiler controllers (system manager, heating modules, room units) on a stock ebusd that does not compute the run-time checksum. On-site validation on 2026-11-23 showed a stock ebusd 26.1 writes every published setting of these controllers end to end; the write then carries the checksum byte of the definition, which the controllers accept. The boiler automats are never written on a stock ebusd, and the build is still required for them. Leave off if you run the build with the run-time checksum (john30/ebusd#1825).",
+          "max_writes_per_hour": "Writes accepted within any sliding hour (1 to 200, default 30). The limit protects the memory of the regulators from wear: keep 30 in normal service. A higher value is only for a supervised test campaign; set it back to 30 when the campaign ends. Changing it reloads the integration, which restarts the count."
+        },
+        "description": "Load on the bus, and writes. Writes are off unless enabled here; then a write switch on the ebusd device turns them on and off, and only the settings the definitions prove writable can be set."
+      },
+      "ebusd": {
+        "title": "Which ebusd",
+        "description": "In use now: {label}. Follow the running ebusd: the integration uses the one that answers with a signal on the bus, and moves to another known one when the one in use stops answering. Pinned: it uses that one only. Changing this reloads the integration: entities and history are kept, the write switch is off, the build is checked again. No add-on is started or stopped.",
+        "data": {
+          "use": "ebusd to use"
+        }
+      },
+      "telegram_log": {
+        "title": "Telegram log",
+        "description": "Each ebusd add-on keeps its own telegram log (its option sqlite_db). Choose the ebusd whose log path you want to set.",
+        "data": {
+          "endpoint": "ebusd"
+        }
+      },
+      "telegram_log_path": {
+        "title": "Telegram log of {label}",
+        "description": "Path of the SQLite telegram log this ebusd keeps. A write from the address of the vendor service tool (ff) is refused while the tool may be connected, and when this log cannot be read or is not fed.",
+        "data": {
+          "telegram_db": "Telegram log"
+        }
+      }
+    }
+  },
+  "issues": {
+    "definitions_mismatch": {
+      "title": "The definitions loaded by ebusd are not those this integration expects",
+      "description": "{count} messages of the Weishaupt definitions {version} are missing in ebusd ({missing}) or defined differently ({different}): {messages}.\n\nThese values are not shown. Load a release of the definitions in the range {accepted} in ebusd (with `--scanconfig`), then reload the integration."
+    },
+    "no_devices": {
+      "title": "No Weishaupt device found on the bus",
+      "description": "ebusd answers, but none of the addresses the Weishaupt definitions describe is on its bus. Other addresses seen: {addresses}.\n\nCheck that ebusd has a signal and has scanned the bus, then reload the integration."
+    },
+    "no_devices_not_scanned": {
+      "title": "No Weishaupt device found: ebusd loaded no file at {address}",
+      "description": "ebusd answers, but it has loaded no file of the Weishaupt definitions at the address {address}, where a Weishaupt automat is on the bus. Other addresses seen: {addresses}.\n\nebusd loads a file only for an address it scans while it starts, and it scans an address only once another participant on the bus has addressed it. A boiler alone on its bus, with no system manager, is never addressed at its address 08, so `--scanconfig` alone loads nothing there. Start ebusd with `{setting}` in place of `--scanconfig` (ebusd add-on: in the option Additional ebusd options), then reload the integration."
+    },
+    "status_not_established": {
+      "title": "A system manager and a boiler that decodes the status broadcast itself",
+      "description": "ebusd decodes the status the system manager broadcasts with the boiler's file ({messages}), with the boiler's meaning, and does not load the system manager's own status. What it means on this combination is not established: neither status is shown. The other values of both devices are read as usual. With ebusd's definitions 3.2.0 or later (the add-on Weishaupt2MQTT 0.4.0 or later) ebusd decodes it as the system manager's status, which is then shown, and this issue goes."
+    },
+    "confirm_write": {
+      "title": "Confirm: {setting} of {device} to {requested}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{setting} — {device}",
+            "description": "- Current value: {current}\n- New value: **{requested}**\n- Allowed: {allowed}\n- Written to bus address `{address}`, register `{register}`, from source address `{source}` ({source_text})\n\nThe controller is read back right after the write. This setting changes how the heating is regulated.",
+            "submit": "Write to the controller"
+          }
+        },
+        "abort": {
+          "expired": "This request has expired or was withdrawn: nothing was written. Set the value again to create a new one.",
+          "refused": "Nothing was written: {reason}",
+          "not_taken": "{setting} of {device}: {requested} was sent and acknowledged, but the controller reads back {read_back}. The value was not taken over.",
+          "write_failed": "{setting} of {device}: the write was not sent ({reason}).",
+          "no_read_back": "{setting} of {device}: {requested} was sent, but could not be read back ({reason}). Check the value before trying again."
+        },
+        "create_entry": {
+          "written": "Done. {setting} of {device}: {requested} written and read back from the controller ({read_back}). Telegram `{telegram}`.",
+          "unchanged": "{setting} of {device} already holds {requested}: nothing was written."
+        }
+      }
+    },
+    "confirm_clock": {
+      "title": "Confirm: set the clock of the installation",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Set the clock — {device}",
+            "description": "- Clock master now: {current} against the clock of ebusd's host\n- Will send **{send_at}** at {send_at} exactly ({requested}, at second 00 of the next minute). If you confirm after that minute has begun, the next minute is used\n- Broadcast to bus address `{address}`, command `{register}`, from source address `{source}` ({source_text})\n\nEvery controller takes the time over, seconds included. If the bus is not free within {late} s of second 00, nothing is sent.",
+            "submit": "Send the time"
+          }
+        },
+        "abort": {
+          "expired": "This request has expired or was withdrawn: nothing was written. Set the value again to create a new one.",
+          "refused": "Nothing was written: {reason}",
+          "write_failed": "{setting} of {device}: the write was not sent ({reason}).",
+          "clock_late": "The connection to ebusd was not free within {late} s of second 00: the time was not sent, rather than sent late."
+        },
+        "create_entry": {
+          "sent": "Done. The time {sent} was broadcast at second 00 ({late_ms} ms after it). Telegram `{telegram}`. The offset sensor shows the result after the next broadcast of the clock master."
+        }
+      }
+    },
+    "stale_entities": {
+      "title": "Entities no longer in the definitions",
+      "description": "The definitions in use ({version}) no longer have these entities: {entities}.\n\nThey were kept because you changed them (name, icon, area, labels, aliases, hidden or disabled, display options). They will not get values again. Remove them in Settings → Devices & services → Entities when you no longer need them; this repair then goes away at the next reload."
+    },
+    "definitions_file": {
+      "title": "Definitions file beside the configuration: not used",
+      "description": "Definitions in use: {version} ({source}).\n\nFiles of the folder `weishaupt` of the configuration that were not used, and why: {refused}.\n\nA definitions file is used only when its sha256 matches the `sha256sums` file of the same release beside it, its schema is the one this version reads, and its version is newer than the bundled one and within the accepted range. Fix or remove the file, then reload the integration."
+    },
+    "old_entities": {
+      "title": "Entities left by version 0.1 of the integration ({count})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Remove the entities left by version 0.1",
+            "description": "{count} entities of this integration were created by version 0.1, with identifiers this version does not use. They get no values. Removing them deletes them from the entity registry: their settings (names, areas) go with them; their history stays in the recorder until it is purged.\n\n{entities}\n\nNothing is removed until you confirm here.",
+            "submit": "Remove these entities"
+          }
+        },
+        "abort": {
+          "no_entry": "The integration entry is not loaded: nothing was removed.",
+          "nothing_left": "No entity of version 0.1 is left: nothing to remove."
+        },
+        "create_entry": {
+          "removed": "{count} entities of version 0.1 were removed from the registry."
+        }
+      }
+    },
+    "device_absent": {
+      "title": "{device} has not been on the bus for {days} days",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Remove {device}",
+            "description": "{device} has not answered on the bus for days. If it was removed from the installation, remove it from Home Assistant: the device and its entities are deleted from the registries, their history stays in the recorder until it is purged.\n\nIf it is only switched off, leave it: it comes back by itself when it answers again, and this repair goes away.\n\nNothing is removed until you confirm here.",
+            "submit": "Remove the device"
+          }
+        },
+        "abort": {
+          "no_entry": "The integration entry is not loaded: nothing was removed.",
+          "device_back": "The device answers again or was already removed: nothing to do."
+        },
+        "create_entry": {
+          "removed": "{device} and its entities were removed."
+        }
+      }
+    },
+    "ebusd_not_running": {
+      "title": "ebusd {label} does not answer",
+      "description": "The ebusd this integration uses does not answer, and no other known ebusd answers either. Its entities are unavailable until one does. Start the ebusd add-on you use (Settings > Add-ons), or check the address under Devices & services > Weishaupt > Reconfigure.\n\n{endpoints}"
+    },
+    "ebusd_not_running_fixable": {
+      "title": "ebusd {label} does not answer",
+      "fix_flow": {
+        "step": {
+          "choose": {
+            "title": "Use another ebusd",
+            "description": "{label} does not answer, and another known ebusd does. Choose it, or let the integration follow the running ebusd. The integration reloads; no add-on is started or stopped and nothing is sent to the bus.",
+            "data": {
+              "use": "ebusd to use"
+            }
+          }
+        },
+        "abort": {
+          "no_entry": "The integration entry is not there any more: nothing was changed.",
+          "none_answers": "No other ebusd answers now: nothing was changed."
+        },
+        "create_entry": {
+          "switched": "The integration now uses the ebusd you chose."
+        }
+      }
+    },
+    "ebusd_several": {
+      "title": "Several ebusd answer with a signal",
+      "description": "{labels} answer with a signal on the bus. One adapter should serve one ebusd at a time. The integration keeps {label} and does not switch between them. Stop the ebusd add-on you do not use, or pin one in the options (Which ebusd)."
+    }
+  },
+  "exceptions": {
+    "scan_incomplete": {
+      "message": "ebusd has not finished scanning the bus yet ({missing}): the integration waits for it and tries again."
+    },
+    "cannot_connect": {
+      "message": "ebusd cannot be asked: {error}"
+    },
+    "program_shared": {
+      "message": "This program is read from the store of {device}: a change sent to this device would be acknowledged and lost. Change {program} of {device}."
+    },
+    "switch_off": {
+      "message": "The write switch is off: turn it on to write (it is off after every restart of Home Assistant or reload of the integration)."
+    },
+    "writes_disabled": {
+      "message": "Writes are not enabled in the options of the integration: enable them there, then turn the write switch on."
+    },
+    "not_writable": {
+      "message": "{setting} is not writable: {reason}"
+    },
+    "capability_absent": {
+      "message": "This ebusd does not compute the run-time checksum (john30/ebusd#1825). Enable \"Allow writes on a stock ebusd\" in the options to write the non-boiler controllers through it; the boiler automats are never written on a stock ebusd."
+    },
+    "capability_unknown": {
+      "message": "Whether ebusd computes the run-time checksum is not known ({reason}): writes refused."
+    },
+    "source_not_own": {
+      "message": "{setting} is proven written from address 31 only, and the address of this ebusd is {own}."
+    },
+    "off_step": {
+      "message": "{value} is not on a step of {step} from {minimum}."
+    },
+    "out_of_bounds": {
+      "message": "{value} is outside the allowed range {minimum} to {maximum}."
+    },
+    "linked_unknown": {
+      "message": "{other} could not be read: write refused."
+    },
+    "hourly_limit": {
+      "message": "More than {limit} writes within the hour: write refused."
+    },
+    "register_interval": {
+      "message": "This setting was written less than {seconds} s ago."
+    },
+    "log_unreadable": {
+      "message": "The telegram log cannot be read ({reason}): write from ff refused."
+    },
+    "log_stale": {
+      "message": "The telegram log is not being fed: write from ff refused."
+    },
+    "service_tool_active": {
+      "message": "The vendor service tool seems to be connected (recent telegram from ff): write refused."
+    },
+    "read_failed": {
+      "message": "{setting} could not be read before the write ({reason}): write refused."
+    },
+    "unavailable": {
+      "message": "ebusd cannot be reached: write refused."
+    },
+    "write_failed": {
+      "message": "The write of {setting} failed: {reason}"
+    },
+    "no_read_back": {
+      "message": "{setting} was written but could not be read back ({reason})."
+    },
+    "not_taken": {
+      "message": "{setting}: {requested} was sent, the controller reads back {read_back}. The value was not taken over."
+    },
+    "expired": {
+      "message": "The request expired after {minutes} minutes."
+    },
+    "program_limit": {
+      "message": "{needed} slots would change and only {left} writes are left within the hour (limit {limit}): nothing was written. Try again later, or raise the limit for a supervised campaign."
+    },
+    "program_partial": {
+      "message": "The program was written in part: {written} of {total} slots, then: {reason}"
+    },
+    "clock_late": {
+      "message": "The connection to ebusd was not free within {late} s of second 00: the time was not sent, rather than sent late."
+    },
+    "unknown_device": {
+      "message": "This device is not one of this integration's."
+    },
+    "bad_day_format": {
+      "message": "{day}: “{part}” is not a time range. Expected up to 3 ranges in quarters of an hour, like 06:30-18:00, 19:00-21:00, or - for none."
+    },
+    "bad_day_quarter": {
+      "message": "{day}: “{part}”: times must be quarters of an hour (:00, :15, :30, :45), from 00:00 to 24:00."
+    },
+    "bad_day_order": {
+      "message": "{day}: “{part}”: the start must be before the end, like 06:30-18:00."
+    },
+    "bad_day_too_many": {
+      "message": "{day}: at most 3 ranges a day, like 06:00-08:00, 11:30-13:30, 17:00-22:00."
+    },
+    "bad_day_overlap": {
+      "message": "{day}: the ranges overlap. Expected ranges one after the other, like 06:30-12:00, 13:00-18:00."
+    },
+    "no_ebusd": {
+      "message": "None of the {count} ebusd of this entry answers."
+    },
+    "report_running": {
+      "message": "An installation report is being read: wait until its notification appears."
+    },
+    "report_cooldown": {
+      "message": "An installation report was read a moment ago: try again in {minutes} min."
+    },
+    "unknown_entry": {
+      "message": "This entry is not a loaded entry of this integration."
+    }
+  },
+  "services": {
+    "set_program": {
+      "name": "Set a weekly program",
+      "description": "Writes days of a weekly program of a room unit at once: only the slots that change, three at most a day (21 for a whole week), within the hourly write limit. When more slots would change than writes are left within the hour, nothing is written.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The room unit."
+        },
+        "program": {
+          "name": "Program",
+          "description": "Which program of the device."
+        },
+        "monday": {
+          "name": "Monday",
+          "description": "Up to three ranges in quarters of an hour, like 06:30-18:00, 19:00-21:00; - for none. Left empty: unchanged."
+        },
+        "tuesday": {
+          "name": "Tuesday",
+          "description": "Up to three ranges in quarters of an hour, like 06:30-18:00, 19:00-21:00; - for none. Left empty: unchanged."
+        },
+        "wednesday": {
+          "name": "Wednesday",
+          "description": "Up to three ranges in quarters of an hour, like 06:30-18:00, 19:00-21:00; - for none. Left empty: unchanged."
+        },
+        "thursday": {
+          "name": "Thursday",
+          "description": "Up to three ranges in quarters of an hour, like 06:30-18:00, 19:00-21:00; - for none. Left empty: unchanged."
+        },
+        "friday": {
+          "name": "Friday",
+          "description": "Up to three ranges in quarters of an hour, like 06:30-18:00, 19:00-21:00; - for none. Left empty: unchanged."
+        },
+        "saturday": {
+          "name": "Saturday",
+          "description": "Up to three ranges in quarters of an hour, like 06:30-18:00, 19:00-21:00; - for none. Left empty: unchanged."
+        },
+        "sunday": {
+          "name": "Sunday",
+          "description": "Up to three ranges in quarters of an hour, like 06:30-18:00, 19:00-21:00; - for none. Left empty: unchanged."
+        }
+      }
+    },
+    "prepare_report": {
+      "name": "Prepare an installation report",
+      "description": "Reads a fixed list of values once (read requests only, about two minutes on a full installation), with the raw bytes and the decoded value, and adds the diagnostics. A notification then offers the file and a link to a new issue on GitHub with a summary filled in. Nothing is sent to GitHub.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Installation",
+          "description": "The entry of the integration."
+        }
+      }
+    }
+  },
+  "selector": {
+    "program": {
+      "options": {
+        "heating1": "Heating program 1",
+        "heating2": "Heating program 2",
+        "heating3": "Heating program 3",
+        "dhw_stored": "Hot water program",
+        "circulation_stored": "Circulation program",
+        "dhw": "Hot water program (system manager)",
+        "circulation": "Circulation program (system manager)"
+      }
+    },
+    "ebusd_choice": {
+      "options": {
+        "follow": "Follow the running ebusd"
+      }
+    }
+  },
+  "device": {
+    "boiler1": {
+      "name": "Kocioł 1"
+    },
+    "boiler2": {
+      "name": "Kocioł 2"
+    },
+    "boiler3": {
+      "name": "Kocioł 3"
+    },
+    "boiler4": {
+      "name": "Kocioł 4"
+    },
+    "gas-boiler-a": {
+      "name": "Gazowy kocioł kondensacyjny WTC-A"
+    },
+    "manager": {
+      "name": "Menedżer systemu"
+    },
+    "module2": {
+      "name": "Moduł rozszerzający 2"
+    },
+    "module3": {
+      "name": "Moduł rozszerzający 3"
+    },
+    "module4": {
+      "name": "Moduł rozszerzający 4"
+    },
+    "module5": {
+      "name": "Moduł rozszerzający 5"
+    },
+    "module6": {
+      "name": "Moduł rozszerzający 6"
+    },
+    "module7": {
+      "name": "Moduł rozszerzający 7"
+    },
+    "module8": {
+      "name": "Moduł rozszerzający 8"
+    },
+    "oil-boiler": {
+      "name": "Olejowy kocioł kondensacyjny WTC-OB"
+    },
+    "room1": {
+      "name": "Moduł pokojowy 1"
+    },
+    "room2": {
+      "name": "Moduł pokojowy 2"
+    },
+    "room3": {
+      "name": "Moduł pokojowy 3"
+    },
+    "solar": {
+      "name": "Regulator solarny WRSol"
+    },
+    "system": {
+      "name": "Instalacja"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "boiler_inputs_airpressureswitch": {
+        "name": "Presostat powietrza"
+      },
+      "boiler_inputs_flame": {
+        "name": "Wejście płomienia"
+      },
+      "boiler_outputs_gasvalvesbit0": {
+        "name": "Zawory gazowe, bit 0"
+      },
+      "boiler_outputs_gasvalvesbit2": {
+        "name": "Zawory gazowe, bit 2"
+      },
+      "boiler_outputs_gasvalvesbit3": {
+        "name": "Zawory gazowe, bit 3"
+      },
+      "boiler_outputs_ignition": {
+        "name": "Zapłon"
+      },
+      "boiler_outputs_mfa1": {
+        "name": "Wyjście MFA1"
+      },
+      "gas_boiler_a_status_burnerrunning": {
+        "name": "Palnik pracuje"
+      },
+      "gas_boiler_a_status_flame": {
+        "name": "Płomień"
+      },
+      "gas_boiler_a_status_gasvalve1": {
+        "name": "Zawór gazowy 1"
+      },
+      "gas_boiler_a_status_gasvalve2": {
+        "name": "Zawór gazowy 2"
+      },
+      "gas_boiler_a_status_pump": {
+        "name": "Pompa"
+      },
+      "manager_boiler1status_circpump": {
+        "name": "Stan kotła 1 – Pompa cyrkulacyjna"
+      },
+      "manager_boiler1status_dhwpump": {
+        "name": "Stan kotła 1 – Pompa CWU"
+      },
+      "manager_boiler1status_error": {
+        "name": "Stan kotła 1 – Usterka"
+      },
+      "manager_boiler1status_flame": {
+        "name": "Stan kotła 1 – Płomień"
+      },
+      "manager_boiler1status_gasvalve1": {
+        "name": "Stan kotła 1 – Zawór gazowy 1"
+      },
+      "manager_boiler1status_gasvalve2": {
+        "name": "Stan kotła 1 – Zawór gazowy 2"
+      },
+      "manager_boiler1status_manualstartup": {
+        "name": "Stan kotła 1 – Tryb ręczny"
+      },
+      "manager_boiler1status_powerrequested": {
+        "name": "Stan kotła 1 – Moc żądana"
+      },
+      "manager_boiler1status_powerrequesttaken": {
+        "name": "Stan kotła 1 – Żądanie mocy przyjęte"
+      },
+      "manager_boiler1status_pump": {
+        "name": "Stan kotła 1 – Pompa"
+      },
+      "manager_boiler1status_service": {
+        "name": "Stan kotła 1 – Serwis"
+      },
+      "manager_boiler2status_circpump": {
+        "name": "Stan kotła 2 – Pompa cyrkulacyjna"
+      },
+      "manager_boiler2status_dhwpump": {
+        "name": "Stan kotła 2 – Pompa CWU"
+      },
+      "manager_boiler2status_error": {
+        "name": "Stan kotła 2 – Usterka"
+      },
+      "manager_boiler2status_flame": {
+        "name": "Stan kotła 2 – Płomień"
+      },
+      "manager_boiler2status_gasvalve1": {
+        "name": "Stan kotła 2 – Zawór gazowy 1"
+      },
+      "manager_boiler2status_gasvalve2": {
+        "name": "Stan kotła 2 – Zawór gazowy 2"
+      },
+      "manager_boiler2status_manualstartup": {
+        "name": "Stan kotła 2 – Tryb ręczny"
+      },
+      "manager_boiler2status_powerrequested": {
+        "name": "Stan kotła 2 – Moc żądana"
+      },
+      "manager_boiler2status_powerrequesttaken": {
+        "name": "Stan kotła 2 – Żądanie mocy przyjęte"
+      },
+      "manager_boiler2status_pump": {
+        "name": "Stan kotła 2 – Pompa"
+      },
+      "manager_boiler2status_service": {
+        "name": "Stan kotła 2 – Serwis"
+      },
+      "manager_circwithlegionella": {
+        "name": "Cyrkulacja podczas ochrony przed legionellą",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_hcmode_dhw": {
+        "name": "Ciepła woda użytkowa"
+      },
+      "manager_hcmode_heating": {
+        "name": "Ogrzewanie"
+      },
+      "manager_hcmode_pump": {
+        "name": "Wymiana danych moduł pokojowy / obieg – Pompa"
+      },
+      "manager_hcmode_valveclosing": {
+        "name": "Zawór mieszający zamyka"
+      },
+      "manager_hcmode_valveopening": {
+        "name": "Zawór mieszający otwiera"
+      },
+      "manager_status_boilerdemand": {
+        "name": "Moc żądana od kotłów"
+      },
+      "manager_status_circpump": {
+        "name": "Pompa cyrkulacyjna"
+      },
+      "manager_status_dhwload": {
+        "name": "Ładowanie CWU"
+      },
+      "manager_status_error": {
+        "name": "Usterka"
+      },
+      "manager_status_gasvalve1": {
+        "name": "Zawór gazowy 1"
+      },
+      "manager_status_gasvalve2": {
+        "name": "Zawór gazowy 2"
+      },
+      "manager_status_manualstartup": {
+        "name": "Tryb ręczny"
+      },
+      "manager_status_powerrequested": {
+        "name": "Moc żądana"
+      },
+      "manager_status_powerrequesttaken": {
+        "name": "Żądanie mocy przyjęte"
+      },
+      "manager_status_pump": {
+        "name": "Stan menedżera systemu – Pompa"
+      },
+      "manager_status_service": {
+        "name": "Serwis"
+      },
+      "module_h1status": {
+        "name": "Wejście H1"
+      },
+      "module_hcmode_dhw": {
+        "name": "Ciepła woda użytkowa"
+      },
+      "module_hcmode_heating": {
+        "name": "Ogrzewanie"
+      },
+      "module_hcmode_pump": {
+        "name": "Pompa"
+      },
+      "module_hcmode_valveclosing": {
+        "name": "Zawór mieszający zamyka"
+      },
+      "module_hcmode_valveopening": {
+        "name": "Zawór mieszający otwiera"
+      },
+      "module_mixerpump": {
+        "name": "Pompa obiegu z zaworem mieszającym"
+      },
+      "oil_boiler_status_cutoff": {
+        "name": "Wyłączenie (W12)"
+      },
+      "oil_boiler_status_diverterdhw": {
+        "name": "Zawór przełączający na CWU"
+      },
+      "oil_boiler_status_diverterheating": {
+        "name": "Zawór przełączający na ogrzewanie"
+      },
+      "oil_boiler_status_flame": {
+        "name": "Płomień"
+      },
+      "oil_boiler_status_heatingrelease": {
+        "name": "Zezwolenie ogrzewania (H1)"
+      },
+      "oil_boiler_status_solenoidvalve1": {
+        "name": "Elektrozawór oleju 1"
+      },
+      "oil_boiler_status_solenoidvalve2": {
+        "name": "Elektrozawór oleju 2"
+      },
+      "system_kastatus_circpump": {
+        "name": "Pompa cyrkulacyjna"
+      },
+      "system_kastatus_dhwpump": {
+        "name": "Pompa CWU"
+      },
+      "system_kastatus_error": {
+        "name": "Usterka"
+      },
+      "system_kastatus_flame": {
+        "name": "Płomień"
+      },
+      "system_kastatus_gasvalve1": {
+        "name": "Zawór gazowy 1"
+      },
+      "system_kastatus_gasvalve2": {
+        "name": "Zawór gazowy 2"
+      },
+      "system_kastatus_manualstartup": {
+        "name": "Tryb ręczny"
+      },
+      "system_kastatus_powerrequested": {
+        "name": "Moc żądana"
+      },
+      "system_kastatus_powerrequesttaken": {
+        "name": "Żądanie mocy przyjęte"
+      },
+      "system_kastatus_pump": {
+        "name": "Pompa"
+      },
+      "system_kastatus_service": {
+        "name": "Serwis"
+      }
+    },
+    "number": {
+      "manager_blockingtime": {
+        "name": "Czas blokady (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_calorifierswitchdiff": {
+        "name": "Histereza zasobnika (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_changeovertime": {
+        "name": "Czas zmiany kolejności kotłów (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decouplemaxtemp": {
+        "name": "Maksymalna temperatura sprzęgła (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decouplemintemp": {
+        "name": "Minimalna temperatura sprzęgła (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwloadtime": {
+        "name": "Maksymalny czas ładowania CWU (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwsetpoint": {
+        "name": "Zadana temperatura CWU (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwswitchdiff": {
+        "name": "Histereza CWU (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_gradientcurve": {
+        "name": "Nachylenie krzywej grzewczej (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_legionellacirculationtime": {
+        "name": "Czas cyrkulacji przy ochronie przed legionellą (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_legionellasetpoint": {
+        "name": "Zadana temperatura ochrony przed legionellą (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_modulationmax": {
+        "name": "Maksymalna modulacja (zakres optymalny) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_modulationmin": {
+        "name": "Minimalna modulacja (zakres optymalny) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_regulationi": {
+        "name": "Regulator mocy, współczynnik I (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_regulationp": {
+        "name": "Regulator mocy, współczynnik 1/P (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_roomfrostprotectiontemp": {
+        "name": "Temperatura pomieszczenia ochrony przed zamarzaniem (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_roomnormaltemp": {
+        "name": "Normalna temperatura pomieszczenia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_roomsetbacktemp": {
+        "name": "Obniżona temperatura pomieszczenia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summerwinterchangeovertemp": {
+        "name": "Przełączanie lato / zima (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_supplymintemp": {
+        "name": "Minimalna temperatura zasilania (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_gradientcurve": {
+        "name": "Nachylenie krzywej grzewczej (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_roomfrostprotectiontemp": {
+        "name": "Temperatura pomieszczenia ochrony przed zamarzaniem (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_roomnormaltemp": {
+        "name": "Normalna temperatura pomieszczenia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_roomsetbacktemp": {
+        "name": "Obniżona temperatura pomieszczenia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_summerwinterchangeovertemp": {
+        "name": "Przełączanie lato / zima (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_supplymintemp": {
+        "name": "Minimalna temperatura zasilania (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_boilermcboosttemp": {
+        "name": "Podwyższenie temperatury kotła (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwsetpoint": {
+        "name": "Zadana temperatura CWU (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_frostprotectionlimittemp": {
+        "name": "Granica ochrony przed zamarzaniem (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_gradientcurve": {
+        "name": "Nachylenie krzywej grzewczej (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidayendday": {
+        "name": "Dzień końca urlopu (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidayendmonth": {
+        "name": "Miesiąc końca urlopu (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidayendyear": {
+        "name": "Rok końca urlopu (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidaystartday": {
+        "name": "Dzień początku urlopu (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidaystartmonth": {
+        "name": "Miesiąc początku urlopu (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidaystartyear": {
+        "name": "Rok początku urlopu (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_roomfrostprotectiontemp": {
+        "name": "Temperatura pomieszczenia ochrony przed zamarzaniem (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_roomnormaltemp": {
+        "name": "Normalna temperatura pomieszczenia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_roomsetbacktemp": {
+        "name": "Obniżona temperatura pomieszczenia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summerwinterchangeovertemp": {
+        "name": "Przełączanie lato / zima (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_supplymintemp": {
+        "name": "Minimalna temperatura zasilania (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_switchonruntime": {
+        "name": "Wyprzedzenie optymalizacji załączenia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      }
+    },
+    "select": {
+      "manager_circwithlegionella": {
+        "name": "Cyrkulacja podczas ochrony przed legionellą (setting)",
+        "state": {
+          "off": "Wył.",
+          "on": "Zał."
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwlegionelladay": {
+        "name": "Dzień ochrony przed legionellą (setting)",
+        "state": {
+          "off": "Wył.",
+          "monday": "Poniedziałek",
+          "tuesday": "Wtorek",
+          "wednesday": "Środa",
+          "thursday": "Czwartek",
+          "friday": "Piątek",
+          "saturday": "Sobota",
+          "sunday": "Niedziela"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_controlvariation": {
+        "name": "Wariant regulacji (setting)",
+        "state": {
+          "constant_flow": "Stała temperatura zasilania",
+          "outside": "Pogodowo",
+          "outside_and_room": "Pogodowo i pokojowo",
+          "room": "Pokojowo"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidaytemplevel": {
+        "name": "Poziom temperatury podczas urlopu (setting)",
+        "state": {
+          "antifreeze": "Ochrona przed zamarzaniem",
+          "setback": "Obniżenie"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "boiler_burnerservicehours": {
+        "name": "Godziny pracy palnika od ostatniego serwisu (i46)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_counters_burnerhours": {
+        "name": "Godziny pracy palnika",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_counters_burnerstarts": {
+        "name": "Starty palnika",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_counters_operatinghours": {
+        "name": "Godziny pracy"
+      },
+      "boiler_dhwtemp": {
+        "name": "Temperatura CWU (i34)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_eventcounters_burnerhourstoday": {
+        "name": "Godziny pracy palnika dziś (wg symbolu)"
+      },
+      "boiler_eventcounters_ignitionstoday": {
+        "name": "Zapłony dziś (wg symbolu)"
+      },
+      "boiler_eventcounters_poweroncount": {
+        "name": "Załączenia zasilania sieciowego"
+      },
+      "boiler_eventcounters_resetcount": {
+        "name": "Resety"
+      },
+      "boiler_eventcounters_shutoffcount": {
+        "name": "Wyłączenia"
+      },
+      "boiler_fanoperation_fanpwm": {
+        "name": "Sterowanie PWM wentylatora"
+      },
+      "boiler_fanoperation_fanspeedactual": {
+        "name": "Rzeczywista prędkość wentylatora",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_fanoperation_fanspeedset": {
+        "name": "Zadana prędkość wentylatora"
+      },
+      "boiler_fault_history": {
+        "name": "Pamięć błędów",
+        "state_attributes": {
+          "entries": {
+            "name": "Entries"
+          },
+          "ordered": {
+            "name": "Most recent first"
+          },
+          "fault": {
+            "name": "Most recent fault"
+          }
+        }
+      },
+      "boiler_faultcounters1_code51": {
+        "name": "Licznik usterki 51"
+      },
+      "boiler_faultcounters1_code52": {
+        "name": "Licznik usterki 52"
+      },
+      "boiler_faultcounters1_code53": {
+        "name": "Licznik usterki 53"
+      },
+      "boiler_faultcounters1_code55": {
+        "name": "Licznik usterki 55"
+      },
+      "boiler_faultcounters1_code57": {
+        "name": "Licznik usterki 57"
+      },
+      "boiler_faultcounters2_code45": {
+        "name": "Licznik usterki 45"
+      },
+      "boiler_faultcounters2_code46": {
+        "name": "Licznik usterki 46"
+      },
+      "boiler_faultcounters2_code47": {
+        "name": "Licznik usterki 47"
+      },
+      "boiler_faultcounters2_code48": {
+        "name": "Licznik usterki 48"
+      },
+      "boiler_faultcounters2_code49": {
+        "name": "Licznik usterki 49"
+      },
+      "boiler_faultcounters3_code38": {
+        "name": "Licznik usterki 38"
+      },
+      "boiler_faultcounters3_code39": {
+        "name": "Licznik usterki 39"
+      },
+      "boiler_faultcounters3_code41": {
+        "name": "Licznik usterki 41"
+      },
+      "boiler_faultcounters3_code43": {
+        "name": "Licznik usterki 43"
+      },
+      "boiler_faultcounters3_code44": {
+        "name": "Licznik usterki 44"
+      },
+      "boiler_faultcounters4_code33": {
+        "name": "Licznik usterki 33"
+      },
+      "boiler_faultcounters4_code34": {
+        "name": "Licznik usterki 34"
+      },
+      "boiler_faultcounters4_code35": {
+        "name": "Licznik usterki 35"
+      },
+      "boiler_faultcounters4_code36": {
+        "name": "Licznik usterki 36"
+      },
+      "boiler_faultcounters4_code37": {
+        "name": "Licznik usterki 37"
+      },
+      "boiler_faultcounters5_code23": {
+        "name": "Licznik usterki 23"
+      },
+      "boiler_faultcounters5_code24": {
+        "name": "Licznik usterki 24"
+      },
+      "boiler_faultcounters5_code30": {
+        "name": "Licznik usterki 30"
+      },
+      "boiler_faultcounters5_code31": {
+        "name": "Licznik usterki 31"
+      },
+      "boiler_faultcounters5_code32": {
+        "name": "Licznik usterki 32"
+      },
+      "boiler_faultcounters6_code15": {
+        "name": "Licznik usterki 15"
+      },
+      "boiler_faultcounters6_code16": {
+        "name": "Licznik usterki 16"
+      },
+      "boiler_faultcounters6_code18": {
+        "name": "Licznik usterki 18"
+      },
+      "boiler_faultcounters6_code21": {
+        "name": "Licznik usterki 21"
+      },
+      "boiler_faultcounters6_code22": {
+        "name": "Licznik usterki 22"
+      },
+      "boiler_faultcounters7_code11": {
+        "name": "Licznik usterki 11"
+      },
+      "boiler_faultcounters7_code12": {
+        "name": "Licznik usterki 12"
+      },
+      "boiler_faultcounters7_code14": {
+        "name": "Licznik usterki 14"
+      },
+      "boiler_faulthistorypointer": {
+        "name": "Wskaźnik pamięci błędów"
+      },
+      "boiler_fluegastemp": {
+        "name": "Temperatura spalin (i31)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_hydraulicseparatortemp": {
+        "name": "Temperatura sprzęgła hydraulicznego (i39)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters1_ignitionload": {
+        "name": "Moc zapłonu (P35)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters1_serviceinterval": {
+        "name": "Interwał serwisowy (P70)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters1_specialleveltemp": {
+        "name": "Poziom specjalny, ogrzewanie (P18)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters1_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania (P31)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters1_supplymintemp": {
+        "name": "Minimalna temperatura zasilania (P30)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters2_fluegassafetytemp": {
+        "name": "Temperatura wyłączenia spalin (P33)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters2_loadmaxheating": {
+        "name": "Maksymalna moc, ogrzewanie (P37)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters2_loadmin": {
+        "name": "Minimalna moc kotła (P36)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters2_pumploadmax": {
+        "name": "Maksymalna moc pompy, ogrzewanie (P45)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters2_pumploadmin": {
+        "name": "Minimalna moc pompy, ogrzewanie (P44)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters3_dhwboosttemp": {
+        "name": "Podwyższenie zasilania przy ładowaniu CWU (P50)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters3_flowreturndifftemp": {
+        "name": "Różnica zasilanie–powrót (P48)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters3_pumprunonheating": {
+        "name": "Wybieg pompy, ogrzewanie (P41)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters4_loadmaxdhw": {
+        "name": "Maksymalna moc, CWU (P38)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters4_pumploaddhw": {
+        "name": "Moc pompy, CWU (P46)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters4_pumprunondhw": {
+        "name": "Wybieg pompy, CWU (P42)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_installerparameters5": {
+        "name": "Adres kotła",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_operation_ionisation": {
+        "name": "Sygnał jonizacji",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_operation_load": {
+        "name": "Moc palnika",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_operation_pumpspeed": {
+        "name": "Prędkość obrotowa pompy",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_outsidetemp": {
+        "name": "Temperatura zewnętrzna (i33)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_powerdemand_dhwsettemp": {
+        "name": "Zadana temperatura CWU"
+      },
+      "boiler_powerdemand_heatdemandtemp": {
+        "name": "Żądana temperatura zasilania"
+      },
+      "boiler_powerdemand_modulation": {
+        "name": "Żądanie modulacji"
+      },
+      "boiler_powerdemand_status": {
+        "name": "Stan żądania"
+      },
+      "boiler_returntemp": {
+        "name": "Temperatura powrotu (i37)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_softwareversioncpu": {
+        "name": "Wersja oprogramowania WCM-CPU (i44)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_softwareversioncui": {
+        "name": "Wersja oprogramowania WCM-CUI (i45)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_supplytemp": {
+        "name": "Temperatura zasilania (i35)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_temperatures_fluegastemp": {
+        "name": "Temperatura spalin",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_temperatures_outsidetemp": {
+        "name": "Temperatura zewnętrzna"
+      },
+      "boiler_temperatures_returntemp": {
+        "name": "Temperatura powrotu"
+      },
+      "boiler_temperatures_supplytemp": {
+        "name": "Temperatura zasilania"
+      },
+      "clock_offset": {
+        "name": "Clock offset of the installation"
+      },
+      "gas_boiler_a_installerparameters0": {
+        "name": "Maksymalna temperatura zasilania (P31)"
+      },
+      "gas_boiler_a_installerparameters2": {
+        "name": "Korekta czujnika zewnętrznego (P20, EEPROM)"
+      },
+      "gas_boiler_a_installerparameters2_burnerblockingtime": {
+        "name": "Blokada taktowania palnika (P34)"
+      },
+      "gas_boiler_a_installerparameters2_gastype": {
+        "name": "Rodzaj gazu (P11)",
+        "state": {
+          "liquefied_gas": "Gaz płynny",
+          "natural_gas": "Gaz ziemny",
+          "natural_gas_flue_damper": "Gaz ziemny z klapą spalin"
+        }
+      },
+      "gas_boiler_a_installerparameters2_pumploadmax": {
+        "name": "Maksymalna prędkość pompy (P43)"
+      },
+      "gas_boiler_a_installerparameters3": {
+        "name": "Minimalna temperatura zasilania (P30, EEPROM)"
+      },
+      "gas_boiler_a_installerparameters3_loadmaxdhw": {
+        "name": "Maksymalna moc, CWU (P38)",
+        "state": {
+          "0": "0",
+          "0_8": "0,8",
+          "1": "1",
+          "1_6": "1,6",
+          "1_95": "1,95",
+          "2": "2",
+          "2_7": "2,7",
+          "3": "3",
+          "3_5": "3,5",
+          "3_9": "3,9",
+          "4": "4",
+          "4_7": "4,7",
+          "5": "5",
+          "5_5": "5,5",
+          "5_9": "5,9",
+          "6": "6",
+          "6_6": "6,6",
+          "7": "7",
+          "7_4": "7,4",
+          "7_8": "7,8",
+          "8": "8",
+          "8_6": "8,6",
+          "9": "9",
+          "9_4": "9,4",
+          "9_8": "9,8",
+          "10": "10",
+          "10_5": "10,5",
+          "10_9": "10,9",
+          "11": "11",
+          "11_7": "11,7",
+          "12": "12",
+          "12_5": "12,5",
+          "12_9": "12,9",
+          "13": "13",
+          "13_7": "13,7",
+          "14": "14",
+          "14_5": "14,5",
+          "14_8": "14,8",
+          "15": "15",
+          "15_6": "15,6",
+          "16": "16",
+          "16_4": "16,4",
+          "16_8": "16,8",
+          "17": "17",
+          "17_6": "17,6",
+          "18": "18",
+          "18_4": "18,4",
+          "18_7": "18,7",
+          "19": "19",
+          "19_5": "19,5",
+          "19_9": "19,9",
+          "20": "20",
+          "20_7": "20,7",
+          "21": "21",
+          "21_5": "21,5",
+          "21_9": "21,9",
+          "22": "22",
+          "22_7": "22,7",
+          "23": "23",
+          "23_4": "23,4",
+          "23_8": "23,8",
+          "24": "24",
+          "24_6": "24,6",
+          "25": "25",
+          "25_4": "25,4",
+          "25_8": "25,8",
+          "26": "26",
+          "26_6": "26,6",
+          "27": "27",
+          "27_3": "27,3",
+          "27_7": "27,7",
+          "28": "28",
+          "28_5": "28,5",
+          "29": "29",
+          "29_3": "29,3",
+          "29_7": "29,7",
+          "30": "30",
+          "30_5": "30,5",
+          "30_9": "30,9",
+          "31": "31",
+          "31_6": "31,6",
+          "32": "32",
+          "32_4": "32,4",
+          "32_8": "32,8",
+          "33": "33",
+          "33_6": "33,6",
+          "34": "34",
+          "34_4": "34,4",
+          "34_8": "34,8",
+          "35": "35",
+          "35_5": "35,5",
+          "36": "36",
+          "36_3": "36,3",
+          "36_7": "36,7",
+          "37": "37",
+          "37_5": "37,5",
+          "38": "38",
+          "38_3": "38,3",
+          "38_7": "38,7",
+          "39": "39",
+          "39_5": "39,5",
+          "39_8": "39,8",
+          "40": "40",
+          "40_6": "40,6",
+          "41": "41",
+          "41_4": "41,4",
+          "41_8": "41,8",
+          "42": "42",
+          "42_6": "42,6",
+          "43": "43",
+          "43_4": "43,4",
+          "43_7": "43,7",
+          "44": "44",
+          "44_5": "44,5",
+          "45": "45",
+          "45_3": "45,3",
+          "45_7": "45,7",
+          "46": "46",
+          "46_5": "46,5",
+          "47": "47",
+          "47_3": "47,3",
+          "47_7": "47,7",
+          "48": "48",
+          "48_4": "48,4",
+          "49": "49",
+          "49_2": "49,2",
+          "49_6": "49,6",
+          "50": "50",
+          "50_4": "50,4",
+          "50_8": "50,8",
+          "51": "51",
+          "51_6": "51,6",
+          "52": "52",
+          "52_3": "52,3",
+          "52_7": "52,7",
+          "53": "53",
+          "53_5": "53,5",
+          "54": "54",
+          "54_3": "54,3",
+          "54_7": "54,7",
+          "55": "55",
+          "55_5": "55,5",
+          "56": "56",
+          "56_2": "56,2",
+          "56_6": "56,6",
+          "57": "57",
+          "57_4": "57,4",
+          "58": "58",
+          "58_2": "58,2",
+          "58_6": "58,6",
+          "59": "59",
+          "59_4": "59,4",
+          "59_8": "59,8",
+          "60": "60",
+          "60_5": "60,5",
+          "61": "61",
+          "61_3": "61,3",
+          "61_7": "61,7",
+          "62": "62",
+          "62_5": "62,5",
+          "63": "63",
+          "63_3": "63,3",
+          "63_7": "63,7",
+          "64": "64",
+          "64_5": "64,5",
+          "65": "65",
+          "65_2": "65,2",
+          "65_6": "65,6",
+          "66": "66",
+          "66_4": "66,4",
+          "67": "67",
+          "67_2": "67,2",
+          "67_6": "67,6",
+          "68": "68",
+          "68_4": "68,4",
+          "69": "69",
+          "69_1": "69,1",
+          "69_5": "69,5",
+          "70": "70",
+          "70_3": "70,3",
+          "70_7": "70,7",
+          "71": "71",
+          "71_5": "71,5",
+          "72": "72",
+          "72_3": "72,3",
+          "72_7": "72,7",
+          "73": "73",
+          "73_4": "73,4",
+          "74": "74",
+          "74_2": "74,2",
+          "74_6": "74,6",
+          "75": "75",
+          "75_4": "75,4",
+          "76": "76",
+          "76_2": "76,2",
+          "76_6": "76,6",
+          "77": "77",
+          "77_3": "77,3",
+          "78": "78",
+          "78_1": "78,1",
+          "78_5": "78,5",
+          "79": "79",
+          "79_3": "79,3",
+          "79_7": "79,7",
+          "80": "80",
+          "80_5": "80,5",
+          "81": "81",
+          "81_2": "81,2",
+          "81_6": "81,6",
+          "82": "82",
+          "82_4": "82,4",
+          "83": "83",
+          "83_2": "83,2",
+          "83_6": "83,6",
+          "84": "84",
+          "84_4": "84,4",
+          "85": "85",
+          "85_2": "85,2",
+          "85_5": "85,5",
+          "86": "86",
+          "86_3": "86,3",
+          "87": "87",
+          "87_1": "87,1",
+          "87_5": "87,5",
+          "88": "88",
+          "88_3": "88,3",
+          "89": "89",
+          "89_1": "89,1",
+          "89_5": "89,5",
+          "90": "90",
+          "90_2": "90,2",
+          "90_6": "90,6",
+          "91": "91",
+          "91_4": "91,4",
+          "92": "92",
+          "92_2": "92,2",
+          "92_6": "92,6",
+          "93": "93",
+          "93_4": "93,4",
+          "94": "94",
+          "94_1": "94,1",
+          "94_5": "94,5",
+          "95": "95",
+          "95_3": "95,3",
+          "96": "96",
+          "96_1": "96,1",
+          "96_5": "96,5",
+          "97": "97",
+          "97_3": "97,3",
+          "98": "98",
+          "98_05": "98,05",
+          "98_4": "98,4",
+          "99": "99",
+          "99_2": "99,2",
+          "99_6": "99,6",
+          "100": "100"
+        }
+      },
+      "gas_boiler_a_installerparameters3_loadmaxheating": {
+        "name": "Maksymalna moc, ogrzewanie (P37)",
+        "state": {
+          "0": "0",
+          "0_8": "0,8",
+          "1": "1",
+          "1_6": "1,6",
+          "1_95": "1,95",
+          "2": "2",
+          "2_7": "2,7",
+          "3": "3",
+          "3_5": "3,5",
+          "3_9": "3,9",
+          "4": "4",
+          "4_7": "4,7",
+          "5": "5",
+          "5_5": "5,5",
+          "5_9": "5,9",
+          "6": "6",
+          "6_6": "6,6",
+          "7": "7",
+          "7_4": "7,4",
+          "7_8": "7,8",
+          "8": "8",
+          "8_6": "8,6",
+          "9": "9",
+          "9_4": "9,4",
+          "9_8": "9,8",
+          "10": "10",
+          "10_5": "10,5",
+          "10_9": "10,9",
+          "11": "11",
+          "11_7": "11,7",
+          "12": "12",
+          "12_5": "12,5",
+          "12_9": "12,9",
+          "13": "13",
+          "13_7": "13,7",
+          "14": "14",
+          "14_5": "14,5",
+          "14_8": "14,8",
+          "15": "15",
+          "15_6": "15,6",
+          "16": "16",
+          "16_4": "16,4",
+          "16_8": "16,8",
+          "17": "17",
+          "17_6": "17,6",
+          "18": "18",
+          "18_4": "18,4",
+          "18_7": "18,7",
+          "19": "19",
+          "19_5": "19,5",
+          "19_9": "19,9",
+          "20": "20",
+          "20_7": "20,7",
+          "21": "21",
+          "21_5": "21,5",
+          "21_9": "21,9",
+          "22": "22",
+          "22_7": "22,7",
+          "23": "23",
+          "23_4": "23,4",
+          "23_8": "23,8",
+          "24": "24",
+          "24_6": "24,6",
+          "25": "25",
+          "25_4": "25,4",
+          "25_8": "25,8",
+          "26": "26",
+          "26_6": "26,6",
+          "27": "27",
+          "27_3": "27,3",
+          "27_7": "27,7",
+          "28": "28",
+          "28_5": "28,5",
+          "29": "29",
+          "29_3": "29,3",
+          "29_7": "29,7",
+          "30": "30",
+          "30_5": "30,5",
+          "30_9": "30,9",
+          "31": "31",
+          "31_6": "31,6",
+          "32": "32",
+          "32_4": "32,4",
+          "32_8": "32,8",
+          "33": "33",
+          "33_6": "33,6",
+          "34": "34",
+          "34_4": "34,4",
+          "34_8": "34,8",
+          "35": "35",
+          "35_5": "35,5",
+          "36": "36",
+          "36_3": "36,3",
+          "36_7": "36,7",
+          "37": "37",
+          "37_5": "37,5",
+          "38": "38",
+          "38_3": "38,3",
+          "38_7": "38,7",
+          "39": "39",
+          "39_5": "39,5",
+          "39_8": "39,8",
+          "40": "40",
+          "40_6": "40,6",
+          "41": "41",
+          "41_4": "41,4",
+          "41_8": "41,8",
+          "42": "42",
+          "42_6": "42,6",
+          "43": "43",
+          "43_4": "43,4",
+          "43_7": "43,7",
+          "44": "44",
+          "44_5": "44,5",
+          "45": "45",
+          "45_3": "45,3",
+          "45_7": "45,7",
+          "46": "46",
+          "46_5": "46,5",
+          "47": "47",
+          "47_3": "47,3",
+          "47_7": "47,7",
+          "48": "48",
+          "48_4": "48,4",
+          "49": "49",
+          "49_2": "49,2",
+          "49_6": "49,6",
+          "50": "50",
+          "50_4": "50,4",
+          "50_8": "50,8",
+          "51": "51",
+          "51_6": "51,6",
+          "52": "52",
+          "52_3": "52,3",
+          "52_7": "52,7",
+          "53": "53",
+          "53_5": "53,5",
+          "54": "54",
+          "54_3": "54,3",
+          "54_7": "54,7",
+          "55": "55",
+          "55_5": "55,5",
+          "56": "56",
+          "56_2": "56,2",
+          "56_6": "56,6",
+          "57": "57",
+          "57_4": "57,4",
+          "58": "58",
+          "58_2": "58,2",
+          "58_6": "58,6",
+          "59": "59",
+          "59_4": "59,4",
+          "59_8": "59,8",
+          "60": "60",
+          "60_5": "60,5",
+          "61": "61",
+          "61_3": "61,3",
+          "61_7": "61,7",
+          "62": "62",
+          "62_5": "62,5",
+          "63": "63",
+          "63_3": "63,3",
+          "63_7": "63,7",
+          "64": "64",
+          "64_5": "64,5",
+          "65": "65",
+          "65_2": "65,2",
+          "65_6": "65,6",
+          "66": "66",
+          "66_4": "66,4",
+          "67": "67",
+          "67_2": "67,2",
+          "67_6": "67,6",
+          "68": "68",
+          "68_4": "68,4",
+          "69": "69",
+          "69_1": "69,1",
+          "69_5": "69,5",
+          "70": "70",
+          "70_3": "70,3",
+          "70_7": "70,7",
+          "71": "71",
+          "71_5": "71,5",
+          "72": "72",
+          "72_3": "72,3",
+          "72_7": "72,7",
+          "73": "73",
+          "73_4": "73,4",
+          "74": "74",
+          "74_2": "74,2",
+          "74_6": "74,6",
+          "75": "75",
+          "75_4": "75,4",
+          "76": "76",
+          "76_2": "76,2",
+          "76_6": "76,6",
+          "77": "77",
+          "77_3": "77,3",
+          "78": "78",
+          "78_1": "78,1",
+          "78_5": "78,5",
+          "79": "79",
+          "79_3": "79,3",
+          "79_7": "79,7",
+          "80": "80",
+          "80_5": "80,5",
+          "81": "81",
+          "81_2": "81,2",
+          "81_6": "81,6",
+          "82": "82",
+          "82_4": "82,4",
+          "83": "83",
+          "83_2": "83,2",
+          "83_6": "83,6",
+          "84": "84",
+          "84_4": "84,4",
+          "85": "85",
+          "85_2": "85,2",
+          "85_5": "85,5",
+          "86": "86",
+          "86_3": "86,3",
+          "87": "87",
+          "87_1": "87,1",
+          "87_5": "87,5",
+          "88": "88",
+          "88_3": "88,3",
+          "89": "89",
+          "89_1": "89,1",
+          "89_5": "89,5",
+          "90": "90",
+          "90_2": "90,2",
+          "90_6": "90,6",
+          "91": "91",
+          "91_4": "91,4",
+          "92": "92",
+          "92_2": "92,2",
+          "92_6": "92,6",
+          "93": "93",
+          "93_4": "93,4",
+          "94": "94",
+          "94_1": "94,1",
+          "94_5": "94,5",
+          "95": "95",
+          "95_3": "95,3",
+          "96": "96",
+          "96_1": "96,1",
+          "96_5": "96,5",
+          "97": "97",
+          "97_3": "97,3",
+          "98": "98",
+          "98_05": "98,05",
+          "98_4": "98,4",
+          "99": "99",
+          "99_2": "99,2",
+          "99_6": "99,6",
+          "100": "100"
+        }
+      },
+      "gas_boiler_a_installerparameters3_loadmin": {
+        "name": "Minimalna moc kotła (P36)",
+        "state": {
+          "0": "0",
+          "0_8": "0,8",
+          "1": "1",
+          "1_6": "1,6",
+          "1_95": "1,95",
+          "2": "2",
+          "2_7": "2,7",
+          "3": "3",
+          "3_5": "3,5",
+          "3_9": "3,9",
+          "4": "4",
+          "4_7": "4,7",
+          "5": "5",
+          "5_5": "5,5",
+          "5_9": "5,9",
+          "6": "6",
+          "6_6": "6,6",
+          "7": "7",
+          "7_4": "7,4",
+          "7_8": "7,8",
+          "8": "8",
+          "8_6": "8,6",
+          "9": "9",
+          "9_4": "9,4",
+          "9_8": "9,8",
+          "10": "10",
+          "10_5": "10,5",
+          "10_9": "10,9",
+          "11": "11",
+          "11_7": "11,7",
+          "12": "12",
+          "12_5": "12,5",
+          "12_9": "12,9",
+          "13": "13",
+          "13_7": "13,7",
+          "14": "14",
+          "14_5": "14,5",
+          "14_8": "14,8",
+          "15": "15",
+          "15_6": "15,6",
+          "16": "16",
+          "16_4": "16,4",
+          "16_8": "16,8",
+          "17": "17",
+          "17_6": "17,6",
+          "18": "18",
+          "18_4": "18,4",
+          "18_7": "18,7",
+          "19": "19",
+          "19_5": "19,5",
+          "19_9": "19,9",
+          "20": "20",
+          "20_7": "20,7",
+          "21": "21",
+          "21_5": "21,5",
+          "21_9": "21,9",
+          "22": "22",
+          "22_7": "22,7",
+          "23": "23",
+          "23_4": "23,4",
+          "23_8": "23,8",
+          "24": "24",
+          "24_6": "24,6",
+          "25": "25",
+          "25_4": "25,4",
+          "25_8": "25,8",
+          "26": "26",
+          "26_6": "26,6",
+          "27": "27",
+          "27_3": "27,3",
+          "27_7": "27,7",
+          "28": "28",
+          "28_5": "28,5",
+          "29": "29",
+          "29_3": "29,3",
+          "29_7": "29,7",
+          "30": "30",
+          "30_5": "30,5",
+          "30_9": "30,9",
+          "31": "31",
+          "31_6": "31,6",
+          "32": "32",
+          "32_4": "32,4",
+          "32_8": "32,8",
+          "33": "33",
+          "33_6": "33,6",
+          "34": "34",
+          "34_4": "34,4",
+          "34_8": "34,8",
+          "35": "35",
+          "35_5": "35,5",
+          "36": "36",
+          "36_3": "36,3",
+          "36_7": "36,7",
+          "37": "37",
+          "37_5": "37,5",
+          "38": "38",
+          "38_3": "38,3",
+          "38_7": "38,7",
+          "39": "39",
+          "39_5": "39,5",
+          "39_8": "39,8",
+          "40": "40",
+          "40_6": "40,6",
+          "41": "41",
+          "41_4": "41,4",
+          "41_8": "41,8",
+          "42": "42",
+          "42_6": "42,6",
+          "43": "43",
+          "43_4": "43,4",
+          "43_7": "43,7",
+          "44": "44",
+          "44_5": "44,5",
+          "45": "45",
+          "45_3": "45,3",
+          "45_7": "45,7",
+          "46": "46",
+          "46_5": "46,5",
+          "47": "47",
+          "47_3": "47,3",
+          "47_7": "47,7",
+          "48": "48",
+          "48_4": "48,4",
+          "49": "49",
+          "49_2": "49,2",
+          "49_6": "49,6",
+          "50": "50",
+          "50_4": "50,4",
+          "50_8": "50,8",
+          "51": "51",
+          "51_6": "51,6",
+          "52": "52",
+          "52_3": "52,3",
+          "52_7": "52,7",
+          "53": "53",
+          "53_5": "53,5",
+          "54": "54",
+          "54_3": "54,3",
+          "54_7": "54,7",
+          "55": "55",
+          "55_5": "55,5",
+          "56": "56",
+          "56_2": "56,2",
+          "56_6": "56,6",
+          "57": "57",
+          "57_4": "57,4",
+          "58": "58",
+          "58_2": "58,2",
+          "58_6": "58,6",
+          "59": "59",
+          "59_4": "59,4",
+          "59_8": "59,8",
+          "60": "60",
+          "60_5": "60,5",
+          "61": "61",
+          "61_3": "61,3",
+          "61_7": "61,7",
+          "62": "62",
+          "62_5": "62,5",
+          "63": "63",
+          "63_3": "63,3",
+          "63_7": "63,7",
+          "64": "64",
+          "64_5": "64,5",
+          "65": "65",
+          "65_2": "65,2",
+          "65_6": "65,6",
+          "66": "66",
+          "66_4": "66,4",
+          "67": "67",
+          "67_2": "67,2",
+          "67_6": "67,6",
+          "68": "68",
+          "68_4": "68,4",
+          "69": "69",
+          "69_1": "69,1",
+          "69_5": "69,5",
+          "70": "70",
+          "70_3": "70,3",
+          "70_7": "70,7",
+          "71": "71",
+          "71_5": "71,5",
+          "72": "72",
+          "72_3": "72,3",
+          "72_7": "72,7",
+          "73": "73",
+          "73_4": "73,4",
+          "74": "74",
+          "74_2": "74,2",
+          "74_6": "74,6",
+          "75": "75",
+          "75_4": "75,4",
+          "76": "76",
+          "76_2": "76,2",
+          "76_6": "76,6",
+          "77": "77",
+          "77_3": "77,3",
+          "78": "78",
+          "78_1": "78,1",
+          "78_5": "78,5",
+          "79": "79",
+          "79_3": "79,3",
+          "79_7": "79,7",
+          "80": "80",
+          "80_5": "80,5",
+          "81": "81",
+          "81_2": "81,2",
+          "81_6": "81,6",
+          "82": "82",
+          "82_4": "82,4",
+          "83": "83",
+          "83_2": "83,2",
+          "83_6": "83,6",
+          "84": "84",
+          "84_4": "84,4",
+          "85": "85",
+          "85_2": "85,2",
+          "85_5": "85,5",
+          "86": "86",
+          "86_3": "86,3",
+          "87": "87",
+          "87_1": "87,1",
+          "87_5": "87,5",
+          "88": "88",
+          "88_3": "88,3",
+          "89": "89",
+          "89_1": "89,1",
+          "89_5": "89,5",
+          "90": "90",
+          "90_2": "90,2",
+          "90_6": "90,6",
+          "91": "91",
+          "91_4": "91,4",
+          "92": "92",
+          "92_2": "92,2",
+          "92_6": "92,6",
+          "93": "93",
+          "93_4": "93,4",
+          "94": "94",
+          "94_1": "94,1",
+          "94_5": "94,5",
+          "95": "95",
+          "95_3": "95,3",
+          "96": "96",
+          "96_1": "96,1",
+          "96_5": "96,5",
+          "97": "97",
+          "97_3": "97,3",
+          "98": "98",
+          "98_05": "98,05",
+          "98_4": "98,4",
+          "99": "99",
+          "99_2": "99,2",
+          "99_6": "99,6",
+          "100": "100"
+        }
+      },
+      "gas_boiler_a_installerparameters4": {
+        "name": "Wybieg pompy, ogrzewanie (P41)"
+      },
+      "gas_boiler_a_installerparameters5_loadmaxheating": {
+        "name": "Maksymalna moc, ogrzewanie (P37)",
+        "state": {
+          "0": "0",
+          "0_8": "0,8",
+          "1": "1",
+          "1_6": "1,6",
+          "1_95": "1,95",
+          "2": "2",
+          "2_7": "2,7",
+          "3": "3",
+          "3_5": "3,5",
+          "3_9": "3,9",
+          "4": "4",
+          "4_7": "4,7",
+          "5": "5",
+          "5_5": "5,5",
+          "5_9": "5,9",
+          "6": "6",
+          "6_6": "6,6",
+          "7": "7",
+          "7_4": "7,4",
+          "7_8": "7,8",
+          "8": "8",
+          "8_6": "8,6",
+          "9": "9",
+          "9_4": "9,4",
+          "9_8": "9,8",
+          "10": "10",
+          "10_5": "10,5",
+          "10_9": "10,9",
+          "11": "11",
+          "11_7": "11,7",
+          "12": "12",
+          "12_5": "12,5",
+          "12_9": "12,9",
+          "13": "13",
+          "13_7": "13,7",
+          "14": "14",
+          "14_5": "14,5",
+          "14_8": "14,8",
+          "15": "15",
+          "15_6": "15,6",
+          "16": "16",
+          "16_4": "16,4",
+          "16_8": "16,8",
+          "17": "17",
+          "17_6": "17,6",
+          "18": "18",
+          "18_4": "18,4",
+          "18_7": "18,7",
+          "19": "19",
+          "19_5": "19,5",
+          "19_9": "19,9",
+          "20": "20",
+          "20_7": "20,7",
+          "21": "21",
+          "21_5": "21,5",
+          "21_9": "21,9",
+          "22": "22",
+          "22_7": "22,7",
+          "23": "23",
+          "23_4": "23,4",
+          "23_8": "23,8",
+          "24": "24",
+          "24_6": "24,6",
+          "25": "25",
+          "25_4": "25,4",
+          "25_8": "25,8",
+          "26": "26",
+          "26_6": "26,6",
+          "27": "27",
+          "27_3": "27,3",
+          "27_7": "27,7",
+          "28": "28",
+          "28_5": "28,5",
+          "29": "29",
+          "29_3": "29,3",
+          "29_7": "29,7",
+          "30": "30",
+          "30_5": "30,5",
+          "30_9": "30,9",
+          "31": "31",
+          "31_6": "31,6",
+          "32": "32",
+          "32_4": "32,4",
+          "32_8": "32,8",
+          "33": "33",
+          "33_6": "33,6",
+          "34": "34",
+          "34_4": "34,4",
+          "34_8": "34,8",
+          "35": "35",
+          "35_5": "35,5",
+          "36": "36",
+          "36_3": "36,3",
+          "36_7": "36,7",
+          "37": "37",
+          "37_5": "37,5",
+          "38": "38",
+          "38_3": "38,3",
+          "38_7": "38,7",
+          "39": "39",
+          "39_5": "39,5",
+          "39_8": "39,8",
+          "40": "40",
+          "40_6": "40,6",
+          "41": "41",
+          "41_4": "41,4",
+          "41_8": "41,8",
+          "42": "42",
+          "42_6": "42,6",
+          "43": "43",
+          "43_4": "43,4",
+          "43_7": "43,7",
+          "44": "44",
+          "44_5": "44,5",
+          "45": "45",
+          "45_3": "45,3",
+          "45_7": "45,7",
+          "46": "46",
+          "46_5": "46,5",
+          "47": "47",
+          "47_3": "47,3",
+          "47_7": "47,7",
+          "48": "48",
+          "48_4": "48,4",
+          "49": "49",
+          "49_2": "49,2",
+          "49_6": "49,6",
+          "50": "50",
+          "50_4": "50,4",
+          "50_8": "50,8",
+          "51": "51",
+          "51_6": "51,6",
+          "52": "52",
+          "52_3": "52,3",
+          "52_7": "52,7",
+          "53": "53",
+          "53_5": "53,5",
+          "54": "54",
+          "54_3": "54,3",
+          "54_7": "54,7",
+          "55": "55",
+          "55_5": "55,5",
+          "56": "56",
+          "56_2": "56,2",
+          "56_6": "56,6",
+          "57": "57",
+          "57_4": "57,4",
+          "58": "58",
+          "58_2": "58,2",
+          "58_6": "58,6",
+          "59": "59",
+          "59_4": "59,4",
+          "59_8": "59,8",
+          "60": "60",
+          "60_5": "60,5",
+          "61": "61",
+          "61_3": "61,3",
+          "61_7": "61,7",
+          "62": "62",
+          "62_5": "62,5",
+          "63": "63",
+          "63_3": "63,3",
+          "63_7": "63,7",
+          "64": "64",
+          "64_5": "64,5",
+          "65": "65",
+          "65_2": "65,2",
+          "65_6": "65,6",
+          "66": "66",
+          "66_4": "66,4",
+          "67": "67",
+          "67_2": "67,2",
+          "67_6": "67,6",
+          "68": "68",
+          "68_4": "68,4",
+          "69": "69",
+          "69_1": "69,1",
+          "69_5": "69,5",
+          "70": "70",
+          "70_3": "70,3",
+          "70_7": "70,7",
+          "71": "71",
+          "71_5": "71,5",
+          "72": "72",
+          "72_3": "72,3",
+          "72_7": "72,7",
+          "73": "73",
+          "73_4": "73,4",
+          "74": "74",
+          "74_2": "74,2",
+          "74_6": "74,6",
+          "75": "75",
+          "75_4": "75,4",
+          "76": "76",
+          "76_2": "76,2",
+          "76_6": "76,6",
+          "77": "77",
+          "77_3": "77,3",
+          "78": "78",
+          "78_1": "78,1",
+          "78_5": "78,5",
+          "79": "79",
+          "79_3": "79,3",
+          "79_7": "79,7",
+          "80": "80",
+          "80_5": "80,5",
+          "81": "81",
+          "81_2": "81,2",
+          "81_6": "81,6",
+          "82": "82",
+          "82_4": "82,4",
+          "83": "83",
+          "83_2": "83,2",
+          "83_6": "83,6",
+          "84": "84",
+          "84_4": "84,4",
+          "85": "85",
+          "85_2": "85,2",
+          "85_5": "85,5",
+          "86": "86",
+          "86_3": "86,3",
+          "87": "87",
+          "87_1": "87,1",
+          "87_5": "87,5",
+          "88": "88",
+          "88_3": "88,3",
+          "89": "89",
+          "89_1": "89,1",
+          "89_5": "89,5",
+          "90": "90",
+          "90_2": "90,2",
+          "90_6": "90,6",
+          "91": "91",
+          "91_4": "91,4",
+          "92": "92",
+          "92_2": "92,2",
+          "92_6": "92,6",
+          "93": "93",
+          "93_4": "93,4",
+          "94": "94",
+          "94_1": "94,1",
+          "94_5": "94,5",
+          "95": "95",
+          "95_3": "95,3",
+          "96": "96",
+          "96_1": "96,1",
+          "96_5": "96,5",
+          "97": "97",
+          "97_3": "97,3",
+          "98": "98",
+          "98_05": "98,05",
+          "98_4": "98,4",
+          "99": "99",
+          "99_2": "99,2",
+          "99_6": "99,6",
+          "100": "100"
+        }
+      },
+      "gas_boiler_a_installerparameters5_loadmin": {
+        "name": "Minimalna moc kotła (P36)",
+        "state": {
+          "0": "0",
+          "0_8": "0,8",
+          "1": "1",
+          "1_6": "1,6",
+          "1_95": "1,95",
+          "2": "2",
+          "2_7": "2,7",
+          "3": "3",
+          "3_5": "3,5",
+          "3_9": "3,9",
+          "4": "4",
+          "4_7": "4,7",
+          "5": "5",
+          "5_5": "5,5",
+          "5_9": "5,9",
+          "6": "6",
+          "6_6": "6,6",
+          "7": "7",
+          "7_4": "7,4",
+          "7_8": "7,8",
+          "8": "8",
+          "8_6": "8,6",
+          "9": "9",
+          "9_4": "9,4",
+          "9_8": "9,8",
+          "10": "10",
+          "10_5": "10,5",
+          "10_9": "10,9",
+          "11": "11",
+          "11_7": "11,7",
+          "12": "12",
+          "12_5": "12,5",
+          "12_9": "12,9",
+          "13": "13",
+          "13_7": "13,7",
+          "14": "14",
+          "14_5": "14,5",
+          "14_8": "14,8",
+          "15": "15",
+          "15_6": "15,6",
+          "16": "16",
+          "16_4": "16,4",
+          "16_8": "16,8",
+          "17": "17",
+          "17_6": "17,6",
+          "18": "18",
+          "18_4": "18,4",
+          "18_7": "18,7",
+          "19": "19",
+          "19_5": "19,5",
+          "19_9": "19,9",
+          "20": "20",
+          "20_7": "20,7",
+          "21": "21",
+          "21_5": "21,5",
+          "21_9": "21,9",
+          "22": "22",
+          "22_7": "22,7",
+          "23": "23",
+          "23_4": "23,4",
+          "23_8": "23,8",
+          "24": "24",
+          "24_6": "24,6",
+          "25": "25",
+          "25_4": "25,4",
+          "25_8": "25,8",
+          "26": "26",
+          "26_6": "26,6",
+          "27": "27",
+          "27_3": "27,3",
+          "27_7": "27,7",
+          "28": "28",
+          "28_5": "28,5",
+          "29": "29",
+          "29_3": "29,3",
+          "29_7": "29,7",
+          "30": "30",
+          "30_5": "30,5",
+          "30_9": "30,9",
+          "31": "31",
+          "31_6": "31,6",
+          "32": "32",
+          "32_4": "32,4",
+          "32_8": "32,8",
+          "33": "33",
+          "33_6": "33,6",
+          "34": "34",
+          "34_4": "34,4",
+          "34_8": "34,8",
+          "35": "35",
+          "35_5": "35,5",
+          "36": "36",
+          "36_3": "36,3",
+          "36_7": "36,7",
+          "37": "37",
+          "37_5": "37,5",
+          "38": "38",
+          "38_3": "38,3",
+          "38_7": "38,7",
+          "39": "39",
+          "39_5": "39,5",
+          "39_8": "39,8",
+          "40": "40",
+          "40_6": "40,6",
+          "41": "41",
+          "41_4": "41,4",
+          "41_8": "41,8",
+          "42": "42",
+          "42_6": "42,6",
+          "43": "43",
+          "43_4": "43,4",
+          "43_7": "43,7",
+          "44": "44",
+          "44_5": "44,5",
+          "45": "45",
+          "45_3": "45,3",
+          "45_7": "45,7",
+          "46": "46",
+          "46_5": "46,5",
+          "47": "47",
+          "47_3": "47,3",
+          "47_7": "47,7",
+          "48": "48",
+          "48_4": "48,4",
+          "49": "49",
+          "49_2": "49,2",
+          "49_6": "49,6",
+          "50": "50",
+          "50_4": "50,4",
+          "50_8": "50,8",
+          "51": "51",
+          "51_6": "51,6",
+          "52": "52",
+          "52_3": "52,3",
+          "52_7": "52,7",
+          "53": "53",
+          "53_5": "53,5",
+          "54": "54",
+          "54_3": "54,3",
+          "54_7": "54,7",
+          "55": "55",
+          "55_5": "55,5",
+          "56": "56",
+          "56_2": "56,2",
+          "56_6": "56,6",
+          "57": "57",
+          "57_4": "57,4",
+          "58": "58",
+          "58_2": "58,2",
+          "58_6": "58,6",
+          "59": "59",
+          "59_4": "59,4",
+          "59_8": "59,8",
+          "60": "60",
+          "60_5": "60,5",
+          "61": "61",
+          "61_3": "61,3",
+          "61_7": "61,7",
+          "62": "62",
+          "62_5": "62,5",
+          "63": "63",
+          "63_3": "63,3",
+          "63_7": "63,7",
+          "64": "64",
+          "64_5": "64,5",
+          "65": "65",
+          "65_2": "65,2",
+          "65_6": "65,6",
+          "66": "66",
+          "66_4": "66,4",
+          "67": "67",
+          "67_2": "67,2",
+          "67_6": "67,6",
+          "68": "68",
+          "68_4": "68,4",
+          "69": "69",
+          "69_1": "69,1",
+          "69_5": "69,5",
+          "70": "70",
+          "70_3": "70,3",
+          "70_7": "70,7",
+          "71": "71",
+          "71_5": "71,5",
+          "72": "72",
+          "72_3": "72,3",
+          "72_7": "72,7",
+          "73": "73",
+          "73_4": "73,4",
+          "74": "74",
+          "74_2": "74,2",
+          "74_6": "74,6",
+          "75": "75",
+          "75_4": "75,4",
+          "76": "76",
+          "76_2": "76,2",
+          "76_6": "76,6",
+          "77": "77",
+          "77_3": "77,3",
+          "78": "78",
+          "78_1": "78,1",
+          "78_5": "78,5",
+          "79": "79",
+          "79_3": "79,3",
+          "79_7": "79,7",
+          "80": "80",
+          "80_5": "80,5",
+          "81": "81",
+          "81_2": "81,2",
+          "81_6": "81,6",
+          "82": "82",
+          "82_4": "82,4",
+          "83": "83",
+          "83_2": "83,2",
+          "83_6": "83,6",
+          "84": "84",
+          "84_4": "84,4",
+          "85": "85",
+          "85_2": "85,2",
+          "85_5": "85,5",
+          "86": "86",
+          "86_3": "86,3",
+          "87": "87",
+          "87_1": "87,1",
+          "87_5": "87,5",
+          "88": "88",
+          "88_3": "88,3",
+          "89": "89",
+          "89_1": "89,1",
+          "89_5": "89,5",
+          "90": "90",
+          "90_2": "90,2",
+          "90_6": "90,6",
+          "91": "91",
+          "91_4": "91,4",
+          "92": "92",
+          "92_2": "92,2",
+          "92_6": "92,6",
+          "93": "93",
+          "93_4": "93,4",
+          "94": "94",
+          "94_1": "94,1",
+          "94_5": "94,5",
+          "95": "95",
+          "95_3": "95,3",
+          "96": "96",
+          "96_1": "96,1",
+          "96_5": "96,5",
+          "97": "97",
+          "97_3": "97,3",
+          "98": "98",
+          "98_05": "98,05",
+          "98_4": "98,4",
+          "99": "99",
+          "99_2": "99,2",
+          "99_6": "99,6",
+          "100": "100"
+        }
+      },
+      "gas_boiler_a_installerparameters_pumploadmax": {
+        "name": "Maksymalna prędkość pompy (P43)"
+      },
+      "gas_boiler_a_installerparameters_pumploadmin": {
+        "name": "Minimalna prędkość pompy (P42)"
+      },
+      "gas_boiler_a_installerparameters_pumprunonheating": {
+        "name": "Wybieg pompy, ogrzewanie (P41)"
+      },
+      "gas_boiler_a_installerparameters_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania (P31)"
+      },
+      "gas_boiler_a_installerparameters_supplyswitchdiff": {
+        "name": "Histereza temperatury zasilania (P32)"
+      },
+      "gas_boiler_a_outsidetempcorrection": {
+        "name": "Korekta czujnika zewnętrznego (P20)"
+      },
+      "gas_boiler_a_status_dhwtemp": {
+        "name": "Temperatura CWU"
+      },
+      "gas_boiler_a_status_load": {
+        "name": "Moc palnika"
+      },
+      "gas_boiler_a_status_operatingphase": {
+        "name": "Faza pracy",
+        "state": {
+          "burner_off": "Palnik wył.",
+          "standby_check_fan": "Kontrola wentylatora w spoczynku",
+          "prepurge_speed_achieved": "Osiągnięto prędkość przewietrzania wstępnego",
+          "prepurge": "Przewietrzanie wstępne",
+          "ignition_speed_achieved": "Osiągnięto prędkość zapłonu",
+          "safety_time": "Czas bezpieczeństwa",
+          "burner_in_operation": "Palnik pracuje",
+          "gas_valve1_check": "Kontrola zaworu gazowego V1",
+          "gas_valve2_check": "Kontrola zaworu gazowego V2",
+          "post_purge": "Przewietrzanie końcowe"
+        }
+      },
+      "gas_boiler_a_status_outsidetemp": {
+        "name": "Temperatura zewnętrzna"
+      },
+      "gas_boiler_a_status_outsideweightedtemp": {
+        "name": "Uśredniona temperatura zewnętrzna"
+      },
+      "gas_boiler_a_status_status1": {
+        "name": "Bajt stanu"
+      },
+      "gas_boiler_a_status_storagetemp": {
+        "name": "Temperatura zasobnika"
+      },
+      "gas_boiler_a_status_supplysettemp": {
+        "name": "Zadana temperatura zasilania"
+      },
+      "gas_boiler_a_status_supplytemp": {
+        "name": "Temperatura zasilania"
+      },
+      "gas_boiler_a_supplymintemp": {
+        "name": "Minimalna temperatura zasilania (P30)"
+      },
+      "manager_blockingtime": {
+        "name": "Czas blokady",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boiler1power_currentload": {
+        "name": "Moc kotła 1 – Aktualna moc palnika"
+      },
+      "manager_boiler1power_maxload": {
+        "name": "Moc kotła 1 – Maksymalna moc palnika"
+      },
+      "manager_boiler1power_minload": {
+        "name": "Moc kotła 1 – Minimalna moc palnika"
+      },
+      "manager_boiler1status_dhwtemp": {
+        "name": "Stan kotła 1 – Temperatura CWU"
+      },
+      "manager_boiler1status_load": {
+        "name": "Stan kotła 1 – Moc palnika"
+      },
+      "manager_boiler1status_operatingphase": {
+        "name": "Stan kotła 1 – Faza pracy",
+        "state": {
+          "burner_off": "Palnik wył.",
+          "standby_check_fan": "Kontrola wentylatora w spoczynku",
+          "prepurge_speed_achieved": "Osiągnięto prędkość przewietrzania wstępnego",
+          "prepurge": "Przewietrzanie wstępne",
+          "ignition_speed_achieved": "Osiągnięto prędkość zapłonu",
+          "ignition": "Zapłon",
+          "burner_in_operation": "Palnik pracuje",
+          "gas_valve_check": "Kontrola zaworów gazowych",
+          "post_purge": "Przewietrzanie końcowe",
+          "forced_venting": "Przewietrzanie wymuszone"
+        }
+      },
+      "manager_boiler1status_outsidetemp": {
+        "name": "Stan kotła 1 – Temperatura zewnętrzna"
+      },
+      "manager_boiler1status_outsideweightedtemp": {
+        "name": "Stan kotła 1 – Uśredniona temperatura zewnętrzna"
+      },
+      "manager_boiler1status_status1": {
+        "name": "Stan kotła 1 – Bajt stanu"
+      },
+      "manager_boiler1status_storagetemp": {
+        "name": "Stan kotła 1 – Temperatura zasobnika"
+      },
+      "manager_boiler1status_supplysettemp": {
+        "name": "Stan kotła 1 – Zadana temperatura zasilania kotła"
+      },
+      "manager_boiler1status_supplytemp": {
+        "name": "Stan kotła 1 – Temperatura zasilania kotła"
+      },
+      "manager_boiler2power_currentload": {
+        "name": "Moc kotła 2 – Aktualna moc palnika"
+      },
+      "manager_boiler2power_maxload": {
+        "name": "Moc kotła 2 – Maksymalna moc palnika"
+      },
+      "manager_boiler2power_minload": {
+        "name": "Moc kotła 2 – Minimalna moc palnika"
+      },
+      "manager_boiler2status_dhwtemp": {
+        "name": "Stan kotła 2 – Temperatura CWU"
+      },
+      "manager_boiler2status_load": {
+        "name": "Stan kotła 2 – Moc palnika"
+      },
+      "manager_boiler2status_operatingphase": {
+        "name": "Stan kotła 2 – Faza pracy",
+        "state": {
+          "burner_off": "Palnik wył.",
+          "standby_check_fan": "Kontrola wentylatora w spoczynku",
+          "prepurge_speed_achieved": "Osiągnięto prędkość przewietrzania wstępnego",
+          "prepurge": "Przewietrzanie wstępne",
+          "ignition_speed_achieved": "Osiągnięto prędkość zapłonu",
+          "ignition": "Zapłon",
+          "burner_in_operation": "Palnik pracuje",
+          "gas_valve_check": "Kontrola zaworów gazowych",
+          "post_purge": "Przewietrzanie końcowe",
+          "forced_venting": "Przewietrzanie wymuszone"
+        }
+      },
+      "manager_boiler2status_outsidetemp": {
+        "name": "Stan kotła 2 – Temperatura zewnętrzna"
+      },
+      "manager_boiler2status_outsideweightedtemp": {
+        "name": "Stan kotła 2 – Uśredniona temperatura zewnętrzna"
+      },
+      "manager_boiler2status_status1": {
+        "name": "Stan kotła 2 – Bajt stanu"
+      },
+      "manager_boiler2status_storagetemp": {
+        "name": "Stan kotła 2 – Temperatura zasobnika"
+      },
+      "manager_boiler2status_supplysettemp": {
+        "name": "Stan kotła 2 – Zadana temperatura zasilania kotła"
+      },
+      "manager_boiler2status_supplytemp": {
+        "name": "Stan kotła 2 – Temperatura zasilania kotła"
+      },
+      "manager_boilermcboosttemp": {
+        "name": "Podwyższenie temperatury kotła"
+      },
+      "manager_boilersequence1first": {
+        "name": "Kolejność kotłów 1, pierwszy",
+        "state": {
+          "a": "Kocioł A",
+          "b": "Kocioł B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boilersequence1second": {
+        "name": "Kolejność kotłów 1, drugi",
+        "state": {
+          "a": "Kocioł A",
+          "b": "Kocioł B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boilersequence2first": {
+        "name": "Kolejność kotłów 2, pierwszy",
+        "state": {
+          "a": "Kocioł A",
+          "b": "Kocioł B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boilersequence2second": {
+        "name": "Kolejność kotłów 2, drugi",
+        "state": {
+          "a": "Kocioł A",
+          "b": "Kocioł B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_calorifierexcesstemp": {
+        "name": "Podwyższenie dla bufora",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_calorifierswitchdiff": {
+        "name": "Histereza zasobnika",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_changeovertime": {
+        "name": "Czas zmiany kolejności kotłów",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_configstatus": {
+        "name": "Stan konfiguracji",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decoupleexcesstemp": {
+        "name": "Podwyższenie dla sprzęgła",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decouplemaxtemp": {
+        "name": "Maksymalna temperatura sprzęgła",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decouplemintemp": {
+        "name": "Minimalna temperatura sprzęgła",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decoupletemp": {
+        "name": "Czujnik sprzęgła B22",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwexcesstemp": {
+        "name": "Podwyższenie dla CWU",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwlegionelladay": {
+        "name": "Dzień ochrony przed legionellą",
+        "state": {
+          "off": "Wył.",
+          "monday": "Poniedziałek",
+          "tuesday": "Wtorek",
+          "wednesday": "Środa",
+          "thursday": "Czwartek",
+          "friday": "Piątek",
+          "saturday": "Sobota",
+          "sunday": "Niedziela"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwloadingpriority": {
+        "name": "Priorytet ładowania CWU",
+        "state": {
+          "priority": "Priorytet",
+          "sliding": "Przesuwny",
+          "parallel": "Równoległy"
+        }
+      },
+      "manager_dhwloadtime": {
+        "name": "Maksymalny czas ładowania CWU",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwmaxload": {
+        "name": "Maksymalne obciążenie dla CWU"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "Maksimum CWU"
+      },
+      "manager_dhwsetbacktemp": {
+        "name": "Obniżona zadana temperatura CWU",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwsetpoint": {
+        "name": "Zadana temperatura CWU",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwsetvalue": {
+        "name": "Aktualna zadana temperatura CWU"
+      },
+      "manager_dhwswitchdiff": {
+        "name": "Histereza CWU",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwtemp": {
+        "name": "Temperatura CWU",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_errorcode": {
+        "name": "Kod usterki wpisu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          },
+          "fault_code": {
+            "name": "Fault code"
+          },
+          "fault": {
+            "name": "Fault"
+          }
+        }
+      },
+      "manager_errorday": {
+        "name": "Dzień miesiąca usterki",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_errordevice": {
+        "name": "Źródło wpisu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_errorhour": {
+        "name": "Godzina usterki",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_errorminute": {
+        "name": "Minuta usterki",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_errormonth": {
+        "name": "Miesiąc usterki",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_errorstatus": {
+        "name": "Kod usterki",
+        "state_attributes": {
+          "fault_code": {
+            "name": "Fault code"
+          },
+          "fault": {
+            "name": "Fault"
+          }
+        }
+      },
+      "manager_errortype": {
+        "name": "Rodzaj usterki wpisu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_erroryear": {
+        "name": "Rok usterki",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_gradientcurve": {
+        "name": "Nachylenie krzywej grzewczej",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_hcmode_boilermcboosttemp": {
+        "name": "Wymiana danych moduł pokojowy / obieg – Podwyższenie temperatury kotła"
+      },
+      "manager_hcmode_opmode": {
+        "name": "Tryb pracy"
+      },
+      "manager_hcmode_outsidetemp": {
+        "name": "Wymiana danych moduł pokojowy / obieg – Temperatura zewnętrzna"
+      },
+      "manager_hcmode_roomtemp": {
+        "name": "Temperatura pomieszczenia"
+      },
+      "manager_hcmode_supplyhcmaxtemp": {
+        "name": "Wymiana danych moduł pokojowy / obieg – Maksymalna temperatura zasilania"
+      },
+      "manager_hcmode_supplyhcmintemp": {
+        "name": "Wymiana danych moduł pokojowy / obieg – Minimalna temperatura zasilania"
+      },
+      "manager_hcmode_supplyhcsettemp": {
+        "name": "Żądana zadana temperatura zasilania"
+      },
+      "manager_hcmode_supplyhctemp": {
+        "name": "Temperatura zasilania"
+      },
+      "manager_heatdemandtemp": {
+        "name": "Zapotrzebowanie na ciepło",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_historyselector": {
+        "name": "Wybór historii (wyświetlany wpis)"
+      },
+      "manager_inputh1function": {
+        "name": "Funkcja wejścia H1",
+        "state": {
+          "heating_release": "Zezwolenie ogrzewania",
+          "dhwrelease": "Zezwolenie CWU",
+          "system_standby": "Instalacja w czuwaniu",
+          "special_level": "Poziom specjalny"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Sygnał wejścia N1",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
+      "manager_legionellacirculationtime": {
+        "name": "Czas cyrkulacji przy ochronie przed legionellą",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_legionellasetpoint": {
+        "name": "Zadana temperatura ochrony przed legionellą",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_legionellastarttime": {
+        "name": "Godzina ochrony przed legionellą",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_modulationdifftemp": {
+        "name": "Różnica modulacji",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_modulationmax": {
+        "name": "Maksymalna modulacja (zakres optymalny)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_modulationmin": {
+        "name": "Minimalna modulacja (zakres optymalny)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_modulationstatus": {
+        "name": "Modulacja palnika",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Funkcja wyjścia MFA 1",
+        "state": {
+          "fault": "Usterka",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump": "Pompa cyrkulacyjna",
+          "feed_pump": "Pompa zasilająca",
+          "neutralisation_pump": "Pompa neutralizacji"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Funkcja wyjścia MFA 2",
+        "state": {
+          "fault": "Usterka",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump": "Pompa cyrkulacyjna",
+          "feed_pump": "Pompa zasilająca",
+          "neutralisation_pump": "Pompa neutralizacji"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Funkcja wyjścia VA",
+        "state": {
+          "fault": "Usterka",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump": "Pompa cyrkulacyjna",
+          "feed_pump": "Pompa zasilająca",
+          "neutralisation_pump": "Pompa neutralizacji"
+        }
+      },
+      "manager_outsidetemp": {
+        "name": "Temperatura zewnętrzna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_outsideweightedtemp": {
+        "name": "Uśredniona temperatura zewnętrzna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_plateexchangerprimarytemp": {
+        "name": "Wymiennik płytowy, strona pierwotna B24",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_regulationi": {
+        "name": "Regulator mocy, współczynnik I",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_regulationp": {
+        "name": "Regulator mocy, współczynnik 1/P",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_roomfrostprotectiontemp": {
+        "name": "Temperatura pomieszczenia ochrony przed zamarzaniem",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_roomnormaltemp": {
+        "name": "Normalna temperatura pomieszczenia",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_roomsetbacktemp": {
+        "name": "Obniżona temperatura pomieszczenia",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Zmiana kolejności",
+        "state": {
+          "sequence1": "Sekwencja 1",
+          "sequence2": "Sekwencja 2",
+          "by_time": "Według czasu",
+          "by_load": "Według obciążenia"
+        }
+      },
+      "manager_status_decoupletemp": {
+        "name": "Temperatura sprzęgła (B22)"
+      },
+      "manager_status_dhwtemp": {
+        "name": "Stan menedżera systemu – Temperatura CWU"
+      },
+      "manager_status_heatdemandtemp": {
+        "name": "Stan menedżera systemu – Zapotrzebowanie na ciepło"
+      },
+      "manager_status_load": {
+        "name": "Moc palnika"
+      },
+      "manager_status_operatingphase": {
+        "name": "Faza pracy",
+        "state": {
+          "burner_off": "Palnik wył.",
+          "standby_check_fan": "Kontrola wentylatora w spoczynku",
+          "prepurge_speed_achieved": "Osiągnięto prędkość przewietrzania wstępnego",
+          "prepurge": "Przewietrzanie wstępne",
+          "ignition_speed_achieved": "Osiągnięto prędkość zapłonu",
+          "ignition": "Zapłon",
+          "burner_in_operation": "Palnik pracuje",
+          "gas_valve_check": "Kontrola zaworów gazowych",
+          "post_purge": "Przewietrzanie końcowe",
+          "forced_venting": "Przewietrzanie wymuszone"
+        }
+      },
+      "manager_status_outsidetemp": {
+        "name": "Stan menedżera systemu – Temperatura zewnętrzna"
+      },
+      "manager_status_outsideweightedtemp": {
+        "name": "Stan menedżera systemu – Uśredniona temperatura zewnętrzna"
+      },
+      "manager_status_status1": {
+        "name": "Bajt stanu"
+      },
+      "manager_status_storagetemp": {
+        "name": "Temperatura zasobnika"
+      },
+      "manager_summertimeendday": {
+        "name": "Koniec czasu letniego, dzień",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summertimeendmonth": {
+        "name": "Koniec czasu letniego, miesiąc",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summertimestartday": {
+        "name": "Początek czasu letniego, dzień",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summertimestartmonth": {
+        "name": "Początek czasu letniego, miesiąc",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summerwinterchangeovertemp": {
+        "name": "Przełączanie lato / zima",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_supplymintemp": {
+        "name": "Minimalna temperatura zasilania",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_systemday": {
+        "name": "Dzień miesiąca"
+      },
+      "manager_systemhour": {
+        "name": "Godzina"
+      },
+      "manager_systemminute": {
+        "name": "Minuta"
+      },
+      "manager_systemmonth": {
+        "name": "Miesiąc",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        }
+      },
+      "manager_systemsecond": {
+        "name": "Sekunda"
+      },
+      "manager_systemweekday": {
+        "name": "Dzień tygodnia",
+        "state": {
+          "monday": "Poniedziałek",
+          "tuesday": "Wtorek",
+          "wednesday": "Środa",
+          "thursday": "Czwartek",
+          "friday": "Piątek",
+          "saturday": "Sobota",
+          "sunday": "Niedziela"
+        }
+      },
+      "manager_systemyear": {
+        "name": "Rok"
+      },
+      "manager_versionmajor": {
+        "name": "Wersja oprogramowania, część główna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_versionminor": {
+        "name": "Wersja oprogramowania, część podrzędna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_boilermcboosttemp": {
+        "name": "Podwyższenie temperatury kotła",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_circulationreturnsettemp": {
+        "name": "Zadana temperatura powrotu cyrkulacji",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_floordryingtemp": {
+        "name": "Temperatura suszenia jastrychu"
+      },
+      "module_gradientcurve": {
+        "name": "Nachylenie krzywej grzewczej",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_hcmode_boilermcboosttemp": {
+        "name": "Wymiana danych moduł pokojowy / moduł – Podwyższenie temperatury kotła"
+      },
+      "module_hcmode_opmode": {
+        "name": "Wymiana danych moduł pokojowy / moduł – Tryb pracy"
+      },
+      "module_hcmode_outsidetemp": {
+        "name": "Temperatura zewnętrzna"
+      },
+      "module_hcmode_roomtemp": {
+        "name": "Temperatura pomieszczenia"
+      },
+      "module_hcmode_supplyhcmaxtemp": {
+        "name": "Wymiana danych moduł pokojowy / moduł – Maksymalna temperatura zasilania"
+      },
+      "module_hcmode_supplyhcmintemp": {
+        "name": "Wymiana danych moduł pokojowy / moduł – Minimalna temperatura zasilania"
+      },
+      "module_hcmode_supplyhcsettemp": {
+        "name": "Żądana zadana temperatura zasilania"
+      },
+      "module_hcmode_supplyhctemp": {
+        "name": "Wymiana danych moduł pokojowy / moduł – Temperatura zasilania"
+      },
+      "module_mixerparameter": {
+        "name": "Parametr zaworu mieszającego",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_normalsupplytemp": {
+        "name": "Normalna zadana temperatura zasilania"
+      },
+      "module_operatingmode": {
+        "name": "Tryb pracy",
+        "state": {
+          "standby": "Czuwanie",
+          "heating_operation": "Ogrzewanie",
+          "setback_operation": "Tryb obniżony",
+          "holiday_summer": "Urlop / lato",
+          "heating_program1": "Program grzewczy 1",
+          "heating_program2": "Program grzewczy 2",
+          "heating_program3": "Program grzewczy 3",
+          "boiler_standby": "Czuwanie kotła (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_pumpcontrol": {
+        "name": "Sterowanie pompą",
+        "state": {
+          "stepped": "Stopniowo",
+          "pwm": "PWM"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Tryb obniżenia",
+        "state": {
+          "antifreeze": "Ochrona przed zamarzaniem",
+          "setback": "Obniżenie"
+        }
+      },
+      "module_roomfrostprotectiontemp": {
+        "name": "Temperatura pomieszczenia ochrony przed zamarzaniem",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_roomnormaltemp": {
+        "name": "Normalna temperatura pomieszczenia",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_roomsetbacktemp": {
+        "name": "Obniżona temperatura pomieszczenia",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_roomthermostattemp": {
+        "name": "Temperatura termostatu pokojowego"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Obniżona zadana temperatura zasilania"
+      },
+      "module_solaryieldhc": {
+        "name": "Uzysk solarny obiegu grzewczego",
+        "state": {
+          "off": "Wył.",
+          "heating_program3": "Program grzewczy 3",
+          "supply_max": "Maksymalne zasilanie"
+        }
+      },
+      "module_summerwinterchangeovertemp": {
+        "name": "Przełączanie lato / zima",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_supplyhcsettemp": {
+        "name": "Zadana temperatura zasilania"
+      },
+      "module_supplyhctemp": {
+        "name": "Temperatura zasilania"
+      },
+      "module_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_supplymintemp": {
+        "name": "Minimalna temperatura zasilania",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_versionmajor": {
+        "name": "Wersja oprogramowania, część główna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_versionminor": {
+        "name": "Wersja oprogramowania, część podrzędna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "oil_boiler_burnerloadstage1": {
+        "name": "Moc palnika, stopień 1 (P36)"
+      },
+      "oil_boiler_burnerloadstage2": {
+        "name": "Moc palnika, stopień 2 (P37)"
+      },
+      "oil_boiler_dhwtemp": {
+        "name": "Temperatura CWU (i34)"
+      },
+      "oil_boiler_errorstatus": {
+        "name": "Kod usterki"
+      },
+      "oil_boiler_fanspeedstage1": {
+        "name": "Prędkość wentylatora, stopień 1 (P78)"
+      },
+      "oil_boiler_fanspeedstage2": {
+        "name": "Prędkość wentylatora, stopień 2 (P77)"
+      },
+      "oil_boiler_fault_history": {
+        "name": "Pamięć błędów",
+        "state_attributes": {
+          "entries": {
+            "name": "Entries"
+          },
+          "ordered": {
+            "name": "Most recent first"
+          },
+          "fault": {
+            "name": "Most recent fault"
+          }
+        }
+      },
+      "oil_boiler_faultcounters12_fault": {
+        "name": "Licznik usterki F12"
+      },
+      "oil_boiler_faultcounters12_warning": {
+        "name": "Licznik ostrzeżenia W12"
+      },
+      "oil_boiler_faulthistorypointer": {
+        "name": "Pamięć błędów, najnowszy wpis"
+      },
+      "oil_boiler_fluegassafetytemp": {
+        "name": "Temperatura bezpieczeństwa spalin (P33)"
+      },
+      "oil_boiler_fluegastemp": {
+        "name": "Temperatura spalin (i31)"
+      },
+      "oil_boiler_heatdemandtemp": {
+        "name": "Zadana temperatura zasilania (i13)"
+      },
+      "oil_boiler_ignitionthreshold": {
+        "name": "Próg punktu zapłonu (P63)"
+      },
+      "oil_boiler_installerparameters1": {
+        "name": "Klapa spalin"
+      },
+      "oil_boiler_installerparameters2_configuration": {
+        "name": "Konfiguracja (P10)"
+      },
+      "oil_boiler_installerparameters2_dhwpumpafterseparator": {
+        "name": "Pompa CWU za sprzęgłem hydraulicznym (P19)"
+      },
+      "oil_boiler_installerparameters2_ebussupply": {
+        "name": "Zasilanie eBUS (P71)"
+      },
+      "oil_boiler_installerparameters2_functionh1": {
+        "name": "Funkcja H1 (P16)"
+      },
+      "oil_boiler_installerparameters2_functionh2": {
+        "name": "Funkcja H2 (P17)"
+      },
+      "oil_boiler_installerparameters2_functionmfa1": {
+        "name": "Funkcja MFA1 (P13)"
+      },
+      "oil_boiler_installerparameters2_functionmfa2": {
+        "name": "Funkcja MFA2 (P14)"
+      },
+      "oil_boiler_installerparameters2_functionva1": {
+        "name": "Funkcja VA1 (P15)"
+      },
+      "oil_boiler_installerparameters2_pumpcontinuous": {
+        "name": "Praca ciągła pompy (P40)"
+      },
+      "oil_boiler_installerparameters2_specialleveltemp": {
+        "name": "Poziom specjalny, ogrzewanie (P18)"
+      },
+      "oil_boiler_installerparameters3_buildingtype": {
+        "name": "Typ budynku (P21)"
+      },
+      "oil_boiler_installerparameters3_burnerblockingtime": {
+        "name": "Blokada taktowania palnika (P34)"
+      },
+      "oil_boiler_installerparameters3_burnerstagemode": {
+        "name": "Tryb stopni palnika (P38)"
+      },
+      "oil_boiler_installerparameters3_frostprotectiontemp": {
+        "name": "Ochrona instalacji przed zamarzaniem (P23)"
+      },
+      "oil_boiler_installerparameters3_gradientcurve": {
+        "name": "Nachylenie krzywej grzewczej (P22)"
+      },
+      "oil_boiler_installerparameters3_outsidetempcorrection": {
+        "name": "Korekta czujnika zewnętrznego (P20)"
+      },
+      "oil_boiler_installerparameters3_pumpcontrolinertia": {
+        "name": "Bezwładność regulacji pompy (P49)"
+      },
+      "oil_boiler_installerparameters3_pumpcontrolmode": {
+        "name": "Tryb pompy z regulacją obrotów (P46)"
+      },
+      "oil_boiler_installerparameters3_pumprunonheating": {
+        "name": "Wybieg pompy, ogrzewanie (P41)"
+      },
+      "oil_boiler_installerparameters3_supplymaxtemp": {
+        "name": "Krzywa grzewcza, granice zasilania, regulacja palnika i pompy – Maksymalna temperatura zasilania (P31)"
+      },
+      "oil_boiler_installerparameters3_supplymintemp": {
+        "name": "Minimalna temperatura zasilania (P30)"
+      },
+      "oil_boiler_installerparameters3_supplyswitchdiff": {
+        "name": "Histereza temperatury zasilania (P32)"
+      },
+      "oil_boiler_installerparameters4_circulationpumprunon": {
+        "name": "Wybieg pompy cyrkulacyjnej (P54)"
+      },
+      "oil_boiler_installerparameters4_dhwboosttemp": {
+        "name": "Podwyższenie zasilania przy ładowaniu CWU (P50)"
+      },
+      "oil_boiler_installerparameters4_dhwloadtimemax": {
+        "name": "Maksymalny czas ładowania CWU (P52)"
+      },
+      "oil_boiler_installerparameters4_dhwsetbackreduction": {
+        "name": "Obniżenie CWU w trybie obniżonym (P53)"
+      },
+      "oil_boiler_installerparameters4_dhwswitchdiff": {
+        "name": "Histereza CWU (P51)"
+      },
+      "oil_boiler_installerparameters4_flowreturndifftemp": {
+        "name": "Różnica zasilanie–powrót (P48)"
+      },
+      "oil_boiler_installerparameters4_pumploadburneroff": {
+        "name": "Moc pompy grzewczej, palnik wył. (P44)"
+      },
+      "oil_boiler_installerparameters4_pumploaddhw": {
+        "name": "Moc pompy CWU (P45)"
+      },
+      "oil_boiler_installerparameters4_pumploadstage1": {
+        "name": "Moc pompy grzewczej, stopień 1 (P42)"
+      },
+      "oil_boiler_installerparameters4_pumploadstage2": {
+        "name": "Moc pompy grzewczej, stopień 2 (P43)"
+      },
+      "oil_boiler_installerparameters4_separatorcontroldiff": {
+        "name": "Różnica regulacji sprzęgła (P47)"
+      },
+      "oil_boiler_installerparameters4_serviceinterval": {
+        "name": "Interwał serwisowy (P70)"
+      },
+      "oil_boiler_load": {
+        "name": "Moc palnika (i11)"
+      },
+      "oil_boiler_operatingstatistics1_burnerhours": {
+        "name": "Godziny pracy palnika (i42, i43)"
+      },
+      "oil_boiler_operatingstatistics1_failedignitions": {
+        "name": "Nieudane zapłony"
+      },
+      "oil_boiler_operatingstatistics1_flamelosses": {
+        "name": "Zaniki płomienia"
+      },
+      "oil_boiler_operatingstatistics1_oilconsumption": {
+        "name": "Zużycie oleju (i46, i47)"
+      },
+      "oil_boiler_operatingstatistics1_servicecounter": {
+        "name": "Od ostatniego serwisu (i45)"
+      },
+      "oil_boiler_operatingstatistics2_burnerstarts": {
+        "name": "Starty palnika (i40, i41)"
+      },
+      "oil_boiler_operatingstatistics2_operatinghours": {
+        "name": "Godziny pod napięciem sieci"
+      },
+      "oil_boiler_operatingstatistics2_poweroncount": {
+        "name": "Załączenia zasilania sieciowego"
+      },
+      "oil_boiler_outsidetemp": {
+        "name": "Temperatura zewnętrzna (i33)"
+      },
+      "oil_boiler_outsideweightedtemp": {
+        "name": "Uśredniona temperatura zewnętrzna (i12)"
+      },
+      "oil_boiler_parametera17": {
+        "name": "Parametr producenta A17"
+      },
+      "oil_boiler_parametera23": {
+        "name": "Parametr producenta A23"
+      },
+      "oil_boiler_parametera24": {
+        "name": "Parametr producenta A24"
+      },
+      "oil_boiler_parametera25": {
+        "name": "Parametr producenta A25"
+      },
+      "oil_boiler_parametera26": {
+        "name": "Parametr producenta A26"
+      },
+      "oil_boiler_parametera27": {
+        "name": "Parametr producenta A27"
+      },
+      "oil_boiler_parametera28": {
+        "name": "Parametr producenta A28"
+      },
+      "oil_boiler_parametera32": {
+        "name": "Parametr producenta A32"
+      },
+      "oil_boiler_parametera35": {
+        "name": "Parametr producenta A35"
+      },
+      "oil_boiler_parametera36": {
+        "name": "Parametr producenta A36"
+      },
+      "oil_boiler_parametera37": {
+        "name": "Parametr producenta A37"
+      },
+      "oil_boiler_parametera38": {
+        "name": "Parametr producenta A38"
+      },
+      "oil_boiler_parametera39": {
+        "name": "Parametr producenta A39"
+      },
+      "oil_boiler_parametera41": {
+        "name": "Parametr producenta A41"
+      },
+      "oil_boiler_parametera43": {
+        "name": "Parametr producenta A43"
+      },
+      "oil_boiler_postpurgetime": {
+        "name": "Czas przewietrzania końcowego (P62)"
+      },
+      "oil_boiler_pumpload": {
+        "name": "Moc pompy grzewczej (i22)"
+      },
+      "oil_boiler_pumpstatus": {
+        "name": "Pompa (rejestr 466)"
+      },
+      "oil_boiler_returntemp": {
+        "name": "Temperatura powrotu (i36)"
+      },
+      "oil_boiler_sensorvalues_combustionairtemp": {
+        "name": "Temperatura powietrza do spalania (i37)"
+      },
+      "oil_boiler_sensorvalues_combustionchamberpressure": {
+        "name": "Ciśnienie w komorze spalania (i16)"
+      },
+      "oil_boiler_sensorvalues_fluegastemp": {
+        "name": "Temperatura spalin, pełne stopnie (i31)"
+      },
+      "oil_boiler_sensorvalues_returntemp": {
+        "name": "Temperatura powrotu, pełne stopnie (i36)"
+      },
+      "oil_boiler_sensorvalues_supplytemp": {
+        "name": "Temperatura zasilania, pełne stopnie (i30)"
+      },
+      "oil_boiler_sensorvalues_waterpressure": {
+        "name": "Ciśnienie w instalacji (i19)"
+      },
+      "oil_boiler_status_dhwtemp": {
+        "name": "Temperatura CWU"
+      },
+      "oil_boiler_status_load": {
+        "name": "Moc palnika"
+      },
+      "oil_boiler_status_operatingphase": {
+        "name": "Faza pracy",
+        "state": {
+          "burner_off": "Palnik wył.",
+          "standby_check_fan": "Kontrola wentylatora w spoczynku",
+          "oil_preheating": "Podgrzewanie oleju",
+          "prepurge_preignition": "Przewietrzanie wstępne / zapłon wstępny",
+          "safety_time": "Czas bezpieczeństwa",
+          "post_ignition": "Zapłon końcowy",
+          "flame_stabilisation": "Stabilizacja płomienia",
+          "control_release": "Zwolnienie regulatora (palnik pracuje)",
+          "post_purge": "Przewietrzanie końcowe",
+          "forced_venting": "Przewietrzanie wymuszone",
+          "cutoff": "Wyłączenie"
+        }
+      },
+      "oil_boiler_status_outsidetemp": {
+        "name": "Temperatura zewnętrzna"
+      },
+      "oil_boiler_status_outsideweightedtemp": {
+        "name": "Uśredniona temperatura zewnętrzna"
+      },
+      "oil_boiler_status_status1": {
+        "name": "Bajt stanu"
+      },
+      "oil_boiler_status_storagetemp": {
+        "name": "Temperatura zasobnika"
+      },
+      "oil_boiler_status_supplysettemp": {
+        "name": "Zadana temperatura zasilania"
+      },
+      "oil_boiler_status_supplytemp": {
+        "name": "Temperatura zasilania"
+      },
+      "oil_boiler_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania (P31)"
+      },
+      "oil_boiler_supplytemp": {
+        "name": "Temperatura zasilania (i30)"
+      },
+      "oil_boiler_waterpressuremin": {
+        "name": "Minimalne ciśnienie w instalacji (P39)"
+      },
+      "program_circulation": {
+        "name": "Program cyrkulacji",
+        "state_attributes": {
+          "monday": {
+            "name": "Monday"
+          },
+          "tuesday": {
+            "name": "Tuesday"
+          },
+          "wednesday": {
+            "name": "Wednesday"
+          },
+          "thursday": {
+            "name": "Thursday"
+          },
+          "friday": {
+            "name": "Friday"
+          },
+          "saturday": {
+            "name": "Saturday"
+          },
+          "sunday": {
+            "name": "Sunday"
+          },
+          "edited_on": {
+            "name": "Edited on"
+          }
+        }
+      },
+      "program_circulation_stored": {
+        "name": "Program cyrkulacji zapisany w module pokojowym",
+        "state_attributes": {
+          "monday": {
+            "name": "Monday"
+          },
+          "tuesday": {
+            "name": "Tuesday"
+          },
+          "wednesday": {
+            "name": "Wednesday"
+          },
+          "thursday": {
+            "name": "Thursday"
+          },
+          "friday": {
+            "name": "Friday"
+          },
+          "saturday": {
+            "name": "Saturday"
+          },
+          "sunday": {
+            "name": "Sunday"
+          },
+          "edited_on": {
+            "name": "Edited on"
+          }
+        }
+      },
+      "program_dhw": {
+        "name": "Program CWU",
+        "state_attributes": {
+          "monday": {
+            "name": "Monday"
+          },
+          "tuesday": {
+            "name": "Tuesday"
+          },
+          "wednesday": {
+            "name": "Wednesday"
+          },
+          "thursday": {
+            "name": "Thursday"
+          },
+          "friday": {
+            "name": "Friday"
+          },
+          "saturday": {
+            "name": "Saturday"
+          },
+          "sunday": {
+            "name": "Sunday"
+          },
+          "edited_on": {
+            "name": "Edited on"
+          }
+        }
+      },
+      "program_dhw_stored": {
+        "name": "Program CWU zapisany w module pokojowym",
+        "state_attributes": {
+          "monday": {
+            "name": "Monday"
+          },
+          "tuesday": {
+            "name": "Tuesday"
+          },
+          "wednesday": {
+            "name": "Wednesday"
+          },
+          "thursday": {
+            "name": "Thursday"
+          },
+          "friday": {
+            "name": "Friday"
+          },
+          "saturday": {
+            "name": "Saturday"
+          },
+          "sunday": {
+            "name": "Sunday"
+          },
+          "edited_on": {
+            "name": "Edited on"
+          }
+        }
+      },
+      "program_heating1": {
+        "name": "Program grzewczy 1",
+        "state_attributes": {
+          "monday": {
+            "name": "Monday"
+          },
+          "tuesday": {
+            "name": "Tuesday"
+          },
+          "wednesday": {
+            "name": "Wednesday"
+          },
+          "thursday": {
+            "name": "Thursday"
+          },
+          "friday": {
+            "name": "Friday"
+          },
+          "saturday": {
+            "name": "Saturday"
+          },
+          "sunday": {
+            "name": "Sunday"
+          },
+          "edited_on": {
+            "name": "Edited on"
+          }
+        }
+      },
+      "program_heating2": {
+        "name": "Program grzewczy 2",
+        "state_attributes": {
+          "monday": {
+            "name": "Monday"
+          },
+          "tuesday": {
+            "name": "Tuesday"
+          },
+          "wednesday": {
+            "name": "Wednesday"
+          },
+          "thursday": {
+            "name": "Thursday"
+          },
+          "friday": {
+            "name": "Friday"
+          },
+          "saturday": {
+            "name": "Saturday"
+          },
+          "sunday": {
+            "name": "Sunday"
+          },
+          "edited_on": {
+            "name": "Edited on"
+          }
+        }
+      },
+      "program_heating3": {
+        "name": "Program grzewczy 3",
+        "state_attributes": {
+          "monday": {
+            "name": "Monday"
+          },
+          "tuesday": {
+            "name": "Tuesday"
+          },
+          "wednesday": {
+            "name": "Wednesday"
+          },
+          "thursday": {
+            "name": "Thursday"
+          },
+          "friday": {
+            "name": "Friday"
+          },
+          "saturday": {
+            "name": "Saturday"
+          },
+          "sunday": {
+            "name": "Sunday"
+          },
+          "edited_on": {
+            "name": "Edited on"
+          }
+        }
+      },
+      "room_boilermcboosttemp": {
+        "name": "Podwyższenie temperatury kotła",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_buildingconstruction": {
+        "name": "Konstrukcja budynku",
+        "state": {
+          "heavy": "Ciężki",
+          "light": "Lekki"
+        }
+      },
+      "room_controlvariation": {
+        "name": "Wariant regulacji",
+        "state": {
+          "constant_flow": "Stała temperatura zasilania",
+          "outside": "Pogodowo",
+          "outside_and_room": "Pogodowo i pokojowo",
+          "room": "Pokojowo"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwlegionelladay": {
+        "name": "Dzień ochrony przed legionellą (zapisany)",
+        "state": {
+          "off": "Wył.",
+          "monday": "Poniedziałek",
+          "tuesday": "Wtorek",
+          "wednesday": "Środa",
+          "thursday": "Czwartek",
+          "friday": "Piątek",
+          "saturday": "Sobota",
+          "sunday": "Niedziela"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwloadingpriority": {
+        "name": "Priorytet CWU (zapisany)",
+        "state": {
+          "priority": "Priorytet",
+          "sliding": "Przesuwny",
+          "parallel": "Równoległy"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwmaxtemp": {
+        "name": "Maksymalna temperatura CWU (zapisana)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwsetbacktemp": {
+        "name": "Obniżona zadana temperatura CWU (zapisana)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwsetpoint": {
+        "name": "Zadana temperatura CWU",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_errorcode": {
+        "name": "Kod usterki wpisu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          },
+          "fault_code": {
+            "name": "Fault code"
+          },
+          "fault": {
+            "name": "Fault"
+          }
+        }
+      },
+      "room_errorday": {
+        "name": "Dzień miesiąca usterki",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_errordevice": {
+        "name": "Źródło wpisu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_errorhour": {
+        "name": "Godzina usterki",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_errorminute": {
+        "name": "Minuta usterki",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_errormonth": {
+        "name": "Miesiąc usterki",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_errortype": {
+        "name": "Rodzaj usterki wpisu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_erroryear": {
+        "name": "Rok usterki",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_floordryingtemp": {
+        "name": "Temperatura suszenia jastrychu"
+      },
+      "room_frostprotectionlimittemp": {
+        "name": "Granica ochrony przed zamarzaniem",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_gradientcurve": {
+        "name": "Nachylenie krzywej grzewczej",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_heatdemandtemp": {
+        "name": "Żądana temperatura zasilania"
+      },
+      "room_heatingcircuittype": {
+        "name": "Typ obiegu grzewczego",
+        "state": {
+          "floor_base_heating": "Wygrzewanie podstawowe podłogi",
+          "floor_heating": "Ogrzewanie podłogowe",
+          "radiator60": "Grzejniki 60 °C",
+          "radiator70": "Grzejniki 70 °C",
+          "convector": "Konwektory",
+          "universal": "Uniwersalny"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_historyselector": {
+        "name": "Wybór historii (wyświetlany wpis)"
+      },
+      "room_holidayendday": {
+        "name": "Dzień końca urlopu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidayendmonth": {
+        "name": "Miesiąc końca urlopu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidayendyear": {
+        "name": "Rok końca urlopu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidaystartday": {
+        "name": "Dzień początku urlopu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidaystartmonth": {
+        "name": "Miesiąc początku urlopu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidaystartyear": {
+        "name": "Rok początku urlopu",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_holidaytemplevel": {
+        "name": "Poziom temperatury podczas urlopu",
+        "state": {
+          "antifreeze": "Ochrona przed zamarzaniem",
+          "setback": "Obniżenie"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellacirculationtime": {
+        "name": "Czas cyrkulacji przy ochronie przed legionellą (zapisany)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellasetpoint": {
+        "name": "Zadana temperatura ochrony przed legionellą (zapisana)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_operatingmode": {
+        "name": "Tryb pracy",
+        "state": {
+          "standby": "Czuwanie",
+          "heating_operation": "Ogrzewanie",
+          "setback_operation": "Tryb obniżony",
+          "holiday_summer": "Urlop / lato",
+          "heating_program1": "Program grzewczy 1",
+          "heating_program2": "Program grzewczy 2",
+          "heating_program3": "Program grzewczy 3",
+          "boiler_standby": "Czuwanie kotła (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_outsidemixedtemp": {
+        "name": "Temperatura zewnętrzna, mieszana",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_outsidetemp": {
+        "name": "Temperatura zewnętrzna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_outsideweightedtemp": {
+        "name": "Uśredniona temperatura zewnętrzna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_powerdemand_heatdemandtemp": {
+        "name": "Żądana temperatura zasilania (wysłana)"
+      },
+      "room_powerdemand_status": {
+        "name": "Stan żądania"
+      },
+      "room_reducedoperation": {
+        "name": "Tryb obniżenia",
+        "state": {
+          "antifreeze": "Ochrona przed zamarzaniem",
+          "setback": "Obniżenie"
+        }
+      },
+      "room_roomfrostprotectiontemp": {
+        "name": "Temperatura pomieszczenia ochrony przed zamarzaniem",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_roomnormaltemp": {
+        "name": "Normalna temperatura pomieszczenia",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_roomsensorconfig": {
+        "name": "Czujnik pokojowy",
+        "state": {
+          "external_room_sensor": "Zewnętrzny czujnik pokojowy",
+          "internal_room_sensor": "Wewnętrzny czujnik pokojowy",
+          "sensor_in_boiler": "Panel w kotle"
+        }
+      },
+      "room_roomsetbacktemp": {
+        "name": "Obniżona temperatura pomieszczenia",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_roomsetpointtemp": {
+        "name": "Obowiązująca zadana temperatura pomieszczenia"
+      },
+      "room_roomtemp": {
+        "name": "Temperatura pomieszczenia",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_roomthermostattemp": {
+        "name": "Temperatura termostatu pokojowego"
+      },
+      "room_summertimeendday": {
+        "name": "Koniec czasu letniego, dzień",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimeendmonth": {
+        "name": "Koniec czasu letniego, miesiąc",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimestartday": {
+        "name": "Początek czasu letniego, dzień",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimestartmonth": {
+        "name": "Początek czasu letniego, miesiąc",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summerwinterchangeovertemp": {
+        "name": "Przełączanie lato / zima",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_supplyhcsettemp": {
+        "name": "Zadana temperatura zasilania",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_supplymintemp": {
+        "name": "Minimalna temperatura zasilania",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_switchonruntime": {
+        "name": "Wyprzedzenie optymalizacji załączenia",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_systemday": {
+        "name": "Zegar, dzień miesiąca"
+      },
+      "room_systemhour": {
+        "name": "Zegar, godzina"
+      },
+      "room_systemminute": {
+        "name": "Zegar, minuta"
+      },
+      "room_systemmonth": {
+        "name": "Zegar, miesiąc",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        }
+      },
+      "room_systemweekday": {
+        "name": "Zegar, dzień tygodnia",
+        "state": {
+          "monday": "Poniedziałek",
+          "tuesday": "Wtorek",
+          "wednesday": "Środa",
+          "thursday": "Czwartek",
+          "friday": "Piątek",
+          "saturday": "Sobota",
+          "sunday": "Niedziela"
+        }
+      },
+      "room_systemyear": {
+        "name": "Zegar, rok"
+      },
+      "room_versionmajor": {
+        "name": "Wersja oprogramowania, część główna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_versionminor": {
+        "name": "Wersja oprogramowania, część podrzędna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "solar_collectormaxtemp": {
+        "name": "Maksymalna temperatura kolektora"
+      },
+      "solar_collectorpower": {
+        "name": "Moc kolektora"
+      },
+      "solar_collectorpumpaveragespeed": {
+        "name": "Średnia prędkość pompy solarnej"
+      },
+      "solar_collectorpumphours": {
+        "name": "Godziny pracy pompy solarnej"
+      },
+      "solar_collectorpumpspeed": {
+        "name": "Prędkość pompy solarnej"
+      },
+      "solar_collectortemp": {
+        "name": "Temperatura kolektora"
+      },
+      "solar_storagebottomtemp": {
+        "name": "Temperatura zasobnika u dołu"
+      },
+      "solar_storagetoptemp": {
+        "name": "Temperatura zasobnika u góry"
+      },
+      "solar_yieldpartial": {
+        "name": "Uzysk częściowy kolektora"
+      },
+      "solar_yieldtotal": {
+        "name": "Uzysk całkowity kolektora"
+      },
+      "system_kastatus_dhwtemp": {
+        "name": "Temperatura CWU"
+      },
+      "system_kastatus_load": {
+        "name": "Moc palnika"
+      },
+      "system_kastatus_operatingphase": {
+        "name": "Faza pracy",
+        "state": {
+          "burner_off": "Palnik wył.",
+          "standby_check_fan": "Kontrola wentylatora w spoczynku",
+          "prepurge_speed_achieved": "Osiągnięto prędkość przewietrzania wstępnego",
+          "prepurge": "Przewietrzanie wstępne",
+          "ignition_speed_achieved": "Osiągnięto prędkość zapłonu",
+          "ignition": "Zapłon",
+          "burner_in_operation": "Palnik pracuje",
+          "gas_valve_check": "Kontrola zaworów gazowych",
+          "post_purge": "Przewietrzanie końcowe",
+          "forced_venting": "Przewietrzanie wymuszone"
+        }
+      },
+      "system_kastatus_outsidetemp": {
+        "name": "Temperatura zewnętrzna"
+      },
+      "system_kastatus_outsideweightedtemp": {
+        "name": "Uśredniona temperatura zewnętrzna"
+      },
+      "system_kastatus_status1": {
+        "name": "Bajt stanu"
+      },
+      "system_kastatus_storagetemp": {
+        "name": "Temperatura zasobnika"
+      },
+      "system_kastatus_supplysettemp": {
+        "name": "Zadana temperatura zasilania kotła"
+      },
+      "system_kastatus_supplytemp": {
+        "name": "Temperatura zasilania kotła"
+      }
+    },
+    "switch": {
+      "writes": {
+        "name": "Writes"
+      }
+    },
+    "text": {
+      "program_circulation_friday": {
+        "name": "Program cyrkulacji – Friday (setting)"
+      },
+      "program_circulation_monday": {
+        "name": "Program cyrkulacji – Monday (setting)"
+      },
+      "program_circulation_saturday": {
+        "name": "Program cyrkulacji – Saturday (setting)"
+      },
+      "program_circulation_stored_friday": {
+        "name": "Program cyrkulacji zapisany w module pokojowym – Friday (setting)"
+      },
+      "program_circulation_stored_monday": {
+        "name": "Program cyrkulacji zapisany w module pokojowym – Monday (setting)"
+      },
+      "program_circulation_stored_saturday": {
+        "name": "Program cyrkulacji zapisany w module pokojowym – Saturday (setting)"
+      },
+      "program_circulation_stored_sunday": {
+        "name": "Program cyrkulacji zapisany w module pokojowym – Sunday (setting)"
+      },
+      "program_circulation_stored_thursday": {
+        "name": "Program cyrkulacji zapisany w module pokojowym – Thursday (setting)"
+      },
+      "program_circulation_stored_tuesday": {
+        "name": "Program cyrkulacji zapisany w module pokojowym – Tuesday (setting)"
+      },
+      "program_circulation_stored_wednesday": {
+        "name": "Program cyrkulacji zapisany w module pokojowym – Wednesday (setting)"
+      },
+      "program_circulation_sunday": {
+        "name": "Program cyrkulacji – Sunday (setting)"
+      },
+      "program_circulation_thursday": {
+        "name": "Program cyrkulacji – Thursday (setting)"
+      },
+      "program_circulation_tuesday": {
+        "name": "Program cyrkulacji – Tuesday (setting)"
+      },
+      "program_circulation_wednesday": {
+        "name": "Program cyrkulacji – Wednesday (setting)"
+      },
+      "program_dhw_friday": {
+        "name": "Program CWU – Friday (setting)"
+      },
+      "program_dhw_monday": {
+        "name": "Program CWU – Monday (setting)"
+      },
+      "program_dhw_saturday": {
+        "name": "Program CWU – Saturday (setting)"
+      },
+      "program_dhw_stored_friday": {
+        "name": "Program CWU zapisany w module pokojowym – Friday (setting)"
+      },
+      "program_dhw_stored_monday": {
+        "name": "Program CWU zapisany w module pokojowym – Monday (setting)"
+      },
+      "program_dhw_stored_saturday": {
+        "name": "Program CWU zapisany w module pokojowym – Saturday (setting)"
+      },
+      "program_dhw_stored_sunday": {
+        "name": "Program CWU zapisany w module pokojowym – Sunday (setting)"
+      },
+      "program_dhw_stored_thursday": {
+        "name": "Program CWU zapisany w module pokojowym – Thursday (setting)"
+      },
+      "program_dhw_stored_tuesday": {
+        "name": "Program CWU zapisany w module pokojowym – Tuesday (setting)"
+      },
+      "program_dhw_stored_wednesday": {
+        "name": "Program CWU zapisany w module pokojowym – Wednesday (setting)"
+      },
+      "program_dhw_sunday": {
+        "name": "Program CWU – Sunday (setting)"
+      },
+      "program_dhw_thursday": {
+        "name": "Program CWU – Thursday (setting)"
+      },
+      "program_dhw_tuesday": {
+        "name": "Program CWU – Tuesday (setting)"
+      },
+      "program_dhw_wednesday": {
+        "name": "Program CWU – Wednesday (setting)"
+      },
+      "program_heating1_friday": {
+        "name": "Program grzewczy 1 – Friday (setting)"
+      },
+      "program_heating1_monday": {
+        "name": "Program grzewczy 1 – Monday (setting)"
+      },
+      "program_heating1_saturday": {
+        "name": "Program grzewczy 1 – Saturday (setting)"
+      },
+      "program_heating1_sunday": {
+        "name": "Program grzewczy 1 – Sunday (setting)"
+      },
+      "program_heating1_thursday": {
+        "name": "Program grzewczy 1 – Thursday (setting)"
+      },
+      "program_heating1_tuesday": {
+        "name": "Program grzewczy 1 – Tuesday (setting)"
+      },
+      "program_heating1_wednesday": {
+        "name": "Program grzewczy 1 – Wednesday (setting)"
+      },
+      "program_heating2_friday": {
+        "name": "Program grzewczy 2 – Friday (setting)"
+      },
+      "program_heating2_monday": {
+        "name": "Program grzewczy 2 – Monday (setting)"
+      },
+      "program_heating2_saturday": {
+        "name": "Program grzewczy 2 – Saturday (setting)"
+      },
+      "program_heating2_sunday": {
+        "name": "Program grzewczy 2 – Sunday (setting)"
+      },
+      "program_heating2_thursday": {
+        "name": "Program grzewczy 2 – Thursday (setting)"
+      },
+      "program_heating2_tuesday": {
+        "name": "Program grzewczy 2 – Tuesday (setting)"
+      },
+      "program_heating2_wednesday": {
+        "name": "Program grzewczy 2 – Wednesday (setting)"
+      },
+      "program_heating3_friday": {
+        "name": "Program grzewczy 3 – Friday (setting)"
+      },
+      "program_heating3_monday": {
+        "name": "Program grzewczy 3 – Monday (setting)"
+      },
+      "program_heating3_saturday": {
+        "name": "Program grzewczy 3 – Saturday (setting)"
+      },
+      "program_heating3_sunday": {
+        "name": "Program grzewczy 3 – Sunday (setting)"
+      },
+      "program_heating3_thursday": {
+        "name": "Program grzewczy 3 – Thursday (setting)"
+      },
+      "program_heating3_tuesday": {
+        "name": "Program grzewczy 3 – Tuesday (setting)"
+      },
+      "program_heating3_wednesday": {
+        "name": "Program grzewczy 3 – Wednesday (setting)"
+      }
+    },
+    "button": {
+      "prepare_report": {
+        "name": "Prepare an installation report"
+      },
+      "set_clock": {
+        "name": "Set the clock from Home Assistant"
+      }
+    }
+  }
+}

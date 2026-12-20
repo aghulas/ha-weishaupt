@@ -20,7 +20,8 @@ test("both languages have the same words", () => {
 
 test("language: base of a regional code, English for any other", () => {
   assert.equal(languageOf("fr-CA"), "fr");
-  assert.equal(languageOf("it"), "en");
+  assert.equal(languageOf("es"), "en");
+  assert.equal(languageOf("it"), "it"); // labels of the metadata only (definitions 4.0.0)
   assert.equal(languageOf(undefined), "en");
   assert.equal(t("fr", "seconds_ago", { n: 5 }), "il y a 5 s");
 });

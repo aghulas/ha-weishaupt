@@ -53,7 +53,7 @@ def spec(specs):
 
 
 def test_the_range_reaches_the_next_major(model):
-    assert ACCEPTED_DEFINITIONS == ">=0.6.0, <4.0"  # 2.0 support kept 1.x; 3.0 support keeps 2.x
+    assert ACCEPTED_DEFINITIONS == ">=0.6.0, <5.0"  # 2.0 support kept 1.x; 3.0 support keeps 2.x; 4.0 keeps 3.x
     assert accepted("1.6.0") and accepted("2.0.0") and accepted("2.9.9") and accepted("3.0.0")
 
 

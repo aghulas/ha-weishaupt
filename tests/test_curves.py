@@ -42,7 +42,8 @@ def test_the_tables_of_the_definitions_shipped():
     assert (f.c0_below, f.c0_from, f.a, f.b, f.c) == (0.0, 6.99, 0.12704, -0.001574, 0.0000105244)
     assert f.established.slope == (19.0, 21.0) and f.established.x == (-3.8, 18.8)
     assert f.chart.slope == (2.5, 22.5) and f.chart.x == (5.0, 55.0) and f.flow_max == 90.0
-    assert f.label == {"en": "Heating curve", "fr": "Courbe de chauffe", "de": "Heizkennlinie", "nl": "Stookcurve"}
+    assert f.label == {"en": "Heating curve", "fr": "Courbe de chauffe", "de": "Heizkennlinie", "nl": "Stookcurve",
+                       "pl": "Krzywa grzewcza", "it": "Curva climatica"}  # 4.0.0: Polish and Italian
     assert f.status == "accepted" and "slope_scaling" in f.not_established
     assert f.as_dict()["chart"] == {"slope": [2.5, 22.5], "x": [5.0, 55.0], "flow_max": 90.0}
 

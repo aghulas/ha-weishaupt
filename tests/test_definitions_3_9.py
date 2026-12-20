@@ -18,18 +18,22 @@ from custom_components.weishaupt.model import Model
 from custom_components.weishaupt.writer import ConfirmationPending
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
-from defs31 import fixture_text
+from defs31 import fixture_text, release_of
 from test_definitions_3_7 import _wrsol_at_15
 from test_ha_writes import log, number_id, sent, writing  # noqa: F401 (the fixture)
 
 ROOMS = ("fs1", "fs2", "fs3")
 YEARS = [f"{room}/{name}" for room in ROOMS for name in ("HolidayStartYear", "HolidayEndYear")]
+# 4.0.0-rc.2: room unit 2 reads the holiday period of room unit 1 (`shared_with`, no write line): its two years are
+# read only, changed on room unit 1
+SHARED_YEARS = [key for key in YEARS if key.startswith("fs2/")]
+WRITABLE_YEARS = [key for key in YEARS if key not in SHARED_YEARS]
 HISTORY = [f"{c}/HistorySelector" for c in ("em1", *ROOMS)]
 
 
 def test_bundled_release():
     model = Model.load()
-    assert model.version == "3.9.0" and len(model.messages) == 1000
+    assert release_of(model.version) == "4.0.0" and len(model.messages) == 1326  # 4.0.0: and 326 hypotheses
     assert not [k for k in model.messages if k.endswith("/ErrorId")]
     for key in HISTORY:
         message = model.messages[key]
@@ -41,49 +45,45 @@ def test_bundled_release():
 
 def test_the_holiday_years_have_a_range():
     model = Model.load()
-    for key in YEARS:
+    for key in SHARED_YEARS:
+        message = model.messages[key]
+        assert message.write is None and message.shared_with == key.replace("fs2/", "fs1/")
+    for key in WRITABLE_YEARS:
         message = model.messages[key]
         fld = message.fields[0]
-        assert (fld.minimum, fld.maximum) == (0, 99) and message.write.risk == "regulation"
+        # 4.0.0: user level (comfort), as the holiday days and months
+        assert (fld.minimum, fld.maximum) == (0, 99) and message.write.risk == "comfort" and message.write.level is None
         assert message.write.source == "ff"
 
 
 async def test_holiday_years_are_numbers(hass, fake, log):
-    """Six numbers (installer level: a confirmation first), next to the holiday days and months; the sensors stay."""
+    """Four numbers (user level from 4.0.0: written at once), next to the holiday days and months; the sensors stay.
+    Room unit 2's two (4.0.0-rc.2: kept by room unit 1) are sensors only."""
     entry, writer = await writing(hass, fake, log)
     await settled(hass, entry)
-    for key in YEARS:
+    for key in SHARED_YEARS:
+        assert key not in writer.specs
+        assert er.async_get(hass).async_get_entity_id("number", DOMAIN, f"{entry.entry_id}_{key}/value") is None
+        assert er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{key}/value")
+    for key in WRITABLE_YEARS:
         spec = writer.specs[key]
-        assert (spec.minimum, spec.maximum, spec.step, spec.risk) == (0, 99, 1, "regulation"), key
+        assert (spec.minimum, spec.maximum, spec.step, spec.risk) == (0, 99, 1, "comfort"), key
         state = hass.states.get(number_id(hass, entry, key))
         assert state.attributes["min"] == 0 and state.attributes["max"] == 99 and state.attributes["step"] == 1
         assert state.state == "24.0"  # the recorded reading
     assert number_id(hass, entry, "fs1/HolidayEndYear") == "number.room_unit_1_holiday_end_year_setting"
-    assert not set(YEARS) & set(writer.not_writable)
+    assert not set(WRITABLE_YEARS) & set(writer.not_writable)
 
 
 async def test_holiday_end_year_written_through_ebusd(hass, fake, log):
-    """fs1 holiday end year 24 -> 26 from the number: nothing sent before the confirmation in the repair; then the
+    """fs1 holiday end year 24 -> 26 from the number (user level from 4.0.0): written at once, no confirmation; the
     telegram of fs1 from ff, read back 26."""
-    from homeassistant.components.repairs import repairs_flow_manager
-    from homeassistant.setup import async_setup_component
     entry, writer = await writing(hass, fake, log)
     await settled(hass, entry)
     fake.commands.clear()
     entity_id = number_id(hass, entry, "fs1/HolidayEndYear")
     await hass.services.async_call("number", "set_value", {"entity_id": entity_id, "value": 26}, blocking=True)
-    assert fake.writes == [] and sent(fake) == []
-    assert hass.states.get(entity_id).attributes["pending"] == "26"
-    issue = next(i for i in ir.async_get(hass).issues.values() if i.translation_key == "confirm_write")
-    shown = issue.translation_placeholders
-    assert (shown["current"], shown["requested"], shown["minimum"], shown["maximum"]) == ("24", "26", "0", "99")
-    assert await async_setup_component(hass, "repairs", {})
-    manager = repairs_flow_manager(hass)
-    result = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
-    assert result["description_placeholders"]["register"] == "20 01"  # 3d 20 01, its first byte the checksum
-    result = await manager.async_configure(result["flow_id"], {})
-    assert result["type"] == "create_entry" and result["description"] == "written"
-    assert result["description_placeholders"]["read_back"] == "26"
+    assert not [i for i in ir.async_get(hass).issues.values() if i.translation_key == "confirm_write"]
     assert [(s, c) for s, c, _ in fake.writes] == [("ff", "fs1")]
     frame = fake.writes[0][2]
     assert frame.startswith("35502305") and frame.endswith("1a00"), frame  # to 35, register 3d 20 01, value 26
@@ -91,21 +91,17 @@ async def test_holiday_end_year_written_through_ebusd(hass, fake, log):
 
 
 async def test_holiday_end_year_from_the_panel(hass, fake, log, hass_ws_client):
-    """The panel row of the holiday end year: writable 0 to 99 at installer level, the inline confirmation, then
-    written."""
+    """The panel row of the holiday end year: writable 0 to 99 at user level (4.0.0), written without a
+    confirmation."""
     entry, writer = await writing(hass, fake, log)
     await settled(hass, entry)
     rows = [r for d in panel.tree(hass, entry.runtime_data)["devices"] for r in d["rows"]]
     row = next(r for r in rows if r["message"] == "fs1/HolidayEndYear")
-    assert row["writable"]["offered"] and row["writable"]["risk"] == "regulation"
+    assert row["writable"]["offered"] and row["writable"]["risk"] == "comfort" and row["writable"]["installer"] is False
     assert (row["writable"]["minimum"], row["writable"]["maximum"]) == (0, 99)
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": "weishaupt/panel/write", "entry_id": entry.entry_id,
                             "key": "fs1/HolidayEndYear", "value": 27})
-    answer = (await client.receive_json())["result"]
-    assert answer["status"] == "confirm" and fake.writes == []
-    await client.send_json({"id": 2, "type": "weishaupt/panel/confirm", "entry_id": entry.entry_id,
-                            "pending_id": answer["pending_id"]})
     answer = (await client.receive_json())["result"]
     assert answer["status"] == "written" and [c for _, c, _ in fake.writes] == ["fs1"]
     assert entry.runtime_data.reading("fs1/HolidayEndYear") == ("27",)
@@ -141,8 +137,10 @@ async def _reply(bus, topic: str, target: str, before, read_back) -> None:
 
 
 async def test_holiday_end_year_written_over_the_bridge(hass, entity_registry_enabled_by_default):
-    """weishaupt2mqtt on 3.9.0: confirmed first, then sent by name to installer/set with confirm; nothing before."""
-    entry, bus, patches = await _mqtt(hass, "3.9.0")
+    """weishaupt2mqtt on 3.9.0, where the holiday years are installer settings (its `bridge/metadata`), with this
+    entry on 4.0.0, where they are user settings: confirmed first all the same, then sent by name to installer/set
+    with confirm, the topic the bridge takes them on; nothing before."""
+    entry, bus, patches = await _mqtt(hass, "3.9.0", levels={"fs1/HolidayEndYear": "installer"})
     try:
         writer = entry.runtime_data.writer
         writer.set_switch(True)
@@ -198,8 +196,9 @@ async def test_the_add_on_updated_while_running_offers_the_holiday_years(hass, e
             await hass.async_block_till_done()
             assert reload.call_count == 1
         writer = entry.runtime_data.writer
-        assert set(YEARS) <= set(writer.specs) and not set(YEARS) & set(writer.not_writable)
-        for key in YEARS:
+        assert set(WRITABLE_YEARS) <= set(writer.specs) and not set(WRITABLE_YEARS) & set(writer.not_writable)
+        assert not set(SHARED_YEARS) & set(writer.specs)
+        for key in WRITABLE_YEARS:
             assert er.async_get(hass).async_get_entity_id("number", DOMAIN, f"{entry.entry_id}_{key}/value")
     finally:
         await _close(hass, entry, patches)
@@ -296,7 +295,7 @@ async def test_update_from_2_5_keeps_the_entities(hass, fake, log):
     assert orphans == []
     numbers = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id)
                if e.domain == "number" and any(e.unique_id.endswith(f"_{k}/value") for k in YEARS)]
-    assert len(numbers) == 6  # one each, no duplicate beside the named one
+    assert len(numbers) == 4  # one each of room units 1 and 3, no duplicate beside the named one
 
 
 async def test_ebusd_still_on_3_8_after_the_update(hass, fake, log):

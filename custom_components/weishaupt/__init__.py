@@ -234,17 +234,27 @@ async def _async_setup_mqtt_entry(hass: HomeAssistant, entry: WeishauptConfigEnt
 
 def yielded(hub: Hub) -> set[tuple[str, str]]:
     """(platform, key) of every entity the metadata in use can yield, whatever the options and the devices on the
-    bus: what is not in it was created from an older metadata and is gone for good."""
+    bus: what is not in it was created from an older metadata, or is left out of the file ebusd loaded for a device
+    (`subset_files`), and is gone for good."""
     model = hub.model
     # not the status broadcast a device's own message replaces on this bus (`ka/Status`, `ob/Status`, 3.0.0)
     # (the boiler's own status counts as read where it is not established: `KaStatus` is empty there too; the
     # entities of the status messages not established stay, they are not gone for good)
     # a boiler's own status the manager's replaces (3.2.0) stays too: an ebusd back on older files reads it again
     replaced = superseded(hub.usable | set(hub.not_established)) - set(BOILER_STATUS)
-    found = {(d.platform, d.key) for d in model.value_entities if d.message.key not in replaced}
-    found |= {("sensor", d.key) for d in model.group_entities}
-    found |= {(d.platform, d.key) for d in model.setting_entities}
-    found |= {("text", f"{group.key}/{day}") for group in model.writable_programs for day in WEEKDAYS}
+    # nor what the file ebusd loaded for a device leaves out on purpose (`subset_files`, the WRSol 2.40 at `fc`):
+    # its messages, and the writes of the messages it reads only
+    gone = replaced | hub.omitted
+    unwritten = hub.omitted | hub.unwritten
+    found = {(d.platform, d.key) for d in model.value_entities if d.message.key not in gone}
+    found |= {("sensor", d.key) for d in model.group_entities if not set(d.group.members) & hub.omitted}
+    # the values of the hypotheses (definitions 4.0.0) while the bridge reads them; once its experimental reads are
+    # off they are gone (removed, unless the user customised one), and created again, disabled, when they are back on
+    if hub.experimental_reads:
+        found |= {("sensor", d.key) for d in model.experimental_entities if d.message.key not in hub.omitted}
+    found |= {(d.platform, d.key) for d in model.setting_entities if d.message.key not in unwritten}
+    found |= {("text", f"{group.key}/{day}") for group in model.writable_programs for day in WEEKDAYS
+              if not set(group.members) & unwritten}
     found |= {("sensor", "broadcast/Datetime/offset"), ("button", "broadcast/Datetime/set"), ("switch", "writes"),
               ("button", "prepare_report")}
     return found

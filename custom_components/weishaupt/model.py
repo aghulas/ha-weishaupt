@@ -39,7 +39,15 @@ METADATA_FILE = Path(__file__).parent / "metadata.json"
 # system manager and as `ob/Status` on an oil boiler, and renames the holiday years (`renamed_from`). The entities
 # follow (see `superseded`, `KA_STATUS_FIELDS` and `_follow_renames` in __init__.py); an ebusd still on 2.x keeps
 # the messages it loads, and the comparison names those that differ.
-ACCEPTED_DEFINITIONS = ">=0.6.0, <4.0"
+# 4.0.0 puts ebusd access levels on its lines: `write.level` "install" on the write line of the settings of the
+# installer level (an ebusd not granted that level neither lists nor writes them), and the level NOT_YET_CONFIRMED
+# on every line of the hypotheses (`status: "hypothesis"`), read-only messages whose meaning is not established. The
+# names and types of 3.9.0 stay; the installer tier follows `write.level` where the document has levels
+# (`Model.write_levels`), the risk class before.
+ACCEPTED_DEFINITIONS = ">=0.6.0, <5.0"
+# ebusd access levels of the definitions 4.0.0
+INSTALL_LEVEL = "install"
+HYPOTHESIS_LEVEL = "NOT_YET_CONFIRMED"
 
 # The status broadcast of a boiler (`50 0a` from its master address) as a device's own file decodes it, from
 # definitions 3.0.0: `ka/Status` under a system manager (it sends it every 10 s), `ob/Status` from the oil boiler
@@ -84,6 +92,10 @@ NAME_SEPARATOR = " – "
 # another language, or missing in one of these (the labels of definitions 3.0.0 are in English and French only),
 # is shown in English.
 LANGUAGES = ("en", "fr", "de", "nl")
+# The languages of the labels of the metadata (definitions 4.0.0: also Polish and Italian). Entity names and the
+# panel's labels follow Home Assistant's language among these; the integration's own texts in a language it has no
+# texts in are in English.
+LABEL_LANGUAGES = ("en", "fr", "de", "nl", "pl", "it")
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
@@ -235,6 +247,9 @@ class WriteConditions:
     # and at or above `above`
     below: str | None = None
     above: str | None = None
+    # ebusd access level of the write line (definitions 4.0.0 and later): "install" for a setting of the installer
+    # level, None for one any client may write
+    level: str | None = None
 
 
 @dataclass(frozen=True)
@@ -266,10 +281,21 @@ class Message:
     # key of the member of a family this message continues (definitions 2.4.0 and later): one entry of a fault
     # history read in two telegrams; the message is not in the group's members, its fields belong to that entry
     part_of: str | None = None
+    # ebusd access level of the read line (definitions 4.0.0 and later): NOT_YET_CONFIRMED on a hypothesis
+    level: str | None = None
+    # a hypothesis (definitions 4.0.0 and later): `id` (h001…), `claim`, `compare` (what to compare on the panel),
+    # `register` or `memory`; None for an established message
+    hypothesis: dict[str, Any] | None = None
 
     @property
     def writable(self) -> bool:
         return self.write is not None
+
+    @property
+    def experimental(self) -> bool:
+        """A hypothesis: read only, shown only when the bridge reads it (its experimental reads on), never compared
+        with ebusd's definitions nor written."""
+        return self.hypothesis is not None or self.level == HYPOTHESIS_LEVEL
 
     @property
     def guard(self) -> Field | None:
@@ -293,6 +319,19 @@ class Circuit:
     circuit: str
     address: str
     file: str
+
+
+@dataclass(frozen=True)
+class SubsetFile:
+    """A file of a circuit that holds part of its messages (`subset_files`, definitions 4.0.0: `fc..wrsol.SW2422`,
+    the WRSol 2.40 at `fc`, without the collector power): ebusd loads it in place of the circuit's main file for one
+    kind of device, and the messages it does not hold are left out on purpose."""
+
+    file: str
+    circuit: str
+    address: str
+    holds: frozenset[str]
+    writes: frozenset[str]
 
 
 @dataclass(frozen=True)
@@ -564,8 +603,10 @@ class Model:
     messages: dict[str, Message]
     groups: dict[str, Group]
     value_entities: tuple[ValueEntity, ...] = ()
+    experimental_entities: tuple[ValueEntity, ...] = ()  # the values of the hypotheses (definitions 4.0.0 and later)
     group_entities: tuple[GroupEntity, ...] = ()
     setting_entities: tuple[NumberDescription, ...] = ()
+    subset_files: dict[str, SubsetFile] = field(default_factory=dict)  # file name -> part of a circuit it holds
 
     @property
     def number_entities(self) -> tuple[NumberDescription, ...]:
@@ -606,7 +647,8 @@ class Model:
         if data.get("schema") != SCHEMA:
             raise ValueError(f"metadata schema {data.get('schema')!r}, this version reads schema {SCHEMA}")
         devices = {
-            key: Device(key, d["type"], d["label"], tuple(Circuit(**c) for c in d["circuits"]))
+            key: Device(key, d["type"], d["label"], tuple(Circuit(c["circuit"], c["address"], c["file"])
+                                                          for c in d["circuits"]))
             for key, d in data["devices"].items()}
         messages = {key: _message(key, m) for key, m in data["messages"].items()}
         groups = {
@@ -627,10 +669,25 @@ class Model:
             if isinstance(s, dict) and isinstance(s.get("label"), dict) and s["label"].get("en")}
         model.code_lists = _code_lists(data.get("vendor_code_lists"))
         model.curves, model.curve_problems = parse_curves(data, set(messages))
+        model.subset_files = {
+            name: SubsetFile(name, f["circuit"], f["address"].lower(), frozenset(f["holds"]), frozenset(f["writes"]))
+            for name, f in (data.get("subset_files") or {}).items()}
         model.value_entities = _value_entities(model)
+        model.experimental_entities = _experimental_entities(model)
         model.group_entities = _group_entities(model)
         model.setting_entities = _setting_entities(model)
         return model
+
+    @property
+    def write_levels(self) -> bool:
+        """Whether the writes carry ebusd access levels (definitions 4.0.0 and later): the installer tier then
+        follows `write.level`, else the risk class."""
+        return any(m.write is not None and m.write.level for m in self.messages.values())
+
+    @property
+    def hypotheses(self) -> dict[str, Message]:
+        """The hypotheses (definitions 4.0.0 and later), by key."""
+        return {key: m for key, m in self.messages.items() if m.experimental}
 
     def vendor_codes(self, message: Message, fld: Field) -> tuple[VendorCode, ...]:
         """The codes of one value: those of its field, else those of its message (a message of one value carries
@@ -735,13 +792,39 @@ class Model:
         (`present_devices`)."""
         return c.address in slave_addresses and c.circuit in (loaded or {}).get(c.address, set())
 
+    def subsets_loaded(self, files_by_address: dict[str, tuple[str, ...]]) -> list[SubsetFile]:
+        """The files of `subset_files` ebusd loaded at their address (`files_by_address`: address -> the file names
+        of `info`, `tem/fc..wrsol.SW2422.csv`)."""
+        found = []
+        for address, files in files_by_address.items():
+            for name in files:
+                subset = self.subset_files.get(name.rsplit("/", 1)[-1].removesuffix(".csv"))
+                if subset is not None and subset.address == address.lower():
+                    found.append(subset)
+        return found
+
+    def left_out(self, subsets: list[SubsetFile]) -> tuple[set[str], set[str]]:
+        """Of the files `subsets` ebusd loaded: the keys of the messages of their circuits they do not hold, and the
+        keys of the messages they hold and do not write. Neither is a mismatch: the file leaves them out on purpose
+        (companion contract, "A file that holds part of its circuit")."""
+        omitted, unwritten = set(), set()
+        for subset in subsets:
+            for key, message in self.messages.items():
+                if message.circuit != subset.circuit:
+                    continue
+                if message.name not in subset.holds:
+                    omitted.add(key)
+                elif message.name not in subset.writes:
+                    unwritten.add(key)
+        return omitted, unwritten
+
     def compare(self, circuits: set[str], loaded: dict[str, list]) -> list[Mismatch]:
         """Compare the messages of `circuits` with the definitions ebusd loaded (`loaded`: circuit -> list of
         ebusd.Definition). ebusd cannot tell which release it runs, so this is done message by message."""
         mismatches = []
         for message in self.messages.values():
-            if message.circuit not in circuits or not (message.read or message.passive):
-                continue
+            if message.circuit not in circuits or not (message.read or message.passive) or message.experimental:
+                continue  # a hypothesis: listed by ebusd only when granted its level, never compared
             candidates = [d for d in loaded.get(message.circuit, [])
                           if d.name == message.name and (d.is_passive if message.passive else d.is_read)]
             if not candidates:
@@ -777,21 +860,33 @@ def _message(key: str, data: dict[str, Any]) -> Message:
               absent_below=_number(f.get("absent_below")), off=_number(f.get("off")))
         for index, f in enumerate(data["fields"]))
     write = data.get("write")
+    hypothesis = data.get("hypothesis") if isinstance(data.get("hypothesis"), dict) else None
+    if hypothesis is not None or data.get("status") == "hypothesis" or data.get("level") == HYPOTHESIS_LEVEL:
+        write = None  # a hypothesis is never written, whatever the file says
+        hypothesis = hypothesis or {}
     conditions = None if write is None else WriteConditions(
         write["source"], bool(write.get("runtime_checksum")), write["risk"], write.get("proof", ""),
         tuple(write.get("open", ())), write.get("min"), write.get("max"), write.get("step"), write.get("range_source"),
-        write.get("below"), write.get("above"))
+        write.get("below"), write.get("above"), write.get("level"))
     return Message(key, data["circuit"], data["name"], data["address"], data["device"], data["menu"], data["kind"],
                    data["label"], bool(data["passive"]), data.get("poll"), fields, bool(data.get("compose")),
                    data.get("family"), data.get("group"), data.get("position"), data.get("same_as"),
                    conditions, data.get("renamed_from"), bool(data.get("read", True)), data.get("description"),
-                   data.get("shared_with"), _vendor_codes(data.get("vendor_codes")), data.get("part_of"))
+                   data.get("shared_with"), _vendor_codes(data.get("vendor_codes")), data.get("part_of"),
+                   data.get("level"), hypothesis)
 
 
 def language_of(code: str | None) -> str:
     """`de-CH` -> `de`; a language the integration has no texts in -> `en`."""
     base = (code or "en").split("-")[0].lower()
     return base if base in LANGUAGES else "en"
+
+
+def label_language_of(code: str | None) -> str:
+    """`pl-PL` -> `pl`: the language of the metadata's labels for Home Assistant's language, `en` for one the
+    metadata has no labels in."""
+    base = (code or "en").split("-")[0].lower()
+    return base if base in LABEL_LANGUAGES else "en"
 
 
 def in_language(labels: dict[str, str], language: str) -> str:
@@ -908,8 +1003,8 @@ def _value_entities(model: Model) -> tuple[ValueEntity, ...]:
     one type share their names. A message that reads the same register as another of its device is left out."""
     drafts = []
     for message in model.messages.values():
-        if message.same_as or message.family in ("program", "fault_history"):
-            continue
+        if message.same_as or message.family in ("program", "fault_history") or message.experimental:
+            continue  # a hypothesis: `_experimental_entities`
         if not (message.read or message.passive):  # write-only (the date and time broadcast): nothing to show
             continue
         shown = [f for f in message.fields if f.shown]
@@ -933,6 +1028,24 @@ def _value_entities(model: Model) -> tuple[ValueEntity, ...]:
         key = f"{device_type[message.key]}_{message.name.lower()}" + ("" if single else f"_{fld.name.lower()}")
         entities.append(ValueEntity(message, fld, key, name))
     _check_unique(entities, model)
+    return tuple(entities)
+
+
+def _experimental_entities(model: Model) -> tuple[ValueEntity, ...]:
+    """One entity per shown value of a hypothesis (definitions 4.0.0 and later), named by the metadata's labels (the
+    translations hold no names for them): created only when the bridge reads them, disabled, as diagnostics. The
+    identity is the message key and field, as for the other values: a hypothesis later established keeps it."""
+    entities = []
+    for message in model.messages.values():
+        if not message.experimental or not (message.read or message.passive):
+            continue
+        shown = [f for f in message.fields if f.shown]
+        for fld in shown:
+            single = len(shown) == 1
+            name = message.label if single or fld.label is None else joined(message.label, fld.label)
+            key = f"experimental_{model.device_of(message).type}_{message.name.lower()}" + (
+                "" if single else f"_{fld.name.lower()}")
+            entities.append(ValueEntity(message, fld, key, name))
     return tuple(entities)
 
 

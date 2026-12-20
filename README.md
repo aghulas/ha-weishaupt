@@ -100,8 +100,9 @@ network you trust.
 1. HACS → ⋮ → *Custom repositories* → add `https://github.com/aghulas/ha-weishaupt`, type *Integration*.
 2. Install *Weishaupt WTC / WCM (ebusd, unofficial)*, then restart Home Assistant.
 
-Without HACS: copy `custom_components/weishaupt` into the `custom_components` folder of the Home Assistant
-configuration and restart.
+Without HACS: copy `custom_components/weishaupt` from the source archive of the
+[latest release](https://github.com/aghulas/ha-weishaupt/releases/latest) (not from the default branch, which
+may hold a beta) into the `custom_components` folder of the Home Assistant configuration and restart.
 
 ### 4. Add the entry
 

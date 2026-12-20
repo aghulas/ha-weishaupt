@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "3.9.0",
-  "commit": "b02cfe0",
-  "messages": 1000
+  "version": "4.0.0",
+  "commit": "32fd1f9",
+  "messages": 1061
  },
  "verified": {
   "by": "ebusd",

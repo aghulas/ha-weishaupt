@@ -70,7 +70,8 @@ def test_attributes_of_an_entity():
     hours = model.messages["bc1/BurnerServiceHours"]
     assert model.code_attributes(hours, hours.fields[0], "fr") == {
         "vendor_code": "i46", "vendor_scheme": "Automate de la chaudière WTC-GB"}
-    assert model.code_attributes(hours, hours.fields[0], "it")["vendor_scheme"] == "WTC-GB boiler automat"
+    assert model.code_attributes(hours, hours.fields[0], "it")["vendor_scheme"] == "Centralina caldaia WTC-GB"
+    assert model.code_attributes(hours, hours.fields[0], "es")["vendor_scheme"] == "WTC-GB boiler automat"
     counters = model.messages["bc1/Counters"]
     assert model.code_attributes(counters, counters.field("operatinghours"), "en") == {}
 

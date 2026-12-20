@@ -328,6 +328,9 @@ class MqttHub(Hub):
         self._former_keys = {m.renamed_from: key for key, m in model.messages.items() if m.renamed_from}
         self._former_circuits = model.former_circuits()
         self.bridge_circuits: set[str] = set()  # the circuits `bridge/info` lists, as the bridge names them
+        # the tier of each setting as the bridge decides it from its own definitions (`bridge/metadata`, retained,
+        # each message's `mqtt_level`: user, installer or readonly), by the key of this metadata
+        self.bridge_levels: dict[str, str] = {}
         self._refreshes: dict[str, asyncio.Future[dict[str, Any]]] = {}  # correlation id -> its `bridge/result`
         self._refresh_lock = asyncio.Lock()  # one chunk at a time on the bridge, writes in between
         # messages the bridge publishes on topics of their own (`<circuit>/program/<id>`, `<circuit>/faults`), which
@@ -343,6 +346,8 @@ class MqttHub(Hub):
         base = self.base_topic
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/state", self._on_bridge_state, qos=1))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/info", self._on_bridge_info, qos=1))
+        self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/metadata", self._on_bridge_metadata,
+                                                       qos=1))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/+/state", self._on_circuit_state, qos=0))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/+/program/+", self._on_program, qos=0))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/+/faults", self._on_faults, qos=0))
@@ -483,6 +488,33 @@ class MqttHub(Hub):
             return
         if isinstance(data, dict):
             self._apply_bridge_info(data)
+
+    @callback
+    def _on_bridge_metadata(self, msg: mqtt.ReceiveMessage) -> None:
+        """The bridge's metadata (`bridge/metadata`, retained, every bridge version): keep the tier it gives each
+        message, the topic a write must take there, whatever definitions this entry and the bridge each run."""
+        try:
+            data = json.loads(msg.payload)
+        except (ValueError, TypeError):
+            return
+        messages = data.get("messages") if isinstance(data, dict) else None
+        if not isinstance(messages, dict):
+            return
+        levels: dict[str, str] = {}
+        for key, message in messages.items():
+            level = message.get("mqtt_level") if isinstance(message, dict) else None
+            if level not in ("user", "installer", "readonly") or "/" not in str(key):
+                continue
+            circuit, name = str(key).split("/", 1)
+            key = f"{self._former_circuits.get(circuit, circuit)}/{name}"  # `sol/…` of a bridge before 3.7.0
+            levels[self._former_keys.get(key, key)] = level
+        self.bridge_levels = levels
+
+    def installer_topic(self, spec: WriteSpec) -> bool:
+        """Whether a write of `spec` goes to `<circuit>/installer/set`: as the bridge's metadata says, else as this
+        entry's metadata says (`spec.installer`: write.level from 4.0.0, the risk class before)."""
+        level = self.bridge_levels.get(spec.key)
+        return level == "installer" if level in ("user", "installer") else spec.installer
 
     @callback
     def _on_circuit_state(self, msg: mqtt.ReceiveMessage) -> None:
@@ -877,7 +909,7 @@ class MqttWriter(Writer):
     async def async_write(self, key: str, value: float, user_id: str | None,
                           confirmed: bool = False) -> dict[str, Any]:
         spec = self._check_static(self.specs.get(key), key, value)
-        if spec.risk != "comfort" and not confirmed:
+        if self.needs_confirmation(spec) and not confirmed:
             return self._create_pending(spec, value, user_id)  # raises ConfirmationPending
 
         # Linked bounds check against latest known readings
@@ -898,7 +930,7 @@ class MqttWriter(Writer):
         send_val: Any = spec.values[int(value)] if spec.values is not None else value
         # the topic follows the bridge's tier (`installer`); a regulation setting of the user level (definitions
         # 4.0.0: the heating curves, frost and summer limits) is still confirmed here first, then sent on set
-        if not spec.installer:
+        if not self._mqtt_hub.installer_topic(spec):
             topic = f"{self._mqtt_hub.base_topic}/{spec.circuit}/set"
             payload: dict[str, Any] = {spec.name: send_val}
         else:

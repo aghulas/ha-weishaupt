@@ -243,6 +243,10 @@ def yielded(hub: Hub) -> set[tuple[str, str]]:
     replaced = superseded(hub.usable | set(hub.not_established)) - set(BOILER_STATUS)
     found = {(d.platform, d.key) for d in model.value_entities if d.message.key not in replaced}
     found |= {("sensor", d.key) for d in model.group_entities}
+    # the values of the hypotheses (definitions 4.0.0) while the bridge reads them; once its experimental reads are
+    # off they are gone (removed, unless the user customised one), and created again, disabled, when they are back on
+    if hub.experimental_reads:
+        found |= {("sensor", d.key) for d in model.experimental_entities}
     found |= {(d.platform, d.key) for d in model.setting_entities}
     found |= {("text", f"{group.key}/{day}") for group in model.writable_programs for day in WEEKDAYS}
     found |= {("sensor", "broadcast/Datetime/offset"), ("button", "broadcast/Datetime/set"), ("switch", "writes"),

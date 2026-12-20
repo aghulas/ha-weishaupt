@@ -650,7 +650,7 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
     spec = writer.specs.get(message.key) if writer is not None else None
     return {
         "risk": write.risk, "source": write.source, "proof": write.proof, "level": write.level,
-        "installer": spec.installer if spec else None,
+        "installer": hub.installer_topic(spec) if spec else None,
         "through": through.circuit if through else None, "key": message.key,
         "offered": spec is not None,
         "why_not": None if spec is not None else (

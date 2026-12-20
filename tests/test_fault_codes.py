@@ -56,7 +56,8 @@ def test_a_number_is_looked_up_in_each_list_of_its_field():
         "fault_code": "F36", "fault": "F36 – System water pressure too low"}
     assert model.fault_attributes(pending, 36, "fr") == {
         "fault_code": "F36", "fault": "F36 – Pression de l'installation trop faible"}
-    assert model.fault_attributes(pending, 36, "it")["fault"] == "F36 – System water pressure too low"
+    assert model.fault_attributes(pending, 36, "it")["fault"].startswith("F36 – Pressi")  # 4.0.0 labels in Italian
+    assert model.fault_attributes(pending, 36, "es")["fault"] == "F36 – System water pressure too low"
     # a WCM fault log does not store the letter: a number that is both shows both codes
     assert model.fault_attributes(pending, 15, "en")["fault_code"] == "W15/F15"
     # a boiler slot only reads the boiler list

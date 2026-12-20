@@ -407,9 +407,14 @@ class Writer:
         """A user set a setting. Comfort: written now. Regulation: a confirmation is created and
         ConfirmationPending raised: a repair (an entity), or `inline`, for the panel's own dialog."""
         spec = self._check_static(self.specs.get(key), key, value)
-        if spec.risk == "comfort":
+        if not self.needs_confirmation(spec):
             return await self.async_write(key, value, user_id)
         return self._create_pending(spec, value, user_id, inline)
+
+    def needs_confirmation(self, spec: WriteSpec) -> bool:
+        """A regulation setting, or one the bridge takes on its installer topic only (a bridge on other definitions
+        than this entry's: 3.9 holds the holiday dates installer, 4.0 user): confirmed before it is written."""
+        return spec.risk != "comfort" or self.hub.installer_topic(spec)
 
     def _create_pending(self, spec: WriteSpec, value: float, user_id: str | None, inline: bool = False) -> None:
         for old in [p for p in self.pending.values() if p.key == spec.key]:
@@ -519,7 +524,7 @@ class Writer:
     async def async_write(self, key: str, value: float, user_id: str | None,
                           confirmed: bool = False) -> dict[str, Any]:
         spec = self._check_static(self.specs.get(key), key, value)
-        if spec.risk != "comfort" and not confirmed:
+        if self.needs_confirmation(spec) and not confirmed:
             return self._create_pending(spec, value, user_id)  # raises
         try:
             _, before = await self._read(spec)

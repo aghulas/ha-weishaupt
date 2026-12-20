@@ -282,7 +282,11 @@ def issue_url(data: dict[str, Any]) -> str:
         url = base + urlencode(fields)
         if len(url) <= URL_LIMIT or not (text or displays):
             return url
-        if displays:
+        # the summary is in the attached file too: it gives way first, down to its first lines (the versions); the
+        # lines of the panel values, which the owner fills in on the issue, last
+        if text.count("\n") > 3:
+            text = _shorter(text)
+        elif displays:
             displays = _shorter(displays)
         else:
             text = _shorter(text)

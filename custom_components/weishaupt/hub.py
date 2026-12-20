@@ -401,6 +401,11 @@ class Hub:
         metadata of definitions 4.0.0 labels in English, French, German, Dutch, Polish and Italian)."""
         return in_language(text, label_language_of(self.hass.config.language))
 
+    def installer_topic(self, spec) -> bool:
+        """Whether a write of `spec` takes the bridge's installer topic: as this entry's metadata says (the MQTT hub
+        asks the bridge's own metadata first)."""
+        return spec.installer
+
     @property
     def capability(self) -> str:
         """"present", "absent", "unknown" or "not checked": the run-time checksum of the ebusd in use."""

@@ -1,0 +1,344 @@
+"""Definitions 4.0.0: ebusd access levels in the metadata (`write.level`), the hypotheses (status `hypothesis`, level
+`NOT_YET_CONFIRMED`) read by the bridge's experimental reads only, and labels in Polish and Italian.
+
+The bundled metadata is the 4.0.0 candidate: what the release changes in the integration is tested here."""
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlparse
+
+import pytest
+from homeassistant.const import EntityCategory
+from homeassistant.helpers import entity_registry as er
+
+from custom_components.weishaupt import panel
+from custom_components.weishaupt import report as report_module
+from custom_components.weishaupt.const import DOMAIN
+from custom_components.weishaupt.metadata_file import accepted
+from custom_components.weishaupt.model import (ACCEPTED_DEFINITIONS, HYPOTHESIS_LEVEL, INSTALL_LEVEL, Model,
+                                               label_language_of, language_of)
+from custom_components.weishaupt.mqtt_bridge import _mqtt_write_specs, experimental_reads_on
+from custom_components.weishaupt.writer import ConfirmationPending
+from ha_common import make_entry, settled, setup
+from test_definitions_3_0 import _close, _mqtt
+from test_ha_writes import log, writing  # noqa: F401 (the fixture)
+
+CIRCUITS = ["bc1", "ka", "em2", "fs1", "broadcast"]
+TRANSLATIONS = Path(__file__).parents[1] / "custom_components" / DOMAIN / "translations"
+EXPERIMENTAL_ON = {"experimental_reads": {"enabled": True, "listed": 61, "of": 61}}
+
+
+@pytest.fixture(scope="module")
+def model():
+    return Model.load()
+
+
+# ---- the metadata -------------------------------------------------------------------------------------------------
+
+def test_definitions_up_to_the_next_major_are_accepted():
+    assert ACCEPTED_DEFINITIONS == ">=0.6.0, <5.0"
+    assert accepted("3.9.0") and accepted("4.0.0") and accepted("4.9.9") and not accepted("5.0.0")
+
+
+def test_levels_and_hypotheses_of_the_bundled_metadata(model):
+    assert model.version == "4.0.0" and model.write_levels
+    assert model.languages == ("en", "de", "fr", "nl", "pl", "it")
+    hypotheses = model.hypotheses
+    assert len(hypotheses) == 61 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
+    # never written, never compared with ebusd's definitions, never a normal entity
+    assert all(m.write is None and m.hypothesis.get("id") for m in hypotheses.values())
+    assert not {d.message.key for d in model.value_entities} & set(hypotheses)
+    assert not {d.message.key for d in model.setting_entities} & set(hypotheses)
+    assert {d.message.key for d in model.experimental_entities} == {
+        k for k, m in hypotheses.items() if m.read or m.passive}
+    # the memory reads (50 00) of the boilers: h026 to h030, on bc1 to bc4
+    memory = {m.hypothesis["id"] for m in hypotheses.values() if m.hypothesis.get("memory")}
+    assert memory == {"h026", "h027", "h028", "h029", "h030"}
+    # the installer level: 41 settings, among them the system manager's hot-water setpoint; the holiday dates are
+    # user settings (comfort) from 4.0.0
+    levels = {k: m.write.level for k, m in model.messages.items() if m.write is not None}
+    assert sum(1 for level in levels.values() if level == INSTALL_LEVEL) == 41
+    assert model.messages["ka/DHWSetpoint"].write.level == INSTALL_LEVEL
+    assert model.messages["fs1/HolidayStartDay"].write.risk == "comfort"
+    assert model.messages["em2/GradientCurve"].write.risk == "regulation"
+    assert model.messages["em2/GradientCurve"].write.level is None
+
+
+def test_the_entities_keep_their_identity(model):
+    """4.0.0 adds the hypotheses and renames nothing: every entity of 3.9.0 keeps its unique id and translation key
+    (test_definitions_2_5 holds the rule); a hypothesis entity is keyed by its message and field, as the others, so
+    a hypothesis later established keeps its entity."""
+    keys = [d.key for d in model.experimental_entities]
+    assert len(keys) == len(set(keys)) and all(k.count("/") == 2 for k in keys)
+    assert not set(keys) & {d.key for d in model.value_entities}
+    assert all(d.translation_key.startswith("experimental_") for d in model.experimental_entities)
+
+
+def test_label_languages():
+    assert [label_language_of(c) for c in ("pl", "pl-PL", "it-IT", "fr-CA", "es", None)] == [
+        "pl", "pl", "it", "fr", "en", "en"]
+    assert [language_of(c) for c in ("pl", "it")] == ["en", "en"]  # the integration's own texts: English
+
+
+# ---- the installer tier of a write over the bridge ----------------------------------------------------------------
+
+def test_the_tier_follows_the_level_on_a_4_bridge_and_the_risk_before(model):
+    circuits = {"ka", "em2", "fs1"}
+    usable = {k for k, m in model.messages.items() if m.circuit in circuits}
+    on_4, _ = _mqtt_write_specs(model, circuits, usable, 4, (4, 0, 0))
+    on_3, _ = _mqtt_write_specs(model, circuits, usable, 3, (3, 9, 0))
+    assert on_4["ka/DHWSetpoint"].installer and not on_4["em2/GradientCurve"].installer
+    assert not on_4["fs1/HolidayStartDay"].installer
+    # a bridge on 3.x routes by the risk class
+    assert on_3["ka/DHWSetpoint"].installer and on_3["em2/GradientCurve"].installer
+
+
+async def _answer(bus, topic: str, target: str, before, read_back) -> None:
+    for _ in range(200):
+        await asyncio.sleep(0.01)
+        for published, payload, _, _ in reversed(bus.published):
+            data = json.loads(payload)
+            if published == topic and "correlation_id" in data:
+                bus.emit(topic.rsplit("/", 2)[0] + "/result" if topic.endswith("installer/set")
+                         else topic.rsplit("/", 1)[0] + "/result", {
+                             "status": "ok", "correlation_id": data["correlation_id"], "target": target,
+                             "before": before, "read_back": read_back})
+                return
+
+
+def _published(bus, topic: str) -> list[dict]:
+    return [json.loads(p) for t, p, _, _ in bus.published if t == topic]
+
+
+@pytest.mark.parametrize("levels", [None, {"ka/DHWSetpoint": "installer", "em2/GradientCurve": "user",
+                                           "fs1/HolidayStartDay": "user"}])
+async def test_topics_on_a_bridge_on_4_0(hass, entity_registry_enabled_by_default, levels):
+    """A bridge on 4.0.0, with its `bridge/metadata` or without: the hot-water setpoint of the system manager
+    (level install) is confirmed, then sent to installer/set; a heating curve (regulation, user level) is confirmed
+    here all the same, then sent to set; a holiday date (comfort) goes to set at once."""
+    entry, bus, patches = await _mqtt(hass, "4.0.0", CIRCUITS, levels=levels)
+    try:
+        writer = entry.runtime_data.writer
+        writer.set_switch(True)
+        bus.emit("weishaupt/ka/state", {"DHWSetpoint": 50})
+        bus.emit("weishaupt/em2/state", {"GradientCurve": 12})
+        bus.emit("weishaupt/fs1/state", {"HolidayStartDay": 1})
+        await hass.async_block_till_done()
+
+        with pytest.raises(ConfirmationPending) as pending:
+            await writer.async_request("ka/DHWSetpoint", 52, "user-1", inline=True)
+        assert not _published(bus, "weishaupt/ka/installer/set")
+        task = asyncio.create_task(_answer(bus, "weishaupt/ka/installer/set", "DHWSetpoint", 50, 52))
+        await writer.async_confirm(pending.value.pending_id, "user-1")
+        await task
+        assert [p["DHWSetpoint"] for p in _published(bus, "weishaupt/ka/installer/set")] == [52]
+        assert _published(bus, "weishaupt/ka/installer/set")[0]["confirm"] is True
+        assert not _published(bus, "weishaupt/ka/set")
+
+        with pytest.raises(ConfirmationPending) as pending:
+            await writer.async_request("em2/GradientCurve", 14, "user-1", inline=True)
+        task = asyncio.create_task(_answer(bus, "weishaupt/em2/set", "GradientCurve", 12, 14))
+        await writer.async_confirm(pending.value.pending_id, "user-1")
+        await task
+        assert [p["GradientCurve"] for p in _published(bus, "weishaupt/em2/set")] == [14]
+        assert "confirm" not in _published(bus, "weishaupt/em2/set")[0]
+        assert not _published(bus, "weishaupt/em2/installer/set")
+
+        task = asyncio.create_task(_answer(bus, "weishaupt/fs1/set", "HolidayStartDay", 1, 2))
+        await writer.async_request("fs1/HolidayStartDay", 2, "user-1", inline=True)  # no confirmation
+        await task
+        assert [p["HolidayStartDay"] for p in _published(bus, "weishaupt/fs1/set")] == [2]
+
+        rows = {r["message"]: r for d in panel.tree(hass, entry.runtime_data)["devices"] for r in d["rows"]}
+        assert rows["ka/DHWSetpoint"]["writable"]["installer"] is True
+        assert rows["ka/DHWSetpoint"]["writable"]["level"] == INSTALL_LEVEL
+        assert rows["em2/GradientCurve"]["writable"]["installer"] is False
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_the_bridge_decides_the_topic_when_its_definitions_differ(hass, entity_registry_enabled_by_default):
+    """This entry on 4.0.0, the bridge on 3.9.0 (add-on 0.5.x): its `bridge/metadata` gives the system manager's
+    hot-water setpoint as a user setting (comfort in 3.9.0). It is sent where the bridge takes it, on set, after the
+    confirmation this entry's metadata asks (regulation in 4.0.0)."""
+    entry, bus, patches = await _mqtt(hass, "3.9.0", CIRCUITS, levels={"ka/DHWSetpoint": "user"})
+    try:
+        hub, writer = entry.runtime_data, entry.runtime_data.writer
+        writer.set_switch(True)
+        bus.emit("weishaupt/ka/state", {"DHWSetpoint": 50})
+        await hass.async_block_till_done()
+        assert hub.bridge_levels == {"ka/DHWSetpoint": "user"}
+        with pytest.raises(ConfirmationPending) as pending:
+            await writer.async_request("ka/DHWSetpoint", 52, "user-1", inline=True)
+        task = asyncio.create_task(_answer(bus, "weishaupt/ka/set", "DHWSetpoint", 50, 52))
+        await writer.async_confirm(pending.value.pending_id, "user-1")
+        await task
+        assert [p["DHWSetpoint"] for p in _published(bus, "weishaupt/ka/set")] == [52]
+        assert not _published(bus, "weishaupt/ka/installer/set")
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_without_the_install_level_ebusd_lists_no_installer_write(hass, fake, log):
+    """Direct ebusd: the hypotheses are neither read nor compared (no mismatch, no repair); a setting of the level
+    install that ebusd does not list says why."""
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    assert not set(hub.usable) & set(hub.model.hypotheses)
+    assert hub.mismatches == [] and not hub.experimental_reads
+    registry = er.async_get(hass)
+    assert not [e for e in er.async_entries_for_config_entry(registry, entry.entry_id)
+                if e.unique_id.removeprefix(f"{entry.entry_id}_").rsplit("/", 1)[0] in hub.model.hypotheses]
+
+
+# ---- the experimental reads ---------------------------------------------------------------------------------------
+
+def test_experimental_reads_on():
+    assert experimental_reads_on(EXPERIMENTAL_ON)
+    assert not experimental_reads_on({"experimental_reads": {"enabled": True, "listed": 0}})  # ebusd not granted
+    assert not experimental_reads_on({"experimental_reads": {"enabled": False, "listed": 61}})
+    assert not experimental_reads_on({})  # a bridge before 0.5.0
+
+
+async def test_without_experimental_reads_nothing_of_the_hypotheses(hass):
+    entry, bus, patches = await _mqtt(hass, "4.0.0", CIRCUITS)
+    try:
+        hub = entry.runtime_data
+        assert not hub.experimental_reads and not set(hub.usable) & set(hub.model.hypotheses)
+        registry = er.async_get(hass)
+        assert not [e for e in er.async_entries_for_config_entry(registry, entry.entry_id)
+                    if e.unique_id.removeprefix(f"{entry.entry_id}_").rsplit("/", 1)[0] in hub.model.hypotheses]
+        tree = panel.tree(hass, hub)
+        assert not [r for d in tree["devices"] for r in d["rows"] if r["message"] in hub.model.hypotheses]
+        reasons = {item["key"]: item["reason"] for item in panel._not_usable(hub)}
+        assert reasons["bc1/AutomatDHWTemp"] == reasons["ka/OperatingMode"] == "experimental"
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_experimental_reads_make_disabled_diagnostic_sensors(hass):
+    """The bridge's experimental reads on: one diagnostic sensor per value of a hypothesis of the circuits present,
+    created disabled, named by the metadata and marked unverified; read only. Enabled, it shows what the bridge
+    publishes, the claim and what to compare as attributes. The panel shows the rows, marked experimental."""
+    entry, bus, patches = await _mqtt(hass, "4.0.0", CIRCUITS, info_extra=EXPERIMENTAL_ON)
+    try:
+        hub = entry.runtime_data
+        assert hub.experimental_reads
+        present = {k for k, m in hub.model.hypotheses.items() if m.circuit in CIRCUITS}
+        assert present and present <= hub.usable
+        registry = er.async_get(hass)
+        unique_id = f"{entry.entry_id}_bc1/AutomatDHWTemp/dhwtemp"
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, unique_id)
+        item = registry.async_get(entity_id)
+        assert item.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        assert item.entity_category is EntityCategory.DIAGNOSTIC
+        assert item.original_name.endswith("(experimental, unverified)")
+        for platform in ("number", "select"):
+            assert not [e for e in er.async_entries_for_config_entry(registry, entry.entry_id)
+                        if e.domain == platform and e.unique_id.removeprefix(f"{entry.entry_id}_").rsplit("/", 1)[0]
+                        in present]
+
+        registry.async_update_entity(entity_id, disabled_by=None)
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        bus.emit("weishaupt/bc1/state", {"AutomatDHWTemp": {"firstbyte": 0, "dhwtemp": 47}})
+        await hass.async_block_till_done()
+        state = hass.states.get(entity_id)
+        assert state is not None and float(state.state) == 47.0
+        assert state.attributes["experimental"] is True and state.attributes["hypothesis"] == "h029"
+        assert state.attributes["compare_code"] == "i34" and state.attributes["unit_of_measurement"] == "°C"
+
+        rows = {r["message"]: r for d in panel.tree(hass, entry.runtime_data)["devices"] for r in d["rows"]}
+        assert rows["bc1/AutomatDHWTemp"]["experimental"] == "h029" and rows["bc1/AutomatDHWTemp"]["writable"] is None
+        assert rows["bc1/SupplyTemp"]["experimental"] is None
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_turning_the_experimental_reads_on_reloads_the_entry(hass):
+    entry, bus, patches = await _mqtt(hass, "4.0.0", CIRCUITS)
+    try:
+        info = json.loads(bus.retained["weishaupt/bridge/info"]) | EXPERIMENTAL_ON
+        with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+            bus.emit("weishaupt/bridge/info", info)
+            await hass.async_block_till_done()
+            assert reload.call_count == 1
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_experimental_sensors_go_when_the_reads_are_off(hass):
+    """Created while the reads are on; the entry set up again with them off: removed (not left behind)."""
+    entry, bus, patches = await _mqtt(hass, "4.0.0", CIRCUITS, info_extra=EXPERIMENTAL_ON)
+    registry = er.async_get(hass)
+    unique_id = f"{entry.entry_id}_bc1/AutomatDHWTemp/dhwtemp"
+    try:
+        assert registry.async_get_entity_id("sensor", DOMAIN, unique_id) is not None
+        info = json.loads(bus.retained["weishaupt/bridge/info"])
+        info["experimental_reads"] = {"enabled": False, "listed": 0}
+        bus.retained["weishaupt/bridge/info"] = json.dumps(info)
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        assert not entry.runtime_data.experimental_reads
+        assert registry.async_get_entity_id("sensor", DOMAIN, unique_id) is None
+    finally:
+        await _close(hass, entry, patches)
+
+
+# ---- labels in Polish and Italian ---------------------------------------------------------------------------------
+
+async def test_polish_server(hass, fake, log):
+    """Names of the metadata in Polish; the integration's own texts in English."""
+    hass.config.language = "pl"
+    entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
+    await setup(hass, entry)
+    hub = entry.runtime_data
+    flow = hub.model.messages["bc1/SupplyTemp"]
+    assert hub.label(flow.label) == flow.label["pl"] != flow.label["en"]
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_bc1/SupplyTemp/value")
+    assert flow.label["pl"] in hass.states.get(entity_id).attributes["friendly_name"]
+    switch = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_writes")
+    english = json.loads((TRANSLATIONS / "en.json").read_text(encoding="utf-8"))
+    assert hass.states.get(switch).attributes["friendly_name"].endswith(english["entity"]["switch"]["writes"]["name"])
+
+
+# ---- the installation report --------------------------------------------------------------------------------------
+
+def _summary(lines: int) -> dict:
+    issue_text = "\n".join(f"- h{n:03d} bc1/AutomatDHWTemp @08: 47 °C [b50003c2a10a0b]; panel hot-water "
+                           f"temperature: ?" for n in range(1, lines + 1))
+    return {"companion": "2.7.0", "definitions": "4.0.0", "metadata_source": "bundled", "transport": "mqtt",
+            "ebusd": "26.1", "bridge": "0.5.0", "bridge_definitions": "4.0.0", "run_time_checksum": "present",
+            "devices": ["08 Kromschroeder 'W' SW 0501 HW 1104 (bc1)"] * 12, "devices_set_up": ["boiler1", "manager"],
+            "slaves_without_definitions": [], "mismatches": [], "list_version": 2, "list_differs": False,
+            "not_sent_over_cap": [f"x{n}" for n in range(40)], "raw_reads": "enabled", "requests_sent": 40,
+            "answered": 39, "failed": [f"08:r{n}" for n in range(30)],
+            "hypotheses": {"on": True, "read": lines, "answered": lines, "issue_text": issue_text}}
+
+
+def test_the_report_sums_the_hypotheses():
+    raw = {"hypotheses": {"experimental_reads": True, "read": 41, "answered": 3, "issue_text": "- h001 …: ?"}}
+    assert report_module._hypotheses(raw["hypotheses"]) == {"on": True, "read": 41, "answered": 3,
+                                                          "issue_text": "- h001 …: ?"}
+    assert report_module._hypotheses({"experimental_reads": False, "available": [{}, {}]}) == {
+        "on": False, "available": 2}
+    assert report_module._hypotheses(None) is None
+    text = report_module.summary_text(_summary(2))
+    assert "- Experimental reads (hypotheses): on, 2 read, 2 answered" in text
+
+
+def test_the_issue_link_keeps_the_panel_values_first():
+    """The bridge's lines of the panel values go to the field Values on the displays; when the link is too long the
+    summary (in the attached file too) gives way first, down to its first lines."""
+    for lines in (5, 51):
+        url = report_module.issue_url(_summary(lines))
+        assert len(url) <= report_module.URL_LIMIT
+        fields = parse_qs(urlparse(url).query)
+        displays = fields[report_module.ISSUE_FIELD_DISPLAYS][0]
+        assert displays.count("- h0") == lines, lines
+        assert fields[report_module.ISSUE_FIELD_SUMMARY][0].startswith("- Companion: 2.7.0")

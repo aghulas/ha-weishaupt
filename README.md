@@ -411,6 +411,10 @@ and `sensor.chaudiere_1_temperature_de_depart_i35` on a French one. The unique i
 on the language (it is built from the ebusd circuit, message and field), so renaming or changing
 language later loses nothing — but do not copy entity ids from someone else's configuration.
 
+From definitions 4.0.0 the metadata labels in Polish and Italian too (integration 2.7.0 and later): on a server in
+Polish or Italian the names of devices and entities, the panel's labels, day names and numbers follow that language;
+the integration's own texts (the write switch, repairs, notifications, the panel's words) stay in English.
+
 ## The Weishaupt panel
 
 An entry **Weishaupt** in the sidebar, for administrators only, shows the installation the way the
@@ -982,6 +986,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.7 | 4.0.0 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.6 | 3.9.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.5 | 3.8.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.4 | 3.4.0 (2.4.1: 3.5.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -997,8 +1002,8 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 3.9.0 (`weishaupt-metadata-3.9.0.json`: 1000 messages, of
-which 975 are read by request and 24 are broadcasts received) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 4.0.0 (`weishaupt-metadata-4.0.0.json`: 1061 messages, the
+1000 of 3.9.0 and 61 hypotheses read by the bridge's experimental reads only) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -1145,6 +1150,12 @@ list of read requests, each with the raw bytes the device answered next to the v
   same moment what the controller's display shows (collector and tank temperatures, pump speed, power, yields,
   clock, any fault), and add it to the issue: the reads are compared with it.
 
+- **Experimental reads** (definitions 4.0.0, the Weishaupt2MQTT add-on 0.6.0 with its experimental reads on): the
+  bridge also reads, once, the hypotheses the definitions hold (values whose meaning is not established yet, at
+  the ebusd access level `NOT_YET_CONFIRMED`). The issue's field *Values on the displays* is filled with one line
+  per hypothesis, its value as read and a `?` for what the panel or the boiler display shows at that moment:
+  replace each `?` before submitting. When the link would be too long, the summary gives way first.
+
 Without the integration, `report_core.py` runs on its own against ebusd's TCP port and writes the same raw part:
 download it into an empty folder and run `python3 report_core.py --host <ebusd host> --port 8888`. It needs nothing
 but Python 3: with a stock ebusd started with `--enablehex`, it gives the WRSol reads above in one file.
@@ -1168,6 +1179,20 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.7.0: the definitions shipped are 4.0.0, and definitions up to 4.x are accepted. ebusd access levels: the 41
+  installer settings (the system manager's settings, its hot-water setpoint among them, the room units' flow limits,
+  frost protection limit, boost offset and switch-on lead time…) carry the level `install`; ebusd lists their write
+  only when it is started with `--accesslevel=install` (the add-on's installer writes do it), and a setting it does
+  not list says so. Through the bridge a write goes to the topic the bridge takes it on, as the bridge's own
+  `bridge/metadata` says (its definitions may be older than the integration's), else by the level; the heating
+  curves, frost protection room temperatures and summer / winter changeover are of the user level but still wait for
+  a confirmation here. The holiday dates and temperature level of the room units are comfort settings from 4.0.0:
+  written at once. Experimental reads: with the Weishaupt2MQTT add-on 0.6.0 and its experimental reads on, the
+  values of the hypotheses of the definitions (61 messages; their meaning not verified) appear as diagnostic sensors,
+  created disabled, named *… (experimental, unverified)*, with the claim and what to compare on the panel as
+  attributes, and as rows marked experimental in the panel; they are never written, never compared with ebusd's
+  definitions, and gone again when the reads are turned off. The installation report fills the issue's *Values on
+  the displays* with them. Names in Polish and Italian from the metadata.
 - 2.6.0: the definitions shipped are 3.9.0. The holiday years of the room units are settings: *Holiday start year
   (setting)* and *Holiday end year (setting)* on room units 1 to 3, 0 to 99 (the year in two digits, 0: no holiday
   period), at regulation level like the holiday days and months: with the switch **Writes** on, a change waits for a

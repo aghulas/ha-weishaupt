@@ -174,12 +174,19 @@ class ExperimentalSensor(WeishauptEntity, SensorEntity):
         self._hypothesis = message.hypothesis or {}
 
     @property
-    def native_value(self) -> str | None:
+    def native_value(self) -> float | str | None:
         values = self.hub.reading(self._key)
         if values is None:
             return None
         text = values[self._index]
-        return None if text in (NOT_AVAILABLE, "") else text
+        if text in (NOT_AVAILABLE, ""):
+            return None
+        if self._attr_native_unit_of_measurement is None:
+            return text
+        try:  # a value with a unit is a number for Home Assistant
+            return float(text)
+        except ValueError:
+            return None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

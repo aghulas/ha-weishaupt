@@ -24,7 +24,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert model.version == "3.9.0"
+    assert model.version == "4.0.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -32,7 +32,8 @@ def test_model_of_the_release(model):
     # (0, 4, 5), the WRSol's 7 renamed (`sol` to `wrsol`, not counted again); 3.8.0: the WRSol's pump speed;
     # 3.9.0: 27 read-only messages (25 settings of ka, em2, em3 and the room units, 2 of the WRSol), `ErrorId` of
     # em1 and fs1 to fs3 renamed `HistorySelector` (not counted again)
-    assert len(model.messages) == 1000
+    # 4.0.0: 61 hypotheses (status hypothesis, level NOT_YET_CONFIRMED), read by the bridge's experimental reads only
+    assert len(model.messages) == 1061 and len(model.hypotheses) == 61
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "solar", "system"]
@@ -235,7 +236,8 @@ def test_fixtures_of_the_release(model, golden):
     fixtures = json.loads((DATA / "fixtures.json").read_text())
     assert fixtures["schema"] == 2 and fixtures["definitions"]["version"] == model.version
     readings = fixtures["readings"]
-    read = {k for k, m in model.messages.items() if m.read or m.passive}  # the date and time broadcast has no read
+    # the date and time broadcast has no read; the hypotheses of 4.0.0 are what the experimental reads are for
+    read = {k for k, m in model.messages.items() if (m.read or m.passive) and not m.experimental}
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
     # 3.1.0: 30 more telegrams (the gas boilers WTC-A, a third party's oil boiler status, the room unit's weekday,
     # writes of the de-couple maximum) of 6 more messages; 3.1.1: one of ob/SensorValues, a third party's; 3.1.2:

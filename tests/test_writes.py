@@ -54,11 +54,17 @@ def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
     assert {key for key, spec in specs.items() if spec.values} == {
         "ka/DHWLegionellaDay", "ka/CircWithLegionella", "fs1/HolidayTempLevel", "fs2/HolidayTempLevel",
         "fs3/HolidayTempLevel", "fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"}
-    # the classes of the metadata, as they are: normal and setback room temperature and hot-water setpoint are
-    # comfort on every device that has a write (15), the rest regulation
-    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 78, "comfort": 15}  # 3.1.0: DeCoupleMaxTemp; 3.9.0: the holiday years
+    # the classes of the metadata, as they are. 4.0.0: normal and setback room temperature, the room units' hot-water
+    # setpoint and their holiday dates and level are comfort (35); the system manager's hot-water setpoint moved to
+    # regulation, at the ebusd level `install` with 40 other settings; 17 regulation settings of the user level
+    # (heating curves, frost protection, summer/winter change-over) stay confirmed here
+    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 58, "comfort": 35}
     assert {key.split("/")[1] for key, spec in specs.items() if spec.risk == "comfort"} == {
-        "RoomNormalTemp", "RoomSetbackTemp", "DHWSetpoint"}
+        "RoomNormalTemp", "RoomSetbackTemp", "DHWSetpoint", "HolidayStartDay", "HolidayStartMonth",
+        "HolidayStartYear", "HolidayEndDay", "HolidayEndMonth", "HolidayEndYear", "HolidayTempLevel"}
+    levels = Counter((spec.risk, model.messages[key].write.level) for key, spec in specs.items())
+    assert levels == {("regulation", "install"): 41, ("comfort", None): 35, ("regulation", None): 17}
+    assert model.messages["ka/DHWSetpoint"].write.level == "install"
     for key, spec in specs.items():
         assert spec.risk == model.messages[key].write.risk, key
     # eleven settings have no range in the CSV (fractional bounds): the range of their write conditions in the

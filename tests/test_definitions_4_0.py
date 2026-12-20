@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 from homeassistant.const import EntityCategory
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 
 from custom_components.weishaupt import panel
 from custom_components.weishaupt import report as report_module
@@ -405,3 +405,66 @@ def test_the_issue_link_prefills_the_problem_only_with_the_experimental_reads():
     assert query[report_module.ISSUE_FIELD_PROBLEM] == [report_module.HYPOTHESES_PROBLEM]
     plain = dict(_summary(3), hypotheses={})
     assert report_module.ISSUE_FIELD_PROBLEM not in parse_qs(urlparse(report_module.issue_url(plain)).query)
+
+
+# ---- 4.0.0-rc.2: one holiday period for room units 1 and 2 ---------------------------------------------------------
+
+HOLIDAY = ("HolidayStartDay", "HolidayStartMonth", "HolidayStartYear", "HolidayEndDay", "HolidayEndMonth",
+           "HolidayEndYear")
+
+
+def test_room_unit_2_reads_the_holiday_period_of_room_unit_1(model):
+    """The six holiday dates of room unit 2 are those of room unit 1 (`shared_with`, no write line): read only there,
+    written on room unit 1, which keeps its write conditions (comfort, user level). Their labels, Polish and Italian
+    included, are those of 2.7.0b1."""
+    for name in HOLIDAY:
+        shared, owner = model.messages[f"fs2/{name}"], model.messages[f"fs1/{name}"]
+        assert shared.write is None and shared.shared_with == owner.key and not shared.writable
+        assert owner.write.risk == "comfort" and owner.write.level is None and owner.shared_with is None
+        assert {"pl", "it"} <= set(shared.label)
+    assert not {f"fs2/{name}" for name in HOLIDAY} & {d.message.key for d in model.setting_entities}
+    assert {f"fs2/{name}" for name in HOLIDAY} <= {d.message.key for d in model.value_entities}
+
+
+async def test_the_former_holiday_numbers_of_room_unit_2_go(hass, fake, log, entity_registry_enabled_by_default):
+    """Updated from 2.6.0 or 2.7.0b1, which offered the six as numbers: at the set-up they are stale and removed from the
+    registry, as any entity the metadata no longer yields; one the user renamed stays, named in the repair
+    `stale_entities`. The sensors stay; the panel rows are read only and point to room unit 1."""
+    entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
+    registry = er.async_get(hass)
+    numbers = {name: registry.async_get_or_create(
+        "number", DOMAIN, f"{entry.entry_id}_fs2/{name}/value", config_entry=entry,
+        suggested_object_id=f"room_unit_2_{name.lower()}_setting").entity_id for name in HOLIDAY}
+    registry.async_update_entity(numbers["HolidayEndYear"], name="Holidays end, room 2")
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    assert not hub.scan_incomplete and not hub.mismatches
+    for name, entity_id in numbers.items():
+        assert (registry.async_get(entity_id) is None) == (name != "HolidayEndYear"), name
+        assert registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_fs2/{name}/value")
+        assert f"fs2/{name}" not in hub.writer.specs and f"fs1/{name}" in hub.writer.specs
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"stale_entities_{entry.entry_id}")
+    assert issue is not None and issue.translation_placeholders["entities"] == numbers["HolidayEndYear"]
+    rows = {r["message"]: r for d in panel.tree(hass, hub)["devices"] for r in d["rows"]}
+    for name in HOLIDAY:
+        row = rows[f"fs2/{name}"]
+        assert row["writable"] is None
+        assert row["edited_on"] == {"device": hub.model.devices["room1"].label, "key": f"fs1/{name}"}
+        assert rows[f"fs1/{name}"]["writable"]["offered"]
+
+
+async def test_a_bridge_on_3_9_does_not_get_room_unit_2_holiday_writes(hass, entity_registry_enabled_by_default):
+    """The add-on 0.5.x (definitions 3.9.0) still takes the six on room unit 2 and says so in its `bridge/metadata`;
+    this entry's metadata decides: not offered, nothing published to room unit 2; room unit 1's go to its set topic."""
+    levels = {f"fs2/{name}": "user" for name in HOLIDAY} | {f"fs1/{name}": "user" for name in HOLIDAY}
+    entry, bus, patches = await _mqtt(hass, "3.9.0", [*CIRCUITS, "fs2"], levels=levels)
+    try:
+        hub = entry.runtime_data
+        assert not {f"fs2/{name}" for name in HOLIDAY} & set(hub.writer.specs)
+        assert {f"fs1/{name}" for name in HOLIDAY} <= set(hub.writer.specs)
+        assert not [e for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+                    if e.domain == "number" and e.unique_id.split("_", 1)[1].startswith("fs2/Holiday")]
+        assert not [t for t, *_ in bus.published if t.startswith("weishaupt/fs2/") and t.endswith("set")]
+    finally:
+        await _close(hass, entry, patches)

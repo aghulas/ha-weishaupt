@@ -1,7 +1,7 @@
 """Definitions 4.0.0: ebusd access levels in the metadata (`write.level`), the hypotheses (status `hypothesis`, level
 `NOT_YET_CONFIRMED`) read by the bridge's experimental reads only, and labels in Polish and Italian.
 
-The bundled metadata is the 4.0.0 candidate: what the release changes in the integration is tested here."""
+The bundled metadata is the release 4.0.0: what it changes in the integration is tested here."""
 from __future__ import annotations
 
 import asyncio
@@ -14,17 +14,19 @@ import pytest
 from homeassistant.const import EntityCategory
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 
+from custom_components.weishaupt import hub as hub_module
 from custom_components.weishaupt import panel
 from custom_components.weishaupt import report as report_module
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.metadata_file import accepted
 from custom_components.weishaupt.model import (ACCEPTED_DEFINITIONS, HYPOTHESIS_LEVEL, INSTALL_LEVEL, Model,
-                                               label_language_of, language_of)
+                                               label_language_of, language_of, loaded_circuits)
 from custom_components.weishaupt.mqtt_bridge import _mqtt_write_specs, experimental_reads_on
 from custom_components.weishaupt.writer import ConfirmationPending
-from defs31 import release_of
-from ha_common import make_entry, settled, setup
+from defs31 import fixture_text, release_of
+from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
+from test_ha_setup import _bus_of, _no_devices_issue, _scans
 from test_ha_writes import log, writing  # noqa: F401 (the fixture)
 
 CIRCUITS = ["bc1", "ka", "em2", "fs1", "broadcast"]
@@ -468,3 +470,121 @@ async def test_a_bridge_on_3_9_does_not_get_room_unit_2_holiday_writes(hass, ent
         assert not [t for t, *_ in bus.published if t.startswith("weishaupt/fs2/") and t.endswith("set")]
     finally:
         await _close(hass, entry, patches)
+
+
+# ---- 4.0.0: the automat 03.06 of the WTC 15-A ----------------------------------------------------------------------
+
+GA306 = ("Counters", "InstallerParameters6", "InstallerParameters7")
+# `find -f -c ga306` of ebusd on the file `08.w.ga306.SW0306` of 4.0.0: the reads go to the automat's second
+# participant `f6`, where they were answered
+GA306_FIND = "\n".join((
+    'r,ga306,InstallerParameters6,"heating-specialist parameters P31, P41 and P51, EEPROM 0x17 to 0x22",,f6,5000,'
+    'd3b217,firstbyte,s,UCH,,,"first answer byte: 0, or the number of bytes asked for when the data read 0",'
+    'supplymaxtemp,s,UCH,,°C,maximum flow temperature (parameter P31),ign1,s,IGN:7,,,,'
+    'pumprunonheating,s,BI0:6,,min,pump run-on time after heating operation (parameter P41),ign2,s,IGN:2,,,,'
+    'dhwswitchdiff,s,BI0:3,0=-3;1=-4;2=-5;3=-6;4=-7;5=-8;6=-9;7=-10,K,'
+    '"hot-water switching difference (parameter P51), as the panel shows it"',
+    'r,ga306,InstallerParameters7,"heating-specialist parameter P52, EEPROM 0x23 to 0x2e",,f6,5000,e7b223,'
+    'firstbyte,s,UCH,,,"first answer byte: 0, or the number of bytes asked for when the data read 0",'
+    'ign1,s,IGN:4,,,,dhwloadtimemax,s,UCH,,min,maximum hot-water load time (parameter P52),ign2,s,IGN:7,,,',
+    'r,ga306,Counters,"burner starts and hours since reset (info values I40 and I41), area 3 from 0xf0",,f6,5000,'
+    '68b3f0,firstbyte,s,UCH,,,"first answer byte: 0, or the number of bytes asked for when the data read 0",'
+    'ign1,s,IGN:4,,,,burnerstarts,s,UIR,,,burner starts since reset (info value I40),'
+    'burnerhours,s,UCH,,h,burner operating hours since reset (info value I41),ign2,s,IGN:5,,,'))
+GA306_INFO = ('address 08: slave #11, scanned "MF=Kromschroeder;ID=W ;SW=0306;HW=0301", '
+              'loaded "kromschroeder/08.w.ga306.SW0306.csv"')
+GA306_F6 = 'address f6: slave #9, scanned "MF=Kromschroeder;ID=WWST?;SW=0306;HW=0301"'
+
+
+def test_the_automat_03_06_of_the_wtc_15_a(model):
+    """A third circuit of the gas boiler WTC-A, `ga306` (file `08.w.ga306.SW0306`, selected by the software 03.06):
+    three messages read on request, no hypothesis, nothing writable. P51 is a 3-bit field with its own list."""
+    device = model.devices["gas-boiler-a"]
+    assert [(c.circuit, c.address, c.file) for c in device.circuits][-1] == ("ga306", "08", "08.w.ga306.SW0306")
+    assert {k for k, m in model.messages.items() if m.circuit == "ga306"} == {f"ga306/{n}" for n in GA306}
+    for name in GA306:
+        message = model.messages[f"ga306/{name}"]
+        assert message.device == "gas-boiler-a" and message.read and not message.experimental
+        assert message.write is None and not message.writable
+    p51 = model.messages["ga306/InstallerParameters6"].field("dhwswitchdiff")
+    assert p51.type == "BI0:3" and p51.unit == "K"
+    assert p51.values == {str(raw): f"-{raw + 3}" for raw in range(8)}
+    assert hub_module.has_file(model, "08", "W ", "0306", "0301")
+    assert not hub_module.has_file(model, "08", "W ", "0307", "0301")
+    entities = {e.key: e for e in model.value_entities if e.message.circuit == "ga306"}
+    assert set(entities) == {"ga306/Counters/burnerstarts", "ga306/Counters/burnerhours",
+                             "ga306/InstallerParameters6/supplymaxtemp", "ga306/InstallerParameters6/pumprunonheating",
+                             "ga306/InstallerParameters6/dhwswitchdiff", "ga306/InstallerParameters7/dhwloadtimemax"}
+    assert {k for k, e in entities.items() if e.enabled_default} == {"ga306/Counters/burnerstarts",
+                                                                      "ga306/Counters/burnerhours"}
+    for language in model.languages:
+        names = json.loads((TRANSLATIONS / f"{language}.json").read_text(encoding="utf-8"))["entity"]
+        assert all(e.translation_key in names[e.platform] for e in entities.values()), language
+
+
+async def test_a_single_wtc_15_a_with_the_automat_03_06(hass, fake, entity_registry_enabled_by_default):
+    """Only 08 answers, scanned as the automat 03.06: ebusd loads `08.w.ga306.SW0306` and reads at `f6`. The boiler is
+    there with that circuit, its definitions are those of the metadata, and the values are those of the fixtures."""
+    for address in ("15", "18", "35", "50", "51", "52", "75", "f5"):
+        fake.remove_address(address)
+    fake.info = "\n".join(GA306_INFO if line.startswith("address 08:") else line for line in fake.info.splitlines())
+    fake.info += f"\n{GA306_F6}"  # the automat's second participant, seen by ebusd, no file of its own
+    fake.definitions["ga306"] = GA306_FIND
+    fake.definitions["bc1"] = fake.definitions["ob"] = "ERR: element not found"
+    for name in GA306:
+        fake.reads[f"ga306/{name}"] = fixture_text("ga306", name, 1)
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    assert set(hub.devices) == {"gas-boiler-a", "system"} and hub.loaded_at["08"] == {"ga306"}
+    assert "ga306" in hub.circuits and not {"ga12", "ga315", "bc1"} & set(hub.circuits)
+    assert not hub.mismatches and not hub.scan_incomplete
+    assert {f"ga306/{n}" for n in GA306} <= hub.usable
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}") is None
+    assert float(state_of(hass, entry, "ga306/Counters/burnerstarts").state) == 700
+    assert float(state_of(hass, entry, "ga306/Counters/burnerhours").state) == 238
+    assert float(state_of(hass, entry, "ga306/InstallerParameters6/supplymaxtemp").state) == 36
+    assert float(state_of(hass, entry, "ga306/InstallerParameters7/dhwloadtimemax").state) == 60
+    # `f6` is an address without definitions, as on the other automats of the series: no repair, no reload
+    assert [a.address for a in hub.unknown_slaves] == ["f6"]
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"no_devices_{entry.entry_id}") is None
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        await hass.data[f"{DOMAIN}_device_watch"][entry.entry_id].async_check()
+    reload.assert_not_called()
+    # the panel shows the rows of the loaded file only, under the menus of the device's type; no status box
+    (shown,) = [d for d in panel.tree(hass, hub)["devices"] if d["id"] == "gas-boiler-a"]
+    assert {row["key"].split("/")[0] for row in shown["rows"]} == {"ga306"}
+    assert [menu["id"] for menu in shown["menus"]] == ["info", "specialist"]
+
+
+async def test_the_automat_03_06_not_scanned(hass, fake):
+    """Alone on its bus, the automat 03.06 may not be scanned by ebusd: its identification has a file in the
+    metadata, and the repair names `--scanconfig=08`."""
+    _bus_of(fake, GA306_F6)
+    fake.scan_answers["08"] = "08;Kromschroeder;W ;0306;0301"
+    hub, issue = await _no_devices_issue(hass, fake)
+    assert _scans(fake) == ["scan 08"] and hub.not_scanned == ["08"]
+    assert issue.translation_key == "no_devices_not_scanned"
+    assert issue.translation_placeholders == {"addresses": "f6", "address": "08", "setting": "--scanconfig=08"}
+
+
+# ---- 4.0.0: one file per room unit, for the FS 2.0 and the remote control WCM-FB --------------------------------
+
+def test_one_file_per_room_unit(model):
+    """4.0.0-rc.1 and rc.2 gave the remote control WCM-FB (hardware 0000) its own file of room units 1 and 2
+    (`35.w.fs1.HW0000`, `75.w.fs2.HW0000`); from 4.0.0 the room unit's file holds its lines, which ebusd keeps for
+    hardware 0000 only. An FS 2.0 and a WCM-FB both load `35.w.fs1` (`75.w.fs2`): the same circuit, the same
+    device, and the hypotheses of the WCM-FB still on `fs1` and `fs2`."""
+    for device_id, circuit, address in (("room1", "fs1", "35"), ("room2", "fs2", "75")):
+        device = model.devices[device_id]
+        assert [(c.circuit, c.address, c.file) for c in device.circuits] == [
+            (circuit, address, f"{address}.w.{circuit}")]
+        for software, hardware in (("9634", "0301"), ("2634", "0000"), ("2635", "0000")):  # FS 2.0, WCM-FB
+            assert hub_module.has_file(model, address, "W ", software, hardware)
+        loaded = loaded_circuits({address: (f"kromschroeder/{address}.w.{circuit}.csv",)})
+        assert loaded == {address: {circuit}}
+        assert set(model.present_devices({address}, loaded)) == {device_id, "system"}
+        remote = [m for m in model.hypotheses.values() if m.circuit == circuit and m.name.startswith("Fb")]
+        assert len(remote) == 120 and {model.device_of(m).id for m in remote} == {device_id}
+    assert not [c.file for d in model.devices.values() for c in d.circuits if "HW0000" in c.file]

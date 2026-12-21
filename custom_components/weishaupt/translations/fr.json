@@ -1883,6 +1883,12 @@
       "clock_offset": {
         "name": "Écart de l'horloge de l'installation"
       },
+      "gas_boiler_a_counters_burnerhours": {
+        "name": "Heures brûleur depuis la remise à zéro (I41)"
+      },
+      "gas_boiler_a_counters_burnerstarts": {
+        "name": "Démarrages brûleur depuis la remise à zéro (I40)"
+      },
       "gas_boiler_a_installerparameters0": {
         "name": "Température de départ maximale (P31)"
       },
@@ -3213,6 +3219,28 @@
           "99_6": "99,6",
           "100": "100"
         }
+      },
+      "gas_boiler_a_installerparameters6_dhwswitchdiff": {
+        "name": "Différentiel ECS (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
+      "gas_boiler_a_installerparameters6_pumprunonheating": {
+        "name": "Post-fonctionnement circulateur, chauffage (P41)"
+      },
+      "gas_boiler_a_installerparameters6_supplymaxtemp": {
+        "name": "Température de départ maximale (P31)"
+      },
+      "gas_boiler_a_installerparameters7": {
+        "name": "Durée maximale de charge ECS (P52)"
       },
       "gas_boiler_a_installerparameters_pumploadmax": {
         "name": "Vitesse maxi pompe (P43)"

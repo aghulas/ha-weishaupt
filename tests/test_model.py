@@ -34,8 +34,9 @@ def test_model_of_the_release(model):
     # 3.9.0: 27 read-only messages (25 settings of ka, em2, em3 and the room units, 2 of the WRSol), `ErrorId` of
     # em1 and fs1 to fs3 renamed `HistorySelector` (not counted again)
     # 4.0.0: 326 hypotheses (status hypothesis, level NOT_YET_CONFIRMED), read by the bridge's experimental reads
-    # only: 61, and from 4.0.0-rc.1 the 240 of the remote control WCM-FB (fs1, fs2) and 25 of the WTC-A automat
-    assert len(model.messages) == 1326 and len(model.hypotheses) == 326
+    # only: 61, and from 4.0.0-rc.1 the 240 of the remote control WCM-FB (fs1, fs2) and 25 of the WTC-A automat;
+    # 4.0.0: 3 read-only messages of the automat 03.06 of the WTC 15-A (ga306)
+    assert len(model.messages) == 1329 and len(model.hypotheses) == 326
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "solar", "system"]
@@ -125,8 +126,9 @@ def test_entities(model):
     # created disabled. 3.1.1: the 6 values of the oil boiler's ob/SensorValues; 3.1.2: its ob/PumpLoad. 3.3.0: 128
     # of the boilers C and D and the heating modules 4 to 8, as those of bc1, bc2 and em3. 3.4.0: the 7 values of the
     # WRSol; 3.8.0: its pump speed; 3.9.0: its average pump speed and collector power (the 25 settings it adds are
+    # created disabled). 4.0.0: the burner starts and hours of the automat 03.06 of the WTC 15-A (its 4 settings are
     # created disabled)
-    assert len(enabled) == 415
+    assert len(enabled) == 417
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
     assert len([e for e in enabled if e.key.startswith("ob/")]) == 42
@@ -252,7 +254,8 @@ def test_fixtures_of_the_release(model, golden):
     # the WRSol's pump speed (a new message) and 18 of messages already captured (a second WTC-OB installation)
     # 3.9.0: 11 more, 7 of the WRSol's average pump speed and collector power, 4 of settings it adds (ka/DHWMaxTemp,
     # BuildingConstruction of fs1 and fs3, fs1/ReducedOperation); the four ErrorId readings are HistorySelector's
-    assert len(readings) == 1226 and len(captured) == 764
+    # 4.0.0: 6, two of each of the three messages of the automat 03.06 of the WTC 15-A (ga306), a third party's
+    assert len(readings) == 1232 and len(captured) == 767
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was

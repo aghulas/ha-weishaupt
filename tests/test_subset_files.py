@@ -20,8 +20,9 @@ def _data(holds=("RoomNormalTemp", "HeatDemandTemp"), writes=()) -> dict:
 
 
 def test_the_bundled_release():
-    """The WRSol 2.40's file at `fc` leaves out the collector power and writes nothing; the room units' files of the
-    remote control WCM-FB (`35.w.fs1.HW0000`, `75.w.fs2.HW0000`) are complete files of their circuits, not subsets."""
+    """The WRSol 2.40's file at `fc` leaves out the collector power and writes nothing; the room units' files
+    (`35.w.fs1`, `75.w.fs2`, loaded for an FS 2.0 and for a remote control WCM-FB alike from 4.0.0) and the files of
+    the WCM-FB of 4.0.0-rc.1 and rc.2 (`35.w.fs1.HW0000`, `75.w.fs2.HW0000`) are complete files, not subsets."""
     model = Model.load()
     assert set(model.subset_files) == {WRSOL_2_40}
     subset = model.subset_files[WRSOL_2_40]
@@ -34,6 +35,7 @@ def test_the_bundled_release():
     assert model.subsets_loaded({"15": ("tem/15..wrsol.SW2522.csv",)}) == []
     assert model.subsets_loaded({"35": ("kromschroeder/35.w.fs1.HW0000.csv",),
                                  "75": ("kromschroeder/75.w.fs2.HW0000.csv",)}) == []
+    assert model.subsets_loaded({"35": ("kromschroeder/35.w.fs1.csv",), "75": ("kromschroeder/75.w.fs2.csv",)}) == []
 
 
 def test_read_from_the_metadata():

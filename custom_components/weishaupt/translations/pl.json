@@ -1883,6 +1883,12 @@
       "clock_offset": {
         "name": "Clock offset of the installation"
       },
+      "gas_boiler_a_counters_burnerhours": {
+        "name": "Godziny pracy palnika od resetu (I41)"
+      },
+      "gas_boiler_a_counters_burnerstarts": {
+        "name": "Starty palnika od resetu (I40)"
+      },
       "gas_boiler_a_installerparameters0": {
         "name": "Maksymalna temperatura zasilania (P31)"
       },
@@ -3213,6 +3219,28 @@
           "99_6": "99,6",
           "100": "100"
         }
+      },
+      "gas_boiler_a_installerparameters6_dhwswitchdiff": {
+        "name": "Histereza CWU (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
+      "gas_boiler_a_installerparameters6_pumprunonheating": {
+        "name": "Wybieg pompy, ogrzewanie (P41)"
+      },
+      "gas_boiler_a_installerparameters6_supplymaxtemp": {
+        "name": "Maksymalna temperatura zasilania (P31)"
+      },
+      "gas_boiler_a_installerparameters7": {
+        "name": "Maksymalny czas ładowania CWU (P52)"
       },
       "gas_boiler_a_installerparameters_pumploadmax": {
         "name": "Maksymalna prędkość pompy (P43)"

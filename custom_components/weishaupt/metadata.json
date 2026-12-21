@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "4.0.0-rc.2",
-  "commit": "9cd0184",
-  "messages": 1326,
-  "csv_lines": 2171,
-  "loaded_by_ebusd": 2233,
-  "sidecar_sha256": "1ff070baeab9c9bc5800ad1ed5cb43a4471c6e15fa5a13096296e530c59cd82b"
+  "version": "4.0.0",
+  "commit": "75288ee",
+  "messages": 1329,
+  "csv_lines": 1693,
+  "loaded_by_ebusd": 1757,
+  "sidecar_sha256": "2685fde032633dc4beb56dcadff4130c3291f1760ed56550b07c13817af2a1ac"
  },
  "languages": [
   "en",
@@ -147,6 +147,11 @@
      "circuit": "ga315",
      "address": "08",
      "file": "08.w.ga315.SW0315"
+    },
+    {
+     "circuit": "ga306",
+     "address": "08",
+     "file": "08.w.ga306.SW0306"
     }
    ]
   },
@@ -314,11 +319,6 @@
      "circuit": "fs1",
      "address": "35",
      "file": "35.w.fs1"
-    },
-    {
-     "circuit": "fs1",
-     "address": "35",
-     "file": "35.w.fs1.HW0000"
     }
    ]
   },
@@ -337,11 +337,6 @@
      "circuit": "fs2",
      "address": "75",
      "file": "75.w.fs2"
-    },
-    {
-     "circuit": "fs2",
-     "address": "75",
-     "file": "75.w.fs2.HW0000"
     }
    ]
   },
@@ -20403,6 +20398,384 @@
       "it": "Temperatura di mandata (eSTB)"
      },
      "kind": "diagnostic"
+    }
+   ]
+  },
+  "ga306/InstallerParameters6": {
+   "circuit": "ga306",
+   "name": "InstallerParameters6",
+   "address": "08",
+   "device": "gas-boiler-a",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Flow limit, pump run-on and hot water",
+    "fr": "Limite de départ, post-fonctionnement circulateur et ECS",
+    "de": "Vorlaufgrenze, Pumpennachlauf und Warmwasser",
+    "nl": "Vertrekgrens, pompnaloop en warm water",
+    "pl": "Granica zasilania, wybieg pompy i CWU",
+    "it": "Limite di mandata, postcircolazione pompa e ACS"
+   },
+   "description": {
+    "en": "heating-specialist parameters P31, P41 and P51, EEPROM 0x17 to 0x22",
+    "fr": "paramètres du niveau chauffagiste P31, P41 et P51, EEPROM 0x17 à 0x22",
+    "de": "Parameter der Fachmann-Ebene P31, P41 und P51, EEPROM 0x17 bis 0x22",
+    "nl": "parameters van het vakmanmenu P31, P41 en P51, EEPROM 0x17 tot 0x22",
+    "pl": "parametry serwisowe P31, P41 i P51, EEPROM od 0x17 do 0x22",
+    "it": "parametri del tecnico P31, P41 e P51, EEPROM da 0x17 a 0x22"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw0306-third-party-reads",
+    "third-party-forum-and-repositories"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "supplymaxtemp",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "maximum flow temperature (parameter P31)",
+      "fr": "température de départ maximale (paramètre P31)",
+      "de": "maximale Vorlauftemperatur (Parameter P31)",
+      "nl": "maximale vertrektemperatuur (parameter P31)",
+      "pl": "maksymalna temperatura zasilania (parametr P31)",
+      "it": "temperatura di mandata massima (parametro P31)"
+     },
+     "label": {
+      "en": "Maximum flow temperature (P31)",
+      "fr": "Température de départ maximale (P31)",
+      "de": "Maximale Vorlauftemperatur (P31)",
+      "nl": "Maximale vertrektemperatuur (P31)",
+      "pl": "Maksymalna temperatura zasilania (P31)",
+      "it": "Temperatura di mandata massima (P31)"
+     },
+     "kind": "setting"
+    },
+    {
+     "name": "pumprunonheating",
+     "type": "BI0:6",
+     "unit": "min",
+     "description": {
+      "en": "pump run-on time after heating operation (parameter P41)",
+      "fr": "durée de post-fonctionnement du circulateur après le mode chauffage (paramètre P41)",
+      "de": "Pumpennachlaufzeit Heizbetrieb (Parameter P41)",
+      "nl": "pompnalooptijd verwarming (parameter P41)",
+      "pl": "czas wybiegu pompy po trybie ogrzewania (parametr P41)",
+      "it": "tempo di postcircolazione pompa dopo il funzionamento riscaldamento (parametro P41)"
+     },
+     "label": {
+      "en": "Pump run-on, heating (P41)",
+      "fr": "Post-fonctionnement circulateur, chauffage (P41)",
+      "de": "Pumpennachlaufzeit Heizbetrieb (P41)",
+      "nl": "Pompnalooptijd verwarming (P41)",
+      "pl": "Wybieg pompy, ogrzewanie (P41)",
+      "it": "Postcircolazione pompa, riscaldamento (P41)"
+     },
+     "kind": "setting"
+    },
+    {
+     "name": "dhwswitchdiff",
+     "type": "BI0:3",
+     "unit": "K",
+     "values": {
+      "0": "-3",
+      "1": "-4",
+      "2": "-5",
+      "3": "-6",
+      "4": "-7",
+      "5": "-8",
+      "6": "-9",
+      "7": "-10"
+     },
+     "value_labels": {
+      "0": {
+       "en": "-3",
+       "fr": "-3",
+       "de": "-3",
+       "nl": "-3",
+       "pl": "-3",
+       "it": "-3"
+      },
+      "1": {
+       "en": "-4",
+       "fr": "-4",
+       "de": "-4",
+       "nl": "-4",
+       "pl": "-4",
+       "it": "-4"
+      },
+      "2": {
+       "en": "-5",
+       "fr": "-5",
+       "de": "-5",
+       "nl": "-5",
+       "pl": "-5",
+       "it": "-5"
+      },
+      "3": {
+       "en": "-6",
+       "fr": "-6",
+       "de": "-6",
+       "nl": "-6",
+       "pl": "-6",
+       "it": "-6"
+      },
+      "4": {
+       "en": "-7",
+       "fr": "-7",
+       "de": "-7",
+       "nl": "-7",
+       "pl": "-7",
+       "it": "-7"
+      },
+      "5": {
+       "en": "-8",
+       "fr": "-8",
+       "de": "-8",
+       "nl": "-8",
+       "pl": "-8",
+       "it": "-8"
+      },
+      "6": {
+       "en": "-9",
+       "fr": "-9",
+       "de": "-9",
+       "nl": "-9",
+       "pl": "-9",
+       "it": "-9"
+      },
+      "7": {
+       "en": "-10",
+       "fr": "-10",
+       "de": "-10",
+       "nl": "-10",
+       "pl": "-10",
+       "it": "-10"
+      }
+     },
+     "description": {
+      "en": "hot-water switching difference (parameter P51), as the panel shows it",
+      "fr": "différentiel de commutation ECS (paramètre P51), tel que l'afficheur l'indique",
+      "de": "Schaltdifferenz Warmwasser (Parameter P51), wie die Anzeige sie zeigt",
+      "nl": "schakeldifferentieel warm water (parameter P51), zoals het display het toont",
+      "pl": "histereza CWU (parametr P51), tak jak pokazuje ją panel",
+      "it": "differenziale di commutazione ACS (parametro P51), come lo mostra il pannello"
+     },
+     "label": {
+      "en": "Hot-water switching difference (P51)",
+      "fr": "Différentiel ECS (P51)",
+      "de": "Schaltdifferenz Warmwasser (P51)",
+      "nl": "Schakeldifferentieel warm water (P51)",
+      "pl": "Histereza CWU (P51)",
+      "it": "Differenziale di commutazione ACS (P51)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "ga306/InstallerParameters7": {
+   "circuit": "ga306",
+   "name": "InstallerParameters7",
+   "address": "08",
+   "device": "gas-boiler-a",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Maximum hot-water load time (P52)",
+    "fr": "Durée maximale de charge ECS (P52)",
+    "de": "Maximale Warmwasser-Ladezeit (P52)",
+    "nl": "Maximale warmwater-laadtijd (P52)",
+    "pl": "Maksymalny czas ładowania CWU (P52)",
+    "it": "Tempo massimo di carica ACS (P52)"
+   },
+   "description": {
+    "en": "heating-specialist parameter P52, EEPROM 0x23 to 0x2e",
+    "fr": "paramètre du niveau chauffagiste P52, EEPROM 0x23 à 0x2e",
+    "de": "Parameter der Fachmann-Ebene P52, EEPROM 0x23 bis 0x2e",
+    "nl": "parameter van het vakmanmenu P52, EEPROM 0x23 tot 0x2e",
+    "pl": "parametr serwisowy P52, EEPROM od 0x23 do 0x2e",
+    "it": "parametro del tecnico P52, EEPROM da 0x23 a 0x2e"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw0306-third-party-reads",
+    "third-party-forum-and-repositories"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "dhwloadtimemax",
+     "type": "UCH",
+     "unit": "min",
+     "description": {
+      "en": "maximum hot-water load time (parameter P52)",
+      "fr": "durée maximale de charge ECS (paramètre P52)",
+      "de": "maximale Warmwasser-Ladezeit (Parameter P52)",
+      "nl": "maximale warmwaterlaadtijd (parameter P52)",
+      "pl": "maksymalny czas ładowania CWU (parametr P52)",
+      "it": "tempo massimo di carica ACS (parametro P52)"
+     },
+     "label": {
+      "en": "Maximum hot-water load time (P52)",
+      "fr": "Durée maximale de charge ECS (P52)",
+      "de": "Maximale Warmwasser-Ladezeit (P52)",
+      "nl": "Maximale warmwater-laadtijd (P52)",
+      "pl": "Maksymalny czas ładowania CWU (P52)",
+      "it": "Tempo massimo di carica ACS (P52)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "ga306/Counters": {
+   "circuit": "ga306",
+   "name": "Counters",
+   "address": "08",
+   "device": "gas-boiler-a",
+   "menu": "info",
+   "kind": "counter",
+   "label": {
+    "en": "Burner counters since reset (I40, I41)",
+    "fr": "Compteurs brûleur depuis la remise à zéro (I40, I41)",
+    "de": "Brennerzähler seit Rücksetzung (I40, I41)",
+    "nl": "Brandertellers sinds reset (I40, I41)",
+    "pl": "Liczniki palnika od resetu (I40, I41)",
+    "it": "Contatori bruciatore dall'azzeramento (I40, I41)"
+   },
+   "description": {
+    "en": "burner starts and hours since reset (info values I40 and I41), area 3 from 0xf0",
+    "fr": "démarrages et heures du brûleur depuis la remise à zéro (valeurs d'information I40 et I41), zone 3 à partir de 0xf0",
+    "de": "Brennerstarts und -stunden seit Rücksetzung (Anlagenwerte I40 und I41), Bereich 3 ab 0xf0",
+    "nl": "branderstarts en -uren sinds reset (installatiewaarden I40 en I41), gebied 3 vanaf 0xf0",
+    "pl": "starty i godziny pracy palnika od resetu (wartości informacyjne I40 i I41), obszar 3 od 0xf0",
+    "it": "avviamenti e ore del bruciatore dall'azzeramento (valori info I40 e I41), area 3 da 0xf0"
+   },
+   "read": true,
+   "passive": false,
+   "poll": null,
+   "poll_basis": null,
+   "evidence": [
+    "wtc15a-sw0306-third-party-reads",
+    "third-party-forum-and-repositories"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "burnerstarts",
+     "type": "UIR",
+     "description": {
+      "en": "burner starts since reset (info value I40)",
+      "fr": "démarrages brûleur depuis la remise à zéro (valeur d'information I40)",
+      "de": "Brennerstarts seit Rücksetzung (Anlagenwert I40)",
+      "nl": "branderstarts sinds reset (installatiewaarde I40)",
+      "pl": "starty palnika od resetu (wartość informacyjna I40)",
+      "it": "avviamenti bruciatore dall'azzeramento (valore info I40)"
+     },
+     "label": {
+      "en": "Burner starts since reset (I40)",
+      "fr": "Démarrages brûleur depuis la remise à zéro (I40)",
+      "de": "Brennerstarts seit Rücksetzung (I40)",
+      "nl": "Branderstarts sinds reset (I40)",
+      "pl": "Starty palnika od resetu (I40)",
+      "it": "Avviamenti bruciatore dall'azzeramento (I40)"
+     },
+     "kind": "counter"
+    },
+    {
+     "name": "burnerhours",
+     "type": "UCH",
+     "unit": "h",
+     "description": {
+      "en": "burner operating hours since reset (info value I41)",
+      "fr": "heures de fonctionnement du brûleur depuis la remise à zéro (valeur d'information I41)",
+      "de": "Betriebsstunden Brenner seit Rücksetzung (Anlagenwert I41)",
+      "nl": "werkingsuren brander sinds reset (installatiewaarde I41)",
+      "pl": "godziny pracy palnika od resetu (wartość informacyjna I41)",
+      "it": "ore di funzionamento bruciatore dall'azzeramento (valore info I41)"
+     },
+     "label": {
+      "en": "Burner hours since reset (I41)",
+      "fr": "Heures brûleur depuis la remise à zéro (I41)",
+      "de": "Brennerstunden seit Rücksetzung (I41)",
+      "nl": "Branderuren sinds reset (I41)",
+      "pl": "Godziny pracy palnika od resetu (I41)",
+      "it": "Ore bruciatore dall'azzeramento (I41)"
+     },
+     "kind": "counter"
     }
    ]
   },
@@ -193866,6 +194239,7 @@
  "open": {
   "poll": [
    "bc1/BurnerServiceHours",
+   "ga306/Counters",
    "ob/PumpStatus",
    "ob/ErrorStatus",
    "ka/InputH1State",

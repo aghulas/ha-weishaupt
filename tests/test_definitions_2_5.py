@@ -100,10 +100,16 @@ def _of_3_9(key: str) -> bool:
     return message in ("ErrorId", "HistorySelector") or message in ADDED_3_9.get(circuit, ())
 
 
+def _of_4_0(key: str) -> bool:
+    """What definitions 4.0.0 added: the automat 03.06 of the WTC 15-A (`ga306`, read only): tested in
+    test_definitions_4_0.py."""
+    return key.split("/")[0] == "ga306"
+
+
 def test_no_entity_changes_its_key_or_translation_key(before, after):
     assert release_of(after.version) == "4.0.0"  # the bundled metadata: 2.5.x and what 3.0.x to 4.0.x changed
     old, new = _entities(before), _entities(after)
-    later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3, _of_3_4, _of_3_9)
+    later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3, _of_3_4, _of_3_9, _of_4_0)
     old = {key: value for key, value in old.items() if not any(f(key) for f in later)}
     assert {key: new.get(key) for key in old} == old  # gas installations and existing oil boilers alike
     assert {key for key in set(new) - set(old) if not any(f(key) for f in later)} == {
@@ -111,11 +117,10 @@ def test_no_entity_changes_its_key_or_translation_key(before, after):
     assert set(after.devices) - set(before.devices) == {  # 3.1.0, 3.3.0, 3.4.0
         "gas-boiler-a", "boiler3", "boiler4", *(f"module{n}" for n in range(4, 9)), "solar"}
     assert set(before.devices) <= set(after.devices)
-    # 4.0.0-rc.1: a second file of room units 1 and 2 at their address (`35.w.fs1.HW0000`, the remote control
-    # WCM-FB), same circuit: no device changes its circuits
+    # no device changes its circuits (4.0.0-rc.1 and rc.2 gave room units 1 and 2 a second file of the same
+    # circuit, `35.w.fs1.HW0000`; from 4.0.0 the room unit's file holds the lines of the remote control WCM-FB)
     assert {d: [c.circuit for c in device.circuits] for d, device in before.devices.items()} == {
-        d: list(dict.fromkeys(c.circuit for c in device.circuits)) for d, device in after.devices.items()
-        if d in before.devices}
+        d: [c.circuit for c in device.circuits] for d, device in after.devices.items() if d in before.devices}
 
 
 def _en_fr(labels: dict[str, str]) -> dict[str, str]:

@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.0.0-rc.2",
-  "commit": "9cd0184",
-  "messages": 1326
+  "version": "4.0.0",
+  "commit": "75288ee",
+  "messages": 1329
  },
  "verified": {
   "by": "ebusd",
@@ -11,25 +11,25 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 1326,
-  "covered": 764,
-  "readings": 1234,
+  "messages": 1329,
+  "covered": 767,
+  "readings": 1240,
   "by_kind": {
    "live": {
     "messages": 119,
     "covered": 79
    },
    "counter": {
-    "messages": 46,
-    "covered": 26
+    "messages": 47,
+    "covered": 27
    },
    "diagnostic": {
     "messages": 221,
     "covered": 98
    },
    "setting": {
-    "messages": 332,
-    "covered": 187
+    "messages": 334,
+    "covered": 189
    },
    "state": {
     "messages": 41,
@@ -46,8 +46,8 @@
     "covered": 36
    },
    "gas-boiler-a": {
-    "messages": 38,
-    "covered": 5
+    "messages": 41,
+    "covered": 8
    },
    "oil-boiler": {
     "messages": 77,
@@ -31423,6 +31423,157 @@
    "evidence": "wtc25a-sw0315-third-party-reads",
    "date": "2026-12-17",
    "note": "P20 0 K, as on the panel"
+  },
+  {
+   "circuit": "ga306",
+   "message": "InstallerParameters6",
+   "type": "read",
+   "qq": "31",
+   "zz": "f6",
+   "pbsb": "5000",
+   "master": "d3 b2 17",
+   "slave": "00 23 02 ef 6e 82 54 54 54 43 1e 3c 62",
+   "telegram": "31f6500003d3b217/0d002302ef6e82545454431e3c62",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "supplymaxtemp": 35,
+    "pumprunonheating": 3,
+    "dhwswitchdiff": "-5"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplymaxtemp": 35,
+    "pumprunonheating": 3,
+    "dhwswitchdiff": "-5"
+   },
+   "text": "0;35;3;-5",
+   "evidence": "wtc15a-sw0306-third-party-reads",
+   "date": "2026-12-20",
+   "note": "P31 35 °C and P51 -5 K, as on the panel"
+  },
+  {
+   "circuit": "ga306",
+   "message": "InstallerParameters6",
+   "type": "read",
+   "qq": "31",
+   "zz": "f6",
+   "pbsb": "5000",
+   "master": "d3 b2 17",
+   "slave": "00 24 02 ef 6e 82 54 54 54 43 1e 3c 62",
+   "telegram": "31f6500003d3b217/0d002402ef6e82545454431e3c62",
+   "device": "gas-boiler-a",
+   "expect": {
+    "supplymaxtemp": 36
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplymaxtemp": 36,
+    "pumprunonheating": 3,
+    "dhwswitchdiff": "-5"
+   },
+   "text": "0;36;3;-5",
+   "evidence": "wtc15a-sw0306-third-party-reads",
+   "date": "2026-12-20",
+   "note": "P31 changed to 36 °C on the panel"
+  },
+  {
+   "circuit": "ga306",
+   "message": "InstallerParameters7",
+   "type": "read",
+   "qq": "31",
+   "zz": "f6",
+   "pbsb": "5000",
+   "master": "e7 b2 23",
+   "slave": "00 0f 7f 04 00 37 50 51 34 0f 8f 09 01",
+   "telegram": "31f6500003e7b223/0d000f7f0400375051340f8f0901",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "dhwloadtimemax": 55
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "dhwloadtimemax": 55
+   },
+   "text": "0;55",
+   "evidence": "wtc15a-sw0306-third-party-reads",
+   "date": "2026-12-20",
+   "note": "P52 changed to 55 min on the panel"
+  },
+  {
+   "circuit": "ga306",
+   "message": "InstallerParameters7",
+   "type": "read",
+   "qq": "31",
+   "zz": "f6",
+   "pbsb": "5000",
+   "master": "e7 b2 23",
+   "slave": "00 0f 7f 04 00 3c 50 51 34 0f 8f 09 01",
+   "telegram": "31f6500003e7b223/0d000f7f04003c5051340f8f0901",
+   "device": "gas-boiler-a",
+   "expect": {
+    "dhwloadtimemax": 60
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "dhwloadtimemax": 60
+   },
+   "text": "0;60",
+   "evidence": "wtc15a-sw0306-third-party-reads",
+   "date": "2026-12-20",
+   "note": "P52 back to 60 min"
+  },
+  {
+   "circuit": "ga306",
+   "message": "Counters",
+   "type": "read",
+   "qq": "31",
+   "zz": "f6",
+   "pbsb": "5000",
+   "master": "68 b3 f0",
+   "slave": "00 03 ff 35 03 02 bb ed 28 3c 00 ff 00",
+   "telegram": "31f650000368b3f0/0d0003ff350302bbed283c00ff00",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "burnerstarts": 699,
+    "burnerhours": 237
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "burnerstarts": 699,
+    "burnerhours": 237
+   },
+   "text": "0;699;237",
+   "evidence": "wtc15a-sw0306-third-party-reads",
+   "date": "2026-12-20",
+   "note": "I40 699 and I41 237 h, as on the panel"
+  },
+  {
+   "circuit": "ga306",
+   "message": "Counters",
+   "type": "read",
+   "qq": "31",
+   "zz": "f6",
+   "pbsb": "5000",
+   "master": "68 b3 f0",
+   "slave": "00 03 ff 35 03 02 bc ee 30 3c 00 ff 00",
+   "telegram": "31f650000368b3f0/0d0003ff350302bcee303c00ff00",
+   "device": "gas-boiler-a",
+   "expect": {
+    "burnerstarts": 700,
+    "burnerhours": 238
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "burnerstarts": 700,
+    "burnerhours": 238
+   },
+   "text": "0;700;238",
+   "evidence": "wtc15a-sw0306-third-party-reads",
+   "date": "2026-12-20",
+   "note": "I40 700 and I41 238 h, as on the panel"
   },
   {
    "circuit": "ga315",

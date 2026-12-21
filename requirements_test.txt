@@ -4,3 +4,6 @@
 # To test against another Home Assistant version, change this pin to the plugin release built for it.
 pytest-homeassistant-custom-component==0.13.375
 pytest-cov==7.1.0
+# habluetooth 10.0 (2026-12-20) drops habluetooth.util.recover_adapter, which the plugin's bluetooth fixture patches:
+# every test errors at setup. 9.0.0 is the version the plugin was released with; drop this pin once the plugin follows.
+habluetooth==9.0.0

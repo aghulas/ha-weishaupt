@@ -51,7 +51,8 @@ def test_the_metadata_with_the_automats_loads():
     data = metadata_3_1()
     model = Model.from_dict(data)
     device = model.devices["gas-boiler-a"]
-    assert device.type == "gas_boiler_a" and [c.circuit for c in device.circuits] == ["ga12", "ga315"]
+    # 4.0.0: a third circuit, the automat 03.06 of the WTC 15-A (`ga306`, test_definitions_4_0.py)
+    assert device.type == "gas_boiler_a" and [c.circuit for c in device.circuits] == ["ga12", "ga315", "ga306"]
     names = {d.key: d.name["en"] for d in model.value_entities if d.message.device == "gas-boiler-a"}
     label = {f["name"]: f["label"]["en"] for f in data["messages"]["ga12/Status"]["fields"] if "label" in f}
     assert names["ga12/Status/flame"] == names["ga315/Status/flame"] == label["flame"]

@@ -63,7 +63,7 @@ address 15: slave #2, scanned "MF=Kromschroeder;ID=W;SW=…;HW=…", loaded "kro
 | Heating module 2, heating module 3 | 51, 52 | `51.w.em2`, `52.w.em3` |
 | Room units 1, 2, 3 | 35, 75, f5 | `35.w.fs1`, `75.w.fs2`, `f5.w.fs3` |
 | Oil boiler WTC-OB (definitions 2.4.0 and later), in place of boiler 1 | 08 | `08.w.ob.HW5103` |
-| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later), in place of boiler 1 | 08 | `08.w.ga12.SW1200`, `08.w.ga315.SW0315` |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (definitions 4.0.0 and later), in place of boiler 1 | 08 | `08.w.ga12.SW1200`, `08.w.ga315.SW0315`, `08.w.ga306.SW0306` |
 
 The first line of `ebusctl info` names the ebusd build: `version: ebusd 26.1.p20261120` for the build with the
 run-time checksum (`v26.1-weishaupt.2`), another string for a stock 26.1 (`ebusd 26.1.26.1` in the official image).
@@ -283,7 +283,7 @@ Each ebusd has its own **telegram log** for the writes from `ff`: *Configure →
 | scan | at start-up (`--scanconfig`), ebusd asks every device on the bus for its identification and loads the file the definitions give for it |
 | `bc1`, `bc2` | the two boilers, addresses `08`, `18` |
 | `ob` | an oil boiler WTC-OB, address `08` (the address of `bc1`: an installation has one or the other there; the file ebusd loaded at `08` decides which device appears) |
-| `ga12`, `ga315` | a gas boiler of the WTC-A series, address `08`, automat software 12.00 or 03.15: one device, *Gas boiler WTC-A*, of which ebusd loads one file (definitions 3.1.0 and later) |
+| `ga12`, `ga315`, `ga306` | a gas boiler of the WTC-A series, address `08`, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later): one device, *Gas boiler WTC-A*, of which ebusd loads one file |
 | `ka` | the system manager (cascade manager), address `15` |
 | `em1` | the system manager's own heating circuit, address `50`: the same device as `ka`, not a module |
 | `em2`, `em3` | heating modules 2 and 3, addresses `51`, `52` |
@@ -380,6 +380,13 @@ third-party data (the definitions' project has no such boiler):
   the flow switching difference (P32), the pump run-on in heating (P41) and the minimum pump speed (P42); with 03.15
   the minimum and maximum pump speed (P42, P43), the minimum flow temperature (P30) and the outside sensor
   correction (P20).
+
+From definitions 4.0.0 an automat with software 03.06 (a WTC 15-A, third-party data) gets the file
+`08.w.ga306.SW0306`, whose reads ebusd sends to the automat's second address `f6`, where it answers them: the
+burner starts and hours since reset (I40, I41), and as diagnostic sensors created disabled the maximum flow
+temperature (P31), the pump run-on in heating (P41), the hot-water switching difference (P51) and the maximum
+hot-water load time (P52). No status broadcast of this automat is on record and the file has none;
+where nothing on the bus addresses `08`, ebusd scans it only with `--scanconfig=08` (the repair names it).
 
 A sensor the boiler does not have sends no value (0xff): it reads unknown. Until a release of the integration ships
 definitions 3.1, its entities take their names from the metadata (English, French, German, Dutch) and its boxes are
@@ -682,7 +689,7 @@ hot-water parameters, the clock) wait for a person to confirm under *Settings �
   flow setpoint, definitions notice; the holiday registers are the years from definitions 3.0.0 and have a range from
   3.9.0, offered since), and
   anything a device keeps in another device's store (room unit 2's setback and frost protection temperatures, its
-  heating program 1 and, from definitions 4.0.0-rc.2, its holiday dates, on the test installation: changed on room
+  heating program 1 and, from definitions 4.0.0, its holiday dates, on the test installation: changed on room
   unit 1).
 - **30 writes an hour** by default. It is a precaution, not a measured limit: whether the controllers wear out
   by writes is not known.
@@ -710,7 +717,7 @@ regulation settings too, *Holiday start year (setting)* and *Holiday end year (s
 | Heating modules 2 and 3 (`em2`, `em3`, 7 each) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover | `ff` |
 | Heating modules 2 and 3 | | maximum and minimum flow temperature | `31` |
 | Room units 1 and 3 (`fs1`, `fs3`, 15 each; 17 from 3.9.0) | normal and setback room temperature, hot-water setpoint | frost protection room temperature, heating curve gradient, summer / winter changeover, maximum and minimum flow temperature, optimised switch-on lead time, frost protection limit, boiler boost offset, holiday start and end (day, month; year from definitions 3.9.0) | `ff` |
-| Room unit 2 (`fs2`, 13; 15 from 3.9.0; 9 from 4.0.0-rc.2) | normal room temperature, hot-water setpoint | as room units 1 and 3, without the frost protection room temperature; its setback and frost protection room temperatures are kept by room unit 1 and changed there (definitions 0.6.0), and its holiday start and end too (one holiday period for both room units, definitions 4.0.0-rc.2) | `ff` |
+| Room unit 2 (`fs2`, 13; 15 from 3.9.0; 9 from 4.0.0) | normal room temperature, hot-water setpoint | as room units 1 and 3, without the frost protection room temperature; its setback and frost protection room temperatures are kept by room unit 1 and changed there (definitions 0.6.0), and its holiday start and end too (one holiday period for both room units, definitions 4.0.0) | `ff` |
 | System manager, choices (2) | | legionella protection day (off, Monday … Sunday), circulation during legionella protection (off, on): **selects** | `ff` |
 | Room units 1, 2, 3, choice (1 each) | | holiday temperature level (antifreeze, setback): **select** | `ff` |
 
@@ -918,7 +925,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler) | 08, 18 | live values, statistics and counters, fault memory and fault counters | — |
 | WTC oil boiler WTC-OB (definitions 2.4.0 and later) | 08 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
-| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) | 08 | status broadcast (phase, flame, valves, pump, load, temperatures), a few installer parameters | — |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later) | 08 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), a few installer parameters, the burner starts and hours of 03.06 | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
@@ -936,7 +943,7 @@ register they do not describe is not shown. Limits a second installation should 
   2026-11-23; the boiler automats always need the build). Writes from the service tool's address also need the
   telegram log. Without a usable build or the option, everything is read only.
 - **Room unit 2 reads some values from room unit 1's store** (as on the tested installation): its heating
-  program 1, its setback and frost protection room temperatures and, from definitions 4.0.0-rc.2, its holiday start
+  program 1, its setback and frost protection room temperatures and, from definitions 4.0.0, its holiday start
   and end (one holiday period for the room units of heating circuits 1 and 2, set on room unit 1). A write sent to
   room unit 2 is acknowledged and not kept: they are read only there, and the panel, the program sensor and the card say they are changed on room
   unit 1 (metadata `shared_with`). Its other programs have no write conditions; whether they are shared the same
@@ -964,7 +971,8 @@ register they do not describe is not shown. Limits a second installation should 
   device is shown. The total yield (MWh, never reset) suits the Energy dashboard; the partial yield (kWh) goes back
   to zero when it is reset on the controller, which Home Assistant counts as a new cycle. Pump speed and collector
   power are not read yet.
-- **Gas boiler WTC-A**: read only, from third-party data (one WTC 45-A for 12.00, one WTC 25-A for 03.15); not
+- **Gas boiler WTC-A**: read only, from third-party data (one WTC 45-A for 12.00, one WTC 25-A for 03.15, one
+  WTC 15-A for 03.06); not
   tested on an installation here. Under a system manager, with definitions 3.2.0 and later, ebusd decodes the
   manager's status broadcast as the manager's status (`ka/Status`) and leaves the boiler's own empty: the manager's
   status is shown, the boiler's is not (as with a WTC-OB). With the files of 3.1 ebusd decoded it with the boiler's
@@ -993,7 +1001,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.7 | 4.0.0 (2.7.0b2: 4.0.0-rc.2) | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
+| 2.7 | 4.0.0 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.6 | 3.9.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.5 | 3.8.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.4 | 3.4.0 (2.4.1: 3.5.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -1009,8 +1017,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.0.0 (the beta 2.7.0b2: `weishaupt-metadata-4.0.0-rc.2.json`,
-1326 messages, the 1000 of 3.9.0 and 326 hypotheses read by the bridge's experimental reads only) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 4.0.0 (`weishaupt-metadata-4.0.0.json`: 1329 messages, the
+1000 of 3.9.0, 3 of the automat 03.06 of the WTC 15-A, and 326 hypotheses read by the bridge's experimental reads
+only) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -1193,8 +1202,8 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.7.0 (first as the betas 2.7.0b1 and 2.7.0b2, tags `v2.7.0b1` and `v2.7.0b2`, GitHub pre-releases: HACS shows them
-  with *Show beta versions*): the definitions shipped are 4.0.0 (2.7.0b2: the pre-release 4.0.0-rc.2), and
+- 2.7.0 (before it the betas 2.7.0b1, on a candidate of the definitions 4.0.0, and 2.7.0b2, on their pre-release
+  4.0.0-rc.2; tags `v2.7.0b1` and `v2.7.0b2`, GitHub pre-releases): the definitions shipped are 4.0.0, and
   definitions up to 4.x are accepted, their pre-releases (`4.0.0-rc.1`) too; the report
   says when the add-on runs its bundled pre-release. ebusd access levels: the 41
   installer settings (the system manager's settings, its hot-water setpoint among them, the room units' flow limits,
@@ -1204,18 +1213,23 @@ The release notes on GitHub give each version in full; here only what changed wh
   `bridge/metadata` says (its definitions may be older than the integration's), else by the level; the heating
   curves, frost protection room temperatures and summer / winter changeover are of the user level but still wait for
   a confirmation here. The holiday dates and temperature level of the room units are comfort settings from 4.0.0:
-  written at once. Room unit 2 reads the holiday period of room unit 1 (2.7.0b2, definitions 4.0.0-rc.2): its six
+  written at once. Room unit 2 reads the holiday period of room unit 1 (from 2.7.0b2): its six
   holiday dates are sensors only, the panel points to room unit 1, and the six numbers *Room unit 2 Holiday …
   (setting)* of 2.6.0 and 2.7.0b1 are removed at the first start (one you renamed stays, named in a repair; delete it by hand). Experimental reads: with the Weishaupt2MQTT add-on 0.6.0 and its experimental reads on, the
-  values of the hypotheses of the definitions (326 messages in 4.0.0-rc.2, among them the stored settings and
-  programs of the remote control WCM-FB and the automat values of the gas boilers WTC-A; their meaning not
+  values of the hypotheses of the definitions (326 messages, among them the stored settings and programs of the
+  remote control WCM-FB and the automat values of the gas boilers WTC-A; their meaning not
   verified) appear as diagnostic sensors,
   created disabled, named *… (experimental, unverified)*, with the claim and what to compare on the panel as
   attributes, and as rows marked experimental in the panel; they are never written, never compared with ebusd's
   definitions, and gone again when the reads are turned off. The installation report fills the issue's *Values on
   the displays* with them. Names in Polish and Italian from the metadata. A file that holds part of its device's
-  messages (`subset_files`, from 4.0.0-rc.1: the WRSol 2.40's `fc..wrsol.SW2422`, without the collector power) is
-  known when connected to ebusd: what it leaves out is no longer named as missing nor offered for writing.
+  messages (`subset_files`, from 4.0.0: the WRSol 2.40's `fc..wrsol.SW2422`, without the collector power) is
+  known when connected to ebusd: what it leaves out is no longer named as missing nor offered for writing. New
+  since 2.7.0b2: the gas boiler WTC-A with automat software 03.06 (a WTC 15-A, file `08.w.ga306.SW0306`, read at
+  `f6`): burner starts and hours since reset, and four installer parameters (P31, P41, P51, P52) as diagnostic
+  sensors created disabled. The remote control WCM-FB now loads the room unit's own file (`35.w.fs1`, `75.w.fs2`),
+  as an FS 2.0 does: the second files of 4.0.0-rc.1 and rc.2 (`35.w.fs1.HW0000`, `75.w.fs2.HW0000`) are gone, and
+  nothing changes in Home Assistant.
 - 2.6.0: the definitions shipped are 3.9.0. The holiday years of the room units are settings: *Holiday start year
   (setting)* and *Holiday end year (setting)* on room units 1 to 3, 0 to 99 (the year in two digits, 0: no holiday
   period), at regulation level like the holiday days and months: with the switch **Writes** on, a change waits for a

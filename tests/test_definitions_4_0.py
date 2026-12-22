@@ -1,7 +1,8 @@
 """Definitions 4.0.0: ebusd access levels in the metadata (`write.level`), the hypotheses (status `hypothesis`, level
 `NOT_YET_CONFIRMED`) read by the bridge's experimental reads only, and labels in Polish and Italian.
 
-The bundled metadata is the release 4.0.0: what it changes in the integration is tested here."""
+What the release 4.0.0 changed in the integration is tested here, on the bundled metadata (4.1.0 from 2.7.1, whose own
+additions are in test_definitions_4_1.py)."""
 from __future__ import annotations
 
 import asyncio
@@ -47,12 +48,13 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert release_of(model.version) == "4.0.0" and model.write_levels
+    assert release_of(model.version) == "4.1.0" and model.write_levels
     assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
     # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
-    # WCM-FB (fs1 and fs2, 120 each) and 25 automat values of the gas boilers WTC-A (ga12, ga315)
-    assert len(hypotheses) == 326 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
+    # WCM-FB (fs1 and fs2, 120 each) and 25 automat values of the gas boilers WTC-A (ga12, ga315); 4.1.0 adds 47
+    # register reads of the boilers, modules and room units (test_definitions_4_1.py)
+    assert len(hypotheses) == 373 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
     # never written, never compared with ebusd's definitions, never a normal entity
     assert all(m.write is None and m.hypothesis.get("id") for m in hypotheses.values())
     assert not {d.message.key for d in model.value_entities} & set(hypotheses)

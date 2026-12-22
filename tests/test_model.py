@@ -8,7 +8,7 @@ import pytest
 
 from defs31 import release_of
 from weishaupt_core.ebusd import parse_definitions, parse_info
-from weishaupt_core.model import ON_OFF, Model, loaded_circuits, single_setting, slug
+from weishaupt_core.model import ON_OFF, Model, _message, loaded_circuits, single_setting, slug
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent / "data"
@@ -25,7 +25,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.0.0"
+    assert release_of(model.version) == "4.1.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -35,8 +35,9 @@ def test_model_of_the_release(model):
     # em1 and fs1 to fs3 renamed `HistorySelector` (not counted again)
     # 4.0.0: 326 hypotheses (status hypothesis, level NOT_YET_CONFIRMED), read by the bridge's experimental reads
     # only: 61, and from 4.0.0-rc.1 the 240 of the remote control WCM-FB (fs1, fs2) and 25 of the WTC-A automat;
-    # 4.0.0: 3 read-only messages of the automat 03.06 of the WTC 15-A (ga306)
-    assert len(model.messages) == 1329 and len(model.hypotheses) == 326
+    # 4.0.0: 3 read-only messages of the automat 03.06 of the WTC 15-A (ga306); 4.1.0: 47 more hypotheses, among
+    # them three grouped register reads of the oil automat (ob/BurnerStartsPair, BurnerHoursPair, OilConsumptionPair)
+    assert len(model.messages) == 1376 and len(model.hypotheses) == 373
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "solar", "system"]
@@ -240,7 +241,13 @@ def test_fixtures_of_the_release(model, golden):
     gave it again when recorded."""
     fixtures = json.loads((DATA / "fixtures.json").read_text())
     assert fixtures["schema"] == 2 and fixtures["definitions"]["version"] == model.version
-    readings = fixtures["readings"]
+    # 4.1.0: the fixtures also hold readings of the alternates (the level `service`, not in `messages`, ignored by
+    # the integration): 59 of the 54 alternates, checked against the alternates' own fields below
+    metadata = json.loads((ROOT / "custom_components" / "weishaupt" / "metadata.json").read_text(encoding="utf-8"))
+    alternates = {key: _message(key, a) for key, a in metadata["alternates"].items()}
+    of_alternates = [r for r in fixtures["readings"] if f"{r['circuit']}/{r['message']}" in alternates]
+    assert len(of_alternates) == 59 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == set(alternates)
+    readings = [r for r in fixtures["readings"] if r not in of_alternates]
     # the date and time broadcast has no read; the hypotheses of 4.0.0 are what the experimental reads are for
     read = {k for k, m in model.messages.items() if (m.read or m.passive) and not m.experimental}
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
@@ -255,7 +262,9 @@ def test_fixtures_of_the_release(model, golden):
     # 3.9.0: 11 more, 7 of the WRSol's average pump speed and collector power, 4 of settings it adds (ka/DHWMaxTemp,
     # BuildingConstruction of fs1 and fs3, fs1/ReducedOperation); the four ErrorId readings are HistorySelector's
     # 4.0.0: 6, two of each of the three messages of the automat 03.06 of the WTC 15-A (ga306), a third party's
-    assert len(readings) == 1232 and len(captured) == 767
+    # 4.1.0: 5 of oil boiler messages already captured (SupplyTemp twice, OperatingStatistics1 and 2,
+    # FaultHistoryPointer), a second WTC-OB read beside its panel, with the readings of the alternates
+    assert len(readings) == 1237 and len(captured) == 767
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
@@ -283,9 +292,9 @@ def test_fixtures_of_the_release(model, golden):
         f"ga315/InstallerParameters{n}" for n in (0, 2, 3, 4, 5)}
     assert {key for key in uncaptured if key.startswith("bc2/")} == {"bc2/Inputs"}
     texts: dict[str, set[str]] = {}
-    for reading in readings:
+    for reading in fixtures["readings"]:
         key = f"{reading['circuit']}/{reading['message']}"
-        message = model.messages[key]
+        message = model.messages.get(key) or alternates[key]
         values = reading["text"].split(";")
         assert len(values) == len(message.fields), key
         texts.setdefault(key, set()).add(reading["text"])

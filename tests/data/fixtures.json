@@ -1,68 +1,68 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.0.0",
-  "commit": "75288ee",
-  "messages": 1329
+  "version": "4.1.0",
+  "commit": "3210b52",
+  "messages": 1430
  },
  "verified": {
   "by": "ebusd",
-  "release": "v26.1-weishaupt.2",
+  "release": "v26.1-weishaupt.3",
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 1329,
-  "covered": 767,
-  "readings": 1240,
+  "messages": 1430,
+  "covered": 821,
+  "readings": 1304,
   "by_kind": {
    "live": {
-    "messages": 119,
-    "covered": 79
+    "messages": 127,
+    "covered": 80
    },
    "counter": {
-    "messages": 47,
-    "covered": 27
+    "messages": 59,
+    "covered": 36
    },
    "diagnostic": {
-    "messages": 221,
+    "messages": 222,
     "covered": 98
    },
    "setting": {
-    "messages": 334,
+    "messages": 358,
     "covered": 189
    },
    "state": {
-    "messages": 41,
-    "covered": 17
+    "messages": 55,
+    "covered": 19
    },
    "program_slot": {
-    "messages": 567,
-    "covered": 357
+    "messages": 609,
+    "covered": 399
    }
   },
   "by_device": {
    "boiler1": {
-    "messages": 41,
-    "covered": 36
+    "messages": 45,
+    "covered": 37
    },
    "gas-boiler-a": {
     "messages": 41,
     "covered": 8
    },
    "oil-boiler": {
-    "messages": 77,
-    "covered": 34
+    "messages": 90,
+    "covered": 44
    },
    "manager": {
-    "messages": 135,
-    "covered": 119
+    "messages": 177,
+    "covered": 161
    },
    "boiler2": {
-    "messages": 41,
-    "covered": 35
+    "messages": 45,
+    "covered": 36
    },
    "room1": {
-    "messages": 291,
+    "messages": 297,
     "covered": 165
    },
    "boiler3": {
@@ -70,11 +70,11 @@
     "covered": 0
    },
    "module2": {
-    "messages": 33,
+    "messages": 44,
     "covered": 20
    },
    "module3": {
-    "messages": 33,
+    "messages": 42,
     "covered": 18
    },
    "module4": {
@@ -98,7 +98,7 @@
     "covered": 0
    },
    "room2": {
-    "messages": 285,
+    "messages": 292,
     "covered": 160
    },
    "boiler4": {
@@ -106,7 +106,7 @@
     "covered": 0
    },
    "room3": {
-    "messages": 168,
+    "messages": 173,
     "covered": 161
    },
    "solar": {
@@ -124,6 +124,9 @@
    "bc1/AutomatFaultCode",
    "bc1/AutomatDHWTemp",
    "bc1/ManufacturerSettings",
+   "bc1/FlowDifferential",
+   "bc1/ShortCycleLock",
+   "bc1/MaxDHWLoad",
    "ga12/InstallerParameters",
    "ga12/InstallerParameters2",
    "ga12/InstallerParameters3",
@@ -200,6 +203,9 @@
    "ob/ParameterA39",
    "ob/ParameterA41",
    "ob/ParameterA43",
+   "ob/BurnerStartsPair",
+   "ob/BurnerHoursPair",
+   "ob/OilConsumptionPair",
    "ka/OperatingMode",
    "ka/BufferTopTemp",
    "ka/BufferBottomTemp",
@@ -222,6 +228,15 @@
    "bc2/AutomatFaultCode",
    "bc2/AutomatDHWTemp",
    "bc2/ManufacturerSettings",
+   "bc2/FlowDifferential",
+   "bc2/ShortCycleLock",
+   "bc2/MaxDHWLoad",
+   "fs1/CurrentStartOptimisation",
+   "fs1/DHWSwitchDiff",
+   "fs1/DHWSetpointEnable",
+   "fs1/DHWCircuit",
+   "fs1/LegionellaStartTime",
+   "fs1/Presence",
    "fs1/InputH1Function",
    "fs1/WTCDelay",
    "fs1/ScreedDryingFunction",
@@ -389,6 +404,17 @@
    "bc3/AutomatFaultCode",
    "bc3/AutomatDHWTemp",
    "bc3/ManufacturerSettings",
+   "em2/VoltageOutputState",
+   "em2/OutsideTemp",
+   "em2/DHWSwitchDiff",
+   "em2/FrostProtectionTemp",
+   "em2/PumpSpeedMax",
+   "em2/PumpSpeedMin",
+   "em2/MaxDHWChargingTime",
+   "em2/CirculationTemp",
+   "em2/DHWTemp",
+   "em2/InputH1Function",
+   "em2/ScreedDryingDay",
    "em2/RoomThermostatFunction",
    "em2/SolarSetpointReduction",
    "em2/RoomInfluenceP",
@@ -402,6 +428,15 @@
    "em2/ReducedOperation",
    "em2/PumpControl",
    "em2/SolarYieldHC",
+   "em3/DHWSwitchDiff",
+   "em3/FrostProtectionTemp",
+   "em3/PumpSpeedMax",
+   "em3/PumpSpeedMin",
+   "em3/MaxDHWChargingTime",
+   "em3/CirculationTemp",
+   "em3/DHWTemp",
+   "em3/InputH1Function",
+   "em3/ScreedDryingDay",
    "em3/RoomThermostatFunction",
    "em3/SolarSetpointReduction",
    "em3/RoomInfluenceP",
@@ -507,6 +542,13 @@
    "em8/CirculationReturnSetTemp",
    "em8/VersionMajor",
    "em8/VersionMinor",
+   "fs2/ErrorStatus",
+   "fs2/CurrentStartOptimisation",
+   "fs2/DHWSwitchDiff",
+   "fs2/DHWSetpointEnable",
+   "fs2/DHWCircuit",
+   "fs2/LegionellaStartTime",
+   "fs2/Presence",
    "fs2/InputH1Function",
    "fs2/WTCDelay",
    "fs2/ScreedDryingFunction",
@@ -673,6 +715,11 @@
    "bc4/AutomatFaultCode",
    "bc4/AutomatDHWTemp",
    "bc4/ManufacturerSettings",
+   "fs3/DHWSwitchDiff",
+   "fs3/DHWSetpointEnable",
+   "fs3/DHWCircuit",
+   "fs3/LegionellaStartTime",
+   "fs3/Presence",
    "fs3/InputH1Function",
    "fs3/WTCDelay",
    "fs3/ScreedDryingFunction",
@@ -33223,6 +33270,1638 @@
    "text": "Setback",
    "evidence": "second-installation-ebus2mqtt",
    "date": "2026-11-23"
+  },
+  {
+   "circuit": "ob",
+   "message": "SupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "28 0d 00",
+   "slave": "4a 01",
+   "telegram": "3108502203280d00/024a01",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 33.0
+   },
+   "decoded": {
+    "value": 33.0
+   },
+   "text": "33.0",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "panel i30 33"
+  },
+  {
+   "circuit": "ob",
+   "message": "SupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "28 0d 00",
+   "slave": "40 01",
+   "telegram": "3108502203280d00/024001",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 32.0
+   },
+   "decoded": {
+    "value": 32.0
+   },
+   "text": "32.0",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "panel i30 32"
+  },
+  {
+   "circuit": "ob",
+   "message": "OperatingStatistics1",
+   "type": "read",
+   "qq": "ff",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "52 06 03 b2 3e",
+   "slave": "00 00 00 05 00 20 25 19 4e 00 93 3b 00",
+   "telegram": "ff08500005520603b23e/0d00000005002025194e00933b00",
+   "device": "oil-boiler",
+   "expect": {
+    "firstbyte": 0,
+    "failedignitions": 0,
+    "flamelosses": 5,
+    "servicecounter": 9504,
+    "oilconsumption": 19993,
+    "burnerhours": 15251
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "failedignitions": 0,
+    "flamelosses": 5,
+    "servicecounter": 9504,
+    "oilconsumption": 19993,
+    "burnerhours": 15251
+   },
+   "text": "0;0;5;9504;19993;15251",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22"
+  },
+  {
+   "circuit": "ob",
+   "message": "OperatingStatistics2",
+   "type": "read",
+   "qq": "ff",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "ae 06 03 72 4a",
+   "slave": "00 b5 96 01 e1 d7 00 7b 00",
+   "telegram": "ff08500005ae0603724a/0900b59601e1d7007b00",
+   "device": "oil-boiler",
+   "expect": {
+    "firstbyte": 0,
+    "burnerstarts": 104117,
+    "operatinghours": 55265,
+    "poweroncount": 123
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "burnerstarts": 104117,
+    "operatinghours": 55265,
+    "poweroncount": 123
+   },
+   "text": "0;104117;55265;123",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22"
+  },
+  {
+   "circuit": "ob",
+   "message": "FaultHistoryPointer",
+   "type": "read",
+   "qq": "ff",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "10 06 02 02 bc",
+   "slave": "00 06",
+   "telegram": "ff0850000510060202bc/020006",
+   "device": "oil-boiler",
+   "expect": {
+    "firstbyte": 0,
+    "value": 6
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 6
+   },
+   "text": "0;6",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22"
+  },
+  {
+   "circuit": "ob",
+   "message": "BurnerStartsThousands",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "d0 7d 0c",
+   "slave": "68 00",
+   "telegram": "3108502203d07d0c/026800",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 104000
+   },
+   "decoded": {
+    "value": 104000
+   },
+   "text": "104000",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "panel i40 104"
+  },
+  {
+   "circuit": "ob",
+   "message": "BurnerStartsRemainder",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "8c 7c 0c",
+   "slave": "75 00",
+   "telegram": "31085022038c7c0c/027500",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 117
+   },
+   "decoded": {
+    "value": 117
+   },
+   "text": "117",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "panel i41 117"
+  },
+  {
+   "circuit": "ob",
+   "message": "BurnerHoursThousands",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "68 7f 0c",
+   "slave": "0f 00",
+   "telegram": "3108502203687f0c/020f00",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 15000
+   },
+   "decoded": {
+    "value": 15000
+   },
+   "text": "15000",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "panel i42 15"
+  },
+  {
+   "circuit": "ob",
+   "message": "BurnerHoursRemainder",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "34 7e 0c",
+   "slave": "fb 00",
+   "telegram": "3108502203347e0c/02fb00",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 251
+   },
+   "decoded": {
+    "value": 251
+   },
+   "text": "251",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "panel i43 251"
+  },
+  {
+   "circuit": "ob",
+   "message": "OilConsumptionThousands",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "36 d0 0e",
+   "slave": "13 00",
+   "telegram": "310850220336d00e/021300",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 19000
+   },
+   "decoded": {
+    "value": 19000
+   },
+   "text": "19000",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "panel i46 19"
+  },
+  {
+   "circuit": "ob",
+   "message": "OilConsumptionRemainder",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "6a d1 0e",
+   "slave": "e1 03",
+   "telegram": "31085022036ad10e/02e103",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 993
+   },
+   "decoded": {
+    "value": 993
+   },
+   "text": "993",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "panel i47 993"
+  },
+  {
+   "circuit": "ob",
+   "message": "BurnerServiceHours",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "0a bc 02",
+   "slave": "b6 03",
+   "telegram": "31085022030abc02/02b603",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 9500
+   },
+   "decoded": {
+    "value": 9500
+   },
+   "text": "9500",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "panel i45 950"
+  },
+  {
+   "circuit": "ob",
+   "message": "OperatingPhaseRegister",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "85 75 01",
+   "slave": "00 00",
+   "telegram": "3108502203857501/020000",
+   "device": "oil-boiler",
+   "expect": {
+    "value": "BurnerOff"
+   },
+   "decoded": {
+    "value": "BurnerOff"
+   },
+   "text": "BurnerOff",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "14:05:05, before the start"
+  },
+  {
+   "circuit": "ob",
+   "message": "OperatingPhaseRegister",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "85 75 01",
+   "slave": "03 00",
+   "telegram": "3108502203857501/020300",
+   "device": "oil-boiler",
+   "expect": {
+    "value": "PrepurgePreignition"
+   },
+   "decoded": {
+    "value": "PrepurgePreignition"
+   },
+   "text": "PrepurgePreignition",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "14:05:35, panel i10 3"
+  },
+  {
+   "circuit": "ob",
+   "message": "OperatingPhaseRegister",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "85 75 01",
+   "slave": "05 00",
+   "telegram": "3108502203857501/020500",
+   "device": "oil-boiler",
+   "expect": {
+    "value": "PostIgnition"
+   },
+   "decoded": {
+    "value": "PostIgnition"
+   },
+   "text": "PostIgnition",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "14:05:53, panel i10 5"
+  },
+  {
+   "circuit": "ob",
+   "message": "OperatingPhaseRegister",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "85 75 01",
+   "slave": "07 00",
+   "telegram": "3108502203857501/020700",
+   "device": "oil-boiler",
+   "expect": {
+    "value": "ControlRelease"
+   },
+   "decoded": {
+    "value": "ControlRelease"
+   },
+   "text": "ControlRelease",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "14:06:27, panel i10 7"
+  },
+  {
+   "circuit": "ob",
+   "message": "FlameSignal",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "94 51 00",
+   "slave": "00 00",
+   "telegram": "3108502203945100/020000",
+   "device": "oil-boiler",
+   "expect": {
+    "value": "off"
+   },
+   "decoded": {
+    "value": "off"
+   },
+   "text": "off",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "14:05:25, before the flame"
+  },
+  {
+   "circuit": "ob",
+   "message": "FlameSignal",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "94 51 00",
+   "slave": "01 00",
+   "telegram": "3108502203945100/020100",
+   "device": "oil-boiler",
+   "expect": {
+    "value": "on"
+   },
+   "decoded": {
+    "value": "on"
+   },
+   "text": "on",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "14:05:43, phase 4 on; panel i32 1"
+  },
+  {
+   "circuit": "ob",
+   "message": "SupplyTempRegister",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "94 1d 0c",
+   "slave": "4a 01",
+   "telegram": "3108502203941d0c/024a01",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 33.0
+   },
+   "decoded": {
+    "value": 33.0
+   },
+   "text": "33.0",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "09:51:05, panel i30 33; SupplyTemp the same bytes at 09:51:19"
+  },
+  {
+   "circuit": "ob",
+   "message": "SupplyTempRegister",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "94 1d 0c",
+   "slave": "40 01",
+   "telegram": "3108502203941d0c/024001",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 32.0
+   },
+   "decoded": {
+    "value": 32.0
+   },
+   "text": "32.0",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-22",
+   "note": "09:52:13, panel i30 32; SupplyTemp the same bytes at 09:52:45"
+  },
+  {
+   "circuit": "bc1",
+   "message": "BurnerHoursRegister",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "de 2a 02",
+   "slave": "e5 4e",
+   "telegram": "3108502203de2a02/02e54e",
+   "device": "boiler1",
+   "expect": {
+    "value": 20197
+   },
+   "decoded": {
+    "value": 20197
+   },
+   "text": "20197",
+   "evidence": "register-survey-findings",
+   "date": "2026-11-19",
+   "note": "equal to the EEPROM burner hours of the same day"
+  },
+  {
+   "circuit": "bc2",
+   "message": "BurnerHoursRegister",
+   "type": "read",
+   "qq": "31",
+   "zz": "18",
+   "pbsb": "5022",
+   "master": "de 2a 02",
+   "slave": "63 4e",
+   "telegram": "3118502203de2a02/02634e",
+   "device": "boiler2",
+   "expect": {
+    "value": 20067
+   },
+   "decoded": {
+    "value": 20067
+   },
+   "text": "20067",
+   "evidence": "register-survey-findings",
+   "date": "2026-11-19"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramMon1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "a7 10 17",
+   "slave": "40 24",
+   "telegram": "3115502203a71017/024024",
+   "device": "manager",
+   "expect": {
+    "totime": "16:00",
+    "toenabled": "Enabled",
+    "fromtime": "09:00",
+    "fromenabled": "Enabled"
+   },
+   "decoded": {
+    "totime": "16:00",
+    "toenabled": "Enabled",
+    "fromtime": "09:00",
+    "fromenabled": "Enabled"
+   },
+   "text": "16:00;Enabled;09:00;Enabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramMon2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "fb 11 17",
+   "slave": "80 80",
+   "telegram": "3115502203fb1117/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramMon3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "1f 12 17",
+   "slave": "80 80",
+   "telegram": "31155022031f1217/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramTue1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "2b 20 17",
+   "slave": "40 24",
+   "telegram": "31155022032b2017/024024",
+   "device": "manager",
+   "expect": {
+    "totime": "16:00",
+    "toenabled": "Enabled",
+    "fromtime": "09:00",
+    "fromenabled": "Enabled"
+   },
+   "decoded": {
+    "totime": "16:00",
+    "toenabled": "Enabled",
+    "fromtime": "09:00",
+    "fromenabled": "Enabled"
+   },
+   "text": "16:00;Enabled;09:00;Enabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramTue2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "77 21 17",
+   "slave": "80 80",
+   "telegram": "3115502203772117/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramTue3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "93 22 17",
+   "slave": "80 80",
+   "telegram": "3115502203932217/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramWed1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "9b 30 17",
+   "slave": "80 80",
+   "telegram": "31155022039b3017/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramWed2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "c7 31 17",
+   "slave": "80 80",
+   "telegram": "3115502203c73117/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramWed3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "23 32 17",
+   "slave": "80 80",
+   "telegram": "3115502203233217/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramThu1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "6f 40 17",
+   "slave": "40 24",
+   "telegram": "31155022036f4017/024024",
+   "device": "manager",
+   "expect": {
+    "totime": "16:00",
+    "toenabled": "Enabled",
+    "fromtime": "09:00",
+    "fromenabled": "Enabled"
+   },
+   "decoded": {
+    "totime": "16:00",
+    "toenabled": "Enabled",
+    "fromtime": "09:00",
+    "fromenabled": "Enabled"
+   },
+   "text": "16:00;Enabled;09:00;Enabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramThu2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "33 41 17",
+   "slave": "80 80",
+   "telegram": "3115502203334117/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramThu3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "d7 42 17",
+   "slave": "80 80",
+   "telegram": "3115502203d74217/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramFri1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "df 50 17",
+   "slave": "40 24",
+   "telegram": "3115502203df5017/024024",
+   "device": "manager",
+   "expect": {
+    "totime": "16:00",
+    "toenabled": "Enabled",
+    "fromtime": "09:00",
+    "fromenabled": "Enabled"
+   },
+   "decoded": {
+    "totime": "16:00",
+    "toenabled": "Enabled",
+    "fromtime": "09:00",
+    "fromenabled": "Enabled"
+   },
+   "text": "16:00;Enabled;09:00;Enabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramFri2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "83 51 17",
+   "slave": "80 80",
+   "telegram": "3115502203835117/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramFri3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "67 52 17",
+   "slave": "80 80",
+   "telegram": "3115502203675217/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramSat1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "53 60 17",
+   "slave": "80 80",
+   "telegram": "3115502203536017/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramSat2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "0f 61 17",
+   "slave": "80 80",
+   "telegram": "31155022030f6117/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramSat3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "eb 62 17",
+   "slave": "80 80",
+   "telegram": "3115502203eb6217/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramSun1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "e3 70 17",
+   "slave": "80 80",
+   "telegram": "3115502203e37017/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramSun2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "bf 71 17",
+   "slave": "80 80",
+   "telegram": "3115502203bf7117/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "DHWProgramSun3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "5b 72 17",
+   "slave": "80 80",
+   "telegram": "31155022035b7217/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramMon1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "aa 10 1a",
+   "slave": "80 80",
+   "telegram": "3115502203aa101a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramMon2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "f6 11 1a",
+   "slave": "80 80",
+   "telegram": "3115502203f6111a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramMon3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "12 12 1a",
+   "slave": "80 80",
+   "telegram": "311550220312121a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramTue1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "26 20 1a",
+   "slave": "80 80",
+   "telegram": "311550220326201a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramTue2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "7a 21 1a",
+   "slave": "80 80",
+   "telegram": "31155022037a211a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramTue3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "9e 22 1a",
+   "slave": "80 80",
+   "telegram": "31155022039e221a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramWed1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "96 30 1a",
+   "slave": "80 80",
+   "telegram": "311550220396301a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramWed2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "ca 31 1a",
+   "slave": "80 80",
+   "telegram": "3115502203ca311a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramWed3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "2e 32 1a",
+   "slave": "80 80",
+   "telegram": "31155022032e321a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramThu1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "62 40 1a",
+   "slave": "80 80",
+   "telegram": "311550220362401a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramThu2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "3e 41 1a",
+   "slave": "80 80",
+   "telegram": "31155022033e411a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramThu3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "da 42 1a",
+   "slave": "80 80",
+   "telegram": "3115502203da421a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramFri1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "d2 50 1a",
+   "slave": "80 80",
+   "telegram": "3115502203d2501a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramFri2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "8e 51 1a",
+   "slave": "80 80",
+   "telegram": "31155022038e511a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramFri3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "6a 52 1a",
+   "slave": "80 80",
+   "telegram": "31155022036a521a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramSat1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "5e 60 1a",
+   "slave": "80 80",
+   "telegram": "31155022035e601a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramSat2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "02 61 1a",
+   "slave": "80 80",
+   "telegram": "311550220302611a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramSat3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "e6 62 1a",
+   "slave": "80 80",
+   "telegram": "3115502203e6621a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramSun1",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "ee 70 1a",
+   "slave": "80 80",
+   "telegram": "3115502203ee701a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramSun2",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "b2 71 1a",
+   "slave": "80 80",
+   "telegram": "3115502203b2711a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "ka",
+   "message": "CircProgramSun3",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "56 72 1a",
+   "slave": "80 80",
+   "telegram": "311550220356721a/028080",
+   "device": "manager",
+   "expect": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "decoded": {
+    "totime": "00:00",
+    "toenabled": "Disabled",
+    "fromtime": "00:00",
+    "fromenabled": "Disabled"
+   },
+   "text": "00:00;Disabled;00:00;Disabled",
+   "evidence": "modules-programs",
+   "date": "2026-11-17"
   }
  ]
 }

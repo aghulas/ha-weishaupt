@@ -1202,6 +1202,10 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- Unreleased: internal refactoring only, nothing to see or change when you update. The panel's server side is split
+  into smaller modules (fault tables, settings snapshots), the entry setup shares one code path between the ebusd and
+  the bridge transports, and the panel's strings, styles and views are in their own source files; the built panel and
+  card behave as in 2.7.0. The code is now checked by ruff in the tests workflow.
 - 2.7.0 (before it the betas 2.7.0b1, on a candidate of the definitions 4.0.0, and 2.7.0b2, on their pre-release
   4.0.0-rc.2; tags `v2.7.0b1` and `v2.7.0b2`, GitHub pre-releases): the definitions shipped are 4.0.0, and
   definitions up to 4.x are accepted, their pre-releases (`4.0.0-rc.1`) too; the report

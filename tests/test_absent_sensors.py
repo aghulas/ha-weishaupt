@@ -19,7 +19,7 @@ def _metadata_beside(hass, unmarked: tuple[str, ...] | None) -> None:
     """The shipped metadata (whose boiler temperatures carry `absent` -40.0) as a newer release beside the
     configuration, without the marker on the messages `unmarked` (None: on none at all)."""
     data = copy.deepcopy(json.loads(METADATA_FILE.read_text()))
-    data["definitions"]["version"] = "4.0.1"
+    data["definitions"]["version"] = "4.1.1"
     for key, message in data["messages"].items():
         if unmarked is None or key in unmarked:
             for fld in message["fields"]:
@@ -27,8 +27,8 @@ def _metadata_beside(hass, unmarked: tuple[str, ...] | None) -> None:
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-4.0.1.json").write_bytes(text)
-    (folder / "sha256sums-4.0.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.0.1.json\n")
+    (folder / "weishaupt-metadata-4.1.1.json").write_bytes(text)
+    (folder / "sha256sums-4.1.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.1.1.json\n")
 
 
 async def test_absent_marker_reads_unknown_only_for_the_exact_value(hass, fake, entity_registry_enabled_by_default):
@@ -39,7 +39,7 @@ async def test_absent_marker_reads_unknown_only_for_the_exact_value(hass, fake, 
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     await settled(hass, entry)
-    assert entry.runtime_data.model.version == "4.0.1"
+    assert entry.runtime_data.model.version == "4.1.1"
     absent = state_of(hass, entry, "bc1/DHWTemp/value")
     assert absent.state == STATE_UNKNOWN and absent.attributes["no_sensor"] is True
     near = state_of(hass, entry, "bc1/HydraulicSeparatorTemp/value")
@@ -112,20 +112,20 @@ async def test_without_absent_below_the_value_is_shown(hass, fake, entity_regist
     of the integration's own, only an exact `absent` applies, so -99.3 is shown as read."""
     from custom_components.weishaupt import panel
     data = copy.deepcopy(json.loads(METADATA_FILE.read_text()))
-    data["definitions"]["version"] = "4.0.1"
+    data["definitions"]["version"] = "4.1.1"
     for message in data["messages"].values():
         for fld in message["fields"]:
             fld.pop("absent_below", None)
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-4.0.1.json").write_bytes(text)
-    (folder / "sha256sums-4.0.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.0.1.json\n")
+    (folder / "weishaupt-metadata-4.1.1.json").write_bytes(text)
+    (folder / "sha256sums-4.1.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.1.1.json\n")
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "4.0.1"
+    assert hub.model.version == "4.1.1"
     message = hub.model.messages["em1/HcMode"]
     assert next(f for f in message.fields if f.name == "roomtemp").absent_below is None
     hub.store("em1/HcMode", _room_values(message, "-99.3"))

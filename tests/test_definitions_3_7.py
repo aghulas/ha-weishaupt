@@ -60,7 +60,7 @@ def _readings(device: str) -> list[dict]:
 
 def test_the_bundled_release():
     model = Model.load()
-    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
+    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
 
 
 def test_the_wrsol_renamed():

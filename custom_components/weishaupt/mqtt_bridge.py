@@ -17,7 +17,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.util import dt as dt_util
 
-from .const import DEFAULT_BASE_TOPIC, DOMAIN
+from .const import DEFAULT_BASE_TOPIC
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
 from .hub import Hub, ReadJob, WeishauptConfigEntry

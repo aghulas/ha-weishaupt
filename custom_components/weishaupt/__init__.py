@@ -11,6 +11,7 @@ import json
 import logging
 import time
 from pathlib import Path
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
@@ -117,6 +118,56 @@ async def _async_back(hass: HomeAssistant, entry: WeishauptConfigEntry) -> None:
         hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
+async def _async_apply_metadata(hass: HomeAssistant, hub: Hub, choice: Any) -> None:
+    """Attach metadata source/refusal info and bundled fallback names to `hub`."""
+    hub.metadata_source, hub.metadata_refused = choice.source, choice.refused
+    if choice.source != "bundled":
+        hub.translated = await hass.async_add_executor_job(_bundled_names)
+
+
+def _restore_kept_state(hass: HomeAssistant, entry: WeishauptConfigEntry, hub: Hub) -> None:
+    """Restore readings and listened keys kept across a reload, plus migration-enabled entities."""
+    kept = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
+    if kept is not None:  # a reload: what was read and listened to before
+        hub.previously_listened = kept["listened"]
+        hub.restore(kept["readings"])
+    hub.urgent_at_start = hass.data.get(f"{DOMAIN}_enabled_by_migration", {}).pop(entry.entry_id, set())
+
+
+async def _async_finish_entry_setup(
+    hass: HomeAssistant,
+    entry: WeishauptConfigEntry,
+    hub: Hub,
+    *,
+    service_name: str,
+    task_name: str,
+    watch_devices: bool,
+) -> None:
+    """Register the hub service device, issues, platforms, optional device watch, and background reader."""
+    entry.runtime_data = hub
+    endpoints.clear_not_running(hass, entry.entry_id)
+    assert hub.info is not None
+    hub.device_id = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={hub_identifier(hub)},
+        name=service_name,
+        manufacturer=service_name,
+        sw_version=hub.info.version,
+        entry_type=dr.DeviceEntryType.SERVICE,
+    ).id
+    _update_issues(hass, entry, hub)
+    _follow_renames(hass, entry, hub)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _update_file_issue(hass, entry, hub)
+    _remove_stale(hass, entry, hub)
+    if watch_devices:
+        watch = DeviceWatch(hass, entry, hub)
+        hass.data.setdefault(f"{DOMAIN}_device_watch", {})[entry.entry_id] = watch
+        await watch.async_start()
+    entry.async_create_background_task(hass, hub.async_run(), f"{DOMAIN} {task_name}")
+    entry.async_on_unload(entry.add_update_listener(_async_reload))
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) -> bool:
     if entry.data.get(CONF_TRANSPORT) == TRANSPORT_MQTT:
         return await _async_setup_mqtt_entry(hass, entry)
@@ -125,9 +176,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) ->
     choice = await hass.async_add_executor_job(choose, Path(hass.config.path(METADATA_FOLDER)))
     hub = Hub(hass, entry, EbusdClient(in_use.host, in_use.port), choice.model)
     hub.endpoint = in_use
-    hub.metadata_source, hub.metadata_refused = choice.source, choice.refused
-    if choice.source != "bundled":
-        hub.translated = await hass.async_add_executor_job(_bundled_names)
+    await _async_apply_metadata(hass, hub, choice)
 
     registry = dr.async_get(hass)
     prefix = f"{entry.entry_id}_"
@@ -154,11 +203,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) ->
         _LOGGER.warning("ebusd has still not scanned everything after %d s (%s): going on with what it has",
                         SCAN_WAIT, "; ".join(hub.scan_incomplete))
     waiting.pop(entry.entry_id, None)
-    kept = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
-    if kept is not None:  # a reload: what was read and listened to before
-        hub.previously_listened = kept["listened"]
-        hub.restore(kept["readings"])
-    hub.urgent_at_start = hass.data.get(f"{DOMAIN}_enabled_by_migration", {}).pop(entry.entry_id, set())
+    _restore_kept_state(hass, entry, hub)
     if entry.options.get(CONF_WRITES_ENABLED):
         # the telegram log of the ebusd in use: each add-on has its own
         hub.writer = Writer(hass, hub, dict(entry.options) | {CONF_TELEGRAM_DB: in_use.telegram_db})
@@ -174,24 +219,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) ->
         except EbusdError as err:
             raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="cannot_connect",
                                       translation_placeholders={"error": str(err)}) from err
-    entry.runtime_data = hub
-    endpoints.clear_not_running(hass, entry.entry_id)
     hub.on_lost = lambda: entry.async_create_background_task(hass, _async_lost(hass, entry), f"{DOMAIN} ebusd lost")
     hub.on_back = lambda: entry.async_create_background_task(hass, _async_back(hass, entry), f"{DOMAIN} ebusd back")
-    assert hub.info is not None
-    hub.device_id = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, identifiers={hub_identifier(hub)}, name="ebusd", manufacturer="ebusd",
-        sw_version=hub.info.version, entry_type=dr.DeviceEntryType.SERVICE).id
-    _update_issues(hass, entry, hub)
-    _follow_renames(hass, entry, hub)
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    _update_file_issue(hass, entry, hub)
-    _remove_stale(hass, entry, hub)
-    watch = DeviceWatch(hass, entry, hub)
-    hass.data.setdefault(f"{DOMAIN}_device_watch", {})[entry.entry_id] = watch
-    await watch.async_start()
-    entry.async_create_background_task(hass, hub.async_run(), f"{DOMAIN} reader")
-    entry.async_on_unload(entry.add_update_listener(_async_reload))
+    await _async_finish_entry_setup(hass, entry, hub, service_name="ebusd", task_name="reader", watch_devices=True)
     return True
 
 
@@ -200,35 +230,18 @@ async def _async_setup_mqtt_entry(hass: HomeAssistant, entry: WeishauptConfigEnt
     choice = await hass.async_add_executor_job(choose, Path(hass.config.path(METADATA_FOLDER)))
     base_topic = str(entry.data.get(CONF_BASE_TOPIC) or DEFAULT_BASE_TOPIC)
     hub = MqttHub(hass, entry, base_topic, choice.model)
-    hub.metadata_source, hub.metadata_refused = choice.source, choice.refused
-    if choice.source != "bundled":
-        hub.translated = await hass.async_add_executor_job(_bundled_names)
+    await _async_apply_metadata(hass, hub, choice)
 
     await hub.async_setup()
-
-    kept = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
-    if kept is not None:
-        hub.previously_listened = kept["listened"]
-        hub.restore(kept["readings"])
-    hub.urgent_at_start = hass.data.get(f"{DOMAIN}_enabled_by_migration", {}).pop(entry.entry_id, set())
+    _restore_kept_state(hass, entry, hub)
 
     if entry.options.get(CONF_WRITES_ENABLED):
         hub.writer = MqttWriter(hass, hub, dict(entry.options))
         await hub.writer.async_setup()
 
-    entry.runtime_data = hub
-    endpoints.clear_not_running(hass, entry.entry_id)
-    assert hub.info is not None
-    hub.device_id = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, identifiers={hub_identifier(hub)}, name="Weishaupt2MQTT",
-        manufacturer="Weishaupt2MQTT", sw_version=hub.info.version, entry_type=dr.DeviceEntryType.SERVICE).id
-    _update_issues(hass, entry, hub)
-    _follow_renames(hass, entry, hub)
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    _update_file_issue(hass, entry, hub)
-    _remove_stale(hass, entry, hub)
-    entry.async_create_background_task(hass, hub.async_run(), f"{DOMAIN} mqtt")
-    entry.async_on_unload(entry.add_update_listener(_async_reload))
+    await _async_finish_entry_setup(
+        hass, entry, hub, service_name="Weishaupt2MQTT", task_name="mqtt", watch_devices=False
+    )
     return True
 
 

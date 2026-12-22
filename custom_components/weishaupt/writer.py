@@ -65,7 +65,7 @@ from .const import (
 from . import clock
 from .ebusd import EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
-from .guard import MAX_PER_HOUR, ServiceToolState, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
+from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
 from .model import Message, language_of, single_setting
 from .writes import WriteSpec, capability, linked, write_specs
 

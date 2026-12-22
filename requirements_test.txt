@@ -7,3 +7,4 @@ pytest-cov==7.1.0
 # habluetooth 10.0 (2026-12-20) drops habluetooth.util.recover_adapter, which the plugin's bluetooth fixture patches:
 # every test errors at setup. 9.0.0 is the version the plugin was released with; drop this pin once the plugin follows.
 habluetooth==9.0.0
+ruff==0.17.8

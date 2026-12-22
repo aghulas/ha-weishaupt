@@ -88,7 +88,7 @@ def hourly_limit(value: object) -> int:
     return int(value)
 
 
-def read_service_tool_state(db_path: str) -> "ServiceToolState":
+def read_service_tool_state(db_path: str) -> ServiceToolState:
     """Read the telegram log: time of the last ff telegram, and of the newest telegram of any source.
 
     `last_seen` detects the vendor service tool (address ff); `newest` tells whether the log is still written."""

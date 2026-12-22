@@ -1,0 +1,9 @@
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+# report_core.py is kept byte-for-byte identical to its copy in ../weishaupt2mqtt (checked by test_report_requests.py)
+exclude = ["custom_components/weishaupt/report_core.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP"]
+ignore = ["E501", "B905"]

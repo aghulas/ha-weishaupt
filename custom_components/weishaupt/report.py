@@ -19,7 +19,7 @@ import asyncio
 import json
 import logging
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
 from http import HTTPStatus
 from typing import Any
 from urllib.parse import urlencode
@@ -334,7 +334,7 @@ async def async_prepare_report(hass: HomeAssistant, entry: WeishauptConfigEntry,
     short = summary(version, diagnostics, raw)
     report = await async_redact(hass, entry, {
         "kind": "weishaupt_installation_report", "report_version": REPORT_VERSION,
-        "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "created": datetime.now(UTC).isoformat(timespec="seconds"),
         "summary": short, "raw": raw, "diagnostics": diagnostics})
     report["issue_url"] = issue_url(report["summary"])
     hub.report = report

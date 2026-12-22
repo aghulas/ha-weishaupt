@@ -1001,7 +1001,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.7 | 4.0.0 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
+| 2.7 | 4.0.0 (2.7.1: 4.1.0, as the Weishaupt2MQTT add-on 0.8.0, bridge 0.6.0) | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.6 | 3.9.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.5 | 3.8.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.4 | 3.4.0 (2.4.1: 3.5.0) | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -1017,9 +1017,11 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.0.0 (`weishaupt-metadata-4.0.0.json`: 1329 messages, the
-1000 of 3.9.0, 3 of the automat 03.06 of the WTC 15-A, and 326 hypotheses read by the bridge's experimental reads
-only) and builds everything from it. ebusd cannot tell which release it loaded, so at start-up the
+The integration ships the metadata file of definitions 4.1.0 (`weishaupt-metadata-4.1.0.json`: 1376 messages, the
+1000 of 3.9.0, 3 of the automat 03.06 of the WTC 15-A, and 373 hypotheses read by the bridge's experimental reads
+only; the Weishaupt2MQTT add-on 0.8.0, bridge 0.6.0, bundles the same release) and builds everything from it. Its 54
+alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
+messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
 
 - a device of the definitions that does not answer on the bus gets no device in Home Assistant;
@@ -1202,10 +1204,17 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- Unreleased: internal refactoring only, nothing to see or change when you update. The panel's server side is split
-  into smaller modules (fault tables, settings snapshots), the entry setup shares one code path between the ebusd and
-  the bridge transports, and the panel's strings, styles and views are in their own source files; the built panel and
-  card behave as in 2.7.0. The code is now checked by ruff in the tests workflow.
+- 2.7.1: the definitions shipped are 4.1.0 (the Weishaupt2MQTT add-on 0.8.0, bridge 0.6.0, bundles them); nothing
+  to change when you update, and an ebusd or a bridge still on 4.0.0 is fine. 4.1.0 adds 47 hypotheses (373 in all:
+  register reads of the boilers, heating modules and room units, and three reads of two registers of the oil boiler
+  WTC-OB in one telegram, its burner starts, burner hours and oil consumption): with the experimental reads of the
+  add-on 0.8.0 on they appear as the other hypotheses do, diagnostic sensors created disabled (the installation
+  report of the bridge 0.6.0 reads the grouped ones too). Its alternates (54 second paths at
+  the ebusd level `service`, outside the messages) are left alone: no entity, no repair, never read. Internal
+  refactoring too, with nothing to see: the panel's server side is split into smaller modules (fault tables,
+  settings snapshots), the entry setup shares one code path between the ebusd and the bridge transports, and the
+  panel's strings, styles and views are in their own source files; the built panel and card behave as in 2.7.0. The
+  code is now checked by ruff in the tests workflow.
 - 2.7.0 (before it the betas 2.7.0b1, on a candidate of the definitions 4.0.0, and 2.7.0b2, on their pre-release
   4.0.0-rc.2; tags `v2.7.0b1` and `v2.7.0b2`, GitHub pre-releases): the definitions shipped are 4.0.0, and
   definitions up to 4.x are accepted, their pre-releases (`4.0.0-rc.1`) too; the report

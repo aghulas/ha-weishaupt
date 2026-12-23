@@ -67,14 +67,15 @@ def command(text: str) -> str:
 
 
 def run(ebusd: Path | None, config: Path, inject: list[str], scanconfig: bool = True, image: str = "") -> None:
-    """Start ebusd without a bus device: the binary `ebusd` in a plain image, or the ebusd of `image`."""
+    """Start ebusd without a bus device: the binary `ebusd` in a plain image, or the ebusd of `image`. Granted the level
+    `install`, which the installer settings carry from definitions 4.0.0: without it ebusd lists no such write line."""
     subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True, check=False)
     start = (["-v", f"{ebusd}:/ebusd:ro", "-v", f"{config}:/cfg:ro", "debian:trixie-slim", "/ebusd"] if not image
              else ["-v", f"{config}:/cfg:ro", "--entrypoint", "ebusd", image])
     subprocess.run(
         ["docker", "run", "-d", "--name", CONTAINER, "-p", f"127.0.0.1:{PORT}:8888", *start,
          "-f", *(["--scanconfig"] if scanconfig else []), "--configpath=/cfg", "-d", "/dev/null",
-         "--inject", *inject],
+         "--accesslevel=install", "--inject", *inject],
         capture_output=True, check=True)
     for _ in range(40):
         time.sleep(0.5)

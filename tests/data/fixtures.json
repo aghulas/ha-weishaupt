@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.1.0",
-  "commit": "3210b52",
-  "messages": 1430
+  "version": "4.2.0",
+  "commit": "4cb9275",
+  "messages": 1436
  },
  "verified": {
   "by": "ebusd",
@@ -11,28 +11,28 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 1430,
-  "covered": 821,
-  "readings": 1304,
+  "messages": 1436,
+  "covered": 832,
+  "readings": 1331,
   "by_kind": {
    "live": {
     "messages": 127,
-    "covered": 80
+    "covered": 81
    },
    "counter": {
     "messages": 59,
-    "covered": 36
-   },
-   "diagnostic": {
-    "messages": 222,
-    "covered": 98
+    "covered": 39
    },
    "setting": {
     "messages": 358,
-    "covered": 189
+    "covered": 193
+   },
+   "diagnostic": {
+    "messages": 222,
+    "covered": 101
    },
    "state": {
-    "messages": 55,
+    "messages": 61,
     "covered": 19
    },
    "program_slot": {
@@ -43,7 +43,7 @@
   "by_device": {
    "boiler1": {
     "messages": 45,
-    "covered": 37
+    "covered": 38
    },
    "gas-boiler-a": {
     "messages": 41,
@@ -51,35 +51,35 @@
    },
    "oil-boiler": {
     "messages": 90,
-    "covered": 44
+    "covered": 47
    },
    "manager": {
     "messages": 177,
-    "covered": 161
+    "covered": 162
    },
    "boiler2": {
     "messages": 45,
-    "covered": 36
+    "covered": 37
    },
    "room1": {
     "messages": 297,
-    "covered": 165
+    "covered": 167
    },
    "boiler3": {
     "messages": 41,
     "covered": 0
    },
    "module2": {
-    "messages": 44,
+    "messages": 47,
     "covered": 20
    },
    "module3": {
-    "messages": 42,
+    "messages": 45,
     "covered": 18
    },
    "module4": {
     "messages": 18,
-    "covered": 0
+    "covered": 1
    },
    "module5": {
     "messages": 18,
@@ -99,7 +99,7 @@
    },
    "room2": {
     "messages": 292,
-    "covered": 160
+    "covered": 161
    },
    "boiler4": {
     "messages": 41,
@@ -107,7 +107,7 @@
    },
    "room3": {
     "messages": 173,
-    "covered": 161
+    "covered": 162
    },
    "solar": {
     "messages": 10,
@@ -124,7 +124,6 @@
    "bc1/AutomatFaultCode",
    "bc1/AutomatDHWTemp",
    "bc1/ManufacturerSettings",
-   "bc1/FlowDifferential",
    "bc1/ShortCycleLock",
    "bc1/MaxDHWLoad",
    "ga12/InstallerParameters",
@@ -203,17 +202,13 @@
    "ob/ParameterA39",
    "ob/ParameterA41",
    "ob/ParameterA43",
-   "ob/BurnerStartsPair",
-   "ob/BurnerHoursPair",
-   "ob/OilConsumptionPair",
-   "ka/OperatingMode",
    "ka/BufferTopTemp",
    "ka/BufferBottomTemp",
    "ka/InputN1Voltage",
    "ka/InputN1Current",
    "ka/InputH1State",
-   "ka/OutputMFA1State",
    "ka/OutputMFA2State",
+   "ka/OutputMFA1State",
    "ka/OutputVAState",
    "ka/DHWMaxLoad",
    "ka/OutputMFA1Function",
@@ -228,19 +223,16 @@
    "bc2/AutomatFaultCode",
    "bc2/AutomatDHWTemp",
    "bc2/ManufacturerSettings",
-   "bc2/FlowDifferential",
    "bc2/ShortCycleLock",
    "bc2/MaxDHWLoad",
-   "fs1/CurrentStartOptimisation",
    "fs1/DHWSwitchDiff",
    "fs1/DHWSetpointEnable",
    "fs1/DHWCircuit",
    "fs1/LegionellaStartTime",
    "fs1/Presence",
+   "fs1/CurrentStartOptimisation",
    "fs1/InputH1Function",
    "fs1/WTCDelay",
-   "fs1/ScreedDryingFunction",
-   "fs1/ErrorStatus",
    "fs1/SwitchOnAdvance",
    "fs1/RoomSensorConfig",
    "fs1/FbHeatDemandTemp",
@@ -407,13 +399,18 @@
    "em2/VoltageOutputState",
    "em2/OutsideTemp",
    "em2/DHWSwitchDiff",
-   "em2/FrostProtectionTemp",
-   "em2/PumpSpeedMax",
-   "em2/PumpSpeedMin",
    "em2/MaxDHWChargingTime",
    "em2/CirculationTemp",
    "em2/DHWTemp",
    "em2/InputH1Function",
+   "em2/MixerOpening",
+   "em2/MixerClosing",
+   "em2/MixerPumpPWM",
+   "em2/ChargingPump",
+   "em2/CirculationPump",
+   "em2/FrostProtectionTemp",
+   "em2/PumpSpeedMax",
+   "em2/PumpSpeedMin",
    "em2/ScreedDryingDay",
    "em2/RoomThermostatFunction",
    "em2/SolarSetpointReduction",
@@ -421,21 +418,26 @@
    "em2/Adaptation",
    "em2/OutsideSensorCorrection",
    "em2/PumpSpeedVariant",
-   "em2/MixerOpening",
-   "em2/MixerClosing",
    "em2/NormalSupplyTemp",
    "em2/SetbackSupplyTemp",
    "em2/ReducedOperation",
    "em2/PumpControl",
    "em2/SolarYieldHC",
    "em3/DHWSwitchDiff",
-   "em3/FrostProtectionTemp",
-   "em3/PumpSpeedMax",
-   "em3/PumpSpeedMin",
    "em3/MaxDHWChargingTime",
    "em3/CirculationTemp",
    "em3/DHWTemp",
    "em3/InputH1Function",
+   "em3/MixerOpening",
+   "em3/MixerClosing",
+   "em3/MixerPumpPWM",
+   "em3/ChargingPump",
+   "em3/CirculationPump",
+   "em3/VoltageOutputState",
+   "em3/OutsideTemp",
+   "em3/FrostProtectionTemp",
+   "em3/PumpSpeedMax",
+   "em3/PumpSpeedMin",
    "em3/ScreedDryingDay",
    "em3/RoomThermostatFunction",
    "em3/SolarSetpointReduction",
@@ -443,10 +445,6 @@
    "em3/Adaptation",
    "em3/OutsideSensorCorrection",
    "em3/PumpSpeedVariant",
-   "em3/MixerOpening",
-   "em3/MixerClosing",
-   "em3/VoltageOutputState",
-   "em3/OutsideTemp",
    "em3/NormalSupplyTemp",
    "em3/SetbackSupplyTemp",
    "em3/ReducedOperation",
@@ -461,7 +459,6 @@
    "em4/SupplyMaxTemp",
    "em4/SupplyMinTemp",
    "em4/SupplyHCSetTemp",
-   "em4/SupplyHCTemp",
    "em4/BoilerMCBoostTemp",
    "em4/MixerParameter",
    "em4/MixerPump",
@@ -542,13 +539,12 @@
    "em8/CirculationReturnSetTemp",
    "em8/VersionMajor",
    "em8/VersionMinor",
-   "fs2/ErrorStatus",
-   "fs2/CurrentStartOptimisation",
    "fs2/DHWSwitchDiff",
    "fs2/DHWSetpointEnable",
    "fs2/DHWCircuit",
    "fs2/LegionellaStartTime",
    "fs2/Presence",
+   "fs2/CurrentStartOptimisation",
    "fs2/InputH1Function",
    "fs2/WTCDelay",
    "fs2/ScreedDryingFunction",
@@ -720,18 +716,580 @@
    "fs3/DHWCircuit",
    "fs3/LegionellaStartTime",
    "fs3/Presence",
+   "fs3/ReducedOperation",
+   "fs3/CurrentStartOptimisation",
    "fs3/InputH1Function",
    "fs3/WTCDelay",
    "fs3/ScreedDryingFunction",
-   "fs3/ErrorStatus",
-   "fs3/CurrentStartOptimisation",
-   "fs3/ReducedOperation",
    "fs3/RoomSensorConfig",
    "broadcast/Datetime"
   ],
   "refused_by_ebusd": []
  },
  "readings": [
+  {
+   "circuit": "ka",
+   "message": "OperatingMode",
+   "type": "read",
+   "qq": "31",
+   "zz": "15",
+   "pbsb": "5022",
+   "master": "09 12 01",
+   "slave": "0b 00",
+   "telegram": "3115502203091201/020b00",
+   "device": "manager",
+   "expect": {
+    "value": "HeatingProgram1"
+   },
+   "decoded": {
+    "value": "HeatingProgram1"
+   },
+   "text": "HeatingProgram1",
+   "evidence": "ebusd-test-session-2026-12-18",
+   "date": "2026-12-18",
+   "note": "automatic"
+  },
+  {
+   "circuit": "ga12",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 4a 1a 4a 4a 72 00 08 cf 07 2f",
+   "telegram": "f1fe500a0d01067f4a1a4a4a720008cf072f/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "burnerrunning": "on",
+    "load": 26,
+    "supplytemp": 37.0,
+    "storagetemp": 37.0,
+    "dhwtemp": 57.0,
+    "outsidetemp": 8.0,
+    "supplysettemp": 47
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 1,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "on",
+    "ukn3_8": 0,
+    "load": 26,
+    "supplytemp": 37.0,
+    "storagetemp": 37.0,
+    "dhwtemp": 57.0,
+    "outsidetemp": 8.0,
+    "outsideweightedtemp": 7.809,
+    "supplysettemp": 47
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;1;0;0;on;0;26;37.0;37.0;57.0;8.000;7.809;47",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23",
+   "note": "gas WTC-60 firing for heating",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ga12",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 4a 25 52 56 70 00 08 cf 07 2f",
+   "telegram": "f1fe500a0d01067f4a255256700008cf072f/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "operatingphase": "BurnerInOperation",
+    "burnerrunning": "on",
+    "load": 37,
+    "supplytemp": 41.0,
+    "storagetemp": 43.0,
+    "dhwtemp": 56.0,
+    "supplysettemp": 47
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 1,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "on",
+    "ukn3_8": 0,
+    "load": 37,
+    "supplytemp": 41.0,
+    "storagetemp": 43.0,
+    "dhwtemp": 56.0,
+    "outsidetemp": 8.0,
+    "outsideweightedtemp": 7.809,
+    "supplysettemp": 47
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;1;0;0;on;0;37;41.0;43.0;56.0;8.000;7.809;47",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23",
+   "note": "150 s later: byte 6 up 6 K, the flue gas (i31) unchanged",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "em2",
+   "message": "HcMode",
+   "type": "passive",
+   "qq": "70",
+   "zz": "51",
+   "pbsb": "5014",
+   "master": "03 00 2d 4d 13 00 64",
+   "slave": "00 05 66 1d 00 9c 04 82 10",
+   "telegram": "705150140703002d4d130064/090005661d009c048210",
+   "device": "module2",
+   "expect": {
+    "supplyhcsettemp": 45.3,
+    "roomtemp": 19,
+    "supplyhctemp": 29.4,
+    "outsidetemp": -100.0,
+    "boilermcboosttemp": 2.0,
+    "supplyhcmaxtemp": 65.0,
+    "supplyhcmintemp": 8.0
+   },
+   "decoded": {
+    "ukn1_1": 1,
+    "heating": "on",
+    "ukn1_3": 0,
+    "ukn1_4": 0,
+    "ukn1_5": 0,
+    "ukn1_6": 0,
+    "ukn1_7": 0,
+    "ukn1_8": 0,
+    "supplyhcsettemp": 45.301,
+    "roomtemp": 19,
+    "ukn2_1": 0,
+    "ukn2_2": 0,
+    "ukn2_3": 0,
+    "dhw": "off",
+    "ukn2_5": 0,
+    "ukn2_6": 0,
+    "ukn2_7": 0,
+    "ukn2_8": 0,
+    "opmode": 0,
+    "pump": "on",
+    "valveclosing": "off",
+    "valveopening": "on",
+    "ukn3_4": 0,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "ukn3_7": 0,
+    "supplyhctemp": 29.398,
+    "outsidetemp": -100.0,
+    "boilermcboosttemp": 2.0,
+    "supplyhcmaxtemp": 65.0,
+    "supplyhcmintemp": 8.0
+   },
+   "text": "1;on;0;0;0;0;0;0;45.301;19;0;0;0;off;0;0;0;0;0;on;off;on;0;0;0;0;29.398;-100.000;2.0;65.0;8.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23",
+   "case": "no-sensor",
+   "note": "last byte 64: the hot-water setpoint 50.0"
+  },
+  {
+   "circuit": "em3",
+   "message": "HcMode",
+   "type": "passive",
+   "qq": "f0",
+   "zz": "52",
+   "pbsb": "5014",
+   "master": "01 00 10 1a 12 00 ff",
+   "slave": "00 00 e6 14 00 9c 04 82 10",
+   "telegram": "f0525014070100101a1200ff/090000e614009c048210",
+   "device": "module3",
+   "expect": {
+    "supplyhcsettemp": 16.1,
+    "roomtemp": 18,
+    "supplyhctemp": 20.9,
+    "outsidetemp": -100.0,
+    "boilermcboosttemp": 2.0,
+    "supplyhcmaxtemp": 65.0,
+    "supplyhcmintemp": 8.0
+   },
+   "decoded": {
+    "ukn1_1": 1,
+    "heating": "off",
+    "ukn1_3": 0,
+    "ukn1_4": 0,
+    "ukn1_5": 0,
+    "ukn1_6": 0,
+    "ukn1_7": 0,
+    "ukn1_8": 0,
+    "supplyhcsettemp": 16.102,
+    "roomtemp": 18,
+    "ukn2_1": 0,
+    "ukn2_2": 0,
+    "ukn2_3": 0,
+    "dhw": "off",
+    "ukn2_5": 0,
+    "ukn2_6": 0,
+    "ukn2_7": 0,
+    "ukn2_8": 0,
+    "opmode": 0,
+    "pump": "off",
+    "valveclosing": "off",
+    "valveopening": "off",
+    "ukn3_4": 0,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "ukn3_7": 0,
+    "supplyhctemp": 20.898,
+    "outsidetemp": -100.0,
+    "boilermcboosttemp": 2.0,
+    "supplyhcmaxtemp": 65.0,
+    "supplyhcmintemp": 8.0
+   },
+   "text": "1;off;0;0;0;0;0;0;16.102;18;0;0;0;off;0;0;0;0;0;off;off;off;0;0;0;0;20.898;-100.000;2.0;65.0;8.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23",
+   "case": "no-sensor"
+  },
+  {
+   "circuit": "fs2",
+   "message": "PowerDemand",
+   "type": "passive",
+   "qq": "70",
+   "zz": "f1",
+   "pbsb": "0507",
+   "master": "bb 03 f5 02 00 80 ff 64 ff",
+   "telegram": "70f1050709bb03f5020080ff64ff/",
+   "device": "room2",
+   "expect": {
+    "status": 187,
+    "ukn2": 3,
+    "heatdemandtemp": 47.31,
+    "modulation": null,
+    "dhwsettemp": 50.0
+   },
+   "decoded": {
+    "status": 187,
+    "ukn2": 3,
+    "heatdemandtemp": 47.31,
+    "ukn5": "00 80",
+    "modulation": null,
+    "dhwsettemp": 50.0,
+    "ukn9": null
+   },
+   "text": "187;3;47.31;00 80;-;50.0;-",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23",
+   "case": "not-available",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "fs2",
+   "message": "PowerDemand",
+   "type": "passive",
+   "qq": "70",
+   "zz": "f1",
+   "pbsb": "0507",
+   "master": "bb 04 f5 02 00 80 ff 64 ff",
+   "telegram": "70f1050709bb04f5020080ff64ff/",
+   "device": "room2",
+   "expect": {
+    "status": 187,
+    "ukn2": 4,
+    "heatdemandtemp": 47.31,
+    "dhwsettemp": 50.0
+   },
+   "decoded": {
+    "status": 187,
+    "ukn2": 4,
+    "heatdemandtemp": 47.31,
+    "ukn5": "00 80",
+    "modulation": null,
+    "dhwsettemp": 50.0,
+    "ukn9": null
+   },
+   "text": "187;4;47.31;00 80;-;50.0;-",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "fs3",
+   "message": "PowerDemand",
+   "type": "passive",
+   "qq": "f0",
+   "zz": "f1",
+   "pbsb": "0507",
+   "master": "55 ff 22 01 00 80 ff ff ff",
+   "telegram": "f0f105070955ff22010080ffffff/",
+   "device": "room3",
+   "expect": {
+    "status": 85,
+    "heatdemandtemp": 18.12,
+    "modulation": null,
+    "dhwsettemp": null
+   },
+   "decoded": {
+    "status": 85,
+    "ukn2": null,
+    "heatdemandtemp": 18.12,
+    "ukn5": "00 80",
+    "modulation": null,
+    "dhwsettemp": null,
+    "ukn9": null
+   },
+   "text": "85;-;18.12;00 80;-;-;-",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23",
+   "case": "not-available",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "em3",
+   "message": "SupplyHCTemp",
+   "type": "read",
+   "qq": "ff",
+   "zz": "52",
+   "pbsb": "5022",
+   "master": "90 0f 00",
+   "slave": "d1 00",
+   "telegram": "ff52502203900f00/02d100",
+   "device": "module3",
+   "expect": {
+    "value": 20.9
+   },
+   "decoded": {
+    "value": 20.9
+   },
+   "text": "20.9",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23"
+  },
+  {
+   "circuit": "em4",
+   "message": "SupplyHCTemp",
+   "type": "read",
+   "qq": "ff",
+   "zz": "53",
+   "pbsb": "5022",
+   "master": "90 0f 00",
+   "slave": "17 01",
+   "telegram": "ff53502203900f00/021701",
+   "device": "module4",
+   "expect": {
+    "value": 27.9
+   },
+   "decoded": {
+    "value": 27.9
+   },
+   "text": "27.9",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23",
+   "note": "first answer of a module at 53"
+  },
+  {
+   "circuit": "fs2",
+   "message": "OperatingMode",
+   "type": "read",
+   "qq": "ff",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "09 12 01",
+   "slave": "0c 00",
+   "telegram": "ff75502203091201/020c00",
+   "device": "room2",
+   "expect": {
+    "value": "HeatingProgram2"
+   },
+   "decoded": {
+    "value": "HeatingProgram2"
+   },
+   "text": "HeatingProgram2",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23"
+  },
+  {
+   "circuit": "fs2",
+   "message": "RoomNormalTemp",
+   "type": "read",
+   "qq": "ff",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "70 05 00",
+   "slave": "c8 00",
+   "telegram": "ff75502203700500/02c800",
+   "device": "room2",
+   "expect": {
+    "value": 20.0
+   },
+   "decoded": {
+    "value": 20.0
+   },
+   "text": "20.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23"
+  },
+  {
+   "circuit": "fs2",
+   "message": "RoomSetbackTemp",
+   "type": "read",
+   "qq": "ff",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "58 08 00",
+   "slave": "a0 00",
+   "telegram": "ff75502203580800/02a000",
+   "device": "room2",
+   "expect": {
+    "value": 16.0
+   },
+   "decoded": {
+    "value": 16.0
+   },
+   "text": "16.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23"
+  },
+  {
+   "circuit": "fs2",
+   "message": "RoomSetpointTemp",
+   "type": "read",
+   "qq": "ff",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "08 12 00",
+   "slave": "c8 00",
+   "telegram": "ff75502203081200/02c800",
+   "device": "room2",
+   "expect": {
+    "value": 20.0
+   },
+   "decoded": {
+    "value": 20.0
+   },
+   "text": "20.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23"
+  },
+  {
+   "circuit": "fs3",
+   "message": "SupplyHCSetTemp",
+   "type": "read",
+   "qq": "ff",
+   "zz": "f5",
+   "pbsb": "5022",
+   "master": "2c 04 00",
+   "slave": "a1 00",
+   "telegram": "fff55022032c0400/02a100",
+   "device": "room3",
+   "expect": {
+    "value": 16.1
+   },
+   "decoded": {
+    "value": 16.1
+   },
+   "text": "16.1",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23"
+  },
+  {
+   "circuit": "fs3",
+   "message": "OperatingMode",
+   "type": "read",
+   "qq": "ff",
+   "zz": "f5",
+   "pbsb": "5022",
+   "master": "09 12 01",
+   "slave": "0b 00",
+   "telegram": "fff5502203091201/020b00",
+   "device": "room3",
+   "expect": {
+    "value": "HeatingProgram1"
+   },
+   "decoded": {
+    "value": "HeatingProgram1"
+   },
+   "text": "HeatingProgram1",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23"
+  },
+  {
+   "circuit": "fs3",
+   "message": "RoomNormalTemp",
+   "type": "read",
+   "qq": "ff",
+   "zz": "f5",
+   "pbsb": "5022",
+   "master": "70 05 00",
+   "slave": "be 00",
+   "telegram": "fff5502203700500/02be00",
+   "device": "room3",
+   "expect": {
+    "value": 19.0
+   },
+   "decoded": {
+    "value": 19.0
+   },
+   "text": "19.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23"
+  },
+  {
+   "circuit": "fs3",
+   "message": "RoomSetbackTemp",
+   "type": "read",
+   "qq": "ff",
+   "zz": "f5",
+   "pbsb": "5022",
+   "master": "58 08 00",
+   "slave": "a0 00",
+   "telegram": "fff5502203580800/02a000",
+   "device": "room3",
+   "expect": {
+    "value": 16.0
+   },
+   "decoded": {
+    "value": 16.0
+   },
+   "text": "16.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-23"
+  },
   {
    "circuit": "ka",
    "message": "BlockingTime",
@@ -33552,6 +34110,78 @@
   },
   {
    "circuit": "ob",
+   "message": "BurnerStartsPair",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "0c 7c 0c 7d 0c",
+   "slave": "9f 00 68 00",
+   "telegram": "31085022050c7c0c7d0c/049f006800",
+   "device": "oil-boiler",
+   "expect": {
+    "remainder": 159,
+    "thousands": 104000
+   },
+   "decoded": {
+    "remainder": 159,
+    "thousands": 104000
+   },
+   "text": "159;104000",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-23",
+   "note": "the bytes of the two single reads just before; 104159 starts"
+  },
+  {
+   "circuit": "ob",
+   "message": "BurnerHoursPair",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "a4 7e 0c 7f 0c",
+   "slave": "0a 01 0f 00",
+   "telegram": "3108502205a47e0c7f0c/040a010f00",
+   "device": "oil-boiler",
+   "expect": {
+    "remainder": 266,
+    "thousands": 15000
+   },
+   "decoded": {
+    "remainder": 266,
+    "thousands": 15000
+   },
+   "text": "266;15000",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-23",
+   "note": "the bytes of the two single reads just before; 15266 h"
+  },
+  {
+   "circuit": "ob",
+   "message": "OilConsumptionPair",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "82 d0 0e d1 0e",
+   "slave": "14 00 0b 00",
+   "telegram": "310850220582d00ed10e/0414000b00",
+   "device": "oil-boiler",
+   "expect": {
+    "thousands": 20000,
+    "remainder": 11
+   },
+   "decoded": {
+    "thousands": 20000,
+    "remainder": 11
+   },
+   "text": "20000;11",
+   "evidence": "wtc-ob-18b-owner-reads",
+   "date": "2026-12-23",
+   "note": "the bytes of the two single reads just before; 20011 l"
+  },
+  {
+   "circuit": "ob",
    "message": "OperatingPhaseRegister",
    "type": "read",
    "qq": "31",
@@ -34902,6 +35532,132 @@
    "text": "00:00;Disabled;00:00;Disabled",
    "evidence": "modules-programs",
    "date": "2026-11-17"
+  },
+  {
+   "circuit": "bc1",
+   "message": "FlowDifferential",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "84 22 00",
+   "slave": "28 00",
+   "telegram": "3108502203842200/022800",
+   "device": "boiler1",
+   "expect": {
+    "value": 4.0
+   },
+   "decoded": {
+    "value": 4.0
+   },
+   "text": "4.0",
+   "evidence": "start-optimisation-and-p32",
+   "date": "2026-11-19"
+  },
+  {
+   "circuit": "bc2",
+   "message": "FlowDifferential",
+   "type": "read",
+   "qq": "31",
+   "zz": "18",
+   "pbsb": "5022",
+   "master": "84 22 00",
+   "slave": "28 00",
+   "telegram": "3118502203842200/022800",
+   "device": "boiler2",
+   "expect": {
+    "value": 4.0
+   },
+   "decoded": {
+    "value": 4.0
+   },
+   "text": "4.0",
+   "evidence": "start-optimisation-and-p32",
+   "date": "2026-11-19"
+  },
+  {
+   "circuit": "fs1",
+   "message": "ErrorStatus",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "5c 01 00",
+   "slave": "00 00",
+   "telegram": "31355022035c0100/020000",
+   "device": "room1",
+   "expect": {
+    "value": 0
+   },
+   "decoded": {
+    "value": 0
+   },
+   "text": "0",
+   "evidence": "room-units-reads",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "fs2",
+   "message": "ErrorStatus",
+   "type": "read",
+   "qq": "31",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "5c 01 00",
+   "slave": "00 00",
+   "telegram": "31755022035c0100/020000",
+   "device": "room2",
+   "expect": {
+    "value": 0
+   },
+   "decoded": {
+    "value": 0
+   },
+   "text": "0",
+   "evidence": "room-units-reads",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "fs3",
+   "message": "ErrorStatus",
+   "type": "read",
+   "qq": "31",
+   "zz": "f5",
+   "pbsb": "5022",
+   "master": "5c 01 00",
+   "slave": "00 00",
+   "telegram": "31f55022035c0100/020000",
+   "device": "room3",
+   "expect": {
+    "value": 0
+   },
+   "decoded": {
+    "value": 0
+   },
+   "text": "0",
+   "evidence": "room-units-reads",
+   "date": "2026-11-17"
+  },
+  {
+   "circuit": "fs1",
+   "message": "ScreedDryingFunction",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "51 1a 01",
+   "slave": "00 00",
+   "telegram": "3135502203511a01/020000",
+   "device": "room1",
+   "expect": {
+    "value": "DryingOff"
+   },
+   "decoded": {
+    "value": "DryingOff"
+   },
+   "text": "DryingOff",
+   "evidence": "raw-probe-2026-12-16",
+   "date": "2026-12-16"
   }
  ]
 }

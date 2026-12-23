@@ -19,8 +19,9 @@ async def test_entities_enabled_when_created(hass, fake):
     # 2.4.0: the room units' clock, five sensors each, disabled; 3.1.0: the weekday of room unit 1 (diagnostic), and
     # the storage tank temperature of three status messages, disabled where the flue gas was enabled; 2.2.0: the
     # button of the installation report; 3.2.1: the input and output bits of the two gas boilers, diagnostics (14);
-    # 3.9.0: 25 read-only settings of the system manager, the heating modules and the room units, disabled
-    assert (len(entities), len(enabled)) == (603, 195)
+    # 3.9.0: 25 read-only settings of the system manager, the heating modules and the room units, disabled; 4.2.0: 42
+    # former hypotheses, 7 of them enabled (test_definitions_4_2.py)
+    assert (len(entities), len(enabled)) == (645, 202)
     assert {"bc1/SupplyTemp/value", "ka/Boiler1Status/flame", "bc1/Counters/burnerstarts",
             "bc1/group/fault_history"} <= enabled
     assert not enabled & {"ka/BlockingTime/value", "fs1/group/heating1", "em1/group/dhw",
@@ -36,15 +37,16 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     assert entry.state is ConfigEntryState.LOADED
     # 793 readable, less the 75 of the oil boiler, the 6 of the gas boiler WTC-A and `broadcast/KaStatus`, which
     # `ka/Status` replaces under the system manager from definitions 3.0.0 (3.2.1: Inputs and Outputs of bc1 and bc2)
-    # 3.9.0: 25 read-only settings more
-    assert hub.mismatches == [] and len(hub.usable) == 736
+    # 3.9.0: 25 read-only settings more; 4.2.0: 42 messages that were hypotheses
+    assert hub.mismatches == [] and len(hub.usable) == 778
     assert "ka/Status" in hub.usable and "broadcast/KaStatus" not in hub.usable
     assert not ir.async_get(hass).issues
 
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     names = sorted(d.name for d in devices)
     assert names == ["Boiler 1", "Boiler 2", "Heating module 2", "Heating module 3", "Installation",
-                     "Room unit 1", "Room unit 2", "Room unit 3", "System manager", "ebusd"]
+                     "Room unit – heating circuit 1", "Room unit – heating circuit 2",
+                     "Room unit – heating circuit 3", "System manager", "ebusd"]
     hub_device = next(d for d in devices if d.name == "ebusd")
     assert hub_device.sw_version.startswith("26.1")
     boiler = next(d for d in devices if d.name == "Boiler 1")
@@ -57,7 +59,7 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     # the button of the installation report
     present = ([e for e in hub.model.value_entities if e.message.key in hub.usable]
                + [g for g in hub.model.group_entities if g.group.circuit in hub.circuits])
-    assert "ob" not in hub.circuits and len(entities) == len(present) + 2 == 603
+    assert "ob" not in hub.circuits and len(entities) == len(present) + 2 == 645
     assert {e.domain for e in entities} == {"sensor", "binary_sensor", "button"}  # nothing that can be set
     assert [e.unique_id for e in entities if e.domain == "button"] == [f"{entry.entry_id}_prepare_report"]
     assert len({e.unique_id for e in entities}) == len(entities)
@@ -95,7 +97,7 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     assert state_of(hass, entry, "em1/HcMode/dhw", "binary_sensor").state == STATE_ON
     # a heating module without outside sensor: the message decodes since 0.5.0, the sensor reads the value the
     # module gives for "not fitted", which the definitions mark (0.5.12 and later): unknown, no sensor
-    assert state_of(hass, entry, "em2/HcMode/supplyhctemp").state == "25.0"
+    assert state_of(hass, entry, "em2/HcMode/supplyhctemp").state == "29.398"
     outside = state_of(hass, entry, "em2/HcMode/outsidetemp")
     assert outside.state == "unknown" and outside.attributes["no_sensor"] is True
 
@@ -158,7 +160,7 @@ async def test_weekly_program_and_fault_history(hass, fake, monkeypatch, entity_
     program = state_of(hass, entry, "fs1/group/heating1")
     assert program.state == "06:30-22:30"
     assert program.attributes["monday"] == "06:30-18:00" and program.attributes["wednesday"] == "-"
-    assert program.attributes["friendly_name"] == "Room unit 1 Heating program 1"
+    assert program.attributes["friendly_name"] == "Room unit – heating circuit 1 Heating program 1"
     faults = state_of(hass, entry, "bc1/group/fault_history")
     assert faults.state == "W12" and faults.attributes["ordered"] is True
     entries = faults.attributes["entries"]
@@ -221,7 +223,7 @@ async def test_ebusd_with_other_definitions(hass, fake):
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
-    assert issue.severity is ir.IssueSeverity.ERROR and issue.translation_placeholders["count"] == "737"
+    assert issue.severity is ir.IssueSeverity.ERROR and issue.translation_placeholders["count"] == "779"
     # only the installation report's button, which reads nothing until pressed: what such a report is for
     assert [e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)] == [
         f"{entry.entry_id}_prepare_report"]

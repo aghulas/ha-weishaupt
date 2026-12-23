@@ -24,7 +24,7 @@ from defs31 import VERSION, fixture_text, gas_boiler_a_at_08, metadata_3_1, writ
 from ha_common import make_entry, settled, setup, state_of
 
 # 01 06 7f 42 1a 4c ff ff 00 09 de 0a 1f: a WTC 45-A, burner on minimum load, no flue gas sensor, no tank
-STATUS_45A = fixture_text("ga12", "Status")
+STATUS_45A = fixture_text("ga12", "Status", 2)  # from 4.2.0 after two of a WTC 60-A
 OTHER_SLAVES = ("15", "18", "35", "50", "51", "52", "75", "f5")  # of the golden installation: a manager and more
 
 

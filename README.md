@@ -115,8 +115,8 @@ means none of them could be reached. A stopped add-on is kept without being test
 ### 5. What you then see
 
 - A device **ebusd** and one device per controller found on the bus: *Boiler 1*, *Boiler 2*, *System manager*,
-  *Heating module 2*, *Heating module 3*, *Room unit 1/2/3*, and *Installation* for what is broadcast.
-- On an installation with all nine devices, 496 entities, 185 of them enabled: live values, states, operating
+  *Heating module 2*, *Heating module 3*, *Room unit – heating circuit 1/2/3*, and *Installation* for what is broadcast.
+- On an installation with all nine devices, 645 entities, 202 of them enabled: live values, states, operating
   counters, fault memories. Settings and weekly programs exist as disabled diagnostic sensors: enable those you
   want ([What you get](#what-you-get)).
 - The first values within a few minutes: after a start every enabled message is asked from the device, one request
@@ -304,7 +304,7 @@ Each ebusd has its own **telegram log** for the writes from `ff`: *Configure →
 ## What you get
 
 A device for ebusd and one device per controller found on the bus: *Boiler 1*, *Boiler 2*,
-*System manager*, *Heating module 2/3*, *Room unit 1/2/3*, and *Installation* for what is
+*System manager*, *Heating module 2/3*, *Room unit – heating circuit 1/2/3*, and *Installation* for what is
 broadcast. On each of them, only entities:
 
 | Kind | Shown as | Enabled when created |
@@ -1001,6 +1001,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.8 | 4.2.0, as the Weishaupt2MQTT add-on 0.9.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.7 | 4.0.0 (2.7.1: 4.1.0, as the Weishaupt2MQTT add-on 0.8.0, bridge 0.6.0) | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.6 | 3.9.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 2.5 | 3.8.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -1017,9 +1018,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.1.0 (`weishaupt-metadata-4.1.0.json`: 1376 messages, the
-1000 of 3.9.0, 3 of the automat 03.06 of the WTC 15-A, and 373 hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT add-on 0.8.0, bridge 0.6.0, bundles the same release) and builds everything from it. Its 54
+The integration ships the metadata file of definitions 4.2.0 (`weishaupt-metadata-4.2.0.json`: 1379 messages, 334 of
+them hypotheses read by the bridge's experimental reads
+only; the Weishaupt2MQTT add-on 0.9.0, bridge 0.6.1, bundles the same release) and builds everything from it. Its 57
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1102,10 +1103,10 @@ ships and within the range it accepts. Otherwise the shipped definitions are use
 says why; a file that is used raises none. The definitions in use go to an info line of the log
 (`definitions in use: …`) and to the diagnostics download.
 
-A pre-release of the definitions (`weishaupt-4.1.0-rc.1`, a GitHub pre-release) is taken the same way, from 2.7.0:
-`weishaupt-metadata-4.1.0-rc.1.json` counts as 4.1.0 for the range, and the release 4.1.0, once it is out and in
+A pre-release of the definitions (`weishaupt-4.3.0-rc.1`, a GitHub pre-release) is taken the same way, from 2.7.0:
+`weishaupt-metadata-4.3.0-rc.1.json` counts as 4.3.0 for the range, and the release 4.3.0, once it is out and in
 the folder, wins over it. The Weishaupt2MQTT add-on can run its own bundled pre-release (its option
-`definitions_preview`); the installation report then says `definitions 4.1.0-rc.1 (preview)` on the bridge's line.
+`definitions_preview`); the installation report then says `definitions 4.3.0-rc.1 (preview)` on the bridge's line.
 
 Names: the translations shipped with the integration name an entity first. A message added in a
 newer release, which they do not name yet, gets the label of the definitions (in the
@@ -1204,6 +1205,17 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.8.0: the definitions shipped are 4.2.0. **Update the Weishaupt2MQTT add-on to 0.9.0 (or, with the ebusd
+  transport, the files of ebusd to 4.2.0) first, or at the same time.** 42 values that were experimental are
+  ordinary read-only entities: outputs MFA 1 and VA and the operating mode of the system manager, fault code,
+  optimisation, H1 function and screed drying of the room units, pump speeds, frost protection and other settings of
+  the heating modules 2 and 3, flow differential of the boilers 1 and 2. The seven live ones are created enabled, the
+  settings disabled; one you had enabled as experimental keeps its entity ID and history. Until the update, they have
+  no value with the add-on (0.8.1 and earlier also never read the outputs MFA 1 and VA, the screed drying day, and
+  the pump and H1 release of the heating modules), and with ebusd on 4.1.0 a repair names them as missing. The room
+  units are named after their heating circuit (*Room unit – heating circuit 1*, formerly *Room unit 1*): device
+  names you set and existing entity IDs do not change. The three grouped reads of the oil boiler's counters are
+  no longer experimental sensors; the counters themselves are unchanged.
 - 2.7.1: the definitions shipped are 4.1.0 (the Weishaupt2MQTT add-on 0.8.0, bridge 0.6.0, bundles them); nothing
   to change when you update, and an ebusd or a bridge still on 4.0.0 is fine. 4.1.0 adds 47 hypotheses (373 in all:
   register reads of the boilers, heating modules and room units, and three reads of two registers of the oil boiler

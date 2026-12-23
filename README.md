@@ -1205,6 +1205,12 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.8.1: an experimental sensor whose value the definitions have since established becomes an ordinary one. If you
+  had turned the experimental reads on, with 2.7, and left such a sensor disabled, 2.8.0 kept it disabled with
+  *experimental_unverified* in its entity ID, even with the experimental reads turned off since. At the first start
+  of 2.8.1 it gets the entity ID of an ordinary entity, and is enabled if an ordinary one is (the integration
+  reloads once, 30 seconds later). A sensor you had enabled, disabled, named or customised yourself does not change.
+  Same definitions, 4.2.0; nothing to change in the add-on.
 - 2.8.0: the definitions shipped are 4.2.0. **Update the Weishaupt2MQTT add-on to 0.9.0 (or, with the ebusd
   transport, the files of ebusd to 4.2.0) first, or at the same time.** 42 values that were experimental are
   ordinary read-only entities: outputs MFA 1 and VA and the operating mode of the system manager, fault code,

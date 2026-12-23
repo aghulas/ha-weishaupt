@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
+from homeassistant.util import slugify
 
 from . import endpoints
 from .const import (
@@ -43,6 +45,7 @@ from .model import ACCEPTED_DEFINITIONS, BOILER_STATUS, WEEKDAYS, superseded
 from .mqtt_bridge import MqttHub, MqttWriter
 from .panel import async_setup_panel
 from .report import async_register_view
+from .sensor import EXPERIMENTAL_SUFFIX
 from .services import async_register_services
 from .supervisor import addon_states
 from .writer import Writer, async_probe_build
@@ -160,6 +163,7 @@ async def _async_finish_entry_setup(
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _update_file_issue(hass, entry, hub)
     _remove_stale(hass, entry, hub)
+    _settle_established(hass, entry, hub)
     if watch_devices:
         watch = DeviceWatch(hass, entry, hub)
         hass.data.setdefault(f"{DOMAIN}_device_watch", {})[entry.entry_id] = watch
@@ -377,6 +381,37 @@ def _follow_renames(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
         entity_id = registry.async_get_entity_id(description.platform, DOMAIN, old)
         if entity_id is not None and registry.async_get_entity_id(description.platform, DOMAIN, new) is None:
             registry.async_update_entity(entity_id, new_unique_id=new)
+
+
+# what the entity id of an experimental sensor ends with, in any language, before the number of a duplicate
+EXPERIMENTAL_ID = re.compile(rf"_(?:{'|'.join(slugify(text) for text in EXPERIMENTAL_SUFFIX.values())})(?:_\d+)?$")
+
+
+def _settle_established(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
+    """A hypothesis a definitions release established: its sensor, created disabled by the experimental reads, gets
+    the entity id and the default state (enabled or not) of an ordinary one. Its unique id is the same, so Home
+    Assistant keeps the registry entry, and restores it as it was even when it had been removed since (the
+    experimental reads turned off): this runs once the platforms have created the entities.
+
+    Only an entity still disabled by the integration and not customised: one the user enabled, disabled, named or
+    gave another entity id is left as it is. Home Assistant reloads the entry by itself, 30 s later, for the
+    entities enabled here."""
+    registry = er.async_get(hass)
+    for description in hub.model.value_entities:
+        if description.platform != "sensor" or description.message.key not in hub.usable:
+            continue
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{description.key}")
+        item = registry.async_get(entity_id) if entity_id is not None else None
+        if (item is None or item.disabled_by is not er.RegistryEntryDisabler.INTEGRATION or _customised(item)
+                or not EXPERIMENTAL_ID.search(item.entity_id)
+                # not created by this start (no name for it yet): still the entity of the experimental reads
+                or (item.original_name or "").endswith(tuple(EXPERIMENTAL_SUFFIX.values()))):
+            continue
+        updated = registry.async_update_entity(
+            item.entity_id, new_entity_id=registry.async_regenerate_entity_id(item),
+            disabled_by=None if description.enabled_default else item.disabled_by)
+        _LOGGER.info("%s is established by the definitions %s: now %s%s", item.entity_id, hub.model.version,
+                     updated.entity_id, "" if updated.disabled_by else ", enabled")
 
 
 def _bundled_names() -> set[tuple[str, str]]:

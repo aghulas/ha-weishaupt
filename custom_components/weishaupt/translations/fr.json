@@ -534,13 +534,13 @@
       "name": "Chaudière fioul WTC-OB"
     },
     "room1": {
-      "name": "Commande à distance 1"
+      "name": "Commande à distance – circuit de chauffage 1"
     },
     "room2": {
-      "name": "Commande à distance 2"
+      "name": "Commande à distance – circuit de chauffage 2"
     },
     "room3": {
-      "name": "Commande à distance 3"
+      "name": "Commande à distance – circuit de chauffage 3"
     },
     "solar": {
       "name": "Régulation solaire WRSol"
@@ -679,6 +679,12 @@
       "manager_hcmode_valveopening": {
         "name": "Vanne mélangeuse, ouverture"
       },
+      "manager_outputmfa1state": {
+        "name": "Sortie MFA 1"
+      },
+      "manager_outputvastate": {
+        "name": "Sortie VA"
+      },
       "manager_status_boilerdemand": {
         "name": "Puissance demandée aux chaudières"
       },
@@ -711,6 +717,9 @@
       },
       "manager_status_service": {
         "name": "Entretien"
+      },
+      "module_adaptation": {
+        "name": "Adaptation"
       },
       "module_h1status": {
         "name": "Entrée H1"
@@ -1550,6 +1559,17 @@
       },
       "boiler_faulthistorypointer": {
         "name": "Mémoire de défauts, pointeur d'écriture"
+      },
+      "boiler_flowdifferential": {
+        "name": "Différentiel de température de départ",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "boiler_fluegastemp": {
         "name": "Température des fumées (i31)",
@@ -3798,7 +3818,7 @@
         "name": "Échange commande à distance / circuit – Surélévation de température chaudière"
       },
       "manager_hcmode_opmode": {
-        "name": "Mode de fonctionnement"
+        "name": "Échange commande à distance / circuit – Mode de fonctionnement"
       },
       "manager_hcmode_outsidetemp": {
         "name": "Échange commande à distance / circuit – Température extérieure"
@@ -3923,6 +3943,19 @@
           "vendor_scheme": {
             "name": "Numérotation du code constructeur"
           }
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Mode de fonctionnement",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Fonctionnement chauffage",
+          "setback_operation": "Fonctionnement réduit",
+          "holiday_summer": "Vacances / Été",
+          "heating_program1": "Programme de chauffage 1",
+          "heating_program2": "Programme de chauffage 2",
+          "heating_program3": "Programme de chauffage 3",
+          "boiler_standby": "Veille chaudière (WTC)"
         }
       },
       "manager_outputmfa1function": {
@@ -4287,6 +4320,9 @@
       "module_floordryingtemp": {
         "name": "Température de séchage de chape"
       },
+      "module_frostprotectiontemp": {
+        "name": "Température de protection hors-gel"
+      },
       "module_gradientcurve": {
         "name": "Pente de la courbe de chauffe",
         "state_attributes": {
@@ -4357,11 +4393,27 @@
           }
         }
       },
+      "module_outsidesensorcorrection": {
+        "name": "Correction sonde extérieure"
+      },
       "module_pumpcontrol": {
         "name": "Commande de la pompe",
         "state": {
           "stepped": "Étagée",
           "pwm": "PWM"
+        }
+      },
+      "module_pumpspeedmax": {
+        "name": "Vitesse maximale de la pompe"
+      },
+      "module_pumpspeedmin": {
+        "name": "Vitesse minimale de la pompe"
+      },
+      "module_pumpspeedvariant": {
+        "name": "Variante vitesse circulateur",
+        "state": {
+          "by_operating_level": "Selon le niveau de fonctionnement",
+          "by_curve": "Selon la courbe"
         }
       },
       "module_reducedoperation": {
@@ -4381,6 +4433,9 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Influence ambiance P"
       },
       "module_roomnormaltemp": {
         "name": "Température ambiante normale",
@@ -4404,11 +4459,20 @@
           }
         }
       },
+      "module_roomthermostatfunction": {
+        "name": "Fonction thermostat d'ambiance"
+      },
       "module_roomthermostattemp": {
         "name": "Température du thermostat d'ambiance"
       },
+      "module_screeddryingday": {
+        "name": "Jour de séchage de chape"
+      },
       "module_setbacksupplytemp": {
         "name": "Consigne départ réduite"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Abaissement de consigne avec apport solaire"
       },
       "module_solaryieldhc": {
         "name": "Apport solaire circuit",
@@ -5032,6 +5096,9 @@
           }
         }
       },
+      "room_currentstartoptimisation": {
+        "name": "Optimisation d'enclenchement actuelle"
+      },
       "room_dhwlegionelladay": {
         "name": "Jour anti-légionelle (mémorisé)",
         "state": {
@@ -5188,6 +5255,17 @@
           }
         }
       },
+      "room_errorstatus": {
+        "name": "Code de défaut",
+        "state_attributes": {
+          "fault_code": {
+            "name": "Code défaut"
+          },
+          "fault": {
+            "name": "Défaut"
+          }
+        }
+      },
       "room_errortype": {
         "name": "Type de défaut de l'entrée",
         "state_attributes": {
@@ -5331,6 +5409,22 @@
         "state": {
           "antifreeze": "Hors-gel",
           "setback": "Réduit"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Fonction entrée H1",
+        "state": {
+          "standby_frost_protection": "Veille avec protection hors-gel",
+          "setback_level": "Niveau réduit",
+          "normal_level": "Niveau normal"
         },
         "state_attributes": {
           "vendor_code": {
@@ -5488,6 +5582,15 @@
       "room_roomthermostattemp": {
         "name": "Température du thermostat d'ambiance"
       },
+      "room_screeddryingfunction": {
+        "name": "Séchage de chape",
+        "state": {
+          "drying_off": "Arrêt",
+          "functional_heating": "Chauffage fonctionnel",
+          "curing_heating": "Chauffage de séchage",
+          "functional_then_curing_heating": "Chauffage fonctionnel puis de séchage"
+        }
+      },
       "room_summertimeendday": {
         "name": "Fin heure d'été, jour",
         "state_attributes": {
@@ -5604,6 +5707,17 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Avance à l'enclenchement",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
       "room_switchonruntime": {
         "name": "Durée d'anticipation de l'optimisation au démarrage",
         "state_attributes": {
@@ -5669,6 +5783,17 @@
       },
       "room_versionminor": {
         "name": "Version du logiciel, partie mineure",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Temporisation chaudière",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"

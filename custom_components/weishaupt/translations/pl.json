@@ -534,13 +534,13 @@
       "name": "Olejowy kocioł kondensacyjny WTC-OB"
     },
     "room1": {
-      "name": "Moduł pokojowy 1"
+      "name": "Moduł pokojowy – obieg grzewczy 1"
     },
     "room2": {
-      "name": "Moduł pokojowy 2"
+      "name": "Moduł pokojowy – obieg grzewczy 2"
     },
     "room3": {
-      "name": "Moduł pokojowy 3"
+      "name": "Moduł pokojowy – obieg grzewczy 3"
     },
     "solar": {
       "name": "Regulator solarny WRSol"
@@ -679,6 +679,12 @@
       "manager_hcmode_valveopening": {
         "name": "Zawór mieszający otwiera"
       },
+      "manager_outputmfa1state": {
+        "name": "Wyjście MFA 1"
+      },
+      "manager_outputvastate": {
+        "name": "Wyjście VA"
+      },
       "manager_status_boilerdemand": {
         "name": "Moc żądana od kotłów"
       },
@@ -711,6 +717,9 @@
       },
       "manager_status_service": {
         "name": "Serwis"
+      },
+      "module_adaptation": {
+        "name": "Adaptacja"
       },
       "module_h1status": {
         "name": "Wejście H1"
@@ -1550,6 +1559,17 @@
       },
       "boiler_faulthistorypointer": {
         "name": "Wskaźnik pamięci błędów"
+      },
+      "boiler_flowdifferential": {
+        "name": "Różnica temperatury zasilania",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
       },
       "boiler_fluegastemp": {
         "name": "Temperatura spalin (i31)",
@@ -3798,7 +3818,7 @@
         "name": "Wymiana danych moduł pokojowy / obieg – Podwyższenie temperatury kotła"
       },
       "manager_hcmode_opmode": {
-        "name": "Tryb pracy"
+        "name": "Wymiana danych moduł pokojowy / obieg – Tryb pracy"
       },
       "manager_hcmode_outsidetemp": {
         "name": "Wymiana danych moduł pokojowy / obieg – Temperatura zewnętrzna"
@@ -3923,6 +3943,19 @@
           "vendor_scheme": {
             "name": "Vendor code scheme"
           }
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Tryb pracy",
+        "state": {
+          "standby": "Czuwanie",
+          "heating_operation": "Ogrzewanie",
+          "setback_operation": "Tryb obniżony",
+          "holiday_summer": "Urlop / lato",
+          "heating_program1": "Program grzewczy 1",
+          "heating_program2": "Program grzewczy 2",
+          "heating_program3": "Program grzewczy 3",
+          "boiler_standby": "Czuwanie kotła (WTC)"
         }
       },
       "manager_outputmfa1function": {
@@ -4287,6 +4320,9 @@
       "module_floordryingtemp": {
         "name": "Temperatura suszenia jastrychu"
       },
+      "module_frostprotectiontemp": {
+        "name": "Temperatura ochrony przed zamarzaniem"
+      },
       "module_gradientcurve": {
         "name": "Nachylenie krzywej grzewczej",
         "state_attributes": {
@@ -4357,11 +4393,27 @@
           }
         }
       },
+      "module_outsidesensorcorrection": {
+        "name": "Korekta czujnika zewnętrznego"
+      },
       "module_pumpcontrol": {
         "name": "Sterowanie pompą",
         "state": {
           "stepped": "Stopniowo",
           "pwm": "PWM"
+        }
+      },
+      "module_pumpspeedmax": {
+        "name": "Maksymalna prędkość pompy"
+      },
+      "module_pumpspeedmin": {
+        "name": "Minimalna prędkość pompy"
+      },
+      "module_pumpspeedvariant": {
+        "name": "Wariant prędkości pompy",
+        "state": {
+          "by_operating_level": "Według poziomu pracy",
+          "by_curve": "Według krzywej"
         }
       },
       "module_reducedoperation": {
@@ -4381,6 +4433,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Wpływ pomieszczenia P"
       },
       "module_roomnormaltemp": {
         "name": "Normalna temperatura pomieszczenia",
@@ -4404,11 +4459,20 @@
           }
         }
       },
+      "module_roomthermostatfunction": {
+        "name": "Funkcja termostatu pokojowego"
+      },
       "module_roomthermostattemp": {
         "name": "Temperatura termostatu pokojowego"
       },
+      "module_screeddryingday": {
+        "name": "Dzień osuszania jastrychu"
+      },
       "module_setbacksupplytemp": {
         "name": "Obniżona zadana temperatura zasilania"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Obniżenie wartości zadanej przy uzysku solarnym"
       },
       "module_solaryieldhc": {
         "name": "Uzysk solarny obiegu grzewczego",
@@ -5032,6 +5096,9 @@
           }
         }
       },
+      "room_currentstartoptimisation": {
+        "name": "Aktualna optymalizacja załączenia"
+      },
       "room_dhwlegionelladay": {
         "name": "Dzień ochrony przed legionellą (zapisany)",
         "state": {
@@ -5188,6 +5255,17 @@
           }
         }
       },
+      "room_errorstatus": {
+        "name": "Kod usterki",
+        "state_attributes": {
+          "fault_code": {
+            "name": "Fault code"
+          },
+          "fault": {
+            "name": "Fault"
+          }
+        }
+      },
       "room_errortype": {
         "name": "Rodzaj usterki wpisu",
         "state_attributes": {
@@ -5331,6 +5409,22 @@
         "state": {
           "antifreeze": "Ochrona przed zamarzaniem",
           "setback": "Obniżenie"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Funkcja wejścia H1",
+        "state": {
+          "standby_frost_protection": "Czuwanie z ochroną przed zamarzaniem",
+          "setback_level": "Poziom obniżony",
+          "normal_level": "Poziom normalny"
         },
         "state_attributes": {
           "vendor_code": {
@@ -5488,6 +5582,15 @@
       "room_roomthermostattemp": {
         "name": "Temperatura termostatu pokojowego"
       },
+      "room_screeddryingfunction": {
+        "name": "Suszenie jastrychu",
+        "state": {
+          "drying_off": "Wył.",
+          "functional_heating": "Wygrzewanie funkcyjne",
+          "curing_heating": "Wygrzewanie do gotowości pod posadzkę",
+          "functional_then_curing_heating": "Wygrzewanie funkcyjne, potem do gotowości pod posadzkę"
+        }
+      },
       "room_summertimeendday": {
         "name": "Koniec czasu letniego, dzień",
         "state_attributes": {
@@ -5604,6 +5707,17 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Wcześniejsze załączenie",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "room_switchonruntime": {
         "name": "Wyprzedzenie optymalizacji załączenia",
         "state_attributes": {
@@ -5669,6 +5783,17 @@
       },
       "room_versionminor": {
         "name": "Wersja oprogramowania, część podrzędna",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Opóźnienie kotła",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"

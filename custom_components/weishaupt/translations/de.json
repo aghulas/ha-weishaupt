@@ -534,13 +534,13 @@
       "name": "Öl-Brennwertkessel WTC-OB"
     },
     "room1": {
-      "name": "Fernbedienstation 1"
+      "name": "Fernbedienstation – Heizkreis 1"
     },
     "room2": {
-      "name": "Fernbedienstation 2"
+      "name": "Fernbedienstation – Heizkreis 2"
     },
     "room3": {
-      "name": "Fernbedienstation 3"
+      "name": "Fernbedienstation – Heizkreis 3"
     },
     "solar": {
       "name": "Solarregler WRSol"
@@ -679,6 +679,12 @@
       "manager_hcmode_valveopening": {
         "name": "Mischer auf"
       },
+      "manager_outputmfa1state": {
+        "name": "Ausgang MFA 1"
+      },
+      "manager_outputvastate": {
+        "name": "Ausgang VA"
+      },
       "manager_status_boilerdemand": {
         "name": "Leistungsanforderung an die Kessel"
       },
@@ -711,6 +717,9 @@
       },
       "manager_status_service": {
         "name": "Wartung"
+      },
+      "module_adaptation": {
+        "name": "Adaption"
       },
       "module_h1status": {
         "name": "Eingang H1"
@@ -1550,6 +1559,17 @@
       },
       "boiler_faulthistorypointer": {
         "name": "Fehlerspeicher, Schreibzeiger"
+      },
+      "boiler_flowdifferential": {
+        "name": "Vorlauftemperaturdifferenz",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
       },
       "boiler_fluegastemp": {
         "name": "Abgastemperatur (i31)",
@@ -3798,7 +3818,7 @@
         "name": "Datenaustausch Fernbedienstation / Heizkreis – Kessel-Mischerkreisüberhöhung"
       },
       "manager_hcmode_opmode": {
-        "name": "Betriebsart"
+        "name": "Datenaustausch Fernbedienstation / Heizkreis – Betriebsart"
       },
       "manager_hcmode_outsidetemp": {
         "name": "Datenaustausch Fernbedienstation / Heizkreis – Außentemperatur"
@@ -3923,6 +3943,19 @@
           "vendor_scheme": {
             "name": "Herstellercode-Schema"
           }
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Betriebsart",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Heizbetrieb",
+          "setback_operation": "Absenkbetrieb",
+          "holiday_summer": "Urlaub / Sommer",
+          "heating_program1": "Heizprogramm 1",
+          "heating_program2": "Heizprogramm 2",
+          "heating_program3": "Heizprogramm 3",
+          "boiler_standby": "Kessel-Standby (WTC)"
         }
       },
       "manager_outputmfa1function": {
@@ -4287,6 +4320,9 @@
       "module_floordryingtemp": {
         "name": "Estrichtemperatur"
       },
+      "module_frostprotectiontemp": {
+        "name": "Frostschutztemperatur"
+      },
       "module_gradientcurve": {
         "name": "Steilheit der Heizkennlinie",
         "state_attributes": {
@@ -4357,11 +4393,27 @@
           }
         }
       },
+      "module_outsidesensorcorrection": {
+        "name": "Außenfühlerkorrektur"
+      },
       "module_pumpcontrol": {
         "name": "Pumpenansteuerung",
         "state": {
           "stepped": "Gestuft",
           "pwm": "PWM"
+        }
+      },
+      "module_pumpspeedmax": {
+        "name": "Maximale Pumpendrehzahl"
+      },
+      "module_pumpspeedmin": {
+        "name": "Minimale Pumpendrehzahl"
+      },
+      "module_pumpspeedvariant": {
+        "name": "Pumpendrehzahl-Variante",
+        "state": {
+          "by_operating_level": "Nach Betriebsstufe",
+          "by_curve": "Nach Kennlinie"
         }
       },
       "module_reducedoperation": {
@@ -4381,6 +4433,9 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Raumeinfluss P"
       },
       "module_roomnormaltemp": {
         "name": "Normal Raumtemperatur",
@@ -4404,11 +4459,20 @@
           }
         }
       },
+      "module_roomthermostatfunction": {
+        "name": "Raumthermostatfunktion"
+      },
       "module_roomthermostattemp": {
         "name": "Temperatur des Raumthermostats"
       },
+      "module_screeddryingday": {
+        "name": "Estrichtrocknungstag"
+      },
       "module_setbacksupplytemp": {
         "name": "Vorlaufsollwert Absenk"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Sollwertabsenkung bei Solarertrag"
       },
       "module_solaryieldhc": {
         "name": "Solarertrag Heizkreis",
@@ -5032,6 +5096,9 @@
           }
         }
       },
+      "room_currentstartoptimisation": {
+        "name": "Aktuelle Einschaltoptimierung"
+      },
       "room_dhwlegionelladay": {
         "name": "Legionellenschutz, Wochentag (gespeichert)",
         "state": {
@@ -5188,6 +5255,17 @@
           }
         }
       },
+      "room_errorstatus": {
+        "name": "Störcode",
+        "state_attributes": {
+          "fault_code": {
+            "name": "Fehlercode"
+          },
+          "fault": {
+            "name": "Fehler"
+          }
+        }
+      },
       "room_errortype": {
         "name": "Fehlerart des Eintrags",
         "state_attributes": {
@@ -5331,6 +5409,22 @@
         "state": {
           "antifreeze": "Frost",
           "setback": "Absenk"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Funktion Eingang H1",
+        "state": {
+          "standby_frost_protection": "Standby mit Frostschutz",
+          "setback_level": "Absenkniveau",
+          "normal_level": "Normalniveau"
         },
         "state_attributes": {
           "vendor_code": {
@@ -5488,6 +5582,15 @@
       "room_roomthermostattemp": {
         "name": "Temperatur des Raumthermostats"
       },
+      "room_screeddryingfunction": {
+        "name": "Estrichtrocknung",
+        "state": {
+          "drying_off": "Aus",
+          "functional_heating": "Funktionsheizen",
+          "curing_heating": "Belegreifheizen",
+          "functional_then_curing_heating": "Funktions- und Belegreifheizen"
+        }
+      },
       "room_summertimeendday": {
         "name": "Sommerzeit Ende, Tag",
         "state_attributes": {
@@ -5604,6 +5707,17 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Einschaltvorverlegung",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
       "room_switchonruntime": {
         "name": "Vorverlegung der Einschaltoptimierung",
         "state_attributes": {
@@ -5669,6 +5783,17 @@
       },
       "room_versionminor": {
         "name": "Softwareversion, Nebenteil",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Verzögerung Kessel",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"

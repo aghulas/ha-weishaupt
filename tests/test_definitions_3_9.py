@@ -33,7 +33,7 @@ HISTORY = [f"{c}/HistorySelector" for c in ("em1", *ROOMS)]
 
 def test_bundled_release():
     model = Model.load()
-    assert release_of(model.version) == "4.1.0" and len(model.messages) == 1376  # 4.1.0: and 373 hypotheses
+    assert release_of(model.version) == "4.2.0" and len(model.messages) == 1379  # 4.2.0: 334 of them hypotheses
     assert not [k for k in model.messages if k.endswith("/ErrorId")]
     for key in HISTORY:
         message = model.messages[key]
@@ -71,7 +71,7 @@ async def test_holiday_years_are_numbers(hass, fake, log):
         state = hass.states.get(number_id(hass, entry, key))
         assert state.attributes["min"] == 0 and state.attributes["max"] == 99 and state.attributes["step"] == 1
         assert state.state == "24.0"  # the recorded reading
-    assert number_id(hass, entry, "fs1/HolidayEndYear") == "number.room_unit_1_holiday_end_year_setting"
+    assert number_id(hass, entry, "fs1/HolidayEndYear") == "number.room_unit_heating_circuit_1_holiday_end_year_setting"
     assert not set(WRITABLE_YEARS) & set(writer.not_writable)
 
 

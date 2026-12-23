@@ -38,10 +38,16 @@ READ_ONLY = {"sensor", "binary_sensor"}
 # read-only settings definitions 3.9.0 adds on the heating modules 2 and 3, not on 4 to 8
 ADDED_3_9_MODULES = {"NormalSupplyTemp", "SetbackSupplyTemp", "ReducedOperation", "PumpControl", "SolarYieldHC"}
 
+# definitions 4.2.0: P32 of the boilers 1 and 2 only; settings of the modules 2 and 3
+ADDED_4_2 = {"FlowDifferential", "FrostProtectionTemp", "PumpSpeedMax", "PumpSpeedMin", "ScreedDryingDay",
+             "RoomThermostatFunction", "SolarSetpointReduction", "RoomInfluenceP", "Adaptation",
+             "OutsideSensorCorrection", "PumpSpeedVariant"}
+LATER = ADDED_3_9_MODULES | ADDED_4_2
+
 
 def test_the_new_devices_in_the_bundled_metadata():
     model = Model.load()
-    assert release_of(model.version) in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
+    assert release_of(model.version) in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
     devices = model.devices
     assert {d: devices[d].type for d in NEW_BOILERS} == {"boiler3": "boiler", "boiler4": "boiler"}
     assert {devices[d].type for d in NEW_MODULES} == {"module"}
@@ -54,7 +60,7 @@ def test_the_new_devices_in_the_bundled_metadata():
     for new, old in (("bc3", "bc1"), ("em5", "em3")):
         keys = {d.key.split("/", 1)[1]: d.translation_key for d in model.value_entities if d.message.circuit == new}
         assert keys and keys == {d.key.split("/", 1)[1]: d.translation_key for d in model.value_entities
-                                 if d.message.circuit == old and d.message.name not in ADDED_3_9_MODULES}, new
+                                 if d.message.circuit == old and d.message.name not in LATER}, new
 
 
 def test_no_write_spec_for_the_new_devices():
@@ -100,7 +106,8 @@ async def test_four_boilers_and_eight_circuits_with_the_bridge(hass):
             assert found is not None and found.model == MODELS["boiler"]
             # the entities of boiler 1, by their keys; nothing to write to an automat
             assert sorted(e.unique_id.split("_", 1)[1].split("/", 1)[1] for e in entities) == sorted(
-                e.unique_id.split("_", 1)[1].split("/", 1)[1] for e in of_bc1)
+                e.unique_id.split("_", 1)[1].split("/", 1)[1] for e in of_bc1
+                if e.unique_id.split("/")[1] not in LATER)
             assert {e.domain for e in entities} <= READ_ONLY
         _, of_em3 = _entities_of(hass, entry, "module3")
         for device in NEW_MODULES:
@@ -108,7 +115,7 @@ async def test_four_boilers_and_eight_circuits_with_the_bridge(hass):
             assert found is not None and entities
             assert {e.domain for e in entities} <= READ_ONLY, device  # settings read only in 3.3.0
             assert len(entities) == len([e for e in of_em3 if e.domain in READ_ONLY
-                                         and e.unique_id.split("/")[1] not in ADDED_3_9_MODULES])
+                                         and e.unique_id.split("/")[1] not in LATER])
         # every new entity is named from the metadata
         assert not [k for k in hub.not_named if k.split("/")[0] in {*NEW_BOILERS.values(), *NEW_MODULES.values()}]
         bus.emit("weishaupt/bc3/state", {"SupplyTemp": 61.5, "ReturnTemp": 42.0})

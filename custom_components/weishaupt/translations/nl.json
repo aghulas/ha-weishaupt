@@ -534,13 +534,13 @@
       "name": "Stookoliecondensatieketel WTC-OB"
     },
     "room1": {
-      "name": "Afstandsbedieningseenheid 1"
+      "name": "Afstandsbedieningseenheid – stookkring 1"
     },
     "room2": {
-      "name": "Afstandsbedieningseenheid 2"
+      "name": "Afstandsbedieningseenheid – stookkring 2"
     },
     "room3": {
-      "name": "Afstandsbedieningseenheid 3"
+      "name": "Afstandsbedieningseenheid – stookkring 3"
     },
     "solar": {
       "name": "Zonneregelaar WRSol"
@@ -679,6 +679,12 @@
       "manager_hcmode_valveopening": {
         "name": "Mengkraan open"
       },
+      "manager_outputmfa1state": {
+        "name": "Uitgang MFA 1"
+      },
+      "manager_outputvastate": {
+        "name": "Uitgang VA"
+      },
       "manager_status_boilerdemand": {
         "name": "Vermogensaanvraag aan de ketels"
       },
@@ -711,6 +717,9 @@
       },
       "manager_status_service": {
         "name": "Onderhoud"
+      },
+      "module_adaptation": {
+        "name": "Adaptatie"
       },
       "module_h1status": {
         "name": "Ingang H1"
@@ -1550,6 +1559,17 @@
       },
       "boiler_faulthistorypointer": {
         "name": "Foutgeheugen, schrijfwijzer"
+      },
+      "boiler_flowdifferential": {
+        "name": "Aanvoertemperatuurverschil",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
       },
       "boiler_fluegastemp": {
         "name": "Rookgastemperatuur (i31)",
@@ -3798,7 +3818,7 @@
         "name": "Gegevensuitwisseling afstandsbedieningseenheid / stookkring – Ketel-mengkringverhoging"
       },
       "manager_hcmode_opmode": {
-        "name": "Werkingsstand"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / stookkring – Werkingsstand"
       },
       "manager_hcmode_outsidetemp": {
         "name": "Gegevensuitwisseling afstandsbedieningseenheid / stookkring – Buitentemperatuur"
@@ -3923,6 +3943,19 @@
           "vendor_scheme": {
             "name": "Codeschema van de fabrikant"
           }
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Werkingsstand",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Verwarming",
+          "setback_operation": "Verlaagde werking",
+          "holiday_summer": "Vakantie / zomer",
+          "heating_program1": "Stookprogramma 1",
+          "heating_program2": "Stookprogramma 2",
+          "heating_program3": "Stookprogramma 3",
+          "boiler_standby": "Stand-by ketel (WTC)"
         }
       },
       "manager_outputmfa1function": {
@@ -4287,6 +4320,9 @@
       "module_floordryingtemp": {
         "name": "Dekvloertemperatuur"
       },
+      "module_frostprotectiontemp": {
+        "name": "Vorstbeveiligingstemperatuur"
+      },
       "module_gradientcurve": {
         "name": "Steilheid van de stookcurve",
         "state_attributes": {
@@ -4357,11 +4393,27 @@
           }
         }
       },
+      "module_outsidesensorcorrection": {
+        "name": "Correctie buitenvoeler"
+      },
       "module_pumpcontrol": {
         "name": "Pompsturing",
         "state": {
           "stepped": "Getrapt",
           "pwm": "PWM"
+        }
+      },
+      "module_pumpspeedmax": {
+        "name": "Maximaal pomptoerental"
+      },
+      "module_pumpspeedmin": {
+        "name": "Minimaal pomptoerental"
+      },
+      "module_pumpspeedvariant": {
+        "name": "Variant pomptoerental",
+        "state": {
+          "by_operating_level": "Volgens bedrijfsniveau",
+          "by_curve": "Volgens curve"
         }
       },
       "module_reducedoperation": {
@@ -4381,6 +4433,9 @@
             "name": "Codeschema van de fabrikant"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Ruimte-invloed P"
       },
       "module_roomnormaltemp": {
         "name": "Normale ruimtetemperatuur",
@@ -4404,11 +4459,20 @@
           }
         }
       },
+      "module_roomthermostatfunction": {
+        "name": "Ruimtethermostaatfunctie"
+      },
       "module_roomthermostattemp": {
         "name": "Temperatuur van de ruimtethermostaat"
       },
+      "module_screeddryingday": {
+        "name": "Dekvloerdroogdag"
+      },
       "module_setbacksupplytemp": {
         "name": "Gewenste vertrektemperatuur verlaagd"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Setpointverlaging bij zonne-opbrengst"
       },
       "module_solaryieldhc": {
         "name": "Zonne-opbrengst verwarmingskring",
@@ -5032,6 +5096,9 @@
           }
         }
       },
+      "room_currentstartoptimisation": {
+        "name": "Actuele inschakeloptimalisatie"
+      },
       "room_dhwlegionelladay": {
         "name": "Legionellenbescherming, weekdag (opgeslagen)",
         "state": {
@@ -5188,6 +5255,17 @@
           }
         }
       },
+      "room_errorstatus": {
+        "name": "Storingscode",
+        "state_attributes": {
+          "fault_code": {
+            "name": "Foutcode"
+          },
+          "fault": {
+            "name": "Fout"
+          }
+        }
+      },
       "room_errortype": {
         "name": "Fouttype van de vermelding",
         "state_attributes": {
@@ -5331,6 +5409,22 @@
         "state": {
           "antifreeze": "Vorst",
           "setback": "Verlaagd"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Functie ingang H1",
+        "state": {
+          "standby_frost_protection": "Stand-by met vorstbeveiliging",
+          "setback_level": "Verlaagd niveau",
+          "normal_level": "Normaal niveau"
         },
         "state_attributes": {
           "vendor_code": {
@@ -5488,6 +5582,15 @@
       "room_roomthermostattemp": {
         "name": "Temperatuur van de ruimtethermostaat"
       },
+      "room_screeddryingfunction": {
+        "name": "Dekvloerdroging",
+        "state": {
+          "drying_off": "Uit",
+          "functional_heating": "Functieverwarming",
+          "curing_heating": "Droogstoken",
+          "functional_then_curing_heating": "Functieverwarming en droogstoken"
+        }
+      },
       "room_summertimeendday": {
         "name": "Zomertijd einde, dag",
         "state_attributes": {
@@ -5604,6 +5707,17 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Inschakelvervroeging",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
       "room_switchonruntime": {
         "name": "Voorprogrammering van de aanschakeloptimalisatie",
         "state_attributes": {
@@ -5669,6 +5783,17 @@
       },
       "room_versionminor": {
         "name": "Softwareversie, subdeel",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Vertraging ketel",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"

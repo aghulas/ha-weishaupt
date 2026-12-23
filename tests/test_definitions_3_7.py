@@ -60,7 +60,7 @@ def _readings(device: str) -> list[dict]:
 
 def test_the_bundled_release():
     model = Model.load()
-    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
+    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
 
 
 def test_the_wrsol_renamed():
@@ -275,11 +275,11 @@ async def test_ebusd_still_on_3_5_loses_no_entity(hass, golden, socket_enabled):
     assert older["definitions_version"] == "3.5.0"
     now, _ = await _unique_ids(hass, FakeEbusd(golden))
     before, mismatches = await _unique_ids(hass, FakeEbusd(older))
-    # but for what 3.9.0 added or renamed on these circuits (`ErrorId` is `HistorySelector`): missing from 3.5.0,
+    # but for what 4.2.0 made public and what 3.9.0 added or renamed on these circuits (`ErrorId` is `HistorySelector`): missing from 3.5.0,
     # named by the repair, no entity until ebusd loads it
     later = {key for key in now - before if key.split("/")[1] == "HistorySelector"
              or key.rsplit("/", 1)[0] in {m.key for m in mismatches if m.reason == "missing"}}
-    assert now - later == before and len(later) == 29  # 25 settings and the history selector of em1, fs1 to fs3
+    assert now - later == before and len(later) == 71  # 25 settings and 4 history selectors of 3.9.0, 42 of 4.2.0
     assert {m.key for m in mismatches if m.reason == "differs"} == set()
     assert {"fs1/OperatingMode/value", "em2/OperatingMode/value"} & now
 

@@ -1,12 +1,16 @@
 """Definitions 4.1.0: the alternate paths at the ebusd level `service` (top-level key `alternates`), and 47 more
-hypotheses, three of which read two registers of the oil automat in one `50 22` telegram.
+hypotheses. Three of those read two registers of the oil automat in one `50 22` telegram; from 4.2.0 they are
+alternates (test_definitions_4_2.py), so their form is tested on a copy of the metadata that makes them hypotheses
+again.
 
-The bundled metadata is the release 4.1.0: what it changes in the integration is tested here. The alternates are
+The bundled metadata is a later release: what 4.1.0 changed in the integration is tested here. The alternates are
 second, read-only paths to values the definitions already read: never in `messages`, so never an entity, never
 compared with ebusd's definitions, never read. The integration needs nothing of them; the vendored copy keeps the
 key as released (a verbatim copy, checked against the release's sha256sums)."""
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
 from pathlib import Path
 
@@ -38,6 +42,20 @@ def model(data):
     return Model.from_dict(data)
 
 
+def _grouped_as_hypotheses(data: dict) -> dict:
+    """A copy of the metadata with the three grouped reads back among the hypotheses, as 4.1.0 released them."""
+    copied = copy.deepcopy(data)
+    copied["definitions"]["version"] = "4.2.1"
+    for key, (ident, registers, _) in PAIRS.items():
+        message = copied["alternates"].pop(key)
+        del message["alternate"]
+        copied["messages"][key] = message | {
+            "status": "hypothesis", "level": HYPOTHESIS_LEVEL, "poll": None, "poll_basis": None,
+            "hypothesis": {"id": ident, "claim": "one read of two registers", "compare": {"what": "i40 and i41"},
+                           "register": registers[0], "registers": registers}}
+    return copied
+
+
 def _entity_keys(model: Model) -> set[str]:
     """The message keys of every entity the metadata yields."""
     return ({d.message.key for d in model.value_entities} | {d.message.key for d in model.experimental_entities}
@@ -45,22 +63,23 @@ def _entity_keys(model: Model) -> set[str]:
 
 
 def test_the_bundled_release(model):
-    assert release_of(model.version) == "4.1.0" and model.commit == "3210b52"
-    # 4.0.0: 1329 messages, 326 hypotheses; 4.1.0: 47 more hypotheses, nothing else added, removed or renamed
-    assert len(model.messages) == 1376 and len(model.hypotheses) == 373
+    assert release_of(model.version) == "4.2.0" and model.commit == "4cb9275"
+    # 4.0.0: 1329 messages, 326 hypotheses; 4.1.0: 47 more hypotheses, nothing else added, removed or renamed;
+    # 4.2.0: test_definitions_4_2.py
+    assert len(model.messages) == 1379 and len(model.hypotheses) == 334
     assert {m.level for m in model.hypotheses.values()} == {HYPOTHESIS_LEVEL}
 
 
 def test_the_alternates_are_ignored(data, model):
-    """54 alternates (ka 42, ob 10, bc1 1, bc2 1), all at the level `service`, each naming its twin in `messages`.
+    """57 alternates (ka 42, ob 13, bc1 1, bc2 1; 4.1.0: 54, ob 10), all at the level `service`, each naming its twin in `messages`.
     None is a message of the model, none an entity, none a member of a group; the model is the same without the
     key."""
     alternates = data["alternates"]
-    assert len(alternates) == 54
+    assert len(alternates) == 57
     by_circuit: dict[str, int] = {}
     for key in alternates:
         by_circuit[key.split("/")[0]] = by_circuit.get(key.split("/")[0], 0) + 1
-    assert by_circuit == {"ka": 42, "ob": 10, "bc1": 1, "bc2": 1}
+    assert by_circuit == {"ka": 42, "ob": 13, "bc1": 1, "bc2": 1}
     assert {a["level"] for a in alternates.values()} == {"service"}
     assert all(a["alternate"]["message"] in model.messages for a in alternates.values())
     assert not set(alternates) & set(model.messages)
@@ -72,9 +91,10 @@ def test_the_alternates_are_ignored(data, model):
     assert [d.key for d in without.experimental_entities] == [d.key for d in model.experimental_entities]
 
 
-def test_the_grouped_register_reads(model):
+def test_the_grouped_register_reads(data):
     """h436 to h438: one `50 22` of two registers of the oil automat WTC-OB, read only, by the bridge's experimental
     reads; one experimental sensor per register, the thousands scaled by the definitions (divisor -1000)."""
+    model = Model.from_dict(_grouped_as_hypotheses(data))
     for key, (ident, registers, fields) in PAIRS.items():
         message = model.messages[key]
         assert message.experimental and message.read and message.write is None and message.device == "oil-boiler"
@@ -96,7 +116,7 @@ async def test_ebusd_granted_service_lists_alternates(hass, fake, entity_registr
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert release_of(hub.model.version) == "4.1.0" and hub.mismatches == []
+    assert release_of(hub.model.version) == "4.2.0" and hub.mismatches == []
     assert not ir.async_get(hass).issues
     assert not [t for _, t in fake.reads_of() if "BurnerHoursRegister" in t or "-c ka DHWProgramMon1" in t]
     ids = [e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)]
@@ -120,9 +140,14 @@ async def test_a_bridge_with_alternates_in_its_metadata(hass):
         await _close(hass, entry, patches)
 
 
-async def test_the_bridge_reads_the_grouped_hypotheses(hass):
+async def test_the_bridge_reads_the_grouped_hypotheses(hass, data):
     """The bridge 0.6.0 reads h436 to h438 with its experimental reads on: two disabled diagnostic sensors each;
     enabled, they show the two values it publishes (the thousands already scaled)."""
+    folder = Path(hass.config.path("weishaupt"))
+    folder.mkdir(exist_ok=True)
+    text = json.dumps(_grouped_as_hypotheses(data)).encode()
+    (folder / "weishaupt-metadata-4.2.1.json").write_bytes(text)
+    (folder / "sha256sums-4.2.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.2.1.json\n")
     entry, bus, patches = await _mqtt(hass, "4.1.0", ["ob", "ka", "broadcast"], info_extra=EXPERIMENTAL_ON)
     registry = er.async_get(hass)
     try:

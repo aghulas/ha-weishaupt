@@ -33,15 +33,15 @@ NEW = {"InstallerParameters2": "outsidetempcorrection", "InstallerParameters3": 
 TEXTS = {"InstallerParameters2": "0;-1", "InstallerParameters3": "0;8"}
 VALUES = {"InstallerParameters2": -1, "InstallerParameters3": 8}
 MODULES = [f"em{n}" for n in range(1, 9)]
-# ebusd's decoding of the fixtures' HcMode telegrams with the files of 3.5.0 (tests/data/ebusd-golden.json)
-HCMODE = {"em1": (49.301, 27), "em2": (5.898, 23), "em3": (27.699, 23)}
+# ebusd's decoding of the HcMode telegrams of the fixtures 4.2.0 (tests/data/ebusd-golden.json)
+HCMODE = {"em1": (49.301, 27), "em2": (45.301, 19), "em3": (16.102, 18)}
 
 
 # ---- the metadata ------------------------------------------------------------------------------------------------
 
 def test_the_bundled_metadata_is_3_5():
     model = Model.load()
-    assert release_of(model.version) in ("3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0")  # 3.7.0 to 3.9.0 keep the layout of 3.5.0
+    assert release_of(model.version) in ("3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0")  # 3.7.0 to 3.9.0 keep the layout of 3.5.0
     for em in MODULES:
         fields = {f.name: f for f in model.messages[f"{em}/HcMode"].fields}
         assert (fields["supplyhcsettemp"].type, fields["supplyhcsettemp"].divisor) == ("SIR", 256), em

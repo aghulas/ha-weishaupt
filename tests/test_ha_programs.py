@@ -138,7 +138,7 @@ async def test_a_program_write_is_logged_day_by_day(hass, fake, log, caplog):
     await writer.async_write_day("fs1/heating1", 7, "02:00-02:15", None)
     line = next(r.getMessage() for r in caplog.records if r.getMessage().startswith("PROGRAM"))
     frame = "31" + writer.slot_specs["fs1/HCProgram1Sun1"].telegram(0x0809)
-    assert line == f"PROGRAM Room unit 1 Heating program 1 Sunday: - -> 02:00-02:15, frames {frame}: read back ok"
+    assert line == f"PROGRAM Room unit – heating circuit 1 Heating program 1 Sunday: - -> 02:00-02:15, frames {frame}: read back ok"
     # the same facts on the entity, visible without logs
     await hass.async_block_till_done()
     last = hass.states.get(text_id(hass, entry, "fs1/heating1", "sunday")).attributes["last_write"]

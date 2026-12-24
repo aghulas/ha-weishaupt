@@ -46,8 +46,8 @@ from .ebusd import (
     EbusdNotFound,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import (CONDITIONAL, Device, Message, Mismatch, Model, in_language, label_language_of, loaded_circuits,
-                    manager_status_listed, status_not_established, superseded)
+from .model import (CONDITIONAL, Device, Message, Mismatch, Model, in_language, is_module, label_language_of,
+                    loaded_circuits, manager_status_listed, status_not_established, superseded)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -178,8 +178,10 @@ class Hub:
         self.loaded_at: dict[str, set[str]] = {}  # address -> the circuits ebusd loaded a file of there
         self.mismatches: list[Mismatch] = []
         # of a file ebusd loaded that holds part of its circuit (`subset_files`, the WRSol 2.40 at `fc`): the
-        # messages it leaves out (not read, not a mismatch, their entities gone) and those it reads but does not write
+        # messages it leaves out (not read, not a mismatch, their entities gone) and those it reads but does not write;
+        # the messages of a room unit a heating module answers for are left out in the same way (`module_circuits`)
         self.omitted: set[str] = set()
+        self.module_circuits: set[str] = set()
         self.unwritten: set[str] = set()
         self.not_established: list[str] = []  # status messages not read on this bus (`status_not_established`)
         self.manager_status = False  # ebusd lists `ka/Status` next to a boiler's own status (`manager_status_listed`)
@@ -313,6 +315,9 @@ class Hub:
                                       & set(self.model.messages))
         self.omitted, self.unwritten = self.model.left_out(self.model.subsets_loaded(
             {a.address: a.files for a in self.info.addresses.values() if a.address in slaves}))
+        # a heating module at a room unit's address (circuit 4): what only a room unit has is left out as well
+        self.module_circuits = {c for c in circuits if is_module(c, [d.name for d in loaded.get(c) or ()])}
+        self.omitted |= self.model.module_left_out(self.module_circuits)
         self.mismatches = [m for m in self.model.compare(circuits, loaded)
                            if m.key not in self.not_established and m.key not in self.omitted]
         bad = {m.key for m in self.mismatches}

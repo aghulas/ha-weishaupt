@@ -69,7 +69,9 @@ class WeishauptEntity(Entity):
             translation_key=None if device_name else device.id,
             name=device_name,
             manufacturer=MANUFACTURER,
-            model=MODELS.get(device.type),
+            # a heating module answering for a room unit is a module, not a room unit
+            model=MODELS["module" if any(c.circuit in hub.module_circuits for c in device.circuits) else device.type]
+            if device.type in MODELS else None,
             sw_version=_version(scan.software) if scan else None,
             hw_version=_version(scan.hardware) if scan else None,
             via_device_id=hub.device_id,

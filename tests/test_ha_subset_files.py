@@ -1,7 +1,7 @@
 """An ebusd that loaded a file that holds part of its circuit (`subset_files`): the messages it leaves out are no
 mismatch, no repair, not read, their entities removed as stale; the settings it reads only are not offered for
-writing, without a warning. The bundled definitions have one such file, `fc..wrsol.SW2422` (the WRSol 2.40 at `fc`,
-without the collector power); a narrower room unit file, which they do not have, shows the settings."""
+writing, without a warning. The bundled definitions have no such file from 4.5.0 (4.0.0 to 4.4.0: `fc..wrsol.SW2422`, the WRSol 2.40 at `fc`
+without the collector power), so a made-up narrower room unit file shows the behaviour."""
 from __future__ import annotations
 
 import logging
@@ -88,8 +88,8 @@ WRSOL_2_40_LINE = 'address fc: slave #7, scanned "MF=TEM;ID=19146;SW=2422;HW=111
 
 
 def wrsol_2_40(fake) -> None:
-    """The simulated ebusd with a WRSol 2.40 at `fc` beside the installation: `tem/fc..wrsol.SW2422` loaded, the nine
-    messages it holds (not the collector power), the reads those of the fixtures."""
+    """The simulated ebusd with a WRSol 2.40 at `fc` beside the installation: `tem/fc..wrsol.SW2422` loaded, its ten
+    messages (the collector power public from definitions 4.5.0), the reads those of the fixtures."""
     from test_definitions_3_7 import _readings
 
     fake.info += "\n" + WRSOL_2_40_LINE
@@ -98,50 +98,32 @@ def wrsol_2_40(fake) -> None:
         + ("SIN,10,°C," if "Temp" in r["message"] else "UIN,10,MWh," if r["message"] == "YieldTotal"
            else "UIN,,kWh," if r["message"] == "YieldPartial"
            else "UIN,10,%," if r["message"] in ("CollectorPumpSpeed", "CollectorPumpAverageSpeed")
+           else "UIN,10,kW," if r["message"] == "CollectorPower"
            else "UIN,,h,")
-        for r in {r["message"]: r for r in _readings("solar")}.values() if r["message"] != "CollectorPower")
+        for r in {r["message"]: r for r in _readings("solar")}.values())
     fake.write_definitions["wrsol"] = ""
     fake._synthesize()
 
 
 async def test_the_wrsol_2_40_of_the_bundled_definitions(hass, fake, caplog):
-    """No `with_subset`: the bundled metadata alone. The collector power the file at `fc` does not hold is no
-    mismatch and no repair, not read, and has no entity; the nine other values are read."""
+    """No `with_subset`: the bundled metadata alone, which has no `subset_files` from definitions 4.5.0: the file
+    at `fc` holds the whole circuit, the collector power included."""
     wrsol_2_40(fake)
     entry = make_entry(hass, fake, writes_enabled=True)
     with caplog.at_level(logging.WARNING):
         await setup(hass, entry)
     hub = entry.runtime_data
     assert "solar" in hub.devices
-    assert hub.omitted == {"wrsol/CollectorPower"}
+    assert hub.omitted == set() and hub.model.subset_files == {}
     assert not [m for m in hub.mismatches if m.key.startswith("wrsol/")]
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}") is None
-    held = {f"wrsol/{name}" for name in hub.model.subset_files["fc..wrsol.SW2422"].holds} - set(hub.model.hypotheses)
-    assert len(held) == 9
-    assert held <= hub.usable and "wrsol/CollectorPower" not in hub.usable
-    assert _id(hass, entry, "sensor", "wrsol/CollectorPower/value") is None
+    held = {key for key in hub.model.messages if key.startswith("wrsol/")} - set(hub.model.hypotheses)
+    assert len(held) == 10 and held <= hub.usable and "wrsol/CollectorPower" in held
+    assert _id(hass, entry, "sensor", "wrsol/CollectorPower/value") is not None
     assert _id(hass, entry, "sensor", "wrsol/CollectorTemp/value") is not None
     assert not [k for k in hub.writer.specs if k.startswith("wrsol/")]
     assert not [r for r in caplog.records if r.levelno >= logging.WARNING and r.name.startswith("custom_components")
                 and "wrsol" in r.getMessage()]
     await settled(hass, entry)
     asked = " ".join(c for _, c in fake.reads_of())
-    assert "wrsol CollectorTemp" in asked and "CollectorPower" not in asked
-
-
-async def test_the_wrsol_2_40_without_subset_files_is_a_mismatch(hass, fake, monkeypatch):
-    """The same bus read with the metadata of 2.7.0b2 and before, which ignored `subset_files`: the collector power
-    was missing, a repair. The key is what spares it."""
-    original = model_module.Model.from_dict.__func__
-
-    def from_dict(cls, data):
-        model = original(cls, data)
-        model.subset_files = {}
-        return model
-    monkeypatch.setattr(model_module.Model, "from_dict", classmethod(from_dict))
-    wrsol_2_40(fake)
-    entry = make_entry(hass, fake)
-    await setup(hass, entry)
-    hub = entry.runtime_data
-    assert [(m.key, m.reason) for m in hub.mismatches if m.key.startswith("wrsol/")] == [
-        ("wrsol/CollectorPower", "missing")]
+    assert "wrsol CollectorTemp" in asked and "wrsol CollectorPower" in asked

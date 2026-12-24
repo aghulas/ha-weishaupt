@@ -31,7 +31,7 @@ def _line(circuit: str, address: str) -> str:
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.4.0" and ADDED <= set(model.messages) and set(CONDITIONAL) <= ADDED
+    assert release_of(model.version) == "4.5.0" and ADDED <= set(model.messages) and set(CONDITIONAL) <= ADDED
     entities = [e for e in model.value_entities if e.message.key in ADDED]
     assert {e.message.key for e in entities} == ADDED and len(entities) == 4 * 14
     assert not any(e.enabled_default for e in entities)

@@ -62,6 +62,7 @@ address 15: slave #2, scanned "MF=Kromschroeder;ID=W;SW=…;HW=…", loaded "kro
 | System manager, and its own heating circuit | 15, 50 | `15.w.ka`, `50.w.em1` |
 | Heating module 2, heating module 3 | 51, 52 | `51.w.em2`, `52.w.em3` |
 | Room units 1, 2, 3 | 35, 75, f5 | `35.w.fs1`, `75.w.fs2`, `f5.w.fs3` |
+| Heating circuit 4: a room unit, or a heating module (definitions 4.5.0) | 1c | `1c.w.fs4` |
 | Oil boiler WTC-OB (definitions 2.4.0 and later), in place of boiler 1 | 08 | `08.w.ob.HW5103` |
 | Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (definitions 4.0.0 and later), in place of boiler 1 | 08 | `08.w.ga12.SW1200`, `08.w.ga315.SW0315`, `08.w.ga306.SW0306` |
 
@@ -72,8 +73,8 @@ Only the devices of your installation appear. Then read one value, for example `
 definitions expect: do not go on with it, the integration will name its messages as missing. From definitions 1.4.0
 the boiler files are those of the automat software the definitions were checked on, 11.04 (`SW=1104` in the scan):
 a boiler with another software version does not load them, and the integration names its messages as missing.
-A file the definitions mark as holding part of its device's messages (`subset_files` of the metadata, from 4.0.0:
-`fc..wrsol.SW2422`, the WRSol 2.40 at `fc`, which has no collector power) is not such a case: what it leaves out is
+A file the definitions mark as holding part of its device's messages (`subset_files` of the metadata; definitions
+4.0.0 to 4.4.0 marked the WRSol 2.40's `fc..wrsol.SW2422`, 4.5.0 marks none) is not such a case: what it leaves out is
 not read and not named as missing, its entities are removed, and the settings it reads only are not offered for
 writing. This needs ebusd's `info` (the integration connected to ebusd); through the bridge the file is not known.
 
@@ -115,7 +116,7 @@ means none of them could be reached. A stopped add-on is kept without being test
 ### 5. What you then see
 
 - A device **ebusd** and one device per controller found on the bus: *Boiler 1*, *Boiler 2*, *System manager*,
-  *Heating module 2*, *Heating module 3*, *Room unit – heating circuit 1/2/3*, and *Installation* for what is broadcast.
+  *Heating module 2*, *Heating module 3*, *Room unit – heating circuit 1/2/3*, *Heating circuit 4*, and *Installation* for what is broadcast.
 - On an installation with all nine devices, 673 entities, 202 of them enabled: live values, states, operating
   counters, fault memories. Settings and weekly programs exist as disabled diagnostic sensors: enable those you
   want ([What you get](#what-you-get)).
@@ -931,6 +932,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
+| Heating circuit 4 (definitions 4.5.0): a room unit WCM-FS, or a heating module WCM-EM | 1c | room unit: room values, settings, weekly programs; module: 11 values of its circuit | — (read only) |
 | WRSol 2.0 solar controller, software 2522 (definitions 3.4.0 and later) | 15 | buffer top and bottom, collector and its daily maximum, partial and total yield, collector pump hours (from 3.8.0 also the solar pump speed, and the 2.40 file) | — |
 
 What is read or written is decided by the definitions release, message by message, with evidence; a device or a
@@ -1003,6 +1005,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.11 | 4.5.0, as the Weishaupt2MQTT add-on 0.12.0, bridge 0.6.2 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.10 | 4.4.0, as the Weishaupt2MQTT add-on 0.11.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.9 | 4.3.0, as the Weishaupt2MQTT add-on 0.10.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.8 | 4.2.0, as the Weishaupt2MQTT add-on 0.9.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1022,9 +1025,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.4.0 (`weishaupt-metadata-4.4.0.json`: 1398 messages, 336 of
+The integration ships the metadata file of definitions 4.5.0 (`weishaupt-metadata-4.5.0.json`: 1570 messages, 340 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT add-on 0.11.0, bridge 0.6.1, bundles the same release) and builds everything from it. Its 57
+only; the Weishaupt2MQTT add-on 0.12.0, bridge 0.6.2, bundles the same release) and builds everything from it. Its 57
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1037,6 +1040,8 @@ integration compares, message by message, what ebusd loaded with that file:
 - `InstallerParameters9` of the gas boilers (P13, P16 and P17, definitions 4.3.0) is the one message ebusd offers by
   condition: only on a boiler without a flue gas damper, and some seconds after its start. Not offered is no fault: no
   repair, and its three disabled entities stay without a value;
+- a heating module at the address `1c` of heating circuit 4 is offered 11 of the circuit's messages only (the rest
+  of the file is for a room unit): the others get no entity and no repair;
 - a device whose circuit a later release renamed (the WRSol's `sol`, `wrsol` from 3.7.0) is read under its former
   circuit and names while ebusd runs the earlier release, on the entities of now.
 
@@ -1212,6 +1217,12 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.11.0: the definitions shipped are 4.5.0. **Update the Weishaupt2MQTT add-on to 0.12.0 (or, with the ebusd
+  transport, the files of ebusd to 4.5.0) first, or at the same time.** A new device appears where something answers at
+  the address `1c`: heating circuit 4, read only. A room unit WCM-FS there gives the values, settings and weekly
+  programs of a room unit; a heating module WCM-EM gives 11 values and is shown as a WCM-EM. The collector power of
+  the solar controller WRSol 2.40 is now an ordinary value. Nothing is renamed or removed, and nothing changes for
+  the writes.
 - 2.10.0: the panel has the button of Home Assistant's menu on a narrow screen, or when the sidebar is always hidden:
   on a phone, nothing led back to the menu. The definitions shipped are 4.4.0: **update the Weishaupt2MQTT add-on to
   0.11.0 (or, with the ebusd transport, the files of ebusd to 4.4.0) first, or at the same time.** One more value of

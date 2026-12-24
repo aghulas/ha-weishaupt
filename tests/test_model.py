@@ -26,7 +26,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.4.0"
+    assert release_of(model.version) == "4.5.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -40,10 +40,11 @@ def test_model_of_the_release(model):
     # them three grouped register reads of the oil automat (ob/BurnerStartsPair, BurnerHoursPair, OilConsumptionPair)
     # 4.2.0: those three are alternates, 42 hypotheses are public, 6 new ones (em2, em3)
     # 4.3.0: InstallerParameters6 to 9 of the four gas boilers; 4.4.0: fs1/RoomSensorCorrection, 2 hypotheses (wrsol)
-    assert len(model.messages) == 1398 and len(model.hypotheses) == 336
+    # 4.5.0: 173 of fs4 (5 of them hypotheses), one WRSol hypothesis public
+    assert len(model.messages) == 1570 and len(model.hypotheses) == 340
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
-                                     "oil-boiler", "room1", "room2", "room3", "solar", "system"]
+                                     "oil-boiler", "room1", "room2", "room3", "room4", "solar", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
     # 0.8.0 group metadata: stored_only on room-unit DHW/circulation programs and pointer on boiler fault histories
     assert model.groups["fs1/dhw_stored"].stored_only is True
@@ -120,8 +121,8 @@ def test_entities(model):
     assert not [k for k in keys if k.endswith("/firstbyte") or "/ukn" in k or "HCProgram" in k]
     assert "em1/RoomNormalTemp/value" not in by_key and "ka/RoomNormalTemp/value" in by_key
     groups = {e.key: e for e in model.group_entities}
-    # 17 weekly programs, 5 fault histories (the oil boiler's from 2.4.0, those of bc3 and bc4 from 3.3.0)
-    assert len(groups) == 22
+    # 22 weekly programs (4.5.0: 5 of fs4), 5 fault histories (the oil boiler's from 2.4.0, those of bc3 and bc4 from 3.3.0)
+    assert len(groups) == 27
     assert not groups["fs1/group/heating1"].enabled_default and groups["bc1/group/fault_history"].enabled_default
     assert not by_key["ka/BlockingTime/value"].enabled_default and by_key["bc1/Counters/burnerstarts"].enabled_default
     enabled = [e for e in list(model.value_entities) + list(model.group_entities) if e.enabled_default]
@@ -134,7 +135,8 @@ def test_entities(model):
     # created disabled)
     # 4.2.0: 7 states it makes public (ka/OutputMFA1State and OutputVAState, ScreedDryingDay of em2 and em3,
     # CurrentStartOptimisation of fs1 to fs3)
-    assert len(enabled) == 424
+    # 4.5.0: 9 of fs4 (heating circuit 4)
+    assert len(enabled) == 433
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
     assert len([e for e in enabled if e.key.startswith("ob/")]) == 42
@@ -223,6 +225,8 @@ def test_renamed_message(model):
         ("ka/DHWLoadingPriority/value", "ka/DHWOperationMode/value"),
         ("ka/DHWExcessTemp/value", "ka/DHWExceeded/value"),
         # 3.9.0: register 2970 of the system manager and the room units is the history selector (read only)
+        ("fs4/HistorySelector/value", "fs4/ErrorId/value"),
+        *((f"fs4/Holiday{edge}Year/value", f"fs4/Holiday{edge}Third/value") for edge in ("Start", "End")),
         ("fs1/HistorySelector/value", "fs1/ErrorId/value"),
         *((f"fs1/Holiday{edge}Year/value", f"fs1/Holiday{edge}Third/value") for edge in ("Start", "End")),
         ("em1/HistorySelector/value", "em1/ErrorId/value"),
@@ -273,15 +277,16 @@ def test_fixtures_of_the_release(model, golden):
     # em4/SupplyHCTemp and 16 of messages already captured
     # 4.3.0: 8 more, InstallerParameters6 to 8 of bc1 and bc2 (new messages) and one of each settings message of ga306
     # 4.4.0: fs1/RoomSensorCorrection
-    assert len(readings) == 1270 and len(captured) == 782
+    # 4.5.0: 16 more, of which 11 of fs4: what a heating module at 1c answers
+    assert len(readings) == 1286 and len(captured) == 793
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
     uncaptured = read - captured
     # (3.2.1: bc2/Inputs, read only on bc1 as a burner started and stopped, bc2 being off; 3.3.0: the 162 messages
     # of bc3, bc4 and em4 to em8, an installation of that size not read yet, the files of bc1, bc2 and em2 or em3)
-    new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8"}
-    assert len([key for key in uncaptured if key.split("/")[0] in new]) == 169  # 4.2.0: em4/SupplyHCTemp; 4.3.0: 8
+    new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8", "fs4"}  # 4.5.0: fs4, read on a module only
+    assert len([key for key in uncaptured if key.split("/")[0] in new]) == 169 + 157  # 4.2.0: em4/SupplyHCTemp; 4.3.0: 8; 4.5.0: 157 of fs4
     uncaptured = {key for key in uncaptured if key.split("/")[0] not in new}
     # 3.5.0: the two EEPROM reads of ga315, of which the fixtures hold no telegram; 3.7.0: five more EEPROM reads
     # of the WTC-A automats (ga12 2 and 3, ga315 0, 4 and 5), none in the fixtures either

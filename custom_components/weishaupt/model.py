@@ -15,6 +15,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from collections.abc import Iterable
 
 SCHEMA = 1
 METADATA_FILE = Path(__file__).parent / "metadata.json"
@@ -485,6 +486,21 @@ class GroupEntity:
 CONDITIONAL = {f"bc{n}/InstallerParameters9": f"bc{n}/InstallerParameters8" for n in range(1, 5)}
 
 
+# A heating module can answer at the room-unit address of its circuit (`1c`, circuit 4 of definitions 4.5.0). ebusd
+# then holds only these messages of the circuit's file: the others are under a condition on the scan answer, which
+# the metadata does not state. Circuit -> the names a module has.
+MODULE_ANSWERS: dict[str, frozenset[str]] = {"fs4": frozenset({
+    "PowerDemand", "SolarSetpointReduction", "SupplyHCSetTemp", "RoomSetpointTemp", "OperatingMode", "VersionMajor",
+    "RoomNormalTemp", "GradientCurve", "SummerWinterChangeOverTemp", "RoomSetbackTemp", "RoomFrostProtectionTemp"})}
+
+
+def is_module(circuit: str, listed: Iterable[str]) -> bool:
+    """Whether what ebusd lists of `circuit` (message names) is what a module at a room-unit address gives. Nothing
+    listed says nothing (a scan not finished)."""
+    names = set(listed)
+    return bool(names) and names <= MODULE_ANSWERS.get(circuit, frozenset())
+
+
 @dataclass(frozen=True)
 class Mismatch:
     """A message of the metadata that ebusd did not load, or loaded with another definition."""
@@ -824,6 +840,13 @@ class Model:
                 elif message.name not in subset.writes:
                     unwritten.add(key)
         return omitted, unwritten
+
+    def module_left_out(self, circuits: Iterable[str]) -> set[str]:
+        """Of the circuits a module answers at (`is_module`): the keys of the messages such a module does not have.
+        Not a mismatch: ebusd leaves them out on purpose."""
+        circuits = set(circuits)
+        return {key for key, message in self.messages.items()
+                if message.circuit in circuits and message.name not in MODULE_ANSWERS[message.circuit]}
 
     def compare(self, circuits: set[str], loaded: dict[str, list]) -> list[Mismatch]:
         """Compare the messages of `circuits` with the definitions ebusd loaded (`loaded`: circuit -> list of

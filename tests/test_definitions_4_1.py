@@ -45,7 +45,7 @@ def model(data):
 def _grouped_as_hypotheses(data: dict) -> dict:
     """A copy of the metadata with the three grouped reads back among the hypotheses, as 4.1.0 released them."""
     copied = copy.deepcopy(data)
-    copied["definitions"]["version"] = "4.4.1"
+    copied["definitions"]["version"] = "4.5.1"
     for key, (ident, registers, _) in PAIRS.items():
         message = copied["alternates"].pop(key)
         del message["alternate"]
@@ -63,10 +63,10 @@ def _entity_keys(model: Model) -> set[str]:
 
 
 def test_the_bundled_release(model):
-    assert release_of(model.version) == "4.4.0" and model.commit == "5b9cb79"
+    assert release_of(model.version) == "4.5.0" and model.commit == "00c59a4"
     # 4.0.0: 1329 messages, 326 hypotheses; 4.1.0: 47 more hypotheses, nothing else added, removed or renamed;
     # 4.2.0: test_definitions_4_2.py
-    assert len(model.messages) == 1398 and len(model.hypotheses) == 336
+    assert len(model.messages) == 1570 and len(model.hypotheses) == 340
     assert {m.level for m in model.hypotheses.values()} == {HYPOTHESIS_LEVEL}
 
 
@@ -116,7 +116,7 @@ async def test_ebusd_granted_service_lists_alternates(hass, fake, entity_registr
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert release_of(hub.model.version) == "4.4.0" and hub.mismatches == []
+    assert release_of(hub.model.version) == "4.5.0" and hub.mismatches == []
     assert not ir.async_get(hass).issues
     assert not [t for _, t in fake.reads_of() if "BurnerHoursRegister" in t or "-c ka DHWProgramMon1" in t]
     ids = [e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)]
@@ -146,8 +146,8 @@ async def test_the_bridge_reads_the_grouped_hypotheses(hass, data):
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     text = json.dumps(_grouped_as_hypotheses(data)).encode()
-    (folder / "weishaupt-metadata-4.4.1.json").write_bytes(text)
-    (folder / "sha256sums-4.4.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.4.1.json\n")
+    (folder / "weishaupt-metadata-4.5.1.json").write_bytes(text)
+    (folder / "sha256sums-4.5.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.5.1.json\n")
     entry, bus, patches = await _mqtt(hass, "4.1.0", ["ob", "ka", "broadcast"], info_extra=EXPERIMENTAL_ON)
     registry = er.async_get(hass)
     try:

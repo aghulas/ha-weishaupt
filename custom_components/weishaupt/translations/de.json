@@ -542,6 +542,9 @@
     "room3": {
       "name": "Fernbedienstation – Heizkreis 3"
     },
+    "room4": {
+      "name": "Heizkreis 4"
+    },
     "solar": {
       "name": "Solarregler WRSol"
     },
@@ -6557,6 +6560,9 @@
           "curing_heating": "Belegreifheizen",
           "functional_then_curing_heating": "Funktions- und Belegreifheizen"
         }
+      },
+      "room_solarsetpointreduction": {
+        "name": "Sollwertabsenkung bei Solarertrag"
       },
       "room_summertimeendday": {
         "name": "Sommerzeit Ende, Tag",

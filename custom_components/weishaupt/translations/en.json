@@ -542,6 +542,9 @@
     "room3": {
       "name": "Room unit – heating circuit 3"
     },
+    "room4": {
+      "name": "Heating circuit 4"
+    },
     "solar": {
       "name": "Solar controller WRSol"
     },
@@ -6557,6 +6560,9 @@
           "curing_heating": "Curing heating",
           "functional_then_curing_heating": "Functional then curing heating"
         }
+      },
+      "room_solarsetpointreduction": {
+        "name": "Setpoint reduction with solar yield"
       },
       "room_summertimeendday": {
         "name": "Summer time end, day",

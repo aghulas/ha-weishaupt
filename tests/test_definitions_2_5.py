@@ -123,16 +123,21 @@ def _of_4_4(key: str) -> bool:
     return key == "fs1/RoomSensorCorrection/value"
 
 
+def _of_4_5(key: str) -> bool:
+    """What definitions 4.5.0 added: heating circuit 4 (test_definitions_4_5.py)."""
+    return key.startswith("fs4/")
+
+
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert release_of(after.version) == "4.4.0"  # the bundled metadata: 2.5.x and what 3.0.x to 4.0.x changed
+    assert release_of(after.version) == "4.5.0"  # the bundled metadata: 2.5.x and what 3.0.x to 4.0.x changed
     old, new = _entities(before), _entities(after)
-    later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3, _of_3_4, _of_3_9, _of_4_0, _of_4_2, _of_4_3, _of_4_4)
+    later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3, _of_3_4, _of_3_9, _of_4_0, _of_4_2, _of_4_3, _of_4_4, _of_4_5)
     old = {key: value for key, value in old.items() if not any(f(key) for f in later)}
     assert {key: new.get(key) for key in old} == old  # gas installations and existing oil boilers alike
     assert {key for key in set(new) - set(old) if not any(f(key) for f in later)} == {
         f"ob/{name}/value" for name in NEW}
     assert set(after.devices) - set(before.devices) == {  # 3.1.0, 3.3.0, 3.4.0
-        "gas-boiler-a", "boiler3", "boiler4", *(f"module{n}" for n in range(4, 9)), "solar"}
+        "gas-boiler-a", "boiler3", "boiler4", *(f"module{n}" for n in range(4, 9)), "solar", "room4"}
     assert set(before.devices) <= set(after.devices)
     # no device changes its circuits (4.0.0-rc.1 and rc.2 gave room units 1 and 2 a second file of the same
     # circuit, `35.w.fs1.HW0000`; from 4.0.0 the room unit's file holds the lines of the remote control WCM-FB)

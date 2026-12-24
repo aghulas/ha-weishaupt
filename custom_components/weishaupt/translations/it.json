@@ -542,6 +542,9 @@
     "room3": {
       "name": "Unità ambiente – circuito di riscaldamento 3"
     },
+    "room4": {
+      "name": "Circuito di riscaldamento 4"
+    },
     "solar": {
       "name": "Regolatore solare WRSol"
     },
@@ -6557,6 +6560,9 @@
           "curing_heating": "Riscaldamento di maturazione",
           "functional_then_curing_heating": "Riscaldamento funzionale e poi di maturazione"
         }
+      },
+      "room_solarsetpointreduction": {
+        "name": "Riduzione del setpoint con apporto solare"
       },
       "room_summertimeendday": {
         "name": "Fine ora legale, giorno",

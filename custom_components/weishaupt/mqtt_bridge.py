@@ -22,8 +22,8 @@ from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
 from .hub import Hub, ReadJob, WeishauptConfigEntry
 from .metadata_file import version_tuple
-from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, RANGES_SINCE, VALUES_SINCE_3, Message, Model, single_setting,
-                    status_not_established, superseded)
+from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, RANGES_SINCE, VALUES_SINCE_3, Message, Model,
+                    single_setting, status_not_established, superseded)
 from .programs import (
     SLOTS,
     DayError,
@@ -443,6 +443,10 @@ class MqttHub(Hub):
             if (self.bridge_major or 0) < 3:  # the bridge decodes the status broadcast as `broadcast/KaStatus`
                 self.usable -= MESSAGES_SINCE_3
             self.usable -= superseded(self.usable)
+            # where the bridge says a heating module answers for a room unit (bridge 0.6.2, circuit 4)
+            self.module_circuits = set(data.get("module_circuits") or []) & set(MODULE_ANSWERS) & circuits_set
+            self.omitted = self.model.module_left_out(self.module_circuits)
+            self.usable -= self.omitted
             # the bridge reads ebusd, which decodes the status broadcast as the hub's ebusd would; from 0.4.0 it says
             # whether ebusd lists `ka/Status` next to a boiler's own status (definitions 3.2.0 and later)
             self.manager_status = bool(data.get("manager_status"))

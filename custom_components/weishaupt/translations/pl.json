@@ -542,6 +542,9 @@
     "room3": {
       "name": "Moduł pokojowy – obieg grzewczy 3"
     },
+    "room4": {
+      "name": "Obieg grzewczy 4"
+    },
     "solar": {
       "name": "Regulator solarny WRSol"
     },
@@ -6557,6 +6560,9 @@
           "curing_heating": "Wygrzewanie do gotowości pod posadzkę",
           "functional_then_curing_heating": "Wygrzewanie funkcyjne, potem do gotowości pod posadzkę"
         }
+      },
+      "room_solarsetpointreduction": {
+        "name": "Obniżenie wartości zadanej przy uzysku solarnym"
       },
       "room_summertimeendday": {
         "name": "Koniec czasu letniego, dzień",

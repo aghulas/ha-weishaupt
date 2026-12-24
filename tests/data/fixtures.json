@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.4.0",
-  "commit": "5b9cb79",
-  "messages": 1455
+  "version": "4.5.0",
+  "commit": "00c59a4",
+  "messages": 1627
  },
  "verified": {
   "by": "ebusd",
@@ -11,32 +11,32 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 1455,
-  "covered": 839,
-  "readings": 1340,
+  "messages": 1627,
+  "covered": 850,
+  "readings": 1356,
   "by_kind": {
    "live": {
-    "messages": 128,
-    "covered": 81
+    "messages": 136,
+    "covered": 84
    },
    "counter": {
     "messages": 59,
     "covered": 39
    },
    "setting": {
-    "messages": 375,
-    "covered": 200
+    "messages": 414,
+    "covered": 207
    },
    "diagnostic": {
-    "messages": 222,
-    "covered": 101
+    "messages": 239,
+    "covered": 102
    },
    "state": {
-    "messages": 62,
+    "messages": 65,
     "covered": 19
    },
    "program_slot": {
-    "messages": 609,
+    "messages": 714,
     "covered": 399
    }
   },
@@ -60,6 +60,10 @@
    "boiler2": {
     "messages": 49,
     "covered": 40
+   },
+   "room4": {
+    "messages": 173,
+    "covered": 11
    },
    "room1": {
     "messages": 298,
@@ -110,7 +114,7 @@
     "covered": 162
    },
    "solar": {
-    "messages": 12,
+    "messages": 11,
     "covered": 10
    },
    "system": {
@@ -227,6 +231,169 @@
    "bc2/ManufacturerSettings",
    "bc2/ShortCycleLock",
    "bc2/MaxDHWLoad",
+   "fs4/DHWSwitchDiff",
+   "fs4/DHWSetpointEnable",
+   "fs4/DHWCircuit",
+   "fs4/LegionellaStartTime",
+   "fs4/Presence",
+   "fs4/HeatDemandTemp",
+   "fs4/OutsideTemp",
+   "fs4/OutsideWeightedTemp",
+   "fs4/RoomTemp",
+   "fs4/OutsideMixedTemp",
+   "fs4/HeatingCircuitType",
+   "fs4/VersionMinor",
+   "fs4/DHWLoadingPriority",
+   "fs4/DHWSetbackTemp",
+   "fs4/DHWMaxTemp",
+   "fs4/DHWLegionellaDay",
+   "fs4/LegionellaCirculationTime",
+   "fs4/LegionellaSetpoint",
+   "fs4/SummerTimeStartDay",
+   "fs4/SummerTimeStartMonth",
+   "fs4/SummerTimeEndDay",
+   "fs4/SummerTimeEndMonth",
+   "fs4/SystemDay",
+   "fs4/SystemMonth",
+   "fs4/SystemYear",
+   "fs4/SystemHour",
+   "fs4/SystemMinute",
+   "fs4/HistorySelector",
+   "fs4/ErrorCode",
+   "fs4/ErrorType",
+   "fs4/ErrorDevice",
+   "fs4/ErrorMinute",
+   "fs4/ErrorHour",
+   "fs4/ErrorDay",
+   "fs4/ErrorMonth",
+   "fs4/ErrorYear",
+   "fs4/SupplyMaxTemp",
+   "fs4/SupplyMinTemp",
+   "fs4/DHWSetpoint",
+   "fs4/HolidayTempLevel",
+   "fs4/ControlVariation",
+   "fs4/SwitchOnRuntime",
+   "fs4/CurrentStartOptimisation",
+   "fs4/ErrorStatus",
+   "fs4/InputH1Function",
+   "fs4/WTCDelay",
+   "fs4/ScreedDryingFunction",
+   "fs4/BoilerMCBoostTemp",
+   "fs4/HolidayStartDay",
+   "fs4/HolidayStartMonth",
+   "fs4/HolidayStartYear",
+   "fs4/HolidayEndDay",
+   "fs4/HolidayEndMonth",
+   "fs4/HolidayEndYear",
+   "fs4/ReducedOperation",
+   "fs4/BuildingConstruction",
+   "fs4/HCProgram1Mon1",
+   "fs4/HCProgram1Mon2",
+   "fs4/HCProgram1Mon3",
+   "fs4/HCProgram1Tue1",
+   "fs4/HCProgram1Tue2",
+   "fs4/HCProgram1Tue3",
+   "fs4/HCProgram1Wed1",
+   "fs4/HCProgram1Wed2",
+   "fs4/HCProgram1Wed3",
+   "fs4/HCProgram1Thu1",
+   "fs4/HCProgram1Thu2",
+   "fs4/HCProgram1Thu3",
+   "fs4/HCProgram1Fri1",
+   "fs4/HCProgram1Fri2",
+   "fs4/HCProgram1Fri3",
+   "fs4/HCProgram1Sat1",
+   "fs4/HCProgram1Sat2",
+   "fs4/HCProgram1Sat3",
+   "fs4/HCProgram1Sun1",
+   "fs4/HCProgram1Sun2",
+   "fs4/HCProgram1Sun3",
+   "fs4/HCProgram2Mon1",
+   "fs4/HCProgram2Mon2",
+   "fs4/HCProgram2Mon3",
+   "fs4/HCProgram2Tue1",
+   "fs4/HCProgram2Tue2",
+   "fs4/HCProgram2Tue3",
+   "fs4/HCProgram2Wed1",
+   "fs4/HCProgram2Wed2",
+   "fs4/HCProgram2Wed3",
+   "fs4/HCProgram2Thu1",
+   "fs4/HCProgram2Thu2",
+   "fs4/HCProgram2Thu3",
+   "fs4/HCProgram2Fri1",
+   "fs4/HCProgram2Fri2",
+   "fs4/HCProgram2Fri3",
+   "fs4/HCProgram2Sat1",
+   "fs4/HCProgram2Sat2",
+   "fs4/HCProgram2Sat3",
+   "fs4/HCProgram2Sun1",
+   "fs4/HCProgram2Sun2",
+   "fs4/HCProgram2Sun3",
+   "fs4/HCProgram3Mon1",
+   "fs4/HCProgram3Mon2",
+   "fs4/HCProgram3Mon3",
+   "fs4/HCProgram3Tue1",
+   "fs4/HCProgram3Tue2",
+   "fs4/HCProgram3Tue3",
+   "fs4/HCProgram3Wed1",
+   "fs4/HCProgram3Wed2",
+   "fs4/HCProgram3Wed3",
+   "fs4/HCProgram3Thu1",
+   "fs4/HCProgram3Thu2",
+   "fs4/HCProgram3Thu3",
+   "fs4/HCProgram3Fri1",
+   "fs4/HCProgram3Fri2",
+   "fs4/HCProgram3Fri3",
+   "fs4/HCProgram3Sat1",
+   "fs4/HCProgram3Sat2",
+   "fs4/HCProgram3Sat3",
+   "fs4/HCProgram3Sun1",
+   "fs4/HCProgram3Sun2",
+   "fs4/HCProgram3Sun3",
+   "fs4/DHWProgramMon1",
+   "fs4/DHWProgramMon2",
+   "fs4/DHWProgramMon3",
+   "fs4/DHWProgramTue1",
+   "fs4/DHWProgramTue2",
+   "fs4/DHWProgramTue3",
+   "fs4/DHWProgramWed1",
+   "fs4/DHWProgramWed2",
+   "fs4/DHWProgramWed3",
+   "fs4/DHWProgramThu1",
+   "fs4/DHWProgramThu2",
+   "fs4/DHWProgramThu3",
+   "fs4/DHWProgramFri1",
+   "fs4/DHWProgramFri2",
+   "fs4/DHWProgramFri3",
+   "fs4/DHWProgramSat1",
+   "fs4/DHWProgramSat2",
+   "fs4/DHWProgramSat3",
+   "fs4/DHWProgramSun1",
+   "fs4/DHWProgramSun2",
+   "fs4/DHWProgramSun3",
+   "fs4/CircProgramMon1",
+   "fs4/CircProgramMon2",
+   "fs4/CircProgramMon3",
+   "fs4/CircProgramTue1",
+   "fs4/CircProgramTue2",
+   "fs4/CircProgramTue3",
+   "fs4/CircProgramWed1",
+   "fs4/CircProgramWed2",
+   "fs4/CircProgramWed3",
+   "fs4/CircProgramThu1",
+   "fs4/CircProgramThu2",
+   "fs4/CircProgramThu3",
+   "fs4/CircProgramFri1",
+   "fs4/CircProgramFri2",
+   "fs4/CircProgramFri3",
+   "fs4/CircProgramSat1",
+   "fs4/CircProgramSat2",
+   "fs4/CircProgramSat3",
+   "fs4/CircProgramSun1",
+   "fs4/CircProgramSun2",
+   "fs4/CircProgramSun3",
+   "fs4/RoomSensorConfig",
+   "fs1/SwitchOnAdvance",
    "fs1/DHWSwitchDiff",
    "fs1/DHWSetpointEnable",
    "fs1/DHWCircuit",
@@ -235,7 +402,6 @@
    "fs1/CurrentStartOptimisation",
    "fs1/InputH1Function",
    "fs1/WTCDelay",
-   "fs1/SwitchOnAdvance",
    "fs1/RoomSensorConfig",
    "fs1/FbHeatDemandTemp",
    "fs1/FbOutsideMixedTemp",
@@ -545,6 +711,8 @@
    "em8/CirculationReturnSetTemp",
    "em8/VersionMajor",
    "em8/VersionMinor",
+   "fs2/SwitchOnAdvance",
+   "fs2/ReducedOperation",
    "fs2/DHWSwitchDiff",
    "fs2/DHWSetpointEnable",
    "fs2/DHWCircuit",
@@ -554,8 +722,6 @@
    "fs2/InputH1Function",
    "fs2/WTCDelay",
    "fs2/ScreedDryingFunction",
-   "fs2/SwitchOnAdvance",
-   "fs2/ReducedOperation",
    "fs2/FbHeatDemandTemp",
    "fs2/FbOutsideMixedTemp",
    "fs2/FbDHWLegionellaDay",
@@ -726,13 +892,12 @@
    "fs3/DHWCircuit",
    "fs3/LegionellaStartTime",
    "fs3/Presence",
-   "fs3/ReducedOperation",
    "fs3/CurrentStartOptimisation",
    "fs3/InputH1Function",
    "fs3/WTCDelay",
    "fs3/ScreedDryingFunction",
+   "fs3/ReducedOperation",
    "fs3/RoomSensorConfig",
-   "wrsol/CollectorPowerRaw",
    "wrsol/ErrorBits",
    "broadcast/Datetime"
   ],
@@ -35946,6 +36111,353 @@
    "text": "-1.7",
    "evidence": "wcm-fb-sw9634-2026-12-23",
    "date": "2026-12-23"
+  },
+  {
+   "circuit": "fs4",
+   "message": "RoomNormalTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "70 05 00",
+   "slave": "f0 00",
+   "telegram": "311c502203700500/02f000",
+   "device": "room4",
+   "expect": {
+    "value": 24.0
+   },
+   "decoded": {
+    "value": 24.0
+   },
+   "text": "24.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24",
+   "note": "24 set in the WCM-COM"
+  },
+  {
+   "circuit": "fs4",
+   "message": "RoomNormalTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "70 05 00",
+   "slave": "fa 00",
+   "telegram": "311c502203700500/02fa00",
+   "device": "room4",
+   "expect": {
+    "value": 25.0
+   },
+   "decoded": {
+    "value": 25.0
+   },
+   "text": "25.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24",
+   "note": "25 set in the WCM-COM"
+  },
+  {
+   "circuit": "fs4",
+   "message": "RoomSetbackTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "58 08 00",
+   "slave": "c8 00",
+   "telegram": "311c502203580800/02c800",
+   "device": "room4",
+   "expect": {
+    "value": 20.0
+   },
+   "decoded": {
+    "value": 20.0
+   },
+   "text": "20.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24",
+   "note": "20 set in the WCM-COM"
+  },
+  {
+   "circuit": "fs4",
+   "message": "RoomSetbackTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "58 08 00",
+   "slave": "be 00",
+   "telegram": "311c502203580800/02be00",
+   "device": "room4",
+   "expect": {
+    "value": 19.0
+   },
+   "decoded": {
+    "value": 19.0
+   },
+   "text": "19.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24",
+   "note": "19 set in the WCM-COM"
+  },
+  {
+   "circuit": "fs4",
+   "message": "GradientCurve",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "cd 0e 01",
+   "slave": "37 00",
+   "telegram": "311c502203cd0e01/023700",
+   "device": "room4",
+   "expect": {
+    "value": 5.5
+   },
+   "decoded": {
+    "value": 5.5
+   },
+   "text": "5.5",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24",
+   "note": "5.5 set in the WCM-COM"
+  },
+  {
+   "circuit": "fs4",
+   "message": "GradientCurve",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "cd 0e 01",
+   "slave": "32 00",
+   "telegram": "311c502203cd0e01/023200",
+   "device": "room4",
+   "expect": {
+    "value": 5.0
+   },
+   "decoded": {
+    "value": 5.0
+   },
+   "text": "5.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24",
+   "note": "5 set in the WCM-COM"
+  },
+  {
+   "circuit": "fs4",
+   "message": "RoomSetpointTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "08 12 00",
+   "slave": "f0 00",
+   "telegram": "311c502203081200/02f000",
+   "device": "room4",
+   "expect": {
+    "value": 24.0
+   },
+   "decoded": {
+    "value": 24.0
+   },
+   "text": "24.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "fs4",
+   "message": "RoomSetpointTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "08 12 00",
+   "slave": "fa 00",
+   "telegram": "311c502203081200/02fa00",
+   "device": "room4",
+   "expect": {
+    "value": 25.0
+   },
+   "decoded": {
+    "value": 25.0
+   },
+   "text": "25.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "fs4",
+   "message": "SupplyHCSetTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "2c 04 00",
+   "slave": "3c 01",
+   "telegram": "311c5022032c0400/023c01",
+   "device": "room4",
+   "expect": {
+    "value": 31.6
+   },
+   "decoded": {
+    "value": 31.6
+   },
+   "text": "31.6",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "fs4",
+   "message": "SupplyHCSetTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "2c 04 00",
+   "slave": "4a 01",
+   "telegram": "311c5022032c0400/024a01",
+   "device": "room4",
+   "expect": {
+    "value": 33.0
+   },
+   "decoded": {
+    "value": 33.0
+   },
+   "text": "33.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "fs4",
+   "message": "OperatingMode",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "09 12 01",
+   "slave": "0b 00",
+   "telegram": "311c502203091201/020b00",
+   "device": "room4",
+   "expect": {
+    "value": "HeatingProgram1"
+   },
+   "decoded": {
+    "value": "HeatingProgram1"
+   },
+   "text": "HeatingProgram1",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "fs4",
+   "message": "RoomFrostProtectionTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "96 14 0a",
+   "slave": "64 00",
+   "telegram": "311c50220396140a/026400",
+   "device": "room4",
+   "expect": {
+    "value": 10.0
+   },
+   "decoded": {
+    "value": 10.0
+   },
+   "text": "10.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "fs4",
+   "message": "SummerWinterChangeOverTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "25 16 01",
+   "slave": "c8 00",
+   "telegram": "311c502203251601/02c800",
+   "device": "room4",
+   "expect": {
+    "value": 20.0
+   },
+   "decoded": {
+    "value": 20.0
+   },
+   "text": "20.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "fs4",
+   "message": "SolarSetpointReduction",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "ac 81 00",
+   "slave": "00 00",
+   "telegram": "311c502203ac8100/020000",
+   "device": "room4",
+   "expect": {
+    "value": 0.0
+   },
+   "decoded": {
+    "value": 0.0
+   },
+   "text": "0.0",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "fs4",
+   "message": "VersionMajor",
+   "type": "read",
+   "qq": "31",
+   "zz": "1c",
+   "pbsb": "5022",
+   "master": "45 99 01",
+   "slave": "74 01",
+   "telegram": "311c502203459901/027401",
+   "device": "room4",
+   "expect": {
+    "value": 372
+   },
+   "decoded": {
+    "value": 372
+   },
+   "text": "372",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "fs4",
+   "message": "PowerDemand",
+   "type": "passive",
+   "qq": "17",
+   "zz": "f1",
+   "pbsb": "0507",
+   "master": "bb ff 70 02 00 80 ff ff ff",
+   "telegram": "17f1050709bbff70020080ffffff/",
+   "device": "room4",
+   "expect": {
+    "heatdemandtemp": 39.0
+   },
+   "decoded": {
+    "status": 187,
+    "ukn2": null,
+    "heatdemandtemp": 39.0,
+    "ukn5": "00 80",
+    "modulation": null,
+    "dhwsettemp": null,
+    "ukn9": null
+   },
+   "text": "187;-;39.00;00 80;-;-;-",
+   "evidence": "wtc60-sw1200-third-party-log",
+   "date": "2026-12-24"
   }
  ]
 }

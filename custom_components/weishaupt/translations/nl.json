@@ -542,6 +542,9 @@
     "room3": {
       "name": "Afstandsbedieningseenheid – stookkring 3"
     },
+    "room4": {
+      "name": "Stookkring 4"
+    },
     "solar": {
       "name": "Zonneregelaar WRSol"
     },
@@ -6557,6 +6560,9 @@
           "curing_heating": "Droogstoken",
           "functional_then_curing_heating": "Functieverwarming en droogstoken"
         }
+      },
+      "room_solarsetpointreduction": {
+        "name": "Setpointverlaging bij zonne-opbrengst"
       },
       "room_summertimeendday": {
         "name": "Zomertijd einde, dag",

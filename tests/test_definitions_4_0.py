@@ -48,14 +48,14 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert release_of(model.version) == "4.4.0" and model.write_levels
+    assert release_of(model.version) == "4.5.0" and model.write_levels
     assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
     # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
     # WCM-FB (fs1 and fs2, 120 each) and 25 automat values of the gas boilers WTC-A (ga12, ga315); 4.1.0 adds 47
     # register reads of the boilers, modules and room units (test_definitions_4_1.py); 4.2.0: 42 public, three
-    # grouped reads now alternates, 6 new (test_definitions_4_2.py); 4.4.0: 2 of the WRSol 2.40
-    assert len(hypotheses) == 336 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
+    # grouped reads now alternates, 6 new (test_definitions_4_2.py); 4.4.0: 2 of the WRSol 2.40; 4.5.0: 5 of fs4, 1 less
+    assert len(hypotheses) == 340 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
     # never written, never compared with ebusd's definitions, never a normal entity
     assert all(m.write is None and m.hypothesis.get("id") for m in hypotheses.values())
     assert not {d.message.key for d in model.value_entities} & set(hypotheses)
@@ -65,8 +65,8 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # the memory reads (50 00) of the boilers: h026 to h030, on bc1 to bc4; from 4.0.0-rc.1 those of the automat of
     # the gas boilers WTC-A, h031 to h055 (13 on ga315, 12 on ga12)
     memory = {m.hypothesis["id"]: m.circuit for m in hypotheses.values() if m.hypothesis.get("memory")}
-    # 4.4.0: h442 and h443, two values of the WRSol 2.40
-    assert set(memory) == {f"h{n:03}" for n in range(26, 56)} | {"h442", "h443"}
+    # 4.4.0: h442 and h443, two values of the WRSol 2.40; 4.5.0 made h442 public
+    assert set(memory) == {f"h{n:03}" for n in range(26, 56)} | {"h443"}
     assert {i for i, c in memory.items() if c.startswith("ga")} == {f"h{n:03}" for n in range(31, 56)}
     # the installer level: 41 settings, among them the system manager's hot-water setpoint; the holiday dates are
     # user settings (comfort) from 4.0.0

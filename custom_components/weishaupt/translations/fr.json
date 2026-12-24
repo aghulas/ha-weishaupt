@@ -542,6 +542,9 @@
     "room3": {
       "name": "Commande à distance – circuit de chauffage 3"
     },
+    "room4": {
+      "name": "Circuit de chauffage 4"
+    },
     "solar": {
       "name": "Régulation solaire WRSol"
     },
@@ -6557,6 +6560,9 @@
           "curing_heating": "Chauffage de séchage",
           "functional_then_curing_heating": "Chauffage fonctionnel puis de séchage"
         }
+      },
+      "room_solarsetpointreduction": {
+        "name": "Abaissement de consigne avec apport solaire"
       },
       "room_summertimeendday": {
         "name": "Fin heure d'été, jour",

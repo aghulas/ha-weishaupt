@@ -12,6 +12,12 @@ export interface Hass {
   language: string;
   states: Record<string, HassEntityState>;
   user?: { is_admin: boolean };
+  /** The sidebar as the user set it: "always_hidden" hides it on a wide screen too. */
+  dockedSidebar?: "docked" | "always_hidden" | "auto";
+  /** Kiosk mode: no access to the menu. */
+  kioskMode?: boolean;
+  /** `hasSidebar`: the companion app that shows Home Assistant brings its own sidebar. */
+  auth?: { external?: { config?: { hasSidebar?: boolean } } };
   /** The entity registry as the frontend holds it (display entries). */
   entities?: Record<string, RegistryEntry>;
   /** The device registry as the frontend holds it. */

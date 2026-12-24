@@ -58,6 +58,7 @@ import {
   type Segment, type Support,
 } from "./curve.ts";
 import { entryPageUrl } from "./entry.ts";
+import { showMenuButton } from "./menu-button.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import {
   buildPreset, channelName, channels, historyPoints, loadChoice, localStamp, loggerCsv, periodRange, PERIODS, PRESETS, saveChoice,
@@ -734,13 +735,36 @@ export class WeishauptPanel extends LitElement {
   // ---- rendering --------------------------------------------------------------------------------------------
 
   render(): TemplateResult {
+    // the bar comes first whatever the panel shows: an error or an empty panel needs the way back to the menu too
+    const toolbar = showMenuButton(this.hass, this.narrow);
+    return html`${toolbar ? this._toolbar() : nothing}${this._content(!toolbar)}`;
+  }
+
+  /** The bar with the button of Home Assistant's menu, as on its own panels. */
+  private _toolbar(): TemplateResult {
+    return html`<div class="toolbar">
+      <button type="button" class="menu-button" aria-label=${t(this._lang, "menu")} @click=${() => this._toggleMenu()}>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path fill="currentColor" d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z" />
+        </svg>
+      </button>
+      <h1>${t(this._lang, "title")}</h1>
+    </div>`;
+  }
+
+  /** Opens or closes the sidebar, by the event Home Assistant listens to. */
+  private _toggleMenu(): void {
+    this.dispatchEvent(new CustomEvent("hass-toggle-menu", { detail: {}, bubbles: true, composed: true }));
+  }
+
+  private _content(titled: boolean): TemplateResult {
     const lang = this._lang;
     if (this._error) return html`<div class="message error" role="alert">${this._error}</div>`;
     if (this._installations === undefined) return html`<div class="message">${t(lang, "loading")}</div>`;
     if (!this._installations.length) return html`<div class="message">${t(lang, "no_installation")}</div>`;
     return html`
       <header>
-        <h1>${t(lang, "title")}</h1>
+        ${titled ? html`<h1>${t(lang, "title")}</h1>` : nothing}
         ${this._installations.length > 1
           ? html`<label
               >${t(lang, "installation")}

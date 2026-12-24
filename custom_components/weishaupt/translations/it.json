@@ -6518,6 +6518,9 @@
           "sensor_in_boiler": "Unità di comando nella caldaia"
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Correzione della sonda ambiente"
+      },
       "room_roomsetbacktemp": {
         "name": "Temperatura ambiente ridotta",
         "state_attributes": {

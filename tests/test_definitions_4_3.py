@@ -31,7 +31,7 @@ def _line(circuit: str, address: str) -> str:
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.3.0" and ADDED <= set(model.messages) and set(CONDITIONAL) <= ADDED
+    assert release_of(model.version) == "4.4.0" and ADDED <= set(model.messages) and set(CONDITIONAL) <= ADDED
     entities = [e for e in model.value_entities if e.message.key in ADDED]
     assert {e.message.key for e in entities} == ADDED and len(entities) == 4 * 14
     assert not any(e.enabled_default for e in entities)
@@ -91,9 +91,9 @@ async def test_an_ebusd_still_on_4_2_is_named_in_a_repair(hass, fake):
     assert issue is not None and issue.severity is ir.IssueSeverity.WARNING
 
 
-@pytest.mark.parametrize("version", ["4.2.0", "4.3.0"])
+@pytest.mark.parametrize("version", ["4.2.0", "4.3.0", "4.4.0"])
 async def test_through_the_bridge(hass, version):
-    """The bridge publishes what it reads: no value for the rest, no repair, on 4.2.0 as on 4.3.0."""
+    """The bridge publishes what it reads: no value for the rest, no repair, whatever the release."""
     entry, bus, patches = await _mqtt(hass, version, ["bc1", "ka", "broadcast"])
     try:
         bus.emit("weishaupt/bc1/state", {"SupplyTemp": 40.0})

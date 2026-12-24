@@ -6518,6 +6518,9 @@
           "sensor_in_boiler": "Commande dans la chaudière"
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Correction de la sonde d’ambiance"
+      },
       "room_roomsetbacktemp": {
         "name": "Température ambiante réduite",
         "state_attributes": {

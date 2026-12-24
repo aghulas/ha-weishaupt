@@ -116,7 +116,8 @@ async def test_the_wrsol_2_40_of_the_bundled_definitions(hass, fake, caplog):
     assert hub.omitted == {"wrsol/CollectorPower"}
     assert not [m for m in hub.mismatches if m.key.startswith("wrsol/")]
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}") is None
-    held = {f"wrsol/{name}" for name in hub.model.subset_files["fc..wrsol.SW2422"].holds}
+    held = {f"wrsol/{name}" for name in hub.model.subset_files["fc..wrsol.SW2422"].holds} - set(hub.model.hypotheses)
+    assert len(held) == 9
     assert held <= hub.usable and "wrsol/CollectorPower" not in hub.usable
     assert _id(hass, entry, "sensor", "wrsol/CollectorPower/value") is None
     assert _id(hass, entry, "sensor", "wrsol/CollectorTemp/value") is not None

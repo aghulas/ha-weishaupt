@@ -26,7 +26,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.3.0"
+    assert release_of(model.version) == "4.4.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -39,8 +39,8 @@ def test_model_of_the_release(model):
     # 4.0.0: 3 read-only messages of the automat 03.06 of the WTC 15-A (ga306); 4.1.0: 47 more hypotheses, among
     # them three grouped register reads of the oil automat (ob/BurnerStartsPair, BurnerHoursPair, OilConsumptionPair)
     # 4.2.0: those three are alternates, 42 hypotheses are public, 6 new ones (em2, em3)
-    # 4.3.0: InstallerParameters6 to 9 of the four gas boilers
-    assert len(model.messages) == 1395 and len(model.hypotheses) == 334
+    # 4.3.0: InstallerParameters6 to 9 of the four gas boilers; 4.4.0: fs1/RoomSensorCorrection, 2 hypotheses (wrsol)
+    assert len(model.messages) == 1398 and len(model.hypotheses) == 336
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "solar", "system"]
@@ -272,7 +272,8 @@ def test_fixtures_of_the_release(model, golden):
     # 4.2.0: 24 more, 7 messages it makes public (ka/OperatingMode, FlowDifferential, ErrorStatus, ScreedDryingFunction),
     # em4/SupplyHCTemp and 16 of messages already captured
     # 4.3.0: 8 more, InstallerParameters6 to 8 of bc1 and bc2 (new messages) and one of each settings message of ga306
-    assert len(readings) == 1269 and len(captured) == 781
+    # 4.4.0: fs1/RoomSensorCorrection
+    assert len(readings) == 1270 and len(captured) == 782
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was

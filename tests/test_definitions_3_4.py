@@ -52,8 +52,10 @@ def now(name: str) -> str:
 
 
 def later() -> set[str]:
-    """WRSol messages a later release adds (3.8.0: the pump speed), not in the file of 3.4.0."""
-    return {m.name for m in _BUNDLED.messages.values() if m.circuit == SOL} - {now(n) for n in VALUES}
+    """WRSol messages a later release adds (3.8.0: the pump speed), not in the file of 3.4.0; the hypotheses of 4.4.0
+    have no entity of this kind (test_definitions_4_4.py)."""
+    return {m.name for m in _BUNDLED.messages.values()
+            if m.circuit == SOL and m.key not in _BUNDLED.hypotheses} - {now(n) for n in VALUES}
 
 
 SOL_LINE = f'address 15: slave #2, scanned "MF=TEM;ID=19146;SW=2522;HW=1112", loaded "tem/{SOL_FILE}.csv"'
@@ -69,12 +71,12 @@ SOL_FIND = "\n".join(
 
 def test_the_solar_controller_in_the_bundled_metadata():
     model = Model.load()
-    assert release_of(model.version) in ("3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0")  # 3.7.0 renames, the values are those of 3.4.0
+    assert release_of(model.version) in ("3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0")  # 3.7.0 renames, the values are those of 3.4.0
     device = model.devices["solar"]
     assert device.type == "solar" and MODELS["solar"] == "WRSol"
     assert (device.circuits[0].circuit, device.circuits[0].address, device.circuits[0].file) == (SOL, "15", SOL_FILE)
     assert device.label["en"] == "Solar controller WRSol" and device.label["fr"] == "Régulation solaire WRSol"
-    messages = {m.name: m for m in model.messages.values() if m.circuit == SOL}
+    messages = {m.name: m for m in model.messages.values() if m.circuit == SOL and m.key not in model.hypotheses}
     assert set(messages) == {now(n) for n in VALUES} | later()
     assert {n for n, m in messages.items() if m.kind == "counter"} == {now(n) for n in COUNTERS}
     entities = {d.message.name: d for d in model.value_entities if d.message.circuit == SOL}

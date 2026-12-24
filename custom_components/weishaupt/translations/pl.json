@@ -6518,6 +6518,9 @@
           "sensor_in_boiler": "Panel w kotle"
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Korekta czujnika pokojowego"
+      },
       "room_roomsetbacktemp": {
         "name": "Obniżona temperatura pomieszczenia",
         "state_attributes": {

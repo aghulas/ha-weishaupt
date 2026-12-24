@@ -35,6 +35,7 @@ RENAMED = {"StorageTopTemp": "BufferTopTemp", "StorageBottomTemp": "BufferBottom
 # WRSol messages a later release adds, without a former name (3.8.0: the solar pump speed; 3.9.0: the average pump
 # speed and the collector power)
 ADDED_LATER = {"CollectorPumpSpeed", "CollectorPumpAverageSpeed", "CollectorPower"}
+HYPOTHESES = {"CollectorPowerRaw", "ErrorBits"}  # 4.4.0: no ordinary entity
 
 
 def wrsol_names() -> set[str]:
@@ -60,7 +61,7 @@ def _readings(device: str) -> list[dict]:
 
 def test_the_bundled_release():
     model = Model.load()
-    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
+    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
 
 
 def test_the_wrsol_renamed():
@@ -69,7 +70,7 @@ def test_the_wrsol_renamed():
     assert [(c.circuit, c.address, c.file) for c in device.circuits] == [
         ("wrsol", "15", "15..wrsol.SW2522"), ("wrsol", "fc", "fc..wrsol.SW2422")]
     wrsol = {m.name: m for m in model.messages.values() if m.circuit == "wrsol"}
-    assert set(RENAMED) <= set(wrsol) and set(wrsol) - set(RENAMED) <= ADDED_LATER
+    assert set(RENAMED) <= set(wrsol) and set(wrsol) - set(RENAMED) <= ADDED_LATER | HYPOTHESES
     for name, former in RENAMED.items():
         assert wrsol[name].renamed_from == f"sol/{former}", name
     assert not [m for m in model.messages.values() if m.circuit == "sol"]
@@ -248,7 +249,7 @@ def test_where_ebusd_loaded_both_the_circuit_now_is_read():
     files = {"15": {"sol"}}
     names = Hub._former_names(hub, files)
     assert files == {"15": {"wrsol"}} and names["wrsol/StorageBottomTemp"] == ("sol", "BufferBottomTemp")
-    assert names["wrsol/YieldTotal"] == ("sol", "YieldTotal") and len(names) == SOLAR_ENTITIES
+    assert names["wrsol/YieldTotal"] == ("sol", "YieldTotal") and len(names) == SOLAR_ENTITIES + len(HYPOTHESES)
 
 
 async def _unique_ids(hass, server) -> tuple[set[str], list]:
@@ -279,7 +280,7 @@ async def test_ebusd_still_on_3_5_loses_no_entity(hass, golden, socket_enabled):
     # named by the repair, no entity until ebusd loads it
     later = {key for key in now - before if key.split("/")[1] == "HistorySelector"
              or key.rsplit("/", 1)[0] in {m.key for m in mismatches if m.reason == "missing"}}
-    assert now - later == before and len(later) == 99  # 25 settings and 4 history selectors of 3.9.0, 42 of 4.2.0, 28 values of 4.3.0
+    assert now - later == before and len(later) == 100  # 3.9.0: 25 settings, 4 history selectors; 4.2.0: 42; 4.3.0: 28 values; 4.4.0: 1
     assert {m.key for m in mismatches if m.reason == "differs"} == set()
     assert {"fs1/OperatingMode/value", "em2/OperatingMode/value"} & now
 

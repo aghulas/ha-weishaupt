@@ -466,6 +466,41 @@ export const PANEL_CSS = `
       color: var(--app-header-text-color, var(--primary-text-color));
       border-bottom: 1px solid var(--divider-color);
     }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 4; /* over the follow bar, under a dialog */
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-sizing: border-box;
+      height: calc(var(--header-height, 56px) + var(--safe-area-inset-top, 0px));
+      padding: var(--safe-area-inset-top, 0px) 12px 0 4px;
+      background: var(--app-header-background-color, var(--card-background-color));
+      color: var(--app-header-text-color, var(--primary-text-color));
+    }
+    .toolbar h1 {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .toolbar ~ .follow-bar {
+      top: calc(var(--header-height, 56px) + var(--safe-area-inset-top, 0px));
+    }
+    .menu-button {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      cursor: pointer;
+    }
     h1 {
       font-size: 20px;
       font-weight: 400;
@@ -561,6 +596,10 @@ export const PANEL_CSS = `
     button:focus-visible {
       outline: 2px solid var(--primary-color);
       outline-offset: 2px;
+    }
+    button.menu-button:focus-visible {
+      outline-color: currentColor; /* the bar may have the primary colour */
+      outline-offset: -4px;
     }
     .options {
       margin-inline-start: auto;

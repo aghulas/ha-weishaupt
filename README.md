@@ -434,6 +434,8 @@ vendor's controllers and service tool organise it, and changes what the definiti
 writable, through the same write path and guard as the entities (writes switch, hourly limit,
 ranges and steps, source addresses of the metadata, read-back). *Open* still shows the entity.
 
+- **Menu button**: on a narrow screen, or with the sidebar always hidden, a bar at the top holds the button that opens
+  Home Assistant's menu. It stays in view while the page scrolls.
 - **Options**: at the right of the header, a link to the entry shown on the integration's page (scrolled to it and
   highlighted): its *Configure* button opens the options (bus load and writes, which ebusd, the telegram log of each
   ebusd), its *⋮ → Reconfigure* the connection (the bridge, the ebusd endpoints). Home Assistant opens an entry's

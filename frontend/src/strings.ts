@@ -6,6 +6,7 @@ import type { Labels } from "./types.ts";
 export const STRINGS: Record<string, Record<string, string>> = {
   en: {
     title: "Weishaupt",
+    menu: "Menu",
     installation: "Installation",
     devices: "Devices",
     definitions: "Definitions",
@@ -381,6 +382,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
   },
   fr: {
     title: "Weishaupt",
+    menu: "Menu",
     installation: "Installation",
     devices: "Appareils",
     definitions: "Définitions",
@@ -756,6 +758,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
   },
   de: {
     title: "Weishaupt",
+    menu: "Menü",
     installation: "Anlage",
     devices: "Geräte",
     definitions: "Definitionen",
@@ -1131,6 +1134,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
   },
   nl: {
     title: "Weishaupt",
+    menu: "Menu",
     installation: "Installatie",
     devices: "Apparaten",
     definitions: "Definities",

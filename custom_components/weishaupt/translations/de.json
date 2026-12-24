@@ -569,6 +569,24 @@
       "boiler_installerparameters8_fluegasdamper": {
         "name": "Abgasklappe (P11)"
       },
+      "boiler_manufacturersettings1_airpressureprepurgeonly": {
+        "name": "S02 Luftdruckwächter nur in Vorspülung"
+      },
+      "boiler_manufacturersettings1_gaspressureswitch": {
+        "name": "S41 Gasdruckwächter"
+      },
+      "boiler_manufacturersettings1_noairpressureswitch": {
+        "name": "S42 ohne Luftdruckwächter"
+      },
+      "boiler_manufacturersettings1_restart": {
+        "name": "S01 Wiederanlauf"
+      },
+      "boiler_manufacturersettings1_valvecheck": {
+        "name": "S03 Ventilprüfung"
+      },
+      "boiler_manufacturersettings1_valveproving": {
+        "name": "S43 Ventildichtheitskontrolle"
+      },
       "boiler_outputs_gasvalvesbit0": {
         "name": "Gasventile, Bit 0"
       },
@@ -583,6 +601,24 @@
       },
       "boiler_outputs_mfa1": {
         "name": "Ausgang MFA1"
+      },
+      "gas_boiler_a_installerparameters0_ebussupply": {
+        "name": "eBUS-Speisung (P71)"
+      },
+      "gas_boiler_a_installerparameters11": {
+        "name": "eBUS-Speisung (P71)"
+      },
+      "gas_boiler_a_installerparameters12_ebussupply": {
+        "name": "eBUS-Speisung (P71)"
+      },
+      "gas_boiler_a_installerparameters12_pumpcontinuous": {
+        "name": "Pumpendauerlauf (P40)"
+      },
+      "gas_boiler_a_installerparameters4_pumpcontinuous": {
+        "name": "Pumpendauerlauf (P40)"
+      },
+      "gas_boiler_a_installerparameters8_pumpcontinuous": {
+        "name": "Pumpendauerlauf (P40)"
       },
       "gas_boiler_a_status_burnerrunning": {
         "name": "Brenner in Betrieb (Heizung)"
@@ -1377,6 +1413,9 @@
       }
     },
     "sensor": {
+      "boiler_burnerhoursatservice": {
+        "name": "Brennerstunden bei der letzten Wartung"
+      },
       "boiler_burnerservicehours": {
         "name": "Brennerstunden seit der letzten Wartung (i46)",
         "state_attributes": {
@@ -1931,6 +1970,69 @@
           "continuous_voltage": "Dauerspannung"
         }
       },
+      "boiler_manufacturersettings1_fanconfig": {
+        "name": "S55 Konfigurationsbyte Gebläse"
+      },
+      "boiler_manufacturersettings1_maxspeedinputlimit": {
+        "name": "S51 Eingangsgrenze Maximaldrehzahl"
+      },
+      "boiler_manufacturersettings1_maxspeedlimit": {
+        "name": "Grenze maximale Gebläsedrehzahl"
+      },
+      "boiler_manufacturersettings1_postpurgespeed": {
+        "name": "S53 Gebläsedrehzahl Nachspülung"
+      },
+      "boiler_manufacturersettings1_postpurgetime": {
+        "name": "S23 Nachspülzeit"
+      },
+      "boiler_manufacturersettings1_prepurgespeed": {
+        "name": "S52 Gebläsedrehzahl Vorspülung"
+      },
+      "boiler_manufacturersettings1_prepurgetime": {
+        "name": "S21 Vorspülzeit"
+      },
+      "boiler_manufacturersettings1_safetytime": {
+        "name": "S24 Sicherheitszeit"
+      },
+      "boiler_manufacturersettings1_stabilisationtimemax": {
+        "name": "S22 maximale Stabilisierungszeit"
+      },
+      "boiler_manufacturersettings1_stbcutouttemp": {
+        "name": "S12 Abschalttemperatur STB"
+      },
+      "boiler_manufacturersettings1_twcutouttemp": {
+        "name": "S13 Abschalttemperatur TW"
+      },
+      "boiler_manufacturersettings2_cascadeloadincrease": {
+        "name": "S63 Leistungsanhebung Kaskade"
+      },
+      "boiler_manufacturersettings2_fluegasdamperloadincrease": {
+        "name": "S64 Leistungsanhebung Abgasklappe"
+      },
+      "boiler_manufacturersettings2_ionisationoff": {
+        "name": "S33 Ionisationsschwelle Flamme aus"
+      },
+      "boiler_manufacturersettings2_ionisationon": {
+        "name": "S32 Ionisationsschwelle Flamme ein"
+      },
+      "boiler_manufacturersettings2_ionisationstabilisationend": {
+        "name": "S31 Ionisationsschwelle Ende Stabilisierung"
+      },
+      "boiler_manufacturersettings2_lpgload": {
+        "name": "S62 und S61 Flüssiggasbyte"
+      },
+      "boiler_manufacturersettings2_minload": {
+        "name": "S11 Minimalleistung"
+      },
+      "boiler_manufacturersettings2_startattemptsmax": {
+        "name": "S34 maximale Startversuche"
+      },
+      "boiler_manufacturersettings2_valveprovingtimepostpurge": {
+        "name": "S45 Prüfzeit Ventildichtheit Nachspülung"
+      },
+      "boiler_manufacturersettings2_valveprovingtimeprepurge": {
+        "name": "S44 Prüfzeit Ventildichtheit Vorspülung"
+      },
       "boiler_operation_ionisation": {
         "name": "Ionisationssignal",
         "state_attributes": {
@@ -2060,14 +2162,857 @@
       "gas_boiler_a_counters_burnerstarts": {
         "name": "Brennerstarts seit Rücksetzung (I40)"
       },
-      "gas_boiler_a_installerparameters0": {
+      "gas_boiler_a_installerparameters0_burnerblockingtime": {
+        "name": "Brennertaktsperre (P34)"
+      },
+      "gas_boiler_a_installerparameters0_gastype": {
+        "name": "Gasart (P11)",
+        "state": {
+          "liquefied_gas": "Flüssiggas",
+          "natural_gas": "Erdgas",
+          "natural_gas_flue_damper": "Erdgas mit Abgasklappe"
+        }
+      },
+      "gas_boiler_a_installerparameters0_supplymaxtemp": {
         "name": "Maximale Vorlauftemperatur (P31)"
       },
-      "gas_boiler_a_installerparameters2": {
-        "name": "Außenfühler-Korrektur (P20, EEPROM)"
+      "gas_boiler_a_installerparameters0_supplyswitchdiff": {
+        "name": "Schaltdifferenz Vorlauftemperatur (P32)"
+      },
+      "gas_boiler_a_installerparameters10_flowfluegasspreadmax": {
+        "name": "Maximale Differenz Vorlauf / Abgas (A7)"
+      },
+      "gas_boiler_a_installerparameters10_fluegassafetytemp": {
+        "name": "Abschalttemperatur Abgasweg (P33)"
+      },
+      "gas_boiler_a_installerparameters10_functionmfa": {
+        "name": "Funktion variabler Ausgang MFA (P13)",
+        "state": {
+          "liquefied_gas_valve": "Flüssiggasventil",
+          "lockout_signal": "Meldung Störabschaltung",
+          "feed_pump_before_dhw": "Zubringerpumpe vor Warmwasserabgang",
+          "feed_pump_after_dhw": "Zubringerpumpe nach Warmwasserabgang",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "heating_pump_by_room_unit_program": "Heizkreispumpe nach Programm der Fernbedienung",
+          "pump_by_room_unit1": "Pumpe über Fernbedienung 1"
+        }
+      },
+      "gas_boiler_a_installerparameters10_functionva": {
+        "name": "Funktion variabler Ausgang VA (P14)",
+        "state": {
+          "liquefied_gas_valve": "Flüssiggasventil",
+          "lockout_signal": "Meldung Störabschaltung",
+          "feed_pump_before_dhw": "Zubringerpumpe vor Warmwasserabgang",
+          "feed_pump_after_dhw": "Zubringerpumpe nach Warmwasserabgang",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "heating_pump_by_room_unit_program": "Heizkreispumpe nach Programm der Fernbedienung",
+          "pump_by_room_unit1": "Pumpe über Fernbedienung 1"
+        }
+      },
+      "gas_boiler_a_installerparameters10_ignitionload": {
+        "name": "Leistung bei Zündung (A8)",
+        "state": {
+          "0": "0",
+          "0_8": "0,8",
+          "1": "1",
+          "1_6": "1,6",
+          "1_95": "1,95",
+          "2": "2",
+          "2_7": "2,7",
+          "3": "3",
+          "3_5": "3,5",
+          "3_9": "3,9",
+          "4": "4",
+          "4_7": "4,7",
+          "5": "5",
+          "5_5": "5,5",
+          "5_9": "5,9",
+          "6": "6",
+          "6_6": "6,6",
+          "7": "7",
+          "7_4": "7,4",
+          "7_8": "7,8",
+          "8": "8",
+          "8_6": "8,6",
+          "9": "9",
+          "9_4": "9,4",
+          "9_8": "9,8",
+          "10": "10",
+          "10_5": "10,5",
+          "10_9": "10,9",
+          "11": "11",
+          "11_7": "11,7",
+          "12": "12",
+          "12_5": "12,5",
+          "12_9": "12,9",
+          "13": "13",
+          "13_7": "13,7",
+          "14": "14",
+          "14_5": "14,5",
+          "14_8": "14,8",
+          "15": "15",
+          "15_6": "15,6",
+          "16": "16",
+          "16_4": "16,4",
+          "16_8": "16,8",
+          "17": "17",
+          "17_6": "17,6",
+          "18": "18",
+          "18_4": "18,4",
+          "18_7": "18,7",
+          "19": "19",
+          "19_5": "19,5",
+          "19_9": "19,9",
+          "20": "20",
+          "20_7": "20,7",
+          "21": "21",
+          "21_5": "21,5",
+          "21_9": "21,9",
+          "22": "22",
+          "22_7": "22,7",
+          "23": "23",
+          "23_4": "23,4",
+          "23_8": "23,8",
+          "24": "24",
+          "24_6": "24,6",
+          "25": "25",
+          "25_4": "25,4",
+          "25_8": "25,8",
+          "26": "26",
+          "26_6": "26,6",
+          "27": "27",
+          "27_3": "27,3",
+          "27_7": "27,7",
+          "28": "28",
+          "28_5": "28,5",
+          "29": "29",
+          "29_3": "29,3",
+          "29_7": "29,7",
+          "30": "30",
+          "30_5": "30,5",
+          "30_9": "30,9",
+          "31": "31",
+          "31_6": "31,6",
+          "32": "32",
+          "32_4": "32,4",
+          "32_8": "32,8",
+          "33": "33",
+          "33_6": "33,6",
+          "34": "34",
+          "34_4": "34,4",
+          "34_8": "34,8",
+          "35": "35",
+          "35_5": "35,5",
+          "36": "36",
+          "36_3": "36,3",
+          "36_7": "36,7",
+          "37": "37",
+          "37_5": "37,5",
+          "38": "38",
+          "38_3": "38,3",
+          "38_7": "38,7",
+          "39": "39",
+          "39_5": "39,5",
+          "39_8": "39,8",
+          "40": "40",
+          "40_6": "40,6",
+          "41": "41",
+          "41_4": "41,4",
+          "41_8": "41,8",
+          "42": "42",
+          "42_6": "42,6",
+          "43": "43",
+          "43_4": "43,4",
+          "43_7": "43,7",
+          "44": "44",
+          "44_5": "44,5",
+          "45": "45",
+          "45_3": "45,3",
+          "45_7": "45,7",
+          "46": "46",
+          "46_5": "46,5",
+          "47": "47",
+          "47_3": "47,3",
+          "47_7": "47,7",
+          "48": "48",
+          "48_4": "48,4",
+          "49": "49",
+          "49_2": "49,2",
+          "49_6": "49,6",
+          "50": "50",
+          "50_4": "50,4",
+          "50_8": "50,8",
+          "51": "51",
+          "51_6": "51,6",
+          "52": "52",
+          "52_3": "52,3",
+          "52_7": "52,7",
+          "53": "53",
+          "53_5": "53,5",
+          "54": "54",
+          "54_3": "54,3",
+          "54_7": "54,7",
+          "55": "55",
+          "55_5": "55,5",
+          "56": "56",
+          "56_2": "56,2",
+          "56_6": "56,6",
+          "57": "57",
+          "57_4": "57,4",
+          "58": "58",
+          "58_2": "58,2",
+          "58_6": "58,6",
+          "59": "59",
+          "59_4": "59,4",
+          "59_8": "59,8",
+          "60": "60",
+          "60_5": "60,5",
+          "61": "61",
+          "61_3": "61,3",
+          "61_7": "61,7",
+          "62": "62",
+          "62_5": "62,5",
+          "63": "63",
+          "63_3": "63,3",
+          "63_7": "63,7",
+          "64": "64",
+          "64_5": "64,5",
+          "65": "65",
+          "65_2": "65,2",
+          "65_6": "65,6",
+          "66": "66",
+          "66_4": "66,4",
+          "67": "67",
+          "67_2": "67,2",
+          "67_6": "67,6",
+          "68": "68",
+          "68_4": "68,4",
+          "69": "69",
+          "69_1": "69,1",
+          "69_5": "69,5",
+          "70": "70",
+          "70_3": "70,3",
+          "70_7": "70,7",
+          "71": "71",
+          "71_5": "71,5",
+          "72": "72",
+          "72_3": "72,3",
+          "72_7": "72,7",
+          "73": "73",
+          "73_4": "73,4",
+          "74": "74",
+          "74_2": "74,2",
+          "74_6": "74,6",
+          "75": "75",
+          "75_4": "75,4",
+          "76": "76",
+          "76_2": "76,2",
+          "76_6": "76,6",
+          "77": "77",
+          "77_3": "77,3",
+          "78": "78",
+          "78_1": "78,1",
+          "78_5": "78,5",
+          "79": "79",
+          "79_3": "79,3",
+          "79_7": "79,7",
+          "80": "80",
+          "80_5": "80,5",
+          "81": "81",
+          "81_2": "81,2",
+          "81_6": "81,6",
+          "82": "82",
+          "82_4": "82,4",
+          "83": "83",
+          "83_2": "83,2",
+          "83_6": "83,6",
+          "84": "84",
+          "84_4": "84,4",
+          "85": "85",
+          "85_2": "85,2",
+          "85_5": "85,5",
+          "86": "86",
+          "86_3": "86,3",
+          "87": "87",
+          "87_1": "87,1",
+          "87_5": "87,5",
+          "88": "88",
+          "88_3": "88,3",
+          "89": "89",
+          "89_1": "89,1",
+          "89_5": "89,5",
+          "90": "90",
+          "90_2": "90,2",
+          "90_6": "90,6",
+          "91": "91",
+          "91_4": "91,4",
+          "92": "92",
+          "92_2": "92,2",
+          "92_6": "92,6",
+          "93": "93",
+          "93_4": "93,4",
+          "94": "94",
+          "94_1": "94,1",
+          "94_5": "94,5",
+          "95": "95",
+          "95_3": "95,3",
+          "96": "96",
+          "96_1": "96,1",
+          "96_5": "96,5",
+          "97": "97",
+          "97_3": "97,3",
+          "98": "98",
+          "98_05": "98,05",
+          "98_4": "98,4",
+          "99": "99",
+          "99_2": "99,2",
+          "99_6": "99,6",
+          "100": "100"
+        }
+      },
+      "gas_boiler_a_installerparameters10_o2correctionlow": {
+        "name": "O2-Korrektur, unterer Bereich (P72)",
+        "state": {
+          "0_8": "-0,8",
+          "0_7": "0,7",
+          "0_6": "0,6",
+          "0_5": "0,5",
+          "0_4": "0,4",
+          "0_3": "0,3",
+          "0_2": "0,2",
+          "0_1": "0,1",
+          "0": "0"
+        }
+      },
+      "gas_boiler_a_installerparameters10_parametera12": {
+        "name": "Herstellerparameter A12"
+      },
+      "gas_boiler_a_installerparameters10_serviceinterval": {
+        "name": "Wartungsintervall (P70)",
+        "state": {
+          "off": "Aus",
+          "1000": "1000",
+          "1100": "1100",
+          "1200": "1200",
+          "1300": "1300",
+          "1400": "1400",
+          "1500": "1500",
+          "1600": "1600",
+          "1700": "1700",
+          "1800": "1800",
+          "1900": "1900",
+          "2000": "2000",
+          "2100": "2100",
+          "2200": "2200",
+          "2300": "2300",
+          "2400": "2400",
+          "2500": "2500",
+          "2600": "2600",
+          "2700": "2700",
+          "2800": "2800",
+          "2900": "2900",
+          "3000": "3000",
+          "3100": "3100",
+          "3200": "3200",
+          "3300": "3300",
+          "3400": "3400",
+          "3500": "3500",
+          "3600": "3600",
+          "3700": "3700",
+          "3800": "3800",
+          "3900": "3900",
+          "4000": "4000",
+          "4100": "4100",
+          "4200": "4200",
+          "4300": "4300",
+          "4400": "4400",
+          "4500": "4500",
+          "4600": "4600",
+          "4700": "4700",
+          "4800": "4800",
+          "4900": "4900",
+          "5000": "5000"
+        }
+      },
+      "gas_boiler_a_installerparameters10_supplygradientmax": {
+        "name": "Maximaler Anstieg der Vorlauftemperatur (A9)",
+        "state": {
+          "0": "0",
+          "0_0625": "0,0625",
+          "0_125": "0,125",
+          "0_1875": "0,1875",
+          "0_25": "0,25",
+          "0_3125": "0,3125",
+          "0_375": "0,375",
+          "0_4375": "0,4375",
+          "0_5": "0,5",
+          "0_5625": "0,5625",
+          "0_625": "0,625",
+          "0_6875": "0,6875",
+          "0_75": "0,75",
+          "0_8125": "0,8125",
+          "0_875": "0,875",
+          "0_9375": "0,9375",
+          "1": "1",
+          "1_0625": "1,0625",
+          "1_125": "1,125",
+          "1_1875": "1,1875",
+          "1_25": "1,25",
+          "1_3125": "1,3125",
+          "1_375": "1,375",
+          "1_4375": "1,4375",
+          "1_5": "1,5",
+          "1_5625": "1,5625",
+          "1_625": "1,625",
+          "1_6875": "1,6875",
+          "1_75": "1,75",
+          "1_8125": "1,8125",
+          "1_875": "1,875",
+          "1_9375": "1,9375",
+          "2": "2",
+          "2_0625": "2,0625",
+          "2_125": "2,125",
+          "2_1875": "2,1875",
+          "2_25": "2,25",
+          "2_3125": "2,3125",
+          "2_375": "2,375",
+          "2_4375": "2,4375",
+          "2_5": "2,5",
+          "2_5625": "2,5625",
+          "2_625": "2,625",
+          "2_6875": "2,6875",
+          "2_75": "2,75",
+          "2_8125": "2,8125",
+          "2_875": "2,875",
+          "2_9375": "2,9375",
+          "3": "3",
+          "3_0625": "3,0625",
+          "3_125": "3,125",
+          "3_1875": "3,1875",
+          "3_25": "3,25",
+          "3_3125": "3,3125",
+          "3_375": "3,375",
+          "3_4375": "3,4375",
+          "3_5": "3,5"
+        }
+      },
+      "gas_boiler_a_installerparameters10_supplymintemp": {
+        "name": "Minimale Vorlauftemperatur (P30)"
+      },
+      "gas_boiler_a_installerparameters12_buildingtype": {
+        "name": "Bewertung Gebäude (P21)"
+      },
+      "gas_boiler_a_installerparameters12_gastype": {
+        "name": "Gasart (P11)",
+        "state": {
+          "liquefied_gas": "Flüssiggas",
+          "natural_gas": "Erdgas",
+          "natural_gas_flue_damper": "Erdgas mit Abgasklappe"
+        }
+      },
+      "gas_boiler_a_installerparameters13_gradientcurve": {
+        "name": "Heizkurven-Steilheit (P22)"
+      },
+      "gas_boiler_a_installerparameters13_o2correction": {
+        "name": "O2-Korrektur (P39)"
+      },
+      "gas_boiler_a_installerparameters13_pumploaddhw": {
+        "name": "Pumpenleistung Warmwasser (P45)"
+      },
+      "gas_boiler_a_installerparameters13_separatorcontroldiff": {
+        "name": "Optimierung Weichenregelung (P44)"
+      },
+      "gas_boiler_a_installerparameters15_dhwloadtimemax": {
+        "name": "Maximale Warmwasser-Ladezeit (P52)"
+      },
+      "gas_boiler_a_installerparameters15_dhwsetbackreduction": {
+        "name": "Abzugswert Warmwasser im Absenkbetrieb (P53)",
+        "state": {
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10",
+          "11": "-11",
+          "12": "-12",
+          "13": "-13",
+          "14": "-14",
+          "15": "-15",
+          "16": "-16",
+          "17": "-17",
+          "18": "-18",
+          "19": "-19",
+          "20": "-20"
+        }
+      },
+      "gas_boiler_a_installerparameters15_separatorcontroldiff": {
+        "name": "Optimierung Weichenregelung (P44)"
+      },
+      "gas_boiler_a_installerparameters16_fluegassafetytemp": {
+        "name": "Abschalttemperatur Abgasweg (P33)"
+      },
+      "gas_boiler_a_installerparameters16_gradientcurve": {
+        "name": "Heizkurven-Steilheit (P22)"
+      },
+      "gas_boiler_a_installerparameters16_ignitionload": {
+        "name": "Leistung bei Zündung (A8)",
+        "state": {
+          "0": "0",
+          "0_8": "0,8",
+          "1": "1",
+          "1_6": "1,6",
+          "1_95": "1,95",
+          "2": "2",
+          "2_7": "2,7",
+          "3": "3",
+          "3_5": "3,5",
+          "3_9": "3,9",
+          "4": "4",
+          "4_7": "4,7",
+          "5": "5",
+          "5_5": "5,5",
+          "5_9": "5,9",
+          "6": "6",
+          "6_6": "6,6",
+          "7": "7",
+          "7_4": "7,4",
+          "7_8": "7,8",
+          "8": "8",
+          "8_6": "8,6",
+          "9": "9",
+          "9_4": "9,4",
+          "9_8": "9,8",
+          "10": "10",
+          "10_5": "10,5",
+          "10_9": "10,9",
+          "11": "11",
+          "11_7": "11,7",
+          "12": "12",
+          "12_5": "12,5",
+          "12_9": "12,9",
+          "13": "13",
+          "13_7": "13,7",
+          "14": "14",
+          "14_5": "14,5",
+          "14_8": "14,8",
+          "15": "15",
+          "15_6": "15,6",
+          "16": "16",
+          "16_4": "16,4",
+          "16_8": "16,8",
+          "17": "17",
+          "17_6": "17,6",
+          "18": "18",
+          "18_4": "18,4",
+          "18_7": "18,7",
+          "19": "19",
+          "19_5": "19,5",
+          "19_9": "19,9",
+          "20": "20",
+          "20_7": "20,7",
+          "21": "21",
+          "21_5": "21,5",
+          "21_9": "21,9",
+          "22": "22",
+          "22_7": "22,7",
+          "23": "23",
+          "23_4": "23,4",
+          "23_8": "23,8",
+          "24": "24",
+          "24_6": "24,6",
+          "25": "25",
+          "25_4": "25,4",
+          "25_8": "25,8",
+          "26": "26",
+          "26_6": "26,6",
+          "27": "27",
+          "27_3": "27,3",
+          "27_7": "27,7",
+          "28": "28",
+          "28_5": "28,5",
+          "29": "29",
+          "29_3": "29,3",
+          "29_7": "29,7",
+          "30": "30",
+          "30_5": "30,5",
+          "30_9": "30,9",
+          "31": "31",
+          "31_6": "31,6",
+          "32": "32",
+          "32_4": "32,4",
+          "32_8": "32,8",
+          "33": "33",
+          "33_6": "33,6",
+          "34": "34",
+          "34_4": "34,4",
+          "34_8": "34,8",
+          "35": "35",
+          "35_5": "35,5",
+          "36": "36",
+          "36_3": "36,3",
+          "36_7": "36,7",
+          "37": "37",
+          "37_5": "37,5",
+          "38": "38",
+          "38_3": "38,3",
+          "38_7": "38,7",
+          "39": "39",
+          "39_5": "39,5",
+          "39_8": "39,8",
+          "40": "40",
+          "40_6": "40,6",
+          "41": "41",
+          "41_4": "41,4",
+          "41_8": "41,8",
+          "42": "42",
+          "42_6": "42,6",
+          "43": "43",
+          "43_4": "43,4",
+          "43_7": "43,7",
+          "44": "44",
+          "44_5": "44,5",
+          "45": "45",
+          "45_3": "45,3",
+          "45_7": "45,7",
+          "46": "46",
+          "46_5": "46,5",
+          "47": "47",
+          "47_3": "47,3",
+          "47_7": "47,7",
+          "48": "48",
+          "48_4": "48,4",
+          "49": "49",
+          "49_2": "49,2",
+          "49_6": "49,6",
+          "50": "50",
+          "50_4": "50,4",
+          "50_8": "50,8",
+          "51": "51",
+          "51_6": "51,6",
+          "52": "52",
+          "52_3": "52,3",
+          "52_7": "52,7",
+          "53": "53",
+          "53_5": "53,5",
+          "54": "54",
+          "54_3": "54,3",
+          "54_7": "54,7",
+          "55": "55",
+          "55_5": "55,5",
+          "56": "56",
+          "56_2": "56,2",
+          "56_6": "56,6",
+          "57": "57",
+          "57_4": "57,4",
+          "58": "58",
+          "58_2": "58,2",
+          "58_6": "58,6",
+          "59": "59",
+          "59_4": "59,4",
+          "59_8": "59,8",
+          "60": "60",
+          "60_5": "60,5",
+          "61": "61",
+          "61_3": "61,3",
+          "61_7": "61,7",
+          "62": "62",
+          "62_5": "62,5",
+          "63": "63",
+          "63_3": "63,3",
+          "63_7": "63,7",
+          "64": "64",
+          "64_5": "64,5",
+          "65": "65",
+          "65_2": "65,2",
+          "65_6": "65,6",
+          "66": "66",
+          "66_4": "66,4",
+          "67": "67",
+          "67_2": "67,2",
+          "67_6": "67,6",
+          "68": "68",
+          "68_4": "68,4",
+          "69": "69",
+          "69_1": "69,1",
+          "69_5": "69,5",
+          "70": "70",
+          "70_3": "70,3",
+          "70_7": "70,7",
+          "71": "71",
+          "71_5": "71,5",
+          "72": "72",
+          "72_3": "72,3",
+          "72_7": "72,7",
+          "73": "73",
+          "73_4": "73,4",
+          "74": "74",
+          "74_2": "74,2",
+          "74_6": "74,6",
+          "75": "75",
+          "75_4": "75,4",
+          "76": "76",
+          "76_2": "76,2",
+          "76_6": "76,6",
+          "77": "77",
+          "77_3": "77,3",
+          "78": "78",
+          "78_1": "78,1",
+          "78_5": "78,5",
+          "79": "79",
+          "79_3": "79,3",
+          "79_7": "79,7",
+          "80": "80",
+          "80_5": "80,5",
+          "81": "81",
+          "81_2": "81,2",
+          "81_6": "81,6",
+          "82": "82",
+          "82_4": "82,4",
+          "83": "83",
+          "83_2": "83,2",
+          "83_6": "83,6",
+          "84": "84",
+          "84_4": "84,4",
+          "85": "85",
+          "85_2": "85,2",
+          "85_5": "85,5",
+          "86": "86",
+          "86_3": "86,3",
+          "87": "87",
+          "87_1": "87,1",
+          "87_5": "87,5",
+          "88": "88",
+          "88_3": "88,3",
+          "89": "89",
+          "89_1": "89,1",
+          "89_5": "89,5",
+          "90": "90",
+          "90_2": "90,2",
+          "90_6": "90,6",
+          "91": "91",
+          "91_4": "91,4",
+          "92": "92",
+          "92_2": "92,2",
+          "92_6": "92,6",
+          "93": "93",
+          "93_4": "93,4",
+          "94": "94",
+          "94_1": "94,1",
+          "94_5": "94,5",
+          "95": "95",
+          "95_3": "95,3",
+          "96": "96",
+          "96_1": "96,1",
+          "96_5": "96,5",
+          "97": "97",
+          "97_3": "97,3",
+          "98": "98",
+          "98_05": "98,05",
+          "98_4": "98,4",
+          "99": "99",
+          "99_2": "99,2",
+          "99_6": "99,6",
+          "100": "100"
+        }
+      },
+      "gas_boiler_a_installerparameters16_serviceinterval": {
+        "name": "Wartungsintervall (P70)",
+        "state": {
+          "off": "Aus",
+          "1000": "1000",
+          "1100": "1100",
+          "1200": "1200",
+          "1300": "1300",
+          "1400": "1400",
+          "1500": "1500",
+          "1600": "1600",
+          "1700": "1700",
+          "1800": "1800",
+          "1900": "1900",
+          "2000": "2000",
+          "2100": "2100",
+          "2200": "2200",
+          "2300": "2300",
+          "2400": "2400",
+          "2500": "2500",
+          "2600": "2600",
+          "2700": "2700",
+          "2800": "2800",
+          "2900": "2900",
+          "3000": "3000",
+          "3100": "3100",
+          "3200": "3200",
+          "3300": "3300",
+          "3400": "3400",
+          "3500": "3500",
+          "3600": "3600",
+          "3700": "3700",
+          "3800": "3800",
+          "3900": "3900",
+          "4000": "4000",
+          "4100": "4100",
+          "4200": "4200",
+          "4300": "4300",
+          "4400": "4400",
+          "4500": "4500",
+          "4600": "4600",
+          "4700": "4700",
+          "4800": "4800",
+          "4900": "4900",
+          "5000": "5000"
+        }
+      },
+      "gas_boiler_a_installerparameters16_specialleveltemp": {
+        "name": "Sonderniveau Heizbetrieb (P18)"
       },
       "gas_boiler_a_installerparameters2_burnerblockingtime": {
         "name": "Brennertaktsperre (P34)"
+      },
+      "gas_boiler_a_installerparameters2_frostprotectiontemp": {
+        "name": "Anlagenfrostschutz (P23)",
+        "state": {
+          "16": "-16",
+          "15": "15",
+          "14": "14",
+          "13": "13",
+          "12": "12",
+          "11": "11",
+          "10": "10",
+          "9": "9",
+          "8": "8",
+          "7": "7",
+          "6": "6",
+          "5": "5",
+          "4": "4",
+          "3": "3",
+          "2": "2",
+          "1": "1",
+          "0": "0"
+        }
+      },
+      "gas_boiler_a_installerparameters2_functionh1": {
+        "name": "Funktion Eingang H1 (P15)",
+        "state": {
+          "heating_release": "Heizungsfreigabe",
+          "heating_reduced_normal": "Heizung Absenk / Normal",
+          "not_used": "Nicht belegt",
+          "standby_frost_protection": "Standby mit Frostschutz"
+        }
+      },
+      "gas_boiler_a_installerparameters2_functionh2": {
+        "name": "Funktion Eingang H2 (P17)",
+        "state": {
+          "dhwrelease": "Warmwasserfreigabe",
+          "dhwreduced_normal": "Warmwasser Absenk / Normal",
+          "special_level": "Sonderniveau",
+          "emergency_stop": "Not-Aus"
+        }
+      },
+      "gas_boiler_a_installerparameters2_gasstartamount": {
+        "name": "Startgasmenge (P35)"
       },
       "gas_boiler_a_installerparameters2_gastype": {
         "name": "Gasart (P11)",
@@ -2077,11 +3022,77 @@
           "natural_gas_flue_damper": "Erdgas mit Abgasklappe"
         }
       },
+      "gas_boiler_a_installerparameters2_outsidetempcorrection": {
+        "name": "Außenfühler-Korrektur (P20, EEPROM)"
+      },
       "gas_boiler_a_installerparameters2_pumploadmax": {
         "name": "Maximale Pumpendrehzahl (P43)"
       },
-      "gas_boiler_a_installerparameters3": {
-        "name": "Minimale Vorlauftemperatur (P30, EEPROM)"
+      "gas_boiler_a_installerparameters2_sensorspreadmax": {
+        "name": "Maximale Differenz eSTB / NTC (A13)",
+        "state": {
+          "12": "12",
+          "13": "13",
+          "14": "14",
+          "15": "15",
+          "16": "16",
+          "17": "17",
+          "18": "18",
+          "19": "19",
+          "20": "20",
+          "21": "21",
+          "22": "22",
+          "23": "23",
+          "24": "24",
+          "25": "25",
+          "26": "26",
+          "27": "27",
+          "28": "28",
+          "29": "29",
+          "30": "30",
+          "31": "31",
+          "32": "32",
+          "33": "33",
+          "34": "34",
+          "35": "35",
+          "36": "36",
+          "37": "37",
+          "38": "38",
+          "39": "39",
+          "40": "40",
+          "41": "41",
+          "42": "42",
+          "43": "43"
+        }
+      },
+      "gas_boiler_a_installerparameters3_flowfluegasspreadmax": {
+        "name": "Maximale Differenz Vorlauf / Abgas (A7)"
+      },
+      "gas_boiler_a_installerparameters3_functionmfa": {
+        "name": "Funktion variabler Ausgang MFA (P13)",
+        "state": {
+          "liquefied_gas_valve": "Flüssiggasventil",
+          "lockout_signal": "Meldung Störabschaltung",
+          "feed_pump_before_dhw": "Zubringerpumpe vor Warmwasserabgang",
+          "feed_pump_after_dhw": "Zubringerpumpe nach Warmwasserabgang",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "heating_pump_by_room_unit_program": "Heizkreispumpe nach Programm der Fernbedienung",
+          "pump_by_room_unit1": "Pumpe über Fernbedienung 1"
+        }
+      },
+      "gas_boiler_a_installerparameters3_functionva": {
+        "name": "Funktion variabler Ausgang VA (P14)",
+        "state": {
+          "liquefied_gas_valve": "Flüssiggasventil",
+          "lockout_signal": "Meldung Störabschaltung",
+          "feed_pump_before_dhw": "Zubringerpumpe vor Warmwasserabgang",
+          "feed_pump_after_dhw": "Zubringerpumpe nach Warmwasserabgang",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "heating_pump_by_room_unit_program": "Heizkreispumpe nach Programm der Fernbedienung",
+          "pump_by_room_unit1": "Pumpe über Fernbedienung 1"
+        }
       },
       "gas_boiler_a_installerparameters3_loadmaxdhw": {
         "name": "Maximale Leistung Warmwasserbetrieb (P38)",
@@ -2866,7 +3877,92 @@
           "100": "100"
         }
       },
-      "gas_boiler_a_installerparameters4": {
+      "gas_boiler_a_installerparameters3_o2correctionlow": {
+        "name": "O2-Korrektur, unterer Bereich (P72)",
+        "state": {
+          "0_8": "-0,8",
+          "0_7": "0,7",
+          "0_6": "0,6",
+          "0_5": "0,5",
+          "0_4": "0,4",
+          "0_3": "0,3",
+          "0_2": "0,2",
+          "0_1": "0,1",
+          "0": "0"
+        }
+      },
+      "gas_boiler_a_installerparameters3_parametera12": {
+        "name": "Herstellerparameter A12"
+      },
+      "gas_boiler_a_installerparameters3_supplygradientmax": {
+        "name": "Maximaler Anstieg der Vorlauftemperatur (A9)",
+        "state": {
+          "0": "0",
+          "0_0625": "0,0625",
+          "0_125": "0,125",
+          "0_1875": "0,1875",
+          "0_25": "0,25",
+          "0_3125": "0,3125",
+          "0_375": "0,375",
+          "0_4375": "0,4375",
+          "0_5": "0,5",
+          "0_5625": "0,5625",
+          "0_625": "0,625",
+          "0_6875": "0,6875",
+          "0_75": "0,75",
+          "0_8125": "0,8125",
+          "0_875": "0,875",
+          "0_9375": "0,9375",
+          "1": "1",
+          "1_0625": "1,0625",
+          "1_125": "1,125",
+          "1_1875": "1,1875",
+          "1_25": "1,25",
+          "1_3125": "1,3125",
+          "1_375": "1,375",
+          "1_4375": "1,4375",
+          "1_5": "1,5",
+          "1_5625": "1,5625",
+          "1_625": "1,625",
+          "1_6875": "1,6875",
+          "1_75": "1,75",
+          "1_8125": "1,8125",
+          "1_875": "1,875",
+          "1_9375": "1,9375",
+          "2": "2",
+          "2_0625": "2,0625",
+          "2_125": "2,125",
+          "2_1875": "2,1875",
+          "2_25": "2,25",
+          "2_3125": "2,3125",
+          "2_375": "2,375",
+          "2_4375": "2,4375",
+          "2_5": "2,5",
+          "2_5625": "2,5625",
+          "2_625": "2,625",
+          "2_6875": "2,6875",
+          "2_75": "2,75",
+          "2_8125": "2,8125",
+          "2_875": "2,875",
+          "2_9375": "2,9375",
+          "3": "3",
+          "3_0625": "3,0625",
+          "3_125": "3,125",
+          "3_1875": "3,1875",
+          "3_25": "3,25",
+          "3_3125": "3,3125",
+          "3_375": "3,375",
+          "3_4375": "3,4375",
+          "3_5": "3,5"
+        }
+      },
+      "gas_boiler_a_installerparameters3_supplymintemp": {
+        "name": "Minimale Vorlauftemperatur (P30, EEPROM)"
+      },
+      "gas_boiler_a_installerparameters4_buildingtype": {
+        "name": "Bewertung Gebäude (P21)"
+      },
+      "gas_boiler_a_installerparameters4_pumprunonheating": {
         "name": "Pumpennachlaufzeit Heizbetrieb (P41)"
       },
       "gas_boiler_a_installerparameters5_loadmaxheating": {
@@ -4229,6 +5325,430 @@
       "gas_boiler_a_installerparameters7_outsidetempcorrection": {
         "name": "Außenfühler-Korrektur (P20)"
       },
+      "gas_boiler_a_installerparameters8_buildingtype": {
+        "name": "Bewertung Gebäude (P21)"
+      },
+      "gas_boiler_a_installerparameters8_dhwboosttemp": {
+        "name": "Vorlaufüberhöhung bei Warmwasserladung (P50)"
+      },
+      "gas_boiler_a_installerparameters8_dhwloadtimemax": {
+        "name": "Maximale Warmwasser-Ladezeit (P52)"
+      },
+      "gas_boiler_a_installerparameters8_dhwswitchdiff": {
+        "name": "Schaltdifferenz Warmwasser (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
+      "gas_boiler_a_installerparameters8_o2correction": {
+        "name": "O2-Korrektur (P39)"
+      },
+      "gas_boiler_a_installerparameters8_pumploaddhw": {
+        "name": "Pumpenleistung Warmwasser (P45)"
+      },
+      "gas_boiler_a_installerparameters9_dhwsetbackreduction": {
+        "name": "Abzugswert Warmwasser im Absenkbetrieb (P53)",
+        "state": {
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10",
+          "11": "-11",
+          "12": "-12",
+          "13": "-13",
+          "14": "-14",
+          "15": "-15",
+          "16": "-16",
+          "17": "-17",
+          "18": "-18",
+          "19": "-19",
+          "20": "-20"
+        }
+      },
+      "gas_boiler_a_installerparameters9_frostprotectiontemp": {
+        "name": "Anlagenfrostschutz (P23)",
+        "state": {
+          "16": "-16",
+          "15": "15",
+          "14": "14",
+          "13": "13",
+          "12": "12",
+          "11": "11",
+          "10": "10",
+          "9": "9",
+          "8": "8",
+          "7": "7",
+          "6": "6",
+          "5": "5",
+          "4": "4",
+          "3": "3",
+          "2": "2",
+          "1": "1",
+          "0": "0"
+        }
+      },
+      "gas_boiler_a_installerparameters9_functionh1": {
+        "name": "Funktion Eingang H1 (P15)",
+        "state": {
+          "heating_release": "Heizungsfreigabe",
+          "heating_reduced_normal": "Heizung Absenk / Normal",
+          "not_used": "Nicht belegt",
+          "standby_frost_protection": "Standby mit Frostschutz"
+        }
+      },
+      "gas_boiler_a_installerparameters9_functionh2": {
+        "name": "Funktion Eingang H2 (P17)",
+        "state": {
+          "dhwrelease": "Warmwasserfreigabe",
+          "dhwreduced_normal": "Warmwasser Absenk / Normal",
+          "special_level": "Sonderniveau",
+          "emergency_stop": "Not-Aus"
+        }
+      },
+      "gas_boiler_a_installerparameters9_gasstartamount": {
+        "name": "Startgasmenge (P35)"
+      },
+      "gas_boiler_a_installerparameters9_gradientcurve": {
+        "name": "Heizkurven-Steilheit (P22)"
+      },
+      "gas_boiler_a_installerparameters9_outsidetempcorrection": {
+        "name": "Außenfühler-Korrektur (P20)"
+      },
+      "gas_boiler_a_installerparameters9_sensorspreadmax": {
+        "name": "Maximale Differenz eSTB / NTC (A13)",
+        "state": {
+          "12": "12",
+          "13": "13",
+          "14": "14",
+          "15": "15",
+          "16": "16",
+          "17": "17",
+          "18": "18",
+          "19": "19",
+          "20": "20",
+          "21": "21",
+          "22": "22",
+          "23": "23",
+          "24": "24",
+          "25": "25",
+          "26": "26",
+          "27": "27",
+          "28": "28",
+          "29": "29",
+          "30": "30",
+          "31": "31",
+          "32": "32",
+          "33": "33",
+          "34": "34",
+          "35": "35",
+          "36": "36",
+          "37": "37",
+          "38": "38",
+          "39": "39",
+          "40": "40",
+          "41": "41",
+          "42": "42",
+          "43": "43"
+        }
+      },
+      "gas_boiler_a_installerparameters9_separatorcontroldiff": {
+        "name": "Optimierung Weichenregelung (P44)"
+      },
+      "gas_boiler_a_installerparameters9_specialleveltemp": {
+        "name": "Sonderniveau Heizbetrieb (P18)"
+      },
+      "gas_boiler_a_installerparameters_dhwboosttemp": {
+        "name": "Vorlaufüberhöhung bei Warmwasserladung (P50)"
+      },
+      "gas_boiler_a_installerparameters_dhwswitchdiff": {
+        "name": "Schaltdifferenz Warmwasser (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
+      "gas_boiler_a_installerparameters_loadmaxdhw": {
+        "name": "Maximale Leistung Warmwasserbetrieb (P38)",
+        "state": {
+          "0": "0",
+          "0_8": "0,8",
+          "1": "1",
+          "1_6": "1,6",
+          "1_95": "1,95",
+          "2": "2",
+          "2_7": "2,7",
+          "3": "3",
+          "3_5": "3,5",
+          "3_9": "3,9",
+          "4": "4",
+          "4_7": "4,7",
+          "5": "5",
+          "5_5": "5,5",
+          "5_9": "5,9",
+          "6": "6",
+          "6_6": "6,6",
+          "7": "7",
+          "7_4": "7,4",
+          "7_8": "7,8",
+          "8": "8",
+          "8_6": "8,6",
+          "9": "9",
+          "9_4": "9,4",
+          "9_8": "9,8",
+          "10": "10",
+          "10_5": "10,5",
+          "10_9": "10,9",
+          "11": "11",
+          "11_7": "11,7",
+          "12": "12",
+          "12_5": "12,5",
+          "12_9": "12,9",
+          "13": "13",
+          "13_7": "13,7",
+          "14": "14",
+          "14_5": "14,5",
+          "14_8": "14,8",
+          "15": "15",
+          "15_6": "15,6",
+          "16": "16",
+          "16_4": "16,4",
+          "16_8": "16,8",
+          "17": "17",
+          "17_6": "17,6",
+          "18": "18",
+          "18_4": "18,4",
+          "18_7": "18,7",
+          "19": "19",
+          "19_5": "19,5",
+          "19_9": "19,9",
+          "20": "20",
+          "20_7": "20,7",
+          "21": "21",
+          "21_5": "21,5",
+          "21_9": "21,9",
+          "22": "22",
+          "22_7": "22,7",
+          "23": "23",
+          "23_4": "23,4",
+          "23_8": "23,8",
+          "24": "24",
+          "24_6": "24,6",
+          "25": "25",
+          "25_4": "25,4",
+          "25_8": "25,8",
+          "26": "26",
+          "26_6": "26,6",
+          "27": "27",
+          "27_3": "27,3",
+          "27_7": "27,7",
+          "28": "28",
+          "28_5": "28,5",
+          "29": "29",
+          "29_3": "29,3",
+          "29_7": "29,7",
+          "30": "30",
+          "30_5": "30,5",
+          "30_9": "30,9",
+          "31": "31",
+          "31_6": "31,6",
+          "32": "32",
+          "32_4": "32,4",
+          "32_8": "32,8",
+          "33": "33",
+          "33_6": "33,6",
+          "34": "34",
+          "34_4": "34,4",
+          "34_8": "34,8",
+          "35": "35",
+          "35_5": "35,5",
+          "36": "36",
+          "36_3": "36,3",
+          "36_7": "36,7",
+          "37": "37",
+          "37_5": "37,5",
+          "38": "38",
+          "38_3": "38,3",
+          "38_7": "38,7",
+          "39": "39",
+          "39_5": "39,5",
+          "39_8": "39,8",
+          "40": "40",
+          "40_6": "40,6",
+          "41": "41",
+          "41_4": "41,4",
+          "41_8": "41,8",
+          "42": "42",
+          "42_6": "42,6",
+          "43": "43",
+          "43_4": "43,4",
+          "43_7": "43,7",
+          "44": "44",
+          "44_5": "44,5",
+          "45": "45",
+          "45_3": "45,3",
+          "45_7": "45,7",
+          "46": "46",
+          "46_5": "46,5",
+          "47": "47",
+          "47_3": "47,3",
+          "47_7": "47,7",
+          "48": "48",
+          "48_4": "48,4",
+          "49": "49",
+          "49_2": "49,2",
+          "49_6": "49,6",
+          "50": "50",
+          "50_4": "50,4",
+          "50_8": "50,8",
+          "51": "51",
+          "51_6": "51,6",
+          "52": "52",
+          "52_3": "52,3",
+          "52_7": "52,7",
+          "53": "53",
+          "53_5": "53,5",
+          "54": "54",
+          "54_3": "54,3",
+          "54_7": "54,7",
+          "55": "55",
+          "55_5": "55,5",
+          "56": "56",
+          "56_2": "56,2",
+          "56_6": "56,6",
+          "57": "57",
+          "57_4": "57,4",
+          "58": "58",
+          "58_2": "58,2",
+          "58_6": "58,6",
+          "59": "59",
+          "59_4": "59,4",
+          "59_8": "59,8",
+          "60": "60",
+          "60_5": "60,5",
+          "61": "61",
+          "61_3": "61,3",
+          "61_7": "61,7",
+          "62": "62",
+          "62_5": "62,5",
+          "63": "63",
+          "63_3": "63,3",
+          "63_7": "63,7",
+          "64": "64",
+          "64_5": "64,5",
+          "65": "65",
+          "65_2": "65,2",
+          "65_6": "65,6",
+          "66": "66",
+          "66_4": "66,4",
+          "67": "67",
+          "67_2": "67,2",
+          "67_6": "67,6",
+          "68": "68",
+          "68_4": "68,4",
+          "69": "69",
+          "69_1": "69,1",
+          "69_5": "69,5",
+          "70": "70",
+          "70_3": "70,3",
+          "70_7": "70,7",
+          "71": "71",
+          "71_5": "71,5",
+          "72": "72",
+          "72_3": "72,3",
+          "72_7": "72,7",
+          "73": "73",
+          "73_4": "73,4",
+          "74": "74",
+          "74_2": "74,2",
+          "74_6": "74,6",
+          "75": "75",
+          "75_4": "75,4",
+          "76": "76",
+          "76_2": "76,2",
+          "76_6": "76,6",
+          "77": "77",
+          "77_3": "77,3",
+          "78": "78",
+          "78_1": "78,1",
+          "78_5": "78,5",
+          "79": "79",
+          "79_3": "79,3",
+          "79_7": "79,7",
+          "80": "80",
+          "80_5": "80,5",
+          "81": "81",
+          "81_2": "81,2",
+          "81_6": "81,6",
+          "82": "82",
+          "82_4": "82,4",
+          "83": "83",
+          "83_2": "83,2",
+          "83_6": "83,6",
+          "84": "84",
+          "84_4": "84,4",
+          "85": "85",
+          "85_2": "85,2",
+          "85_5": "85,5",
+          "86": "86",
+          "86_3": "86,3",
+          "87": "87",
+          "87_1": "87,1",
+          "87_5": "87,5",
+          "88": "88",
+          "88_3": "88,3",
+          "89": "89",
+          "89_1": "89,1",
+          "89_5": "89,5",
+          "90": "90",
+          "90_2": "90,2",
+          "90_6": "90,6",
+          "91": "91",
+          "91_4": "91,4",
+          "92": "92",
+          "92_2": "92,2",
+          "92_6": "92,6",
+          "93": "93",
+          "93_4": "93,4",
+          "94": "94",
+          "94_1": "94,1",
+          "94_5": "94,5",
+          "95": "95",
+          "95_3": "95,3",
+          "96": "96",
+          "96_1": "96,1",
+          "96_5": "96,5",
+          "97": "97",
+          "97_3": "97,3",
+          "98": "98",
+          "98_05": "98,05",
+          "98_4": "98,4",
+          "99": "99",
+          "99_2": "99,2",
+          "99_6": "99,6",
+          "100": "100"
+        }
+      },
+      "gas_boiler_a_installerparameters_o2correction": {
+        "name": "O2-Korrektur (P39)"
+      },
+      "gas_boiler_a_installerparameters_pumploaddhw": {
+        "name": "Pumpenleistung Warmwasser (P45)"
+      },
       "gas_boiler_a_installerparameters_pumploadmax": {
         "name": "Maximale Pumpendrehzahl (P43)"
       },
@@ -4288,6 +5808,15 @@
       },
       "gas_boiler_a_supplymintemp": {
         "name": "Minimale Vorlauftemperatur (P30)"
+      },
+      "gas_boiler_a_totalburnerhours": {
+        "name": "Brennerstunden gesamt (I43)"
+      },
+      "gas_boiler_a_totalburnerstarts": {
+        "name": "Brennerstarts gesamt (I42)"
+      },
+      "gas_boiler_a_totaloperatinghours": {
+        "name": "Betriebsstunden gesamt"
       },
       "manager_blockingtime": {
         "name": "Sperrzeit",
@@ -5284,6 +6813,9 @@
           }
         }
       },
+      "module_dhwswitchdiff": {
+        "name": "Warmwasser-Schaltdifferenz"
+      },
       "module_floordryingtemp": {
         "name": "Estrichtemperatur"
       },
@@ -5324,6 +6856,17 @@
       },
       "module_hcmode_supplyhctemp": {
         "name": "Datenaustausch Fernbedienstation / Erweiterungsmodul – Vorlauftemperatur"
+      },
+      "module_inputh1function": {
+        "name": "Funktion Eingang H1 (Modul)",
+        "state": {
+          "standby_frost_protection": "Standby mit Frostschutz",
+          "heat_source_lock": "Wärmeerzeugersperre",
+          "circulation_request": "Zirkulationsanforderung"
+        }
+      },
+      "module_maxdhwchargingtime": {
+        "name": "Maximale Warmwasser-Ladezeit"
       },
       "module_mixerparameter": {
         "name": "Mischerparameter",
@@ -6136,6 +7679,9 @@
           }
         }
       },
+      "room_dhwswitchdiff": {
+        "name": "Warmwasser-Schaltdifferenz"
+      },
       "room_errorcode": {
         "name": "Fehlercode des Eintrags",
         "state_attributes": {
@@ -6423,6 +7969,9 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "room_legionellastarttime": {
+        "name": "Legionellen Zeitpunkt"
       },
       "room_operatingmode": {
         "name": "Betriebsart",

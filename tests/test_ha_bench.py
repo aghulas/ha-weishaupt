@@ -36,7 +36,8 @@ async def first_pass(hass, fake, tmp_path, monkeypatch, fixed: bool) -> dict:
     hub, writer = entry.runtime_data, entry.runtime_data.writer
     settings = {d.message.key for d in hub.model.setting_entities if d.message.key in writer.specs}
     slots = {k for p in ("fs1/heating1", "fs3/heating1") for day in writer.programs[p].slots.values() for k in day}
-    deadline = 3600 * K
+    # 4.6.0: with every entity enabled, 18 more messages to read; the pass "before the fix" never ends, 3600 is enough
+    deadline = (6000 if fixed else 3600) * K
     await wait_until(lambda: hub.first_pass_done is not None or time.monotonic() - start > deadline,
                      timeout=deadline + 5)
 

@@ -48,14 +48,15 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert release_of(model.version) == "4.5.0" and model.write_levels
+    assert release_of(model.version) == "4.6.0" and model.write_levels
     assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
     # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
     # WCM-FB (fs1 and fs2, 120 each) and 25 automat values of the gas boilers WTC-A (ga12, ga315); 4.1.0 adds 47
     # register reads of the boilers, modules and room units (test_definitions_4_1.py); 4.2.0: 42 public, three
-    # grouped reads now alternates, 6 new (test_definitions_4_2.py); 4.4.0: 2 of the WRSol 2.40; 4.5.0: 5 of fs4, 1 less
-    assert len(hypotheses) == 340 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
+    # grouped reads now alternates, 6 new (test_definitions_4_2.py); 4.4.0: 2 of the WRSol 2.40; 4.5.0: 5 of fs4, 1 less;
+    # 4.6.0: 14 public, 6 gone, 68 new
+    assert len(hypotheses) == 388 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
     # never written, never compared with ebusd's definitions, never a normal entity
     assert all(m.write is None and m.hypothesis.get("id") for m in hypotheses.values())
     assert not {d.message.key for d in model.value_entities} & set(hypotheses)
@@ -65,9 +66,12 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # the memory reads (50 00) of the boilers: h026 to h030, on bc1 to bc4; from 4.0.0-rc.1 those of the automat of
     # the gas boilers WTC-A, h031 to h055 (13 on ga315, 12 on ga12)
     memory = {m.hypothesis["id"]: m.circuit for m in hypotheses.values() if m.hypothesis.get("memory")}
-    # 4.4.0: h442 and h443, two values of the WRSol 2.40; 4.5.0 made h442 public
-    assert set(memory) == {f"h{n:03}" for n in range(26, 56)} | {"h443"}
-    assert {i for i, c in memory.items() if c.startswith("ga")} == {f"h{n:03}" for n in range(31, 56)}
+    # 4.4.0: h442 and h443, two values of the WRSol 2.40; 4.5.0 made h442 public; 4.6.0: h030 public (the manufacturer settings
+    # of the WTC-GB), h444 to h494 (3 automats of the WTC-A, oil automat, WTC-GB)
+    assert set(memory) == {f"h{n:03}" for n in range(26, 56)} - {"h030"} | {"h443"} | {
+        f"h{n}" for n in range(444, 495)}
+    assert {i for i, c in memory.items() if c.startswith("ga")} == {
+        f"h{n:03}" for n in (*range(31, 56), *range(444, 480))}
     # the installer level: 41 settings, among them the system manager's hot-water setpoint; the holiday dates are
     # user settings (comfort) from 4.0.0
     levels = {k: m.write.level for k, m in model.messages.items() if m.write is not None}
@@ -479,7 +483,10 @@ async def test_a_bridge_on_3_9_does_not_get_room_unit_2_holiday_writes(hass, ent
 # ---- 4.0.0: the automat 03.06 of the WTC 15-A ----------------------------------------------------------------------
 
 GA306 = ("Counters", "InstallerParameters6", "InstallerParameters7")
-# `find -f -c ga306` of ebusd (v26.1-weishaupt.3, without a bus) on the file `08.w.ga306.SW0306` of 4.3.0: the reads go
+# 4.6.0; the first two and the operating hours have no answer in the fixtures
+GA306_4_6 = ("InstallerParameters12", "InstallerParameters13", "TotalBurnerHours", "TotalBurnerStarts",
+             "TotalOperatingHours")
+# `find -f -c ga306` of ebusd (v26.1-weishaupt.3, without a bus) on the file `08.w.ga306.SW0306` of 4.6.0: the reads go
 # to the automat's second participant `f6`, where they were answered
 GA306_FIND = (Path(__file__).parent / "data" / "ebusd-ga306.csv").read_text(encoding="utf-8")
 GA306_INFO = ('address 08: slave #11, scanned "MF=Kromschroeder;ID=W ;SW=0306;HW=0301", '
@@ -489,10 +496,11 @@ GA306_F6 = 'address f6: slave #9, scanned "MF=Kromschroeder;ID=WWST?;SW=0306;HW=
 
 def test_the_automat_03_06_of_the_wtc_15_a(model):
     """A third circuit of the gas boiler WTC-A, `ga306` (file `08.w.ga306.SW0306`, selected by the software 03.06):
-    three messages read on request, no hypothesis, nothing writable. P51 is a 3-bit field with its own list."""
+    three messages read on request (4.6.0: five more, and one hypothesis), nothing writable. P51 is a 3-bit field with its own list."""
     device = model.devices["gas-boiler-a"]
     assert [(c.circuit, c.address, c.file) for c in device.circuits][-1] == ("ga306", "08", "08.w.ga306.SW0306")
-    assert {k for k, m in model.messages.items() if m.circuit == "ga306"} == {f"ga306/{n}" for n in GA306}
+    assert {k for k, m in model.messages.items() if m.circuit == "ga306" and not m.experimental} == {
+        f"ga306/{n}" for n in (*GA306, *GA306_4_6)}
     for name in GA306:
         message = model.messages[f"ga306/{name}"]
         assert message.device == "gas-boiler-a" and message.read and not message.experimental
@@ -502,7 +510,7 @@ def test_the_automat_03_06_of_the_wtc_15_a(model):
     assert p51.values == {str(raw): f"-{raw + 3}" for raw in range(8)}
     assert hub_module.has_file(model, "08", "W ", "0306", "0301")
     assert not hub_module.has_file(model, "08", "W ", "0307", "0301")
-    entities = {e.key: e for e in model.value_entities if e.message.circuit == "ga306"}
+    entities = {e.key: e for e in model.value_entities if e.message.circuit == "ga306" and e.message.name in GA306}
     assert set(entities) == {"ga306/Counters/burnerstarts", "ga306/Counters/burnerhours",
                              "ga306/InstallerParameters6/supplymaxtemp", "ga306/InstallerParameters6/pumprunonheating",
                              "ga306/InstallerParameters6/dhwswitchdiff", "ga306/InstallerParameters7/dhwloadtimemax",
@@ -527,7 +535,7 @@ async def test_a_single_wtc_15_a_with_the_automat_03_06(hass, fake, entity_regis
     fake.info += f"\n{GA306_F6}"  # the automat's second participant, seen by ebusd, no file of its own
     fake.definitions["ga306"] = GA306_FIND
     fake.definitions["bc1"] = fake.definitions["ob"] = "ERR: element not found"
-    for name in GA306:
+    for name in (*GA306, "TotalBurnerHours", "TotalBurnerStarts"):
         fake.reads[f"ga306/{name}"] = fixture_text("ga306", name, 1)
     entry = make_entry(hass, fake)
     await setup(hass, entry)
@@ -542,6 +550,7 @@ async def test_a_single_wtc_15_a_with_the_automat_03_06(hass, fake, entity_regis
     assert float(state_of(hass, entry, "ga306/Counters/burnerhours").state) == 238
     assert float(state_of(hass, entry, "ga306/InstallerParameters6/supplymaxtemp").state) == 36
     assert float(state_of(hass, entry, "ga306/InstallerParameters7/dhwloadtimemax").state) == 60
+    assert float(state_of(hass, entry, "ga306/TotalBurnerStarts/value").state) == 263090
     # `f6` is an address without definitions, as on the other automats of the series: no repair, no reload
     assert [a.address for a in hub.unknown_slaves] == ["f6"]
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"no_devices_{entry.entry_id}") is None

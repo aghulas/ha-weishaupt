@@ -19,7 +19,7 @@ from homeassistant.helpers import issue_registry as ir
 
 from custom_components.weishaupt.const import CONF_WRITES_ENABLED, DOMAIN
 from custom_components.weishaupt.panel import tree
-from defs31 import gas_boiler_a_at_08
+from defs31 import fixture_text, gas_boiler_a_at_08
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_3 import _mqtt_entry
 from test_gas_boiler_a import _single_gas_boiler_a
@@ -29,8 +29,10 @@ from weishaupt_core.model import Model
 from weishaupt_core.writes import write_specs
 
 NEW = {"InstallerParameters2": "outsidetempcorrection", "InstallerParameters3": "supplymintemp"}
-# what ebusd answers for them: the first byte, then the value (P20 -1 K, P30 8 °C)
-TEXTS = {"InstallerParameters2": "0;-1", "InstallerParameters3": "0;8"}
+# what ebusd answers for them: the values of the fixtures (from 4.6.0 with the other settings of the same request), but
+# for P20, there 0 K: -1 K here; P30 8 °C
+TEXTS = {"InstallerParameters2": fixture_text("ga315", "InstallerParameters2").replace("0;0;", "0;-1;", 1),
+         "InstallerParameters3": fixture_text("ga315", "InstallerParameters3")}
 VALUES = {"InstallerParameters2": -1, "InstallerParameters3": 8}
 MODULES = [f"em{n}" for n in range(1, 9)]
 # ebusd's decoding of the HcMode telegrams of the fixtures 4.2.0 (tests/data/ebusd-golden.json)
@@ -41,7 +43,7 @@ HCMODE = {"em1": (49.301, 27), "em2": (45.301, 19), "em3": (16.102, 18)}
 
 def test_the_bundled_metadata_is_3_5():
     model = Model.load()
-    assert release_of(model.version) in ("3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0")  # 3.7.0 to 3.9.0 keep the layout of 3.5.0
+    assert release_of(model.version) in ("3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0")  # 3.7.0 to 3.9.0 keep the layout of 3.5.0
     for em in MODULES:
         fields = {f.name: f for f in model.messages[f"{em}/HcMode"].fields}
         assert (fields["supplyhcsettemp"].type, fields["supplyhcsettemp"].divisor) == ("SIR", 256), em
@@ -59,13 +61,14 @@ def test_the_eeprom_reads_are_read_only_sensors():
         assert message.read and not message.passive and not message.writable, name
         assert message.poll == known.poll == "on_demand", name
         assert field in [f.name for f in message.fields], name
-    entities = {d.key: d for d in model.value_entities if d.message.key in {f"ga315/{n}" for n in NEW}}
-    assert set(entities) == {f"ga315/{name}/{field}" for name, field in NEW.items()}
+    # 4.6.0 added settings to both messages (test_definitions_4_6.py)
+    entities = {d.key: d for d in model.value_entities if d.key in {f"ga315/{n}/{f}" for n, f in NEW.items()}}
+    assert len(entities) == 2
     assert {d.platform for d in entities.values()} == {"sensor"}
     # disabled by default, as the automat's other installer parameters
     assert not [d for d in entities.values() if d.enabled_default]
     assert {d.translation_key for d in entities.values()} == {
-        "gas_boiler_a_installerparameters2", "gas_boiler_a_installerparameters3"}
+        "gas_boiler_a_installerparameters2_outsidetempcorrection", "gas_boiler_a_installerparameters3_supplymintemp"}
     assert not [d for d in (*model.number_entities, *model.select_entities)
                 if d.message.key in {f"ga315/{n}" for n in NEW}]
     specs, _, _ = write_specs(model, {})
@@ -87,7 +90,7 @@ async def test_the_eeprom_reads_through_ebusd(hass, fake, entity_registry_enable
     for name, field in NEW.items():
         assert float(state_of(hass, entry, f"ga315/{name}/{field}").state) == VALUES[name], name
     _, entities = _entities_of(hass, entry, "gas-boiler-a")
-    of_new = [e for e in entities if any(f"_ga315/{n}/" in e.unique_id for n in NEW)]
+    of_new = [e for e in entities if any(e.unique_id.endswith(f"_ga315/{n}/{f}") for n, f in NEW.items())]
     assert len(of_new) == 2 and {e.domain for e in of_new} == {"sensor"}
     assert not [e for e in entities if e.domain in ("number", "select") and "/InstallerParameters" in e.unique_id]
     rows = {r["key"]: r for d in tree(hass, hub)["devices"] for r in d["rows"]}
@@ -98,10 +101,12 @@ async def test_the_eeprom_reads_through_ebusd(hass, fake, entity_registry_enable
 
 
 async def test_the_eeprom_reads_with_the_bridge(hass, entity_registry_enabled_by_default):
-    """A bridge 0.4.4 on 3.5.0 publishes each on `ga315/state` as a number (one setting per message)."""
-    entry, bus, patches = await _mqtt_entry(hass, ["ga315", "em2", "fs1", "fs2", "broadcast"], version="3.5.0")
+    """The bridge on 4.6.0 publishes each as the settings of its message; a bridge on 3.5.0 to 4.5.0, which knows one
+    setting of each, as a bare number: test_definitions_4_6.py."""
+    entry, bus, patches = await _mqtt_entry(hass, ["ga315", "em2", "fs1", "fs2", "broadcast"], version="4.6.0")
     try:
-        bus.emit("weishaupt/ga315/state", {"InstallerParameters": {"pumploadmin": 60, "pumploadmax": 70}, **VALUES})
+        bus.emit("weishaupt/ga315/state", {"InstallerParameters": {"pumploadmin": 60, "pumploadmax": 70},
+                                               **{n: {NEW[n]: v} for n, v in VALUES.items()}})
         await hass.async_block_till_done()
         for name, field in NEW.items():
             assert float(state_of(hass, entry, f"ga315/{name}/{field}").state) == VALUES[name], name

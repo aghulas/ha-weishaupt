@@ -16,7 +16,7 @@ from weishaupt_core.writes import write_specs
 
 def test_the_bundled_release():
     model = Model.load()
-    assert release_of(model.version) in ("3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0")  # 3.9.0 keeps what 3.8.0 added (test_definitions_3_9)
+    assert release_of(model.version) in ("3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0")  # 3.9.0 keeps what 3.8.0 added (test_definitions_3_9)
 
 
 def test_the_oil_list():

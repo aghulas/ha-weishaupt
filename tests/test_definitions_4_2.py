@@ -38,8 +38,8 @@ def model():
 
 
 def test_the_bundled_release(model):
-    assert release_of(model.version) == "4.2.0" and model.commit == "4cb9275"
-    assert len(model.messages) == 1379 and len(model.hypotheses) == 334
+    assert release_of(model.version) == "4.3.0" and model.commit == "3d4a03f"
+    assert len(model.messages) == 1395 and len(model.hypotheses) == 334
 
 
 def test_the_former_hypotheses_are_ordinary_read_only_messages(model):

@@ -26,7 +26,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.2.0"
+    assert release_of(model.version) == "4.3.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -39,7 +39,8 @@ def test_model_of_the_release(model):
     # 4.0.0: 3 read-only messages of the automat 03.06 of the WTC 15-A (ga306); 4.1.0: 47 more hypotheses, among
     # them three grouped register reads of the oil automat (ob/BurnerStartsPair, BurnerHoursPair, OilConsumptionPair)
     # 4.2.0: those three are alternates, 42 hypotheses are public, 6 new ones (em2, em3)
-    assert len(model.messages) == 1379 and len(model.hypotheses) == 334
+    # 4.3.0: InstallerParameters6 to 9 of the four gas boilers
+    assert len(model.messages) == 1395 and len(model.hypotheses) == 334
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "solar", "system"]
@@ -79,7 +80,7 @@ def test_missing_and_different_definitions_are_found(model, fake):
 
 def test_a_circuit_ebusd_did_not_load_is_all_missing(model):
     found = model.compare({"bc2"}, {})
-    assert len(found) == 37 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32
+    assert len(found) == 41 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32; 4.3.0: 4
 
 
 def test_present_devices(model, golden):
@@ -270,7 +271,8 @@ def test_fixtures_of_the_release(model, golden):
     # FaultHistoryPointer), a second WTC-OB read beside its panel, with the readings of the alternates
     # 4.2.0: 24 more, 7 messages it makes public (ka/OperatingMode, FlowDifferential, ErrorStatus, ScreedDryingFunction),
     # em4/SupplyHCTemp and 16 of messages already captured
-    assert len(readings) == 1261 and len(captured) == 775
+    # 4.3.0: 8 more, InstallerParameters6 to 8 of bc1 and bc2 (new messages) and one of each settings message of ga306
+    assert len(readings) == 1269 and len(captured) == 781
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
@@ -278,7 +280,7 @@ def test_fixtures_of_the_release(model, golden):
     # (3.2.1: bc2/Inputs, read only on bc1 as a burner started and stopped, bc2 being off; 3.3.0: the 162 messages
     # of bc3, bc4 and em4 to em8, an installation of that size not read yet, the files of bc1, bc2 and em2 or em3)
     new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8"}
-    assert len([key for key in uncaptured if key.split("/")[0] in new]) == 161  # 4.2.0: em4/SupplyHCTemp
+    assert len([key for key in uncaptured if key.split("/")[0] in new]) == 169  # 4.2.0: em4/SupplyHCTemp; 4.3.0: 8
     uncaptured = {key for key in uncaptured if key.split("/")[0] not in new}
     # 3.5.0: the two EEPROM reads of ga315, of which the fixtures hold no telegram; 3.7.0: five more EEPROM reads
     # of the WTC-A automats (ga12 2 and 3, ga315 0, 4 and 5), none in the fixtures either
@@ -291,6 +293,8 @@ def test_fixtures_of_the_release(model, golden):
         "fs1/RoomSensorConfig", "fs2/ReducedOperation", "fs3/ReducedOperation", "fs3/RoomSensorConfig"}
     added |= PROMOTED - captured  # 4.2.0: 35 of its 42 have no telegram in the fixtures
     assert added <= uncaptured and len(PROMOTED - captured) == 35
+    # 4.3.0: InstallerParameters9 of the two boilers, which ebusd does not offer with their flue gas damper
+    added |= {"bc1/InstallerParameters9", "bc2/InstallerParameters9"}
     uncaptured -= added
     assert len(uncaptured) == 52 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "ga315", "bc2"}
     assert {key for key in uncaptured if key.startswith("ga12/")} == {

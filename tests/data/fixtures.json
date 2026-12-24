@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.2.0",
-  "commit": "4cb9275",
-  "messages": 1436
+  "version": "4.3.0",
+  "commit": "3d4a03f",
+  "messages": 1452
  },
  "verified": {
   "by": "ebusd",
@@ -11,9 +11,9 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 1436,
-  "covered": 832,
-  "readings": 1331,
+  "messages": 1452,
+  "covered": 838,
+  "readings": 1339,
   "by_kind": {
    "live": {
     "messages": 127,
@@ -24,8 +24,8 @@
     "covered": 39
    },
    "setting": {
-    "messages": 358,
-    "covered": 193
+    "messages": 374,
+    "covered": 199
    },
    "diagnostic": {
     "messages": 222,
@@ -42,8 +42,8 @@
   },
   "by_device": {
    "boiler1": {
-    "messages": 45,
-    "covered": 38
+    "messages": 49,
+    "covered": 41
    },
    "gas-boiler-a": {
     "messages": 41,
@@ -58,15 +58,15 @@
     "covered": 162
    },
    "boiler2": {
-    "messages": 45,
-    "covered": 37
+    "messages": 49,
+    "covered": 40
    },
    "room1": {
     "messages": 297,
     "covered": 167
    },
    "boiler3": {
-    "messages": 41,
+    "messages": 45,
     "covered": 0
    },
    "module2": {
@@ -102,7 +102,7 @@
     "covered": 161
    },
    "boiler4": {
-    "messages": 41,
+    "messages": 45,
     "covered": 0
    },
    "room3": {
@@ -119,6 +119,7 @@
    }
   },
   "not_covered": [
+   "bc1/InstallerParameters9",
    "bc1/AutomatDHWDemand",
    "bc1/AutomatHeatingRelease",
    "bc1/AutomatFaultCode",
@@ -218,6 +219,7 @@
    "ka/InputN1Signal",
    "ka/SequenceChange",
    "bc2/Inputs",
+   "bc2/InstallerParameters9",
    "bc2/AutomatDHWDemand",
    "bc2/AutomatHeatingRelease",
    "bc2/AutomatFaultCode",
@@ -377,6 +379,10 @@
    "bc3/InstallerParameters3",
    "bc3/InstallerParameters4",
    "bc3/InstallerParameters5",
+   "bc3/InstallerParameters6",
+   "bc3/InstallerParameters7",
+   "bc3/InstallerParameters8",
+   "bc3/InstallerParameters9",
    "bc3/FaultCounters1",
    "bc3/FaultCounters2",
    "bc3/FaultCounters3",
@@ -692,6 +698,10 @@
    "bc4/InstallerParameters3",
    "bc4/InstallerParameters4",
    "bc4/InstallerParameters5",
+   "bc4/InstallerParameters6",
+   "bc4/InstallerParameters7",
+   "bc4/InstallerParameters8",
+   "bc4/InstallerParameters9",
    "bc4/FaultCounters1",
    "bc4/FaultCounters2",
    "bc4/FaultCounters3",
@@ -24732,6 +24742,176 @@
   },
   {
    "circuit": "bc1",
+   "message": "InstallerParameters6",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "f4 b2 30",
+   "slave": "00 32 32 64 62 25 14 28 19 01 3c 1e 50",
+   "telegram": "3108500003f4b230/0d003232646225142819013c1e50",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "pumpcontrolinterval": "4",
+    "pumpcontinuous": "off",
+    "dhwswitchdiff": "-5"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "pumpcontrolinterval": "4",
+    "pumpcontinuous": "off",
+    "dhwswitchdiff": "-5"
+   },
+   "text": "0;4;off;-5",
+   "evidence": "bc-packed-parameters",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "bc1",
+   "message": "InstallerParameters7",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "fa b2 3e",
+   "slave": "00 17 64 64 03 09 08 0d 21 a1 41 22 a7",
+   "telegram": "3108500003fab23e/0d001764640309080d21a14122a7",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "frostprotectiontemp": "5",
+    "functionmfa2": "FeedPump",
+    "functionva1": "HeatingPumpByRoomUnit"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "frostprotectiontemp": "5",
+    "functionmfa2": "FeedPump",
+    "functionva1": "HeatingPumpByRoomUnit"
+   },
+   "text": "0;5;FeedPump;HeatingPumpByRoomUnit",
+   "evidence": "bc-packed-parameters",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "bc1",
+   "message": "InstallerParameters8",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "f3 32 4b 02 23",
+   "slave": "00 c2 01 15 55 00",
+   "telegram": "3108500005f3324b0223/0600c201155500",
+   "device": "boiler1",
+   "expect": {
+    "firstbyte": 0,
+    "pumpcontrolmode": "PlateHeatExchanger",
+    "ebussupply": "on",
+    "gastype": "naturalGas",
+    "fluegasdamper": "on",
+    "outsidetempcorrection": 0
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "pumpcontrolmode": "PlateHeatExchanger",
+    "ebussupply": "on",
+    "gastype": "naturalGas",
+    "fluegasdamper": "on",
+    "outsidetempcorrection": 0
+   },
+   "text": "0;PlateHeatExchanger;on;naturalGas;on;0",
+   "evidence": "bc-packed-parameters",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "bc2",
+   "message": "InstallerParameters6",
+   "type": "read",
+   "qq": "31",
+   "zz": "18",
+   "pbsb": "5000",
+   "master": "f4 b2 30",
+   "slave": "00 32 32 64 62 25 14 28 19 01 3c 1e 50",
+   "telegram": "3118500003f4b230/0d003232646225142819013c1e50",
+   "device": "boiler2",
+   "expect": {
+    "firstbyte": 0,
+    "pumpcontrolinterval": "4",
+    "pumpcontinuous": "off",
+    "dhwswitchdiff": "-5"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "pumpcontrolinterval": "4",
+    "pumpcontinuous": "off",
+    "dhwswitchdiff": "-5"
+   },
+   "text": "0;4;off;-5",
+   "evidence": "bc-packed-parameters",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "bc2",
+   "message": "InstallerParameters7",
+   "type": "read",
+   "qq": "31",
+   "zz": "18",
+   "pbsb": "5000",
+   "master": "fa b2 3e",
+   "slave": "00 17 64 64 03 09 08 0d 21 a1 41 22 a7",
+   "telegram": "3118500003fab23e/0d001764640309080d21a14122a7",
+   "device": "boiler2",
+   "expect": {
+    "firstbyte": 0,
+    "frostprotectiontemp": "5",
+    "functionmfa2": "FeedPump",
+    "functionva1": "HeatingPumpByRoomUnit"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "frostprotectiontemp": "5",
+    "functionmfa2": "FeedPump",
+    "functionva1": "HeatingPumpByRoomUnit"
+   },
+   "text": "0;5;FeedPump;HeatingPumpByRoomUnit",
+   "evidence": "bc-packed-parameters",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "bc2",
+   "message": "InstallerParameters8",
+   "type": "read",
+   "qq": "31",
+   "zz": "18",
+   "pbsb": "5000",
+   "master": "f3 32 4b 02 23",
+   "slave": "00 c2 02 15 45 00",
+   "telegram": "3118500005f3324b0223/0600c202154500",
+   "device": "boiler2",
+   "expect": {
+    "firstbyte": 0,
+    "pumpcontrolmode": "PlateHeatExchanger",
+    "ebussupply": "on",
+    "gastype": "naturalGas",
+    "fluegasdamper": "on",
+    "outsidetempcorrection": 0
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "pumpcontrolmode": "PlateHeatExchanger",
+    "ebussupply": "on",
+    "gastype": "naturalGas",
+    "fluegasdamper": "on",
+    "outsidetempcorrection": 0
+   },
+   "text": "0;PlateHeatExchanger;on;naturalGas;on;0",
+   "evidence": "bc-packed-parameters",
+   "date": "2026-12-24"
+  },
+  {
+   "circuit": "bc1",
    "message": "FaultCounters1",
    "type": "read",
    "qq": "31",
@@ -32043,19 +32223,24 @@
    "expect": {
     "firstbyte": 0,
     "supplymaxtemp": 35,
+    "burnerblockingtime": 15,
     "pumprunonheating": 3,
     "dhwswitchdiff": "-5"
    },
    "decoded": {
     "firstbyte": 0,
     "supplymaxtemp": 35,
+    "supplyswitchdiff": 2,
+    "burnerblockingtime": 15,
+    "loadmin": "33",
+    "loadmaxheating": "33",
     "pumprunonheating": 3,
     "dhwswitchdiff": "-5"
    },
-   "text": "0;35;3;-5",
+   "text": "0;35;2;15;33;33;3;-5",
    "evidence": "wtc15a-sw0306-third-party-reads",
    "date": "2026-12-20",
-   "note": "P31 35 °C and P51 -5 K, as on the panel"
+   "note": "P31 35 °C and P51 -5 K, as on the panel; the same answer with P34 at 15 min on 2026-12-23"
   },
   {
    "circuit": "ga306",
@@ -32074,10 +32259,14 @@
    "decoded": {
     "firstbyte": 0,
     "supplymaxtemp": 36,
+    "supplyswitchdiff": 2,
+    "burnerblockingtime": 15,
+    "loadmin": "33",
+    "loadmaxheating": "33",
     "pumprunonheating": 3,
     "dhwswitchdiff": "-5"
    },
-   "text": "0;36;3;-5",
+   "text": "0;36;2;15;33;33;3;-5",
    "evidence": "wtc15a-sw0306-third-party-reads",
    "date": "2026-12-20",
    "note": "P31 changed to 36 °C on the panel"
@@ -32099,9 +32288,13 @@
    },
    "decoded": {
     "firstbyte": 0,
-    "dhwloadtimemax": 55
+    "dhwboosttemp": 15,
+    "loadmaxdhw": "50",
+    "dhwloadtimemax": 55,
+    "dhwsetbackreduction": "-15",
+    "outsidetempcorrection": 1
    },
-   "text": "0;55",
+   "text": "0;15;50;55;-15;1",
    "evidence": "wtc15a-sw0306-third-party-reads",
    "date": "2026-12-20",
    "note": "P52 changed to 55 min on the panel"
@@ -32118,16 +32311,21 @@
    "telegram": "31f6500003e7b223/0d000f7f04003c5051340f8f0901",
    "device": "gas-boiler-a",
    "expect": {
+    "dhwboosttemp": 15,
     "dhwloadtimemax": 60
    },
    "decoded": {
     "firstbyte": 0,
-    "dhwloadtimemax": 60
+    "dhwboosttemp": 15,
+    "loadmaxdhw": "50",
+    "dhwloadtimemax": 60,
+    "dhwsetbackreduction": "-15",
+    "outsidetempcorrection": 1
    },
-   "text": "0;60",
+   "text": "0;15;50;60;-15;1",
    "evidence": "wtc15a-sw0306-third-party-reads",
    "date": "2026-12-20",
-   "note": "P52 back to 60 min"
+   "note": "P52 back to 60 min; the same answer with P50 at 15 K on 2026-12-22"
   },
   {
    "circuit": "ga306",
@@ -32179,6 +32377,73 @@
    "evidence": "wtc15a-sw0306-third-party-reads",
    "date": "2026-12-20",
    "note": "I40 700 and I41 238 h, as on the panel"
+  },
+  {
+   "circuit": "ga306",
+   "message": "InstallerParameters7",
+   "type": "read",
+   "qq": "31",
+   "zz": "f6",
+   "pbsb": "5000",
+   "master": "e7 b2 23",
+   "slave": "00 0e 7f 04 00 3c 50 51 34 0f 8f 09 01",
+   "telegram": "31f6500003e7b223/0d000e7f04003c5051340f8f0901",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "dhwboosttemp": 14,
+    "loadmaxdhw": "50",
+    "dhwloadtimemax": 60,
+    "dhwsetbackreduction": "-15",
+    "outsidetempcorrection": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "dhwboosttemp": 14,
+    "loadmaxdhw": "50",
+    "dhwloadtimemax": 60,
+    "dhwsetbackreduction": "-15",
+    "outsidetempcorrection": 1
+   },
+   "text": "0;14;50;60;-15;1",
+   "evidence": "wtc15a-sw0306-third-party-reads",
+   "date": "2026-12-22",
+   "note": "P50 changed to 14 K on the panel; the other values as the reporter gives them for these bytes"
+  },
+  {
+   "circuit": "ga306",
+   "message": "InstallerParameters6",
+   "type": "read",
+   "qq": "31",
+   "zz": "f6",
+   "pbsb": "5000",
+   "master": "d3 b2 17",
+   "slave": "00 23 02 e0 6e 82 54 54 54 43 1e 3c 62",
+   "telegram": "31f6500003d3b217/0d002302e06e82545454431e3c62",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "supplymaxtemp": 35,
+    "burnerblockingtime": 0,
+    "loadmin": "33",
+    "loadmaxheating": "33",
+    "pumprunonheating": 3,
+    "dhwswitchdiff": "-5"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplymaxtemp": 35,
+    "supplyswitchdiff": 2,
+    "burnerblockingtime": 0,
+    "loadmin": "33",
+    "loadmaxheating": "33",
+    "pumprunonheating": 3,
+    "dhwswitchdiff": "-5"
+   },
+   "text": "0;35;2;0;33;33;3;-5",
+   "evidence": "wtc15a-sw0306-third-party-reads",
+   "date": "2026-12-23",
+   "note": "P34 switched off on the panel (---); P36 and P37 as the reporter gives them for these bytes"
   },
   {
    "circuit": "ga315",

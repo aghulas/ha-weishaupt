@@ -478,6 +478,13 @@ class GroupEntity:
         return self.group.family == "fault_history"
 
 
+# Messages ebusd holds under a condition on a value of the device (definitions 4.3.0): it lists and reads
+# `InstallerParameters9` of a boiler only while `InstallerParameters8` gives no flue gas damper, and only once it has
+# read that. Not listed is no difference with the metadata where the message it depends on is listed; it is asked for
+# as the others and has a value as soon as ebusd offers it. Message -> the message its condition tests.
+CONDITIONAL = {f"bc{n}/InstallerParameters9": f"bc{n}/InstallerParameters8" for n in range(1, 5)}
+
+
 @dataclass(frozen=True)
 class Mismatch:
     """A message of the metadata that ebusd did not load, or loaded with another definition."""
@@ -828,7 +835,9 @@ class Model:
             candidates = [d for d in loaded.get(message.circuit, [])
                           if d.name == message.name and (d.is_passive if message.passive else d.is_read)]
             if not candidates:
-                mismatches.append(Mismatch(message.key, "missing"))
+                tested = CONDITIONAL.get(message.key, "").rpartition("/")[2]
+                if not any(d.name == tested and d.is_read for d in loaded.get(message.circuit, [])):
+                    mismatches.append(Mismatch(message.key, "missing"))
                 continue
             detail = _difference(message, candidates[0])
             if detail:

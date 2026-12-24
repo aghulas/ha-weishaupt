@@ -43,9 +43,10 @@ from .ebusd import (
     EbusdInfo,
     EbusdNoData,
     EbusdNoSignal,
+    EbusdNotFound,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import (Device, Message, Mismatch, Model, in_language, label_language_of, loaded_circuits,
+from .model import (CONDITIONAL, Device, Message, Mismatch, Model, in_language, label_language_of, loaded_circuits,
                     manager_status_listed, status_not_established, superseded)
 
 _LOGGER = logging.getLogger(__name__)
@@ -584,6 +585,17 @@ class Hub:
         except EbusdNoData:
             self._done(message)
             self._due[key] = now + interval  # passive message not seen yet: nothing wrong
+            return 0.0
+        except EbusdNotFound as err:
+            self._set_available(True)
+            if key not in CONDITIONAL:
+                self._failed(message, str(err))
+                return 0.0
+            # ebusd does not offer it on this boiler, or not yet: nothing wrong, no value, nothing sent to the bus
+            self._done(message)
+            self._due[key] = now + RETRY_INTERVAL
+            if self.readings.pop(key, None) is not None:
+                self._notify(key)
             return 0.0
         except EbusdConnectionError as err:
             self.connection_failures += 1

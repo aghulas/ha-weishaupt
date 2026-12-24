@@ -48,7 +48,7 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert release_of(model.version) == "4.2.0" and model.write_levels
+    assert release_of(model.version) == "4.3.0" and model.write_levels
     assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
     # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
@@ -478,22 +478,9 @@ async def test_a_bridge_on_3_9_does_not_get_room_unit_2_holiday_writes(hass, ent
 # ---- 4.0.0: the automat 03.06 of the WTC 15-A ----------------------------------------------------------------------
 
 GA306 = ("Counters", "InstallerParameters6", "InstallerParameters7")
-# `find -f -c ga306` of ebusd on the file `08.w.ga306.SW0306` of 4.0.0: the reads go to the automat's second
-# participant `f6`, where they were answered
-GA306_FIND = "\n".join((
-    'r,ga306,InstallerParameters6,"heating-specialist parameters P31, P41 and P51, EEPROM 0x17 to 0x22",,f6,5000,'
-    'd3b217,firstbyte,s,UCH,,,"first answer byte: 0, or the number of bytes asked for when the data read 0",'
-    'supplymaxtemp,s,UCH,,°C,maximum flow temperature (parameter P31),ign1,s,IGN:7,,,,'
-    'pumprunonheating,s,BI0:6,,min,pump run-on time after heating operation (parameter P41),ign2,s,IGN:2,,,,'
-    'dhwswitchdiff,s,BI0:3,0=-3;1=-4;2=-5;3=-6;4=-7;5=-8;6=-9;7=-10,K,'
-    '"hot-water switching difference (parameter P51), as the panel shows it"',
-    'r,ga306,InstallerParameters7,"heating-specialist parameter P52, EEPROM 0x23 to 0x2e",,f6,5000,e7b223,'
-    'firstbyte,s,UCH,,,"first answer byte: 0, or the number of bytes asked for when the data read 0",'
-    'ign1,s,IGN:4,,,,dhwloadtimemax,s,UCH,,min,maximum hot-water load time (parameter P52),ign2,s,IGN:7,,,',
-    'r,ga306,Counters,"burner starts and hours since reset (info values I40 and I41), area 3 from 0xf0",,f6,5000,'
-    '68b3f0,firstbyte,s,UCH,,,"first answer byte: 0, or the number of bytes asked for when the data read 0",'
-    'ign1,s,IGN:4,,,,burnerstarts,s,UIR,,,burner starts since reset (info value I40),'
-    'burnerhours,s,UCH,,h,burner operating hours since reset (info value I41),ign2,s,IGN:5,,,'))
+# `find -f -c ga306` of ebusd (v26.1-weishaupt.3, without a bus) on the file `08.w.ga306.SW0306` of 4.3.0: the reads go
+# to the automat's second participant `f6`, where they were answered
+GA306_FIND = (Path(__file__).parent / "data" / "ebusd-ga306.csv").read_text(encoding="utf-8")
 GA306_INFO = ('address 08: slave #11, scanned "MF=Kromschroeder;ID=W ;SW=0306;HW=0301", '
               'loaded "kromschroeder/08.w.ga306.SW0306.csv"')
 GA306_F6 = 'address f6: slave #9, scanned "MF=Kromschroeder;ID=WWST?;SW=0306;HW=0301"'
@@ -517,7 +504,12 @@ def test_the_automat_03_06_of_the_wtc_15_a(model):
     entities = {e.key: e for e in model.value_entities if e.message.circuit == "ga306"}
     assert set(entities) == {"ga306/Counters/burnerstarts", "ga306/Counters/burnerhours",
                              "ga306/InstallerParameters6/supplymaxtemp", "ga306/InstallerParameters6/pumprunonheating",
-                             "ga306/InstallerParameters6/dhwswitchdiff", "ga306/InstallerParameters7/dhwloadtimemax"}
+                             "ga306/InstallerParameters6/dhwswitchdiff", "ga306/InstallerParameters7/dhwloadtimemax",
+                             # 4.3.0: eight more settings in the same two requests
+                             *(f"ga306/InstallerParameters6/{n}" for n in ("supplyswitchdiff", "burnerblockingtime",
+                                                                           "loadmin", "loadmaxheating")),
+                             *(f"ga306/InstallerParameters7/{n}" for n in ("dhwboosttemp", "loadmaxdhw",
+                                                                           "dhwsetbackreduction", "outsidetempcorrection"))}
     assert {k for k, e in entities.items() if e.enabled_default} == {"ga306/Counters/burnerstarts",
                                                                       "ga306/Counters/burnerhours"}
     for language in model.languages:

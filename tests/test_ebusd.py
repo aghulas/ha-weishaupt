@@ -38,7 +38,7 @@ def test_parse_info_of_a_running_ebusd():
 
 def test_parse_definitions(golden):
     definitions = {d.name: d for d in parse_definitions(golden["definitions"]["bc1"])}
-    assert len(definitions) == 38  # 3.2.1: Inputs and Outputs; 4.2.0: FlowDifferential
+    assert len(definitions) == 41  # 3.2.1: Inputs and Outputs; 4.2.0: FlowDifferential; 4.3.0: InstallerParameters6 to 8
     counters = definitions["Counters"]
     assert counters.is_read and not counters.is_passive
     assert [(f.name, f.type, f.unit) for f in counters.fields] == [

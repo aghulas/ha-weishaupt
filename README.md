@@ -1003,6 +1003,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.10 | 4.4.0, as the Weishaupt2MQTT add-on 0.11.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.9 | 4.3.0, as the Weishaupt2MQTT add-on 0.10.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.8 | 4.2.0, as the Weishaupt2MQTT add-on 0.9.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.7 | 4.0.0 (2.7.1: 4.1.0, as the Weishaupt2MQTT add-on 0.8.0, bridge 0.6.0) | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1021,9 +1022,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.3.0 (`weishaupt-metadata-4.3.0.json`: 1395 messages, 334 of
+The integration ships the metadata file of definitions 4.4.0 (`weishaupt-metadata-4.4.0.json`: 1398 messages, 336 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT add-on 0.10.0, bridge 0.6.1, bundles the same release) and builds everything from it. Its 57
+only; the Weishaupt2MQTT add-on 0.11.0, bridge 0.6.1, bundles the same release) and builds everything from it. Its 57
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1211,6 +1212,13 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.10.0: the panel has the button of Home Assistant's menu on a narrow screen, or when the sidebar is always hidden:
+  on a phone, nothing led back to the menu. The definitions shipped are 4.4.0: **update the Weishaupt2MQTT add-on to
+  0.11.0 (or, with the ebusd transport, the files of ebusd to 4.4.0) first, or at the same time.** One more value of
+  room unit 1, the correction of its room sensor, read only, as a diagnostic sensor created disabled; read on a remote
+  control WCM-FB, while the room units WCM-FS of the test installation answer 0. Until the update it has no value with
+  the add-on, and with ebusd on 4.3.0 a repair names it as missing. Two values of the solar controller WRSol 2.40 join
+  the experimental reads. Nothing is removed or renamed, and nothing changes for the writes.
 - 2.9.0: the definitions shipped are 4.3.0. **Update the Weishaupt2MQTT add-on to 0.10.0 (or, with the ebusd
   transport, the files of ebusd to 4.3.0) first, or at the same time.** 13 more settings of each gas boiler WTC-GB
   are read, as diagnostic sensors created disabled: hot-water switching difference, frost protection, pump control,

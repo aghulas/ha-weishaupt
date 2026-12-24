@@ -10,6 +10,7 @@ from defs31 import release_of
 from weishaupt_core.ebusd import parse_definitions, parse_info
 from weishaupt_core.model import ON_OFF, Model, _message, loaded_circuits, single_setting, slug
 from test_definitions_4_2 import PROMOTED
+from test_definitions_4_6 import ADDED as ADDED_4_6
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent / "data"
@@ -26,7 +27,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.5.0"
+    assert release_of(model.version) == "4.6.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -41,7 +42,7 @@ def test_model_of_the_release(model):
     # 4.2.0: those three are alternates, 42 hypotheses are public, 6 new ones (em2, em3)
     # 4.3.0: InstallerParameters6 to 9 of the four gas boilers; 4.4.0: fs1/RoomSensorCorrection, 2 hypotheses (wrsol)
     # 4.5.0: 173 of fs4 (5 of them hypotheses), one WRSol hypothesis public
-    assert len(model.messages) == 1570 and len(model.hypotheses) == 340
+    assert len(model.messages) == 1655 and len(model.hypotheses) == 388
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", "room1", "room2", "room3", "room4", "solar", "system"]
@@ -81,7 +82,7 @@ def test_missing_and_different_definitions_are_found(model, fake):
 
 def test_a_circuit_ebusd_did_not_load_is_all_missing(model):
     found = model.compare({"bc2"}, {})
-    assert len(found) == 41 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32; 4.3.0: 4
+    assert len(found) == 44 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32; 4.3.0: 4; 4.6.0: 3
 
 
 def test_present_devices(model, golden):
@@ -136,7 +137,8 @@ def test_entities(model):
     # 4.2.0: 7 states it makes public (ka/OutputMFA1State and OutputVAState, ScreedDryingDay of em2 and em3,
     # CurrentStartOptimisation of fs1 to fs3)
     # 4.5.0: 9 of fs4 (heating circuit 4)
-    assert len(enabled) == 433
+    # 4.6.0: the burner hours at the last service of the four WTC-GB, the three totals of the automat 03.06
+    assert len(enabled) == 440
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
     assert len([e for e in enabled if e.key.startswith("ob/")]) == 42
@@ -278,7 +280,8 @@ def test_fixtures_of_the_release(model, golden):
     # 4.3.0: 8 more, InstallerParameters6 to 8 of bc1 and bc2 (new messages) and one of each settings message of ga306
     # 4.4.0: fs1/RoomSensorCorrection
     # 4.5.0: 16 more, of which 11 of fs4: what a heating module at 1c answers
-    assert len(readings) == 1286 and len(captured) == 793
+    # 4.6.0: 23 more, the 16 new messages below among them
+    assert len(readings) == 1309 and len(captured) == 809
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
@@ -286,7 +289,7 @@ def test_fixtures_of_the_release(model, golden):
     # (3.2.1: bc2/Inputs, read only on bc1 as a burner started and stopped, bc2 being off; 3.3.0: the 162 messages
     # of bc3, bc4 and em4 to em8, an installation of that size not read yet, the files of bc1, bc2 and em2 or em3)
     new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8", "fs4"}  # 4.5.0: fs4, read on a module only
-    assert len([key for key in uncaptured if key.split("/")[0] in new]) == 169 + 157  # 4.2.0: em4/SupplyHCTemp; 4.3.0: 8; 4.5.0: 157 of fs4
+    assert len([key for key in uncaptured if key.split("/")[0] in new]) == 169 + 157 + 8  # 4.6.0: 8; 4.2.0: em4/SupplyHCTemp; 4.3.0: 8; 4.5.0: 157 of fs4
     uncaptured = {key for key in uncaptured if key.split("/")[0] not in new}
     # 3.5.0: the two EEPROM reads of ga315, of which the fixtures hold no telegram; 3.7.0: five more EEPROM reads
     # of the WTC-A automats (ga12 2 and 3, ga315 0, 4 and 5), none in the fixtures either
@@ -301,12 +304,18 @@ def test_fixtures_of_the_release(model, golden):
     assert added <= uncaptured and len(PROMOTED - captured) == 35
     # 4.3.0: InstallerParameters9 of the two boilers, which ebusd does not offer with their flue gas damper
     added |= {"bc1/InstallerParameters9", "bc2/InstallerParameters9"}
-    uncaptured -= added
-    assert len(uncaptured) == 52 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "ga315", "bc2"}
+    # 4.6.0: new or no longer hypotheses, not answered yet to the definitions' own request
+    added_4_6 = ADDED_4_6 & uncaptured
+    assert added_4_6 == {
+        "bc2/BurnerHoursAtService", "fs1/LegionellaStartTime", *(f"fs{n}/DHWSwitchDiff" for n in (1, 2, 3)),
+        *(f"{em}/{n}" for em in ("em2", "em3") for n in ("DHWSwitchDiff", "InputH1Function", "MaxDHWChargingTime")),
+        *(f"ga12/InstallerParameters{n}" for n in (8, 9, 10, 11)),
+        "ga306/InstallerParameters12", "ga306/InstallerParameters13", "ga306/TotalOperatingHours"}
+    uncaptured -= added | added_4_6
+    # 4.6.0: the five of ga315 are captured (a third party's)
+    assert len(uncaptured) == 47 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "bc2"}
     assert {key for key in uncaptured if key.startswith("ga12/")} == {
         "ga12/InstallerParameters", "ga12/InstallerParameters2", "ga12/InstallerParameters3"}
-    assert {key for key in uncaptured if key.startswith("ga315/")} == {
-        f"ga315/InstallerParameters{n}" for n in (0, 2, 3, 4, 5)}
     assert {key for key in uncaptured if key.startswith("bc2/")} == {"bc2/Inputs"}
     texts: dict[str, set[str]] = {}
     for reading in fixtures["readings"]:

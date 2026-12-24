@@ -74,7 +74,7 @@ definitions expect: do not go on with it, the integration will name its messages
 the boiler files are those of the automat software the definitions were checked on, 11.04 (`SW=1104` in the scan):
 a boiler with another software version does not load them, and the integration names its messages as missing.
 A file the definitions mark as holding part of its device's messages (`subset_files` of the metadata; definitions
-4.0.0 to 4.4.0 marked the WRSol 2.40's `fc..wrsol.SW2422`, 4.5.0 marks none) is not such a case: what it leaves out is
+4.0.0 to 4.4.0 marked the WRSol 2.40's `fc..wrsol.SW2422`, 4.5.0 and later mark none) is not such a case: what it leaves out is
 not read and not named as missing, its entities are removed, and the settings it reads only are not offered for
 writing. This needs ebusd's `info` (the integration connected to ebusd); through the bridge the file is not known.
 
@@ -928,7 +928,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler) | 08, 18 | live values, statistics and counters, fault memory and fault counters | — |
 | WTC oil boiler WTC-OB (definitions 2.4.0 and later) | 08 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
-| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later) | 08 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), a few installer parameters, the burner starts and hours of 03.06 | — |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later) | 08 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals) | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
@@ -1005,6 +1005,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.12 | 4.6.0, as the Weishaupt2MQTT add-on 0.13.0, bridge 0.6.2 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.11 | 4.5.0, as the Weishaupt2MQTT add-on 0.12.0, bridge 0.6.2 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.10 | 4.4.0, as the Weishaupt2MQTT add-on 0.11.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.9 | 4.3.0, as the Weishaupt2MQTT add-on 0.10.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1025,9 +1026,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.5.0 (`weishaupt-metadata-4.5.0.json`: 1570 messages, 340 of
+The integration ships the metadata file of definitions 4.6.0 (`weishaupt-metadata-4.6.0.json`: 1655 messages, 388 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT add-on 0.12.0, bridge 0.6.2, bundles the same release) and builds everything from it. Its 57
+only; the Weishaupt2MQTT add-on 0.13.0, bridge 0.6.2, bundles the same release) and builds everything from it. Its 57
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1217,6 +1218,16 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.12.0: the definitions shipped are 4.6.0. **Update the Weishaupt2MQTT add-on to 0.13.0 (or, with the ebusd
+  transport, the files of ebusd to 4.6.0) first, or at the same time.** Everything new is read only. Each gas boiler
+  WTC-GB has 27 manufacturer settings, created disabled, and the burner hours at its last service. A WTC-A has more
+  of its settings, 30 on the automat 03.15, 28 on 12.00 and 8 on 03.06, created disabled, and 03.06 also the total
+  burner starts, burner hours and operating hours. The heating modules and room units have a hot-water switching
+  difference, the modules the longest hot-water loading and the function of the input H1, the room units the start
+  time of the legionella protection, all created disabled. Until the update these have no value with the add-on,
+  and with ebusd on 4.5.0 a repair names them as missing; on the automat 03.15, four settings shown before (P20, P30, P31
+  and P41) have no value either until the add-on is updated. No ordinary value is renamed or
+  removed, and nothing changes for the writes.
 - 2.11.0: the definitions shipped are 4.5.0. **Update the Weishaupt2MQTT add-on to 0.12.0 (or, with the ebusd
   transport, the files of ebusd to 4.5.0) first, or at the same time.** A new device appears where something answers at
   the address `1c`: heating circuit 4, read only. A room unit WCM-FS there gives the values, settings and weekly

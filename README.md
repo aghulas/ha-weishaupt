@@ -116,7 +116,7 @@ means none of them could be reached. A stopped add-on is kept without being test
 
 - A device **ebusd** and one device per controller found on the bus: *Boiler 1*, *Boiler 2*, *System manager*,
   *Heating module 2*, *Heating module 3*, *Room unit – heating circuit 1/2/3*, and *Installation* for what is broadcast.
-- On an installation with all nine devices, 645 entities, 202 of them enabled: live values, states, operating
+- On an installation with all nine devices, 673 entities, 202 of them enabled: live values, states, operating
   counters, fault memories. Settings and weekly programs exist as disabled diagnostic sensors: enable those you
   want ([What you get](#what-you-get)).
 - The first values within a few minutes: after a start every enabled message is asked from the device, one request
@@ -1001,6 +1001,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.9 | 4.3.0, as the Weishaupt2MQTT add-on 0.10.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.8 | 4.2.0, as the Weishaupt2MQTT add-on 0.9.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.7 | 4.0.0 (2.7.1: 4.1.0, as the Weishaupt2MQTT add-on 0.8.0, bridge 0.6.0) | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.6 | 3.9.0 | 0.6.0 to 3.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
@@ -1018,9 +1019,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.2.0 (`weishaupt-metadata-4.2.0.json`: 1379 messages, 334 of
+The integration ships the metadata file of definitions 4.3.0 (`weishaupt-metadata-4.3.0.json`: 1395 messages, 334 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT add-on 0.9.0, bridge 0.6.1, bundles the same release) and builds everything from it. Its 57
+only; the Weishaupt2MQTT add-on 0.10.0, bridge 0.6.1, bundles the same release) and builds everything from it. Its 57
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1030,6 +1031,9 @@ integration compares, message by message, what ebusd loaded with that file:
   names the messages and the release expected. Load a release of the accepted range in ebusd, then reload the
   integration. A list of values that only lacks values a later release added (the operating mode 20 of 3.7.0) is
   the same message: it is read, and a value it lacks is shown as ebusd gives it;
+- `InstallerParameters9` of the gas boilers (P13, P16 and P17, definitions 4.3.0) is the one message ebusd offers by
+  condition: only on a boiler without a flue gas damper, and some seconds after its start. Not offered is no fault: no
+  repair, and its three disabled entities stay without a value;
 - a device whose circuit a later release renamed (the WRSol's `sol`, `wrsol` from 3.7.0) is read under its former
   circuit and names while ebusd runs the earlier release, on the entities of now.
 
@@ -1103,10 +1107,10 @@ ships and within the range it accepts. Otherwise the shipped definitions are use
 says why; a file that is used raises none. The definitions in use go to an info line of the log
 (`definitions in use: …`) and to the diagnostics download.
 
-A pre-release of the definitions (`weishaupt-4.3.0-rc.1`, a GitHub pre-release) is taken the same way, from 2.7.0:
-`weishaupt-metadata-4.3.0-rc.1.json` counts as 4.3.0 for the range, and the release 4.3.0, once it is out and in
+A pre-release of the definitions (`weishaupt-4.4.0-rc.1`, a GitHub pre-release) is taken the same way, from 2.7.0:
+`weishaupt-metadata-4.4.0-rc.1.json` counts as 4.4.0 for the range, and the release 4.4.0, once it is out and in
 the folder, wins over it. The Weishaupt2MQTT add-on can run its own bundled pre-release (its option
-`definitions_preview`); the installation report then says `definitions 4.3.0-rc.1 (preview)` on the bridge's line.
+`definitions_preview`); the installation report then says `definitions 4.4.0-rc.1 (preview)` on the bridge's line.
 
 Names: the translations shipped with the integration name an entity first. A message added in a
 newer release, which they do not name yet, gets the label of the definitions (in the
@@ -1205,6 +1209,13 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.9.0: the definitions shipped are 4.3.0. **Update the Weishaupt2MQTT add-on to 0.10.0 (or, with the ebusd
+  transport, the files of ebusd to 4.3.0) first, or at the same time.** 13 more settings of each gas boiler WTC-GB
+  are read, as diagnostic sensors created disabled: hot-water switching difference, frost protection, pump control,
+  functions of the outputs MFA 2 and VA 1, gas type, flue gas damper and others. Three of them (P13, P16, P17) have a
+  value only on a boiler without a flue gas damper. The automat 03.06 of the WTC 15-A has eight more settings. Until
+  the update they have no value with the add-on, and with ebusd on 4.2.0 a repair names them as missing. Nothing is
+  removed or renamed, and nothing changes for the writes.
 - 2.8.1: an experimental sensor whose value the definitions have since established becomes an ordinary one. If you
   had turned the experimental reads on, with 2.7, and left such a sensor disabled, 2.8.0 kept it disabled with
   *experimental_unverified* in its entity ID, even with the experimental reads turned off since. At the first start

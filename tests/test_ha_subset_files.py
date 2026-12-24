@@ -127,3 +127,24 @@ async def test_the_wrsol_2_40_of_the_bundled_definitions(hass, fake, caplog):
     await settled(hass, entry)
     asked = " ".join(c for _, c in fake.reads_of())
     assert "wrsol CollectorTemp" in asked and "wrsol CollectorPower" in asked
+
+
+async def test_an_ebusd_still_on_4_4_names_the_collector_power(hass, fake):
+    """The files of 4.4.0 at `fc` hold nine of the messages: with this release the collector power is missing."""
+    wrsol_2_40(fake)
+    fake.remove_message("wrsol/CollectorPower")
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    assert [(m.key, m.reason) for m in entry.runtime_data.mismatches if m.key.startswith("wrsol/")] == [
+        ("wrsol/CollectorPower", "missing")]
+
+
+async def test_the_experimental_collector_power_is_removed(hass, fake):
+    """The sensor the experimental reads of definitions 4.4.0 created for `CollectorPowerRaw`."""
+    wrsol_2_40(fake)
+    entry = make_entry(hass, fake)
+    old = er.async_get(hass).async_get_or_create(
+        "sensor", DOMAIN, f"{entry.entry_id}_wrsol/CollectorPowerRaw/value", config_entry=entry).entity_id
+    await setup(hass, entry)
+    assert er.async_get(hass).async_get(old) is None
+    assert _id(hass, entry, "sensor", "wrsol/CollectorPower/value") is not None

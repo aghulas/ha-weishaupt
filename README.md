@@ -1220,9 +1220,10 @@ The release notes on GitHub give each version in full; here only what changed wh
 - 2.11.0: the definitions shipped are 4.5.0. **Update the Weishaupt2MQTT add-on to 0.12.0 (or, with the ebusd
   transport, the files of ebusd to 4.5.0) first, or at the same time.** A new device appears where something answers at
   the address `1c`: heating circuit 4, read only. A room unit WCM-FS there gives the values, settings and weekly
-  programs of a room unit; a heating module WCM-EM gives 11 values and is shown as a WCM-EM. The collector power of
-  the solar controller WRSol 2.40 is now an ordinary value. Nothing is renamed or removed, and nothing changes for
-  the writes.
+  programs of a room unit; a heating module WCM-EM gives 11 values and is shown as a WCM-EM. On a solar controller
+  WRSol 2.40 of software 2422, the collector power is now an ordinary sensor, and the experimental one
+  (`CollectorPowerRaw`) is removed; with ebusd still on 4.4.0, a repair names the value as missing until the update.
+  No ordinary value is renamed or removed, and nothing changes for the writes.
 - 2.10.0: the panel has the button of Home Assistant's menu on a narrow screen, or when the sidebar is always hidden:
   on a phone, nothing led back to the menu. The definitions shipped are 4.4.0: **update the Weishaupt2MQTT add-on to
   0.11.0 (or, with the ebusd transport, the files of ebusd to 4.4.0) first, or at the same time.** One more value of

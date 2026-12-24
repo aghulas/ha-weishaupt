@@ -6518,6 +6518,9 @@
           "sensor_in_boiler": "Bediening in de ketel"
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Correctie ruimtetemperatuursensor"
+      },
       "room_roomsetbacktemp": {
         "name": "Verlaagde ruimtetemperatuur",
         "state_attributes": {

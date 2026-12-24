@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.3.0",
-  "commit": "3d4a03f",
-  "messages": 1452
+  "version": "4.4.0",
+  "commit": "5b9cb79",
+  "messages": 1455
  },
  "verified": {
   "by": "ebusd",
@@ -11,12 +11,12 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 1452,
-  "covered": 838,
-  "readings": 1339,
+  "messages": 1455,
+  "covered": 839,
+  "readings": 1340,
   "by_kind": {
    "live": {
-    "messages": 127,
+    "messages": 128,
     "covered": 81
    },
    "counter": {
@@ -24,15 +24,15 @@
     "covered": 39
    },
    "setting": {
-    "messages": 374,
-    "covered": 199
+    "messages": 375,
+    "covered": 200
    },
    "diagnostic": {
     "messages": 222,
     "covered": 101
    },
    "state": {
-    "messages": 61,
+    "messages": 62,
     "covered": 19
    },
    "program_slot": {
@@ -62,8 +62,8 @@
     "covered": 40
    },
    "room1": {
-    "messages": 297,
-    "covered": 167
+    "messages": 298,
+    "covered": 168
    },
    "boiler3": {
     "messages": 45,
@@ -110,7 +110,7 @@
     "covered": 162
    },
    "solar": {
-    "messages": 10,
+    "messages": 12,
     "covered": 10
    },
    "system": {
@@ -732,6 +732,8 @@
    "fs3/WTCDelay",
    "fs3/ScreedDryingFunction",
    "fs3/RoomSensorConfig",
+   "wrsol/CollectorPowerRaw",
+   "wrsol/ErrorBits",
    "broadcast/Datetime"
   ],
   "refused_by_ebusd": []
@@ -35923,6 +35925,27 @@
    "text": "DryingOff",
    "evidence": "raw-probe-2026-12-16",
    "date": "2026-12-16"
+  },
+  {
+   "circuit": "fs1",
+   "message": "RoomSensorCorrection",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "05 09 01",
+   "slave": "ef ff",
+   "telegram": "3135502203050901/02efff",
+   "device": "room1",
+   "expect": {
+    "value": -1.7
+   },
+   "decoded": {
+    "value": -1.7
+   },
+   "text": "-1.7",
+   "evidence": "wcm-fb-sw9634-2026-12-23",
+   "date": "2026-12-23"
   }
  ]
 }

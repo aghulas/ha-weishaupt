@@ -6518,6 +6518,9 @@
           "sensor_in_boiler": "Bedienteil im Kessel"
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Raumfühlerkorrektur"
+      },
       "room_roomsetbacktemp": {
         "name": "Absenk Raumtemperatur",
         "state_attributes": {

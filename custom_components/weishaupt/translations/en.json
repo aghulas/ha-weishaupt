@@ -6518,6 +6518,9 @@
           "sensor_in_boiler": "Unit in the boiler"
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Room sensor correction"
+      },
       "room_roomsetbacktemp": {
         "name": "Setback room temperature",
         "state_attributes": {

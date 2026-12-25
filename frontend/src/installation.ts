@@ -126,9 +126,16 @@ export function overview(hass: Hass, only?: Set<string>): Overview {
     });
   }
   const slotOrder = (unit: Unit, slot: string): number => RULES.findIndex((r) => r.kind === unit.kind && r.slot === slot);
+  // a circuit or a room unit has a random device id: its name says its place, `Heating module 2` before `10`
+  const name = (unit: Unit): string => {
+    const device = unit.n === null && unit.device_id ? hass.devices?.[unit.device_id] : undefined;
+    return device?.name_by_user ?? device?.name ?? "";
+  };
+  const natural = (a: string, b: string): number => a.localeCompare(b, undefined, { numeric: true });
   const ordered = [...units.values()]
     .map((unit) => ({ ...unit, facts: [...unit.facts].sort((a, b) => slotOrder(unit, a.slot) - slotOrder(unit, b.slot)) }))
-    .sort((a, b) => UNIT_KINDS.indexOf(a.kind) - UNIT_KINDS.indexOf(b.kind) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+    .sort((a, b) => UNIT_KINDS.indexOf(a.kind) - UNIT_KINDS.indexOf(b.kind)
+      || natural(name(a), name(b)) || natural(a.id, b.id));
   return { units: ordered, faults: faults(found) };
 }
 

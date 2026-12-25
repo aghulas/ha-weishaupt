@@ -134,3 +134,19 @@ test("box titles: the boiler's number, the device's own name, the kind otherwise
   assert.equal(unitTitle(hass, { ...unit, kind: "circuit", id: "x", device_id: "unknown" }, "fr"), "Circuit de chauffage");
   assert.equal(unitTitle(hass, { ...unit, kind: "hot_water", id: "hot_water" }, "en"), "Hot water");
 });
+
+test("circuits and room units in the order of their names, not of their random device ids", () => {
+  const hass = hassWith({
+    "sensor.m10": ["module_supplyhctemp", "a", "30"],
+    "sensor.m2": ["module_supplyhctemp", "z", "30"],
+    "sensor.m3": ["module_supplyhctemp", "m", "30"],
+    "sensor.r2": ["room_roomtemp", "b", "20"],
+    "sensor.r1": ["room_roomtemp", "y", "20"],
+  });
+  hass.devices = { a: { name: "Heating module 10" }, z: { name: "Heating module 2" }, m: { name: "Heating module 3" },
+    b: { name: "Room unit 2" }, y: { name: "Room unit 1" } };
+  assert.deepEqual(overview(hass).units.map((u) => u.id), ["z", "m", "a", "y", "b"]);
+  // the name the user gave is the one shown, and the one sorted by
+  hass.devices.a.name_by_user = "Attic";
+  assert.deepEqual(overview(hass).units.map((u) => u.id), ["a", "z", "m", "y", "b"]);
+});

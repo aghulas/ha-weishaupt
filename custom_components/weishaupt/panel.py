@@ -20,7 +20,7 @@ from homeassistant.helpers import entity_registry as er
 from . import endpoints
 from .const import DOMAIN
 from .hub import Hub
-from .model import Field, Message, joined, language_of, superseded
+from .model import NEEDS_DEVICE_AT, Field, Message, joined, language_of, superseded
 from .panel_faults import (
     _fault_entry as _fault_entry,
     fault_tables as fault_tables,
@@ -530,6 +530,8 @@ def _not_usable(hub: Hub) -> list[dict[str, str]]:
             reason = "device_absent"
         elif message.experimental:
             reason = "experimental"  # a hypothesis (definitions 4.0.0): read by the bridge's experimental reads only
+        elif key in NEEDS_DEVICE_AT:
+            reason = "device_absent"  # the third boiler of a system manager that has two (4.7.0)
         elif key in hub.not_established:
             reason = "not_established"  # a system manager and a boiler decoding the status broadcast (3.1.0)
         elif key in bad:

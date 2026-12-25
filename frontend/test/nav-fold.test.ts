@@ -24,6 +24,9 @@ test("a large installation is in groups, numbers in their order", () => {
     ["circuits", ["module2", "room1", "room2", "room10"]],
     ["installation", ["manager", "solar", "system"]],
   ]);
+  // a cascade of several automats: by place, not by automat
+  assert.deepEqual(navGroups(ids("boiler1", "boiler5", "gas-boiler-a-3", "manager", "oil-boiler-2", "room5", "room8"))[0].devices
+    .map((d) => d.id), ["boiler1", "oil-boiler-2", "gas-boiler-a-3", "boiler5"]);
   assert.equal(groupOf("oil-boiler"), "boilers");
   assert.equal(groupOf("something-new"), "installation");
 });

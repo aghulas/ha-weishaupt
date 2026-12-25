@@ -22,8 +22,8 @@ from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
 from .hub import Hub, ReadJob, WeishauptConfigEntry
 from .metadata_file import version_tuple
-from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, RANGES_SINCE, VALUES_SINCE_3, Message, Model,
-                    single_setting, status_not_established, superseded)
+from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, NEEDS_DEVICE_AT, RANGES_SINCE, VALUES_SINCE_3, Message,
+                    Model, single_setting, status_not_established, superseded)
 from .programs import (
     SLOTS,
     DayError,
@@ -458,6 +458,8 @@ class MqttHub(Hub):
             self.module_circuits = set(data.get("module_circuits") or []) & set(MODULE_ANSWERS) & circuits_set
             self.omitted = self.model.module_left_out(self.module_circuits)
             self.usable -= self.omitted
+            # what ebusd holds only with another automat on the bus (definitions 4.7.0)
+            self.usable -= {key for key, address in NEEDS_DEVICE_AT.items() if address not in slaves}
             # the bridge reads ebusd, which decodes the status broadcast as the hub's ebusd would; from 0.4.0 it says
             # whether ebusd lists `ka/Status` next to a boiler's own status (definitions 3.2.0 and later)
             self.manager_status = bool(data.get("manager_status"))

@@ -58,7 +58,9 @@ const RULES: Rule[] = [
   { kind: "boiler", slot: "load", key: /^gas_boiler_a_status_load$/, per: "device" },
   { kind: "boiler", slot: "supply", key: /^gas_boiler_a_status_supplytemp$/, per: "device" },
   { kind: "oil_boiler", slot: "phase", key: /^oil_boiler_status_operatingphase$/, per: "one" },
+  { kind: "oil_boiler", slot: "phase", key: /^oil_boiler_operatingphaseregister$/, per: "one" },
   { kind: "oil_boiler", slot: "flame", key: /^oil_boiler_status_flame$/, per: "one" },
+  { kind: "oil_boiler", slot: "flame", key: /^oil_boiler_flamesignal$/, per: "one" },
   { kind: "oil_boiler", slot: "load", key: /^oil_boiler_load$/, per: "one" },
   { kind: "oil_boiler", slot: "load", key: /^oil_boiler_status_load$/, per: "one" },
   { kind: "oil_boiler", slot: "supply", key: /^oil_boiler_supplytemp$/, per: "one" },
@@ -91,6 +93,19 @@ const RULES: Rule[] = [
 
 const OFF = new Set(["unknown", "unavailable", ""]);
 
+/** The number of a boiler in a cascade, from its id in the definitions: `boiler2`, `oil-boiler-2` and `gas-boiler-a-2`
+ * are three automats of one place; an automat without a number is the first boiler. Null for any other device. */
+export function boilerNumber(id: string | null | undefined): number | null {
+  const match = /^(?:boiler(\d+)|(?:oil-boiler|gas-boiler-a)(?:-(\d+))?)$/.exec(id ?? "");
+  return match ? Number(match[1] ?? match[2] ?? 1) : null;
+}
+
+/** The id in the definitions of the device of an entity, from its identifier (`<entry>_oil-boiler-2`). */
+function definedDevice(hass: Hass, deviceId: string | null | undefined): string | null {
+  const found = deviceId ? hass.devices?.[deviceId]?.identifiers?.find(([domain]) => domain === "weishaupt") : undefined;
+  return found ? found[1].slice(found[1].indexOf("_") + 1) : null;
+}
+
 /** The entities of the integration: registry display entries of the platform, enabled (a state exists). */
 function entities(hass: Hass, only?: Set<string>): [RegistryEntry, HassEntityState][] {
   return Object.values(hass.entities ?? {})
@@ -110,9 +125,13 @@ export function overview(hass: Hass, only?: Set<string>): Overview {
     RULES.forEach((rule, rank) => {
       const match = rule.key.exec(entry.translation_key!);
       if (!match) return;
-      const n = rule.per === "number" ? match[1] : null;
-      const id = rule.per === "number" ? `boiler${n}` : rule.per === "device" ? entry.device_id ?? entry.entity_id : rule.kind;
-      const unit = units.get(id) ?? { kind: rule.kind, id, n, device_id: rule.per === "number" ? null : entry.device_id ?? null, facts: [] };
+      // an oil boiler or a WTC-A at a further place of a cascade is that boiler, whose status the manager gives too
+      const place = rule.kind === "oil_boiler" || rule.kind === "boiler" && rule.per === "device"
+        ? boilerNumber(definedDevice(hass, entry.device_id)) : null;
+      const n = rule.per === "number" ? match[1] : place !== null && place > 1 ? String(place) : null;
+      const id = n !== null ? `boiler${n}` : rule.per === "device" ? entry.device_id ?? entry.entity_id : rule.kind;
+      const unit = units.get(id)
+        ?? { kind: n !== null ? "boiler" : rule.kind, id, n, device_id: n !== null ? null : entry.device_id ?? null, facts: [] };
       units.set(id, unit);
       const slot = `${id}|${rule.slot}`;
       const before = ranks.get(slot);
@@ -137,7 +156,7 @@ export function overview(hass: Hass, only?: Set<string>): Overview {
     .map((unit) => ({ ...unit, facts: [...unit.facts].sort((a, b) => slotOrder(unit, a.slot) - slotOrder(unit, b.slot)) }))
     .sort((a, b) => UNIT_KINDS.indexOf(a.kind) - UNIT_KINDS.indexOf(b.kind)
       || natural(name(a), name(b)) || natural(a.id, b.id));
-  return { units: ordered, faults: faults(found), faults_known: found.some(([e, s]) => tellsFault(e) && !OFF.has(s.state)) };
+  return { units: ordered, faults: faults(found, hass), faults_known: found.some(([e, s]) => tellsFault(e) && !OFF.has(s.state)) };
 }
 
 // the values that are a fault code, and the device of the panel each is about (a room unit: the one of its row)
@@ -152,7 +171,7 @@ function tellsFault(entry: RegistryEntry): boolean {
 }
 
 /** The faults pending: a fault code other than 0, a fault bit on. */
-export function faults(found: [RegistryEntry, HassEntityState][]): Fault[] {
+export function faults(found: [RegistryEntry, HassEntityState][], hass?: Hass): Fault[] {
   const out: Fault[] = [];
   for (const [entry, state] of found) {
     const key = entry.translation_key!;
@@ -160,7 +179,9 @@ export function faults(found: [RegistryEntry, HassEntityState][]): Fault[] {
     if (key in FAULT_CODES) {
       if (OFF.has(state.state) || Number(state.state) === 0) continue;
       const code = (state.attributes.fault_code as string | undefined) ?? state.state;
-      out.push({ ...base, device: FAULT_CODES[key], code,
+      // several oil boilers in a cascade: the one of the entity
+      const own = key === "oil_boiler_errorstatus" && hass ? definedDevice(hass, entry.device_id) : null;
+      out.push({ ...base, device: own ?? FAULT_CODES[key], code,
         text: (state.attributes.fault as string | undefined) ?? null });
       continue;
     }
@@ -171,8 +192,9 @@ export function faults(found: [RegistryEntry, HassEntityState][]): Fault[] {
     }
   }
   // a fault code and the bit of the same device say one thing: the code, which says more
-  const coded = new Set(out.filter((f) => f.code !== null && f.device !== null).map((f) => f.device));
-  return out.filter((f) => f.code !== null || !coded.has(f.device));
+  const said = (f: Fault): string | number | null => boilerNumber(f.device) ?? f.device;
+  const coded = new Set(out.filter((f) => f.code !== null && f.device !== null).map(said));
+  return out.filter((f) => f.code !== null || !coded.has(said(f)));
 }
 
 /** A state as shown: Home Assistant's own formatting when it offers it, else the state and its unit. */
@@ -206,7 +228,10 @@ export function faultTarget(
   tables: { device: string }[],
 ): { device: string; faults: boolean; menu: string | null } | null {
   const holder = devices.find((d) => d.rows.some((r) => r.entity_id === fault.entity_id));
-  const named = devices.find((d) => d.id === fault.device);
+  // the manager's bit names a place (`boiler2`), where an oil boiler or a WTC-A may be
+  const place = boilerNumber(fault.device);
+  const named = devices.find((d) => d.id === fault.device)
+    ?? (place === null ? undefined : devices.find((d) => boilerNumber(d.id) === place));
   const device = named ?? holder;
   if (!device) return null;
   if (tables.some((t) => t.device === device.id)) return { device: device.id, faults: true, menu: null };

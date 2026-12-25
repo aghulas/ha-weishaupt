@@ -1,6 +1,8 @@
 // The devices of the panel's menu that are folded, and their groups. No Lit and no DOM here, so that `node --test`
 // runs it.
 
+import { boilerNumber } from "./installation.ts";
+
 /** Up to this many devices every one is unfolded, as nothing is gained by folding them; beyond, all are folded but
  * the one of the page shown, and they are listed in groups. */
 export const UNFOLDED_UP_TO = 6;
@@ -23,7 +25,9 @@ export function groupOf(id: string): NavGroup {
  * else by group, numbers in their order. */
 export function navGroups<T extends { id: string }>(devices: T[]): { group: NavGroup | null; devices: T[] }[] {
   if (!startsFolded(devices.length)) return [{ group: null, devices }];
-  const byNumber = (a: T, b: T): number => a.id.localeCompare(b.id, "en", { numeric: true });
+  // the boilers by their place in the cascade, whatever their automat (`boiler1`, `oil-boiler-2`, `boiler3`)
+  const byNumber = (a: T, b: T): number => (boilerNumber(a.id) ?? 0) - (boilerNumber(b.id) ?? 0)
+    || a.id.localeCompare(b.id, "en", { numeric: true });
   return GROUPS.map((group) => {
     const own = devices.filter((d) => groupOf(d.id) === group);
     return { group, devices: group === "installation" ? own : own.sort(byNumber) };

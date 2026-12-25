@@ -330,6 +330,8 @@ class Hub:
         # `broadcast/KaStatus` no longer gets it there, and is not read
         self.usable -= superseded(self.usable)
         self.usable -= set(self.not_established)
+        # what ebusd holds only with another automat on the bus (definitions 4.7.0): nothing to read without it
+        self.usable -= self.model.unlisted(circuits, loaded)
 
     def _former_names(self, files: dict[str, set[str]]) -> dict[str, tuple[str, str]]:
         """Where ebusd loaded at an address the file of a circuit a later release renamed (the WRSol's `sol` of

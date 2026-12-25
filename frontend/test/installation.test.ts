@@ -178,3 +178,41 @@ test("faults: the fault code of a room unit, beside a fault bit of the system", 
   const devices = [{ id: "room2", menus: [{ id: "info" }], rows: [{ entity_id: "sensor.r2", menu: "info" }] }];
   assert.deepEqual(faultTarget(faults[1], devices, []), { device: "room2", faults: false, menu: "info" });
 });
+
+/** A cascade of several automats: the devices carry their id of the definitions, as Home Assistant's registry does. */
+function cascade(items: Parameters<typeof hassWith>[0], devices: Record<string, string>): Hass {
+  const hass = hassWith(items);
+  for (const [id, defined] of Object.entries(devices)) {
+    hass.devices![id] = { name: defined, identifiers: [["weishaupt", `entry_${defined}`]] };
+  }
+  return hass;
+}
+
+test("a cascade of several automats: a box per boiler, the manager's values and the boiler's own in one", () => {
+  const { units } = overview(cascade({
+    "sensor.b2_supply": ["manager_boiler2status_supplytemp", "dm", "55.5"],
+    "sensor.oil_phase": ["oil_boiler_status_operatingphase", "o1", "operation"],
+    "sensor.oil2_phase": ["oil_boiler_operatingphaseregister", "o2", "operation"],
+    "binary_sensor.oil2_flame": ["oil_boiler_flamesignal", "o2", "on"],
+    "sensor.oil3_phase": ["oil_boiler_operatingphaseregister", "o3", "burner_off"],
+  }, { o1: "oil-boiler", o2: "oil-boiler-2", o3: "oil-boiler-3" }));
+  const boxes = units.filter((u) => u.kind === "boiler" || u.kind === "oil_boiler");
+  assert.deepEqual(new Set(boxes.map((u) => u.id)), new Set(["oil_boiler", "boiler2", "boiler3"]));
+  const second = boxes.find((u) => u.id === "boiler2")!;
+  assert.equal(second.n, "2");
+  assert.deepEqual(new Set(second.facts.map((f) => f.entity_id)),
+    new Set(["sensor.b2_supply", "sensor.oil2_phase", "binary_sensor.oil2_flame"]));
+});
+
+test("a cascade of several automats: a fault code names its boiler, once, and leads to its page", () => {
+  const { faults } = overview(cascade({
+    "sensor.oil2": ["oil_boiler_errorstatus", "o2", "57"],
+    "sensor.oil3": ["oil_boiler_errorstatus", "o3", "0"],
+    "binary_sensor.b2": ["manager_boiler2status_error", "dm", "on"],
+    "binary_sensor.b3": ["manager_boiler3status_error", "dm", "on"],
+  }, { o2: "oil-boiler-2", o3: "oil-boiler-3" }));
+  // the code of boiler 2 hides the manager's bit of the same boiler; boiler 3 has the bit only
+  assert.deepEqual(new Set(faults.map((f) => `${f.device} ${f.code}`)), new Set(["oil-boiler-2 57", "boiler3 null"]));
+  const devices = [{ id: "oil-boiler-3", menus: [{ id: "info" }], rows: [] }] as unknown as Parameters<typeof faultTarget>[1];
+  assert.equal(faultTarget(faults.find((f) => f.device === "boiler3")!, devices, [])?.device, "oil-boiler-3");
+});

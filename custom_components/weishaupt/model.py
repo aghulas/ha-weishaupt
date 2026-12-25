@@ -483,15 +483,22 @@ class GroupEntity:
 # `InstallerParameters9` of a boiler only while `InstallerParameters8` gives no flue gas damper, and only once it has
 # read that. Not listed is no difference with the metadata where the message it depends on is listed; it is asked for
 # as the others and has a value as soon as ebusd offers it. Message -> the message its condition tests.
-CONDITIONAL = {f"bc{n}/InstallerParameters9": f"bc{n}/InstallerParameters8" for n in range(1, 5)}
+CONDITIONAL = {f"bc{n}/InstallerParameters9": f"bc{n}/InstallerParameters8" for n in range(1, 6)}
+
+# Messages ebusd holds only while its scan found an automat of the same make at another address (definitions 4.7.0): the
+# third and fourth boiler as the system manager reports them, the manager's demand to a boiler that can also run alone.
+# Not listed, they are not there: no difference with the metadata, and no entity. Message -> that address.
+NEEDS_DEVICE_AT = {
+    **{f"ka/Boiler{n}{what}": address for n, address in ((3, "38"), (4, "78")) for what in ("Status", "Power")},
+    **{f"{circuit}/PowerDemand": "15" for circuit in ("ga12", "ga315", "ob")}}
 
 
-# A heating module can answer at the room-unit address of its circuit (`1c`, circuit 4 of definitions 4.5.0). ebusd
-# then holds only these messages of the circuit's file: the others are under a condition on the scan answer, which
-# the metadata does not state. Circuit -> the names a module has.
-MODULE_ANSWERS: dict[str, frozenset[str]] = {"fs4": frozenset({
+# A heating module can answer at the room-unit address of its circuit (`1c`, circuit 4 of definitions 4.5.0; `3c`,
+# `7c`, `fc` and `24`, circuits 5 to 8 of definitions 4.7.0). ebusd then holds only these messages of the circuit's file: the
+# others are under a condition on the scan answer, which the metadata does not state. Circuit -> the names a module has.
+MODULE_ANSWERS: dict[str, frozenset[str]] = dict.fromkeys((f"fs{n}" for n in range(4, 9)), frozenset({
     "PowerDemand", "SolarSetpointReduction", "SupplyHCSetTemp", "RoomSetpointTemp", "OperatingMode", "VersionMajor",
-    "RoomNormalTemp", "GradientCurve", "SummerWinterChangeOverTemp", "RoomSetbackTemp", "RoomFrostProtectionTemp"})}
+    "RoomNormalTemp", "GradientCurve", "SummerWinterChangeOverTemp", "RoomSetbackTemp", "RoomFrostProtectionTemp"}))
 
 
 def is_module(circuit: str, listed: Iterable[str]) -> bool:
@@ -848,6 +855,12 @@ class Model:
         return {key for key, message in self.messages.items()
                 if message.circuit in circuits and message.name not in MODULE_ANSWERS[message.circuit]}
 
+    def unlisted(self, circuits: set[str], loaded: dict[str, list]) -> set[str]:
+        """The messages of `NEEDS_DEVICE_AT` ebusd does not list (`loaded`, as in `compare`): not on this bus."""
+        return {key for key in NEEDS_DEVICE_AT if (message := self.messages.get(key)) is not None
+                and message.circuit in circuits
+                and not any(d.name == message.name for d in loaded.get(message.circuit, []))}
+
     def compare(self, circuits: set[str], loaded: dict[str, list]) -> list[Mismatch]:
         """Compare the messages of `circuits` with the definitions ebusd loaded (`loaded`: circuit -> list of
         ebusd.Definition). ebusd cannot tell which release it runs, so this is done message by message."""
@@ -858,6 +871,8 @@ class Model:
             candidates = [d for d in loaded.get(message.circuit, [])
                           if d.name == message.name and (d.is_passive if message.passive else d.is_read)]
             if not candidates:
+                if message.key in NEEDS_DEVICE_AT:
+                    continue  # `unlisted`
                 tested = CONDITIONAL.get(message.key, "").rpartition("/")[2]
                 if not any(d.name == tested and d.is_read for d in loaded.get(message.circuit, [])):
                     mismatches.append(Mismatch(message.key, "missing"))

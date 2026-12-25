@@ -34,6 +34,7 @@ export interface Fault {
 export interface Overview {
   units: Unit[];
   faults: Fault[];
+  faults_known: boolean; // a value that tells a fault is read: without one, no fault found is not "no fault"
 }
 
 interface Rule {
@@ -136,7 +137,14 @@ export function overview(hass: Hass, only?: Set<string>): Overview {
     .map((unit) => ({ ...unit, facts: [...unit.facts].sort((a, b) => slotOrder(unit, a.slot) - slotOrder(unit, b.slot)) }))
     .sort((a, b) => UNIT_KINDS.indexOf(a.kind) - UNIT_KINDS.indexOf(b.kind)
       || natural(name(a), name(b)) || natural(a.id, b.id));
-  return { units: ordered, faults: faults(found) };
+  return { units: ordered, faults: faults(found), faults_known: found.some(([e, s]) => tellsFault(e) && !OFF.has(s.state)) };
+}
+
+const FAULT_KEY = /^(manager_errorstatus|oil_boiler_errorstatus|manager_boiler\d+status_error|manager_status_error|system_kastatus_error)$/;
+
+/** Whether an entity tells a fault pending, as `faults` reads them. */
+function tellsFault(entry: RegistryEntry): boolean {
+  return FAULT_KEY.test(entry.translation_key!);
 }
 
 /** The faults pending: a fault code other than 0, a fault bit on. */

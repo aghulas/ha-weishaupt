@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "../src/installation.ts";
+import { STRINGS } from "../src/strings.ts";
 import type { Hass } from "../src/types.ts";
 
 /** A Home Assistant with the given entities: entity id -> [translation key, device id, state, attributes]. */
@@ -149,4 +150,17 @@ test("circuits and room units in the order of their names, not of their random d
   // the name the user gave is the one shown, and the one sorted by
   hass.devices.a.name_by_user = "Attic";
   assert.deepEqual(overview(hass).units.map((u) => u.id), ["a", "z", "m", "y", "b"]);
+});
+
+test("whether a fault is known: not when no fault value is read, or none exists", () => {
+  const known = (items: Parameters<typeof hassWith>[0]) => overview(hassWith(items)).faults_known;
+  assert.equal(known({ "sensor.code": ["manager_errorstatus", "dm", "0"] }), true);
+  assert.equal(known({ "binary_sensor.b1": ["manager_boiler1status_error", "dm", "off"] }), true);
+  // ebusd does not answer: its entities are unavailable
+  assert.equal(known({ "sensor.oil": ["oil_boiler_errorstatus", "do", "unavailable"] }), false);
+  // a boiler whose status has no fault value (WTC-A)
+  assert.equal(known({ "sensor.ga": ["gas_boiler_a_status_operatingphase", "dg", "burner_off"] }), false);
+  for (const language of ["en", "fr", "de", "nl"]) {
+    assert.ok(STRINGS[language].ov_fault_unknown, language);
+  }
 });

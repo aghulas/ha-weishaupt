@@ -2660,7 +2660,7 @@ export class WeishauptPanel extends LitElement {
               </li>`,
             )}
           </ul>`
-        : html`<p class="secondary">${t(lang, "ov_no_fault")}</p>`}
+        : html`<p class="secondary">${t(lang, view.faults_known ? "ov_no_fault" : "ov_fault_unknown")}</p>`}
       ${view.units.length
         ? html`<div class="overview">
             ${view.units.map(

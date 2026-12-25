@@ -535,3 +535,19 @@ async def test_a_refusal_of_the_bridge_is_told_with_its_reason(hass: HomeAssista
         for err in (setting.value, program.value):
             assert type(err) is kind
             assert err.placeholders["reason"] == (detail or "refused")
+
+
+async def test_the_panel_is_told_when_the_bridge_goes_and_comes_back(
+    hass: HomeAssistant, enable_custom_integrations, hass_ws_client
+) -> None:
+    """The panel open while the bridge goes offline: told at once, as the entities are, and when it is back."""
+    bus = _FakeMqttBus()
+    entry = await _setup_mqtt_entry(hass, bus)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "weishaupt/panel/subscribe", "entry_id": entry.entry_id})
+    assert (await client.receive_json())["success"]
+    assert (await client.receive_json())["event"]["available"] is True
+    for state, available in (("offline", False), ("online", True)):
+        bus.emit("weishaupt/bridge/state", state)
+        event = await asyncio.wait_for(client.receive_json(), 2)
+        assert event["event"]["available"] is available

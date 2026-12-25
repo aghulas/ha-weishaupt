@@ -496,6 +496,8 @@ class MqttHub(Hub):
             self.available = avail
             for update in list(self._availability_listeners):
                 update()
+            for observer in list(self._observers):  # the panel
+                observer(None)
 
     @callback
     def _on_bridge_info(self, msg: mqtt.ReceiveMessage) -> None:

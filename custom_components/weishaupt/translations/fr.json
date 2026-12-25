@@ -506,8 +506,23 @@
     "boiler4": {
       "name": "Chaudière 4"
     },
+    "boiler5": {
+      "name": "Chaudière 5"
+    },
     "gas-boiler-a": {
       "name": "Chaudière gaz WTC-A"
+    },
+    "gas-boiler-a-2": {
+      "name": "Chaudière 2 (WTC-A)"
+    },
+    "gas-boiler-a-3": {
+      "name": "Chaudière 3 (WTC-A)"
+    },
+    "gas-boiler-a-4": {
+      "name": "Chaudière 4 (WTC-A)"
+    },
+    "gas-boiler-a-5": {
+      "name": "Chaudière 5 (WTC-A)"
     },
     "manager": {
       "name": "Manager de cascade"
@@ -536,6 +551,18 @@
     "oil-boiler": {
       "name": "Chaudière fioul WTC-OB"
     },
+    "oil-boiler-2": {
+      "name": "Chaudière 2 (WTC-OB)"
+    },
+    "oil-boiler-3": {
+      "name": "Chaudière 3 (WTC-OB)"
+    },
+    "oil-boiler-4": {
+      "name": "Chaudière 4 (WTC-OB)"
+    },
+    "oil-boiler-5": {
+      "name": "Chaudière 5 (WTC-OB)"
+    },
     "room1": {
       "name": "Commande à distance – circuit de chauffage 1"
     },
@@ -547,6 +574,18 @@
     },
     "room4": {
       "name": "Circuit de chauffage 4"
+    },
+    "room5": {
+      "name": "Circuit de chauffage 5"
+    },
+    "room6": {
+      "name": "Circuit de chauffage 6"
+    },
+    "room7": {
+      "name": "Circuit de chauffage 7"
+    },
+    "room8": {
+      "name": "Circuit de chauffage 8"
     },
     "solar": {
       "name": "Régulation solaire WRSol"
@@ -704,6 +743,72 @@
       "manager_boiler2status_service": {
         "name": "État de la chaudière 2 – Entretien"
       },
+      "manager_boiler3status_circpump": {
+        "name": "État de la chaudière 3 – Pompe de circulation ECS"
+      },
+      "manager_boiler3status_dhwpump": {
+        "name": "État de la chaudière 3 – Pompe ECS"
+      },
+      "manager_boiler3status_error": {
+        "name": "État de la chaudière 3 – Défaut"
+      },
+      "manager_boiler3status_flame": {
+        "name": "État de la chaudière 3 – Flamme"
+      },
+      "manager_boiler3status_gasvalve1": {
+        "name": "État de la chaudière 3 – Vanne gaz 1"
+      },
+      "manager_boiler3status_gasvalve2": {
+        "name": "État de la chaudière 3 – Vanne gaz 2"
+      },
+      "manager_boiler3status_manualstartup": {
+        "name": "État de la chaudière 3 – Réglage manuel de la puissance"
+      },
+      "manager_boiler3status_powerrequested": {
+        "name": "État de la chaudière 3 – Puissance demandée"
+      },
+      "manager_boiler3status_powerrequesttaken": {
+        "name": "État de la chaudière 3 – Demande de puissance prise en compte"
+      },
+      "manager_boiler3status_pump": {
+        "name": "État de la chaudière 3 – Circulateur"
+      },
+      "manager_boiler3status_service": {
+        "name": "État de la chaudière 3 – Entretien"
+      },
+      "manager_boiler4status_circpump": {
+        "name": "État de la chaudière 4 – Pompe de circulation ECS"
+      },
+      "manager_boiler4status_dhwpump": {
+        "name": "État de la chaudière 4 – Pompe ECS"
+      },
+      "manager_boiler4status_error": {
+        "name": "État de la chaudière 4 – Défaut"
+      },
+      "manager_boiler4status_flame": {
+        "name": "État de la chaudière 4 – Flamme"
+      },
+      "manager_boiler4status_gasvalve1": {
+        "name": "État de la chaudière 4 – Vanne gaz 1"
+      },
+      "manager_boiler4status_gasvalve2": {
+        "name": "État de la chaudière 4 – Vanne gaz 2"
+      },
+      "manager_boiler4status_manualstartup": {
+        "name": "État de la chaudière 4 – Réglage manuel de la puissance"
+      },
+      "manager_boiler4status_powerrequested": {
+        "name": "État de la chaudière 4 – Puissance demandée"
+      },
+      "manager_boiler4status_powerrequesttaken": {
+        "name": "État de la chaudière 4 – Demande de puissance prise en compte"
+      },
+      "manager_boiler4status_pump": {
+        "name": "État de la chaudière 4 – Circulateur"
+      },
+      "manager_boiler4status_service": {
+        "name": "État de la chaudière 4 – Entretien"
+      },
       "manager_circwithlegionella": {
         "name": "Circulation ECS pendant la fonction anti-légionelle",
         "state_attributes": {
@@ -729,6 +834,9 @@
       },
       "manager_hcmode_valveopening": {
         "name": "Vanne mélangeuse, ouverture"
+      },
+      "manager_legionellasolar": {
+        "name": "Récupération solaire pendant l'anti-légionelle"
       },
       "manager_outputmfa1state": {
         "name": "Sortie MFA 1"
@@ -785,13 +893,22 @@
         "name": "Pompe"
       },
       "module_hcmode_valveclosing": {
-        "name": "Vanne mélangeuse, fermeture"
+        "name": "Échange commande à distance / module d'extension – Vanne mélangeuse, fermeture"
       },
       "module_hcmode_valveopening": {
-        "name": "Vanne mélangeuse, ouverture"
+        "name": "Échange commande à distance / module d'extension – Vanne mélangeuse, ouverture"
+      },
+      "module_mixerclosing": {
+        "name": "Vanne mélangeuse ferme"
+      },
+      "module_mixeropening": {
+        "name": "Vanne mélangeuse ouvre"
       },
       "module_mixerpump": {
         "name": "Pompe du circuit mélangé"
+      },
+      "oil_boiler_flamesignal": {
+        "name": "Signal de flamme (i32)"
       },
       "oil_boiler_status_cutoff": {
         "name": "Coupure (W12)"
@@ -813,6 +930,12 @@
       },
       "oil_boiler_status_solenoidvalve2": {
         "name": "Électrovanne 2"
+      },
+      "room_circwithlegionella": {
+        "name": "Circulation ECS pendant la fonction anti-légionelle"
+      },
+      "room_legionellasolar": {
+        "name": "Récupération solaire pendant l'anti-légionelle"
       },
       "system_kastatus_circpump": {
         "name": "Pompe de circulation ECS"
@@ -2094,6 +2217,17 @@
       },
       "boiler_returntemp": {
         "name": "Température retour (i37)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "boiler_shortcyclelock": {
+        "name": "Blocage anti-cyclage",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -5770,6 +5904,18 @@
       "gas_boiler_a_outsidetempcorrection": {
         "name": "Correction de la sonde extérieure (P20)"
       },
+      "gas_boiler_a_powerdemand_dhwsettemp": {
+        "name": "Consigne de température ECS"
+      },
+      "gas_boiler_a_powerdemand_heatdemandtemp": {
+        "name": "Température de départ demandée"
+      },
+      "gas_boiler_a_powerdemand_modulation": {
+        "name": "Demande de modulation"
+      },
+      "gas_boiler_a_powerdemand_status": {
+        "name": "État de la demande"
+      },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Température ECS"
       },
@@ -5927,6 +6073,102 @@
       },
       "manager_boiler2status_supplytemp": {
         "name": "État de la chaudière 2 – Température de départ de la chaudière"
+      },
+      "manager_boiler3power_currentload": {
+        "name": "Puissance de la chaudière 3 – Puissance actuelle du brûleur"
+      },
+      "manager_boiler3power_maxload": {
+        "name": "Puissance de la chaudière 3 – Puissance maximale du brûleur"
+      },
+      "manager_boiler3power_minload": {
+        "name": "Puissance de la chaudière 3 – Puissance minimale du brûleur"
+      },
+      "manager_boiler3status_dhwtemp": {
+        "name": "État de la chaudière 3 – Température ECS"
+      },
+      "manager_boiler3status_load": {
+        "name": "État de la chaudière 3 – Puissance du brûleur"
+      },
+      "manager_boiler3status_operatingphase": {
+        "name": "État de la chaudière 3 – Phase de fonctionnement",
+        "state": {
+          "burner_off": "Brûleur arrêté",
+          "standby_check_fan": "Contrôle du ventilateur à l'arrêt",
+          "prepurge_speed_achieved": "Atteindre vitesse de préventilation",
+          "prepurge": "Préventilation",
+          "ignition_speed_achieved": "Atteindre vitesse d'allumage",
+          "ignition": "Allumage",
+          "burner_in_operation": "Brûleur en service",
+          "gas_valve_check": "Contrôle vannes gaz",
+          "post_purge": "Post-ventilation",
+          "forced_venting": "Ventilation forcée"
+        }
+      },
+      "manager_boiler3status_outsidetemp": {
+        "name": "État de la chaudière 3 – Température extérieure"
+      },
+      "manager_boiler3status_outsideweightedtemp": {
+        "name": "État de la chaudière 3 – Température extérieure pondérée"
+      },
+      "manager_boiler3status_status1": {
+        "name": "État de la chaudière 3 – Octet d'état"
+      },
+      "manager_boiler3status_storagetemp": {
+        "name": "État de la chaudière 3 – Température du réservoir de stockage"
+      },
+      "manager_boiler3status_supplysettemp": {
+        "name": "État de la chaudière 3 – Consigne de température départ de la chaudière"
+      },
+      "manager_boiler3status_supplytemp": {
+        "name": "État de la chaudière 3 – Température de départ de la chaudière"
+      },
+      "manager_boiler4power_currentload": {
+        "name": "Puissance de la chaudière 4 – Puissance actuelle du brûleur"
+      },
+      "manager_boiler4power_maxload": {
+        "name": "Puissance de la chaudière 4 – Puissance maximale du brûleur"
+      },
+      "manager_boiler4power_minload": {
+        "name": "Puissance de la chaudière 4 – Puissance minimale du brûleur"
+      },
+      "manager_boiler4status_dhwtemp": {
+        "name": "État de la chaudière 4 – Température ECS"
+      },
+      "manager_boiler4status_load": {
+        "name": "État de la chaudière 4 – Puissance du brûleur"
+      },
+      "manager_boiler4status_operatingphase": {
+        "name": "État de la chaudière 4 – Phase de fonctionnement",
+        "state": {
+          "burner_off": "Brûleur arrêté",
+          "standby_check_fan": "Contrôle du ventilateur à l'arrêt",
+          "prepurge_speed_achieved": "Atteindre vitesse de préventilation",
+          "prepurge": "Préventilation",
+          "ignition_speed_achieved": "Atteindre vitesse d'allumage",
+          "ignition": "Allumage",
+          "burner_in_operation": "Brûleur en service",
+          "gas_valve_check": "Contrôle vannes gaz",
+          "post_purge": "Post-ventilation",
+          "forced_venting": "Ventilation forcée"
+        }
+      },
+      "manager_boiler4status_outsidetemp": {
+        "name": "État de la chaudière 4 – Température extérieure"
+      },
+      "manager_boiler4status_outsideweightedtemp": {
+        "name": "État de la chaudière 4 – Température extérieure pondérée"
+      },
+      "manager_boiler4status_status1": {
+        "name": "État de la chaudière 4 – Octet d'état"
+      },
+      "manager_boiler4status_storagetemp": {
+        "name": "État de la chaudière 4 – Température du réservoir de stockage"
+      },
+      "manager_boiler4status_supplysettemp": {
+        "name": "État de la chaudière 4 – Consigne de température départ de la chaudière"
+      },
+      "manager_boiler4status_supplytemp": {
+        "name": "État de la chaudière 4 – Température de départ de la chaudière"
       },
       "manager_boilermcboosttemp": {
         "name": "Surélévation de température chaudière"
@@ -7217,6 +7459,22 @@
       "oil_boiler_load": {
         "name": "Puissance du brûleur (i11)"
       },
+      "oil_boiler_operatingphaseregister": {
+        "name": "Phase de fonctionnement, registre (i10)",
+        "state": {
+          "burner_off": "Brûleur arrêté",
+          "standby_check_fan": "Contrôle du ventilateur à l'arrêt",
+          "oil_preheating": "Préchauffage fioul",
+          "prepurge_preignition": "Préventilation / Préallumage",
+          "safety_time": "Temps de sécurité",
+          "post_ignition": "Post-allumage",
+          "flame_stabilisation": "Stabilisation de flamme",
+          "control_release": "Libération du régulateur (brûleur en service)",
+          "post_purge": "Post-ventilation",
+          "forced_venting": "Ventilation forcée",
+          "cutoff": "Coupure"
+        }
+      },
       "oil_boiler_operatingstatistics1_burnerhours": {
         "name": "Heures de fonctionnement du brûleur (i42, i43)"
       },
@@ -7294,6 +7552,18 @@
       },
       "oil_boiler_postpurgetime": {
         "name": "Durée de post-ventilation (P62)"
+      },
+      "oil_boiler_powerdemand_dhwsettemp": {
+        "name": "Consigne de température ECS"
+      },
+      "oil_boiler_powerdemand_heatdemandtemp": {
+        "name": "Température de départ demandée"
+      },
+      "oil_boiler_powerdemand_modulation": {
+        "name": "Demande de modulation"
+      },
+      "oil_boiler_powerdemand_status": {
+        "name": "État de la demande"
       },
       "oil_boiler_pumpload": {
         "name": "Puissance circulateur chauffage (i22)"

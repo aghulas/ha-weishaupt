@@ -38,7 +38,7 @@ def test_parse_info_of_a_running_ebusd():
 
 def test_parse_definitions(golden):
     definitions = {d.name: d for d in parse_definitions(golden["definitions"]["bc1"])}
-    assert len(definitions) == 44  # 4.6.0: 3; 3.2.1: Inputs and Outputs; 4.2.0: FlowDifferential; 4.3.0: InstallerParameters6 to 8
+    assert len(definitions) == 45  # 4.7.0: ShortCycleLock; 4.6.0: 3; 3.2.1: Inputs and Outputs; 4.2.0: FlowDifferential; 4.3.0: InstallerParameters6 to 8
     counters = definitions["Counters"]
     assert counters.is_read and not counters.is_passive
     assert [(f.name, f.type, f.unit) for f in counters.fields] == [
@@ -97,7 +97,7 @@ async def test_client_against_the_simulated_ebusd(fake):
     client = EbusdClient("127.0.0.1", fake.port)
     info = await client.info()
     assert info.signal and info.slave("15") is not None
-    assert len(await client.definitions("ka")) == 62  # ka/Status from 3.0.0; 3.9.0: 8 settings; 4.2.0: 3 more
+    assert len(await client.definitions("ka")) == 63  # 4.7.0: LegionellaSolar; ka/Status from 3.0.0; 3.9.0: 8 settings; 4.2.0: 3 more
     assert await client.definitions("nothing") == []
     assert await client.read("bc1", "Temperatures", 300) == ("0", "60", "52", "63", "15")
     assert await client.read("ka", "Boiler1Power", 900) == ("54", "23", "100")

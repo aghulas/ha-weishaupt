@@ -61,7 +61,7 @@ def _readings(device: str) -> list[dict]:
 
 def test_the_bundled_release():
     model = Model.load()
-    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
+    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0", "4.7.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
 
 
 def test_the_wrsol_renamed():
@@ -280,7 +280,7 @@ async def test_ebusd_still_on_3_5_loses_no_entity(hass, golden, socket_enabled):
     # named by the repair, no entity until ebusd loads it
     later = {key for key in now - before if key.split("/")[1] == "HistorySelector"
              or key.rsplit("/", 1)[0] in {m.key for m in mismatches if m.reason == "missing"}}
-    assert now - later == before and len(later) == 168  # 3.9.0: 25 settings, 4 history selectors; 4.2.0: 42; 4.3.0: 28 values; 4.4.0: 1; 4.6.0: 68
+    assert now - later == before and len(later) == 181  # 3.9.0: 25 settings, 4 history selectors; 4.2.0: 42; 4.3.0: 28 values; 4.4.0: 1; 4.6.0: 68; 4.7.0: 13
     assert {m.key for m in mismatches if m.reason == "differs"} == set()
     assert {"fs1/OperatingMode/value", "em2/OperatingMode/value"} & now
 

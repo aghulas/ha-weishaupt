@@ -506,8 +506,23 @@
     "boiler4": {
       "name": "Caldaia 4"
     },
+    "boiler5": {
+      "name": "Caldaia 5"
+    },
     "gas-boiler-a": {
       "name": "Caldaia a gas WTC-A"
+    },
+    "gas-boiler-a-2": {
+      "name": "Caldaia 2 (WTC-A)"
+    },
+    "gas-boiler-a-3": {
+      "name": "Caldaia 3 (WTC-A)"
+    },
+    "gas-boiler-a-4": {
+      "name": "Caldaia 4 (WTC-A)"
+    },
+    "gas-boiler-a-5": {
+      "name": "Caldaia 5 (WTC-A)"
     },
     "manager": {
       "name": "Gestore di sistema"
@@ -536,6 +551,18 @@
     "oil-boiler": {
       "name": "Caldaia a gasolio WTC-OB"
     },
+    "oil-boiler-2": {
+      "name": "Caldaia 2 (WTC-OB)"
+    },
+    "oil-boiler-3": {
+      "name": "Caldaia 3 (WTC-OB)"
+    },
+    "oil-boiler-4": {
+      "name": "Caldaia 4 (WTC-OB)"
+    },
+    "oil-boiler-5": {
+      "name": "Caldaia 5 (WTC-OB)"
+    },
     "room1": {
       "name": "Unità ambiente – circuito di riscaldamento 1"
     },
@@ -547,6 +574,18 @@
     },
     "room4": {
       "name": "Circuito di riscaldamento 4"
+    },
+    "room5": {
+      "name": "Circuito di riscaldamento 5"
+    },
+    "room6": {
+      "name": "Circuito di riscaldamento 6"
+    },
+    "room7": {
+      "name": "Circuito di riscaldamento 7"
+    },
+    "room8": {
+      "name": "Circuito di riscaldamento 8"
     },
     "solar": {
       "name": "Regolatore solare WRSol"
@@ -704,6 +743,72 @@
       "manager_boiler2status_service": {
         "name": "Stato caldaia 2 – Manutenzione"
       },
+      "manager_boiler3status_circpump": {
+        "name": "Stato caldaia 3 – Pompa di ricircolo"
+      },
+      "manager_boiler3status_dhwpump": {
+        "name": "Stato caldaia 3 – Pompa acqua calda sanitaria"
+      },
+      "manager_boiler3status_error": {
+        "name": "Stato caldaia 3 – Guasto"
+      },
+      "manager_boiler3status_flame": {
+        "name": "Stato caldaia 3 – Fiamma"
+      },
+      "manager_boiler3status_gasvalve1": {
+        "name": "Stato caldaia 3 – Valvola gas 1"
+      },
+      "manager_boiler3status_gasvalve2": {
+        "name": "Stato caldaia 3 – Valvola gas 2"
+      },
+      "manager_boiler3status_manualstartup": {
+        "name": "Stato caldaia 3 – Funzionamento manuale"
+      },
+      "manager_boiler3status_powerrequested": {
+        "name": "Stato caldaia 3 – Potenza richiesta"
+      },
+      "manager_boiler3status_powerrequesttaken": {
+        "name": "Stato caldaia 3 – Richiesta di potenza acquisita"
+      },
+      "manager_boiler3status_pump": {
+        "name": "Stato caldaia 3 – Pompa"
+      },
+      "manager_boiler3status_service": {
+        "name": "Stato caldaia 3 – Manutenzione"
+      },
+      "manager_boiler4status_circpump": {
+        "name": "Stato caldaia 4 – Pompa di ricircolo"
+      },
+      "manager_boiler4status_dhwpump": {
+        "name": "Stato caldaia 4 – Pompa acqua calda sanitaria"
+      },
+      "manager_boiler4status_error": {
+        "name": "Stato caldaia 4 – Guasto"
+      },
+      "manager_boiler4status_flame": {
+        "name": "Stato caldaia 4 – Fiamma"
+      },
+      "manager_boiler4status_gasvalve1": {
+        "name": "Stato caldaia 4 – Valvola gas 1"
+      },
+      "manager_boiler4status_gasvalve2": {
+        "name": "Stato caldaia 4 – Valvola gas 2"
+      },
+      "manager_boiler4status_manualstartup": {
+        "name": "Stato caldaia 4 – Funzionamento manuale"
+      },
+      "manager_boiler4status_powerrequested": {
+        "name": "Stato caldaia 4 – Potenza richiesta"
+      },
+      "manager_boiler4status_powerrequesttaken": {
+        "name": "Stato caldaia 4 – Richiesta di potenza acquisita"
+      },
+      "manager_boiler4status_pump": {
+        "name": "Stato caldaia 4 – Pompa"
+      },
+      "manager_boiler4status_service": {
+        "name": "Stato caldaia 4 – Manutenzione"
+      },
       "manager_circwithlegionella": {
         "name": "Ricircolo durante la protezione antilegionella",
         "state_attributes": {
@@ -729,6 +834,9 @@
       },
       "manager_hcmode_valveopening": {
         "name": "Miscelatrice in apertura"
+      },
+      "manager_legionellasolar": {
+        "name": "Uso solare durante la protezione antilegionella"
       },
       "manager_outputmfa1state": {
         "name": "Uscita MFA 1"
@@ -785,13 +893,22 @@
         "name": "Pompa"
       },
       "module_hcmode_valveclosing": {
-        "name": "Miscelatrice in chiusura"
+        "name": "Scambio unità ambiente / modulo – Miscelatrice in chiusura"
       },
       "module_hcmode_valveopening": {
+        "name": "Scambio unità ambiente / modulo – Miscelatrice in apertura"
+      },
+      "module_mixerclosing": {
+        "name": "Miscelatrice in chiusura"
+      },
+      "module_mixeropening": {
         "name": "Miscelatrice in apertura"
       },
       "module_mixerpump": {
         "name": "Pompa circuito miscelato"
+      },
+      "oil_boiler_flamesignal": {
+        "name": "Segnale di fiamma (i32)"
       },
       "oil_boiler_status_cutoff": {
         "name": "Spegnimento (W12)"
@@ -813,6 +930,12 @@
       },
       "oil_boiler_status_solenoidvalve2": {
         "name": "Elettrovalvola gasolio 2"
+      },
+      "room_circwithlegionella": {
+        "name": "Ricircolo durante la protezione antilegionella"
+      },
+      "room_legionellasolar": {
+        "name": "Uso solare durante la protezione antilegionella"
       },
       "system_kastatus_circpump": {
         "name": "Pompa di ricircolo"
@@ -2094,6 +2217,17 @@
       },
       "boiler_returntemp": {
         "name": "Temperatura di ritorno (i37)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_shortcyclelock": {
+        "name": "Blocco anticiclo breve",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -5770,6 +5904,18 @@
       "gas_boiler_a_outsidetempcorrection": {
         "name": "Correzione sonda esterna (P20)"
       },
+      "gas_boiler_a_powerdemand_dhwsettemp": {
+        "name": "Setpoint acqua calda sanitaria"
+      },
+      "gas_boiler_a_powerdemand_heatdemandtemp": {
+        "name": "Temperatura di mandata richiesta"
+      },
+      "gas_boiler_a_powerdemand_modulation": {
+        "name": "Richiesta di modulazione"
+      },
+      "gas_boiler_a_powerdemand_status": {
+        "name": "Stato della richiesta"
+      },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Temperatura acqua calda sanitaria"
       },
@@ -5927,6 +6073,102 @@
       },
       "manager_boiler2status_supplytemp": {
         "name": "Stato caldaia 2 – Temperatura di mandata caldaia"
+      },
+      "manager_boiler3power_currentload": {
+        "name": "Potenza caldaia 3 – Potenza attuale bruciatore"
+      },
+      "manager_boiler3power_maxload": {
+        "name": "Potenza caldaia 3 – Potenza massima bruciatore"
+      },
+      "manager_boiler3power_minload": {
+        "name": "Potenza caldaia 3 – Potenza minima bruciatore"
+      },
+      "manager_boiler3status_dhwtemp": {
+        "name": "Stato caldaia 3 – Temperatura acqua calda sanitaria"
+      },
+      "manager_boiler3status_load": {
+        "name": "Stato caldaia 3 – Potenza bruciatore"
+      },
+      "manager_boiler3status_operatingphase": {
+        "name": "Stato caldaia 3 – Fase di funzionamento",
+        "state": {
+          "burner_off": "Bruciatore spento",
+          "standby_check_fan": "Controllo ventilatore a riposo",
+          "prepurge_speed_achieved": "Velocità di preventilazione raggiunta",
+          "prepurge": "Preventilazione",
+          "ignition_speed_achieved": "Velocità di accensione raggiunta",
+          "ignition": "Accensione",
+          "burner_in_operation": "Bruciatore in funzione",
+          "gas_valve_check": "Controllo valvole gas",
+          "post_purge": "Postventilazione",
+          "forced_venting": "Ventilazione forzata"
+        }
+      },
+      "manager_boiler3status_outsidetemp": {
+        "name": "Stato caldaia 3 – Temperatura esterna"
+      },
+      "manager_boiler3status_outsideweightedtemp": {
+        "name": "Stato caldaia 3 – Temperatura esterna ponderata"
+      },
+      "manager_boiler3status_status1": {
+        "name": "Stato caldaia 3 – Byte di stato"
+      },
+      "manager_boiler3status_storagetemp": {
+        "name": "Stato caldaia 3 – Temperatura bollitore"
+      },
+      "manager_boiler3status_supplysettemp": {
+        "name": "Stato caldaia 3 – Setpoint di mandata caldaia"
+      },
+      "manager_boiler3status_supplytemp": {
+        "name": "Stato caldaia 3 – Temperatura di mandata caldaia"
+      },
+      "manager_boiler4power_currentload": {
+        "name": "Potenza caldaia 4 – Potenza attuale bruciatore"
+      },
+      "manager_boiler4power_maxload": {
+        "name": "Potenza caldaia 4 – Potenza massima bruciatore"
+      },
+      "manager_boiler4power_minload": {
+        "name": "Potenza caldaia 4 – Potenza minima bruciatore"
+      },
+      "manager_boiler4status_dhwtemp": {
+        "name": "Stato caldaia 4 – Temperatura acqua calda sanitaria"
+      },
+      "manager_boiler4status_load": {
+        "name": "Stato caldaia 4 – Potenza bruciatore"
+      },
+      "manager_boiler4status_operatingphase": {
+        "name": "Stato caldaia 4 – Fase di funzionamento",
+        "state": {
+          "burner_off": "Bruciatore spento",
+          "standby_check_fan": "Controllo ventilatore a riposo",
+          "prepurge_speed_achieved": "Velocità di preventilazione raggiunta",
+          "prepurge": "Preventilazione",
+          "ignition_speed_achieved": "Velocità di accensione raggiunta",
+          "ignition": "Accensione",
+          "burner_in_operation": "Bruciatore in funzione",
+          "gas_valve_check": "Controllo valvole gas",
+          "post_purge": "Postventilazione",
+          "forced_venting": "Ventilazione forzata"
+        }
+      },
+      "manager_boiler4status_outsidetemp": {
+        "name": "Stato caldaia 4 – Temperatura esterna"
+      },
+      "manager_boiler4status_outsideweightedtemp": {
+        "name": "Stato caldaia 4 – Temperatura esterna ponderata"
+      },
+      "manager_boiler4status_status1": {
+        "name": "Stato caldaia 4 – Byte di stato"
+      },
+      "manager_boiler4status_storagetemp": {
+        "name": "Stato caldaia 4 – Temperatura bollitore"
+      },
+      "manager_boiler4status_supplysettemp": {
+        "name": "Stato caldaia 4 – Setpoint di mandata caldaia"
+      },
+      "manager_boiler4status_supplytemp": {
+        "name": "Stato caldaia 4 – Temperatura di mandata caldaia"
       },
       "manager_boilermcboosttemp": {
         "name": "Sovratemperatura caldaia"
@@ -7217,6 +7459,22 @@
       "oil_boiler_load": {
         "name": "Potenza bruciatore (i11)"
       },
+      "oil_boiler_operatingphaseregister": {
+        "name": "Fase di funzionamento, registro (i10)",
+        "state": {
+          "burner_off": "Bruciatore spento",
+          "standby_check_fan": "Controllo ventilatore a riposo",
+          "oil_preheating": "Preriscaldamento gasolio",
+          "prepurge_preignition": "Preventilazione / preaccensione",
+          "safety_time": "Tempo di sicurezza",
+          "post_ignition": "Postaccensione",
+          "flame_stabilisation": "Stabilizzazione fiamma",
+          "control_release": "Abilitazione regolatore (bruciatore in funzione)",
+          "post_purge": "Postventilazione",
+          "forced_venting": "Ventilazione forzata",
+          "cutoff": "Spegnimento"
+        }
+      },
       "oil_boiler_operatingstatistics1_burnerhours": {
         "name": "Ore di funzionamento bruciatore (i42, i43)"
       },
@@ -7294,6 +7552,18 @@
       },
       "oil_boiler_postpurgetime": {
         "name": "Tempo di postventilazione (P62)"
+      },
+      "oil_boiler_powerdemand_dhwsettemp": {
+        "name": "Setpoint acqua calda sanitaria"
+      },
+      "oil_boiler_powerdemand_heatdemandtemp": {
+        "name": "Temperatura di mandata richiesta"
+      },
+      "oil_boiler_powerdemand_modulation": {
+        "name": "Richiesta di modulazione"
+      },
+      "oil_boiler_powerdemand_status": {
+        "name": "Stato della richiesta"
       },
       "oil_boiler_pumpload": {
         "name": "Potenza pompa riscaldamento (i22)"

@@ -40,9 +40,9 @@ def _fs4_entities(hass, entry) -> set[str]:
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.6.0"
+    assert release_of(model.version) == "4.7.0"
     public = {m.name for m in model.messages.values() if m.circuit == "fs4" and not m.experimental}
-    assert len(public) == 170 and _names("room_unit") == public
+    assert len(public) == 168 and _names("room_unit") == public
     assert _names("module") == MODULE_ANSWERS["fs4"] and len(MODULE_ANSWERS["fs4"]) == 11
     assert not [m for m in model.messages.values() if m.circuit == "fs4" and m.writable]
     assert is_module("fs4", _names("module")) and not is_module("fs4", public)

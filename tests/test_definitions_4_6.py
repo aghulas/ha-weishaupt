@@ -22,7 +22,10 @@ NEW = frozenset({f"bc{b}/{n}" for b in range(1, 5) for n in ("BurnerHoursAtServi
                 | {f"ga315/InstallerParameters{n}" for n in (15, 16)}
                 | {f"ga306/{n}" for n in ("InstallerParameters12", "InstallerParameters13", "TotalBurnerHours",
                                           "TotalBurnerStarts", "TotalOperatingHours")})
-ADDED = NEW | PROMOTED
+# definitions 4.7.0: hypotheses again where no device answered (heating circuit 4, boilers 3 and 4)
+AGAIN = frozenset({"fs4/DHWSwitchDiff", "fs4/LegionellaStartTime",
+                   *(f"bc{b}/ManufacturerSettings{n}" for b in (3, 4) for n in (1, 2))})
+ADDED = (NEW | PROMOTED) - AGAIN
 # messages of the automat 03.15 that got more settings, with the settings they had
 LONGER = {"ga315/InstallerParameters": None, "ga315/InstallerParameters0": "supplymaxtemp",
           "ga315/InstallerParameters2": "outsidetempcorrection", "ga315/InstallerParameters3": "supplymintemp",
@@ -33,8 +36,9 @@ GONE = {f"bc{b}/ManufacturerSettings" for b in range(1, 5)} | {"ga12/AutomatPump
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.6.0" and model.commit == "f081417"
+    assert release_of(model.version) == "4.7.0" and model.commit == "8714ee8"
     assert ADDED <= set(model.messages) and not ADDED & set(model.hypotheses)
+    assert AGAIN <= set(model.hypotheses)
     assert not GONE & set(model.messages)  # all six were hypotheses
     assert not any(model.messages[key].writable for key in ADDED)
     entities = [e for e in model.value_entities if e.message.key in ADDED]

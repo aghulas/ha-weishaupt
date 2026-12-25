@@ -17,10 +17,12 @@ from test_ha_writes import log, number_id, sent, writing  # noqa: F401 (the fixt
 FROST = [f"{room}/FrostProtectionLimitTemp" for room in ("fs1", "fs2", "fs3")]
 
 
-def test_the_model_reads_off_on_the_frost_limit_only():
+def test_the_messages_with_a_value_for_off():
     model = Model.load()
     marked = sorted(m.key for m in model.messages.values() for f in m.fields if f.off is not None)
-    assert marked == FROST
+    changeover = {k for k in model.messages if k.endswith("SummerWinterChangeOverTemp")}  # from 4.7.0, off at -40.0
+    assert set(marked) == set(FROST) | changeover and len(changeover) == 18
+    assert {model.messages[k].fields[0].off for k in changeover} == {-40.0}
     for key in FROST:
         fld = model.messages[key].fields[0]
         assert (fld.minimum, fld.maximum, fld.step, fld.off) == (-20.0, 0.0, 0.5, 1.0)
@@ -33,9 +35,9 @@ def test_a_field_without_the_key_is_never_off():
 
 
 async def test_off_read_through_ebusd(hass, fake, log, entity_registry_enabled_by_default):
-    """fs1 reads 1.0 (off), fs2 its recorded -0.5: the number and the sensor of fs1 show no temperature and say off;
-    those of fs2 show the value."""
-    fake.reads["fs1/FrostProtectionLimitTemp"] = "1.0"
+    """fs1 reads 1.0 (off), fs2 -0.5: the number and the sensor of fs1 show no temperature and say off; those of fs2
+    show the value."""
+    fake.reads |= {"fs1/FrostProtectionLimitTemp": "1.0", "fs2/FrostProtectionLimitTemp": "-0.5"}
     entry, _ = await writing(hass, fake, log)
     await settled(hass, entry)
     number = hass.states.get(number_id(hass, entry, "fs1/FrostProtectionLimitTemp"))
@@ -99,7 +101,8 @@ async def test_the_panel_row_carries_off(hass, fake, log):
     rows = [r for d in panel.tree(hass, entry.runtime_data)["devices"] for r in d["rows"]]
     frost = next(r for r in rows if r["message"] == "fs1/FrostProtectionLimitTemp")
     assert frost["off"] == 1.0 and frost["writable"]["maximum"] == 0.0
-    assert {r["message"] for r in rows if r["off"] is not None} <= set(FROST)
+    assert {r["message"] for r in rows if r["off"] is not None
+            and not r["message"].endswith("/SummerWinterChangeOverTemp")} <= set(FROST)
     assert next(r for r in rows if r["message"] == "fs1/RoomFrostProtectionTemp")["off"] is None
 
 

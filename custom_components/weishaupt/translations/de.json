@@ -506,8 +506,23 @@
     "boiler4": {
       "name": "Kessel 4"
     },
+    "boiler5": {
+      "name": "Kessel 5"
+    },
     "gas-boiler-a": {
       "name": "Gas-Brennwertkessel WTC-A"
+    },
+    "gas-boiler-a-2": {
+      "name": "Kessel 2 (WTC-A)"
+    },
+    "gas-boiler-a-3": {
+      "name": "Kessel 3 (WTC-A)"
+    },
+    "gas-boiler-a-4": {
+      "name": "Kessel 4 (WTC-A)"
+    },
+    "gas-boiler-a-5": {
+      "name": "Kessel 5 (WTC-A)"
     },
     "manager": {
       "name": "Kaskadenmanager"
@@ -536,6 +551,18 @@
     "oil-boiler": {
       "name": "Öl-Brennwertkessel WTC-OB"
     },
+    "oil-boiler-2": {
+      "name": "Kessel 2 (WTC-OB)"
+    },
+    "oil-boiler-3": {
+      "name": "Kessel 3 (WTC-OB)"
+    },
+    "oil-boiler-4": {
+      "name": "Kessel 4 (WTC-OB)"
+    },
+    "oil-boiler-5": {
+      "name": "Kessel 5 (WTC-OB)"
+    },
     "room1": {
       "name": "Fernbedienstation – Heizkreis 1"
     },
@@ -547,6 +574,18 @@
     },
     "room4": {
       "name": "Heizkreis 4"
+    },
+    "room5": {
+      "name": "Heizkreis 5"
+    },
+    "room6": {
+      "name": "Heizkreis 6"
+    },
+    "room7": {
+      "name": "Heizkreis 7"
+    },
+    "room8": {
+      "name": "Heizkreis 8"
     },
     "solar": {
       "name": "Solarregler WRSol"
@@ -704,6 +743,72 @@
       "manager_boiler2status_service": {
         "name": "Status Kessel 2 – Wartung"
       },
+      "manager_boiler3status_circpump": {
+        "name": "Status Kessel 3 – Zirkulationspumpe"
+      },
+      "manager_boiler3status_dhwpump": {
+        "name": "Status Kessel 3 – Warmwasserpumpe"
+      },
+      "manager_boiler3status_error": {
+        "name": "Status Kessel 3 – Fehler"
+      },
+      "manager_boiler3status_flame": {
+        "name": "Status Kessel 3 – Flamme"
+      },
+      "manager_boiler3status_gasvalve1": {
+        "name": "Status Kessel 3 – Gasventil 1"
+      },
+      "manager_boiler3status_gasvalve2": {
+        "name": "Status Kessel 3 – Gasventil 2"
+      },
+      "manager_boiler3status_manualstartup": {
+        "name": "Status Kessel 3 – Handbetrieb"
+      },
+      "manager_boiler3status_powerrequested": {
+        "name": "Status Kessel 3 – Leistung angefordert"
+      },
+      "manager_boiler3status_powerrequesttaken": {
+        "name": "Status Kessel 3 – Leistungsanforderung übernommen"
+      },
+      "manager_boiler3status_pump": {
+        "name": "Status Kessel 3 – Pumpe"
+      },
+      "manager_boiler3status_service": {
+        "name": "Status Kessel 3 – Wartung"
+      },
+      "manager_boiler4status_circpump": {
+        "name": "Status Kessel 4 – Zirkulationspumpe"
+      },
+      "manager_boiler4status_dhwpump": {
+        "name": "Status Kessel 4 – Warmwasserpumpe"
+      },
+      "manager_boiler4status_error": {
+        "name": "Status Kessel 4 – Fehler"
+      },
+      "manager_boiler4status_flame": {
+        "name": "Status Kessel 4 – Flamme"
+      },
+      "manager_boiler4status_gasvalve1": {
+        "name": "Status Kessel 4 – Gasventil 1"
+      },
+      "manager_boiler4status_gasvalve2": {
+        "name": "Status Kessel 4 – Gasventil 2"
+      },
+      "manager_boiler4status_manualstartup": {
+        "name": "Status Kessel 4 – Handbetrieb"
+      },
+      "manager_boiler4status_powerrequested": {
+        "name": "Status Kessel 4 – Leistung angefordert"
+      },
+      "manager_boiler4status_powerrequesttaken": {
+        "name": "Status Kessel 4 – Leistungsanforderung übernommen"
+      },
+      "manager_boiler4status_pump": {
+        "name": "Status Kessel 4 – Pumpe"
+      },
+      "manager_boiler4status_service": {
+        "name": "Status Kessel 4 – Wartung"
+      },
       "manager_circwithlegionella": {
         "name": "Zirkulation während der Legionellenschutzfunktion",
         "state_attributes": {
@@ -729,6 +834,9 @@
       },
       "manager_hcmode_valveopening": {
         "name": "Mischer auf"
+      },
+      "manager_legionellasolar": {
+        "name": "Solarnutzung während des Legionellenschutzes"
       },
       "manager_outputmfa1state": {
         "name": "Ausgang MFA 1"
@@ -785,13 +893,22 @@
         "name": "Pumpe"
       },
       "module_hcmode_valveclosing": {
-        "name": "Mischer zu"
+        "name": "Datenaustausch Fernbedienstation / Erweiterungsmodul – Mischer zu"
       },
       "module_hcmode_valveopening": {
+        "name": "Datenaustausch Fernbedienstation / Erweiterungsmodul – Mischer auf"
+      },
+      "module_mixerclosing": {
+        "name": "Mischer zu"
+      },
+      "module_mixeropening": {
         "name": "Mischer auf"
       },
       "module_mixerpump": {
         "name": "Mischer-Heizkreispumpe"
+      },
+      "oil_boiler_flamesignal": {
+        "name": "Flammensignal (i32)"
       },
       "oil_boiler_status_cutoff": {
         "name": "Abschaltung (W12)"
@@ -813,6 +930,12 @@
       },
       "oil_boiler_status_solenoidvalve2": {
         "name": "Magnetventil 2"
+      },
+      "room_circwithlegionella": {
+        "name": "Zirkulation während der Legionellenschutzfunktion"
+      },
+      "room_legionellasolar": {
+        "name": "Solarnutzung während des Legionellenschutzes"
       },
       "system_kastatus_circpump": {
         "name": "Zirkulationspumpe"
@@ -2094,6 +2217,17 @@
       },
       "boiler_returntemp": {
         "name": "Rücklauftemperatur (i37)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "boiler_shortcyclelock": {
+        "name": "Taktsperre",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -5770,6 +5904,18 @@
       "gas_boiler_a_outsidetempcorrection": {
         "name": "Außenfühler-Korrektur (P20)"
       },
+      "gas_boiler_a_powerdemand_dhwsettemp": {
+        "name": "Warmwasser-Solltemperatur"
+      },
+      "gas_boiler_a_powerdemand_heatdemandtemp": {
+        "name": "Angeforderte Vorlauftemperatur"
+      },
+      "gas_boiler_a_powerdemand_modulation": {
+        "name": "Modulationsanforderung"
+      },
+      "gas_boiler_a_powerdemand_status": {
+        "name": "Anforderungsstatus"
+      },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Warmwassertemperatur"
       },
@@ -5927,6 +6073,102 @@
       },
       "manager_boiler2status_supplytemp": {
         "name": "Status Kessel 2 – Vorlauftemperatur des Kessels"
+      },
+      "manager_boiler3power_currentload": {
+        "name": "Leistung Kessel 3 – Aktuelle Brennerleistung"
+      },
+      "manager_boiler3power_maxload": {
+        "name": "Leistung Kessel 3 – Maximale Brennerleistung"
+      },
+      "manager_boiler3power_minload": {
+        "name": "Leistung Kessel 3 – Minimale Brennerleistung"
+      },
+      "manager_boiler3status_dhwtemp": {
+        "name": "Status Kessel 3 – Warmwassertemperatur"
+      },
+      "manager_boiler3status_load": {
+        "name": "Status Kessel 3 – Brennerleistung"
+      },
+      "manager_boiler3status_operatingphase": {
+        "name": "Status Kessel 3 – Betriebsphase",
+        "state": {
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "prepurge_speed_achieved": "Vorbelüftungsdrehzahl erreichen",
+          "prepurge": "Vorbelüftung",
+          "ignition_speed_achieved": "Zünddrehzahl erreichen",
+          "ignition": "Zündung",
+          "burner_in_operation": "Brenner in Betrieb",
+          "gas_valve_check": "Relaiskontrolle Gasventile",
+          "post_purge": "Nachbelüftung",
+          "forced_venting": "Zwangsbelüftung"
+        }
+      },
+      "manager_boiler3status_outsidetemp": {
+        "name": "Status Kessel 3 – Außentemperatur"
+      },
+      "manager_boiler3status_outsideweightedtemp": {
+        "name": "Status Kessel 3 – Gedämpfte Außentemperatur"
+      },
+      "manager_boiler3status_status1": {
+        "name": "Status Kessel 3 – Statusbyte"
+      },
+      "manager_boiler3status_storagetemp": {
+        "name": "Status Kessel 3 – Speichertemperatur"
+      },
+      "manager_boiler3status_supplysettemp": {
+        "name": "Status Kessel 3 – Vorlaufsollwert des Kessels"
+      },
+      "manager_boiler3status_supplytemp": {
+        "name": "Status Kessel 3 – Vorlauftemperatur des Kessels"
+      },
+      "manager_boiler4power_currentload": {
+        "name": "Leistung Kessel 4 – Aktuelle Brennerleistung"
+      },
+      "manager_boiler4power_maxload": {
+        "name": "Leistung Kessel 4 – Maximale Brennerleistung"
+      },
+      "manager_boiler4power_minload": {
+        "name": "Leistung Kessel 4 – Minimale Brennerleistung"
+      },
+      "manager_boiler4status_dhwtemp": {
+        "name": "Status Kessel 4 – Warmwassertemperatur"
+      },
+      "manager_boiler4status_load": {
+        "name": "Status Kessel 4 – Brennerleistung"
+      },
+      "manager_boiler4status_operatingphase": {
+        "name": "Status Kessel 4 – Betriebsphase",
+        "state": {
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "prepurge_speed_achieved": "Vorbelüftungsdrehzahl erreichen",
+          "prepurge": "Vorbelüftung",
+          "ignition_speed_achieved": "Zünddrehzahl erreichen",
+          "ignition": "Zündung",
+          "burner_in_operation": "Brenner in Betrieb",
+          "gas_valve_check": "Relaiskontrolle Gasventile",
+          "post_purge": "Nachbelüftung",
+          "forced_venting": "Zwangsbelüftung"
+        }
+      },
+      "manager_boiler4status_outsidetemp": {
+        "name": "Status Kessel 4 – Außentemperatur"
+      },
+      "manager_boiler4status_outsideweightedtemp": {
+        "name": "Status Kessel 4 – Gedämpfte Außentemperatur"
+      },
+      "manager_boiler4status_status1": {
+        "name": "Status Kessel 4 – Statusbyte"
+      },
+      "manager_boiler4status_storagetemp": {
+        "name": "Status Kessel 4 – Speichertemperatur"
+      },
+      "manager_boiler4status_supplysettemp": {
+        "name": "Status Kessel 4 – Vorlaufsollwert des Kessels"
+      },
+      "manager_boiler4status_supplytemp": {
+        "name": "Status Kessel 4 – Vorlauftemperatur des Kessels"
       },
       "manager_boilermcboosttemp": {
         "name": "Kessel-Mischerkreisüberhöhung"
@@ -7217,6 +7459,22 @@
       "oil_boiler_load": {
         "name": "Leistung (i11)"
       },
+      "oil_boiler_operatingphaseregister": {
+        "name": "Betriebsphase, Register (i10)",
+        "state": {
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "oil_preheating": "Ölvorwärmung",
+          "prepurge_preignition": "Vorbelüftung / Vorzündung",
+          "safety_time": "Sicherheitszeit",
+          "post_ignition": "Nachzündung",
+          "flame_stabilisation": "Flammenstabilisierung",
+          "control_release": "Reglerfreigabe (Brenner in Betrieb)",
+          "post_purge": "Nachbelüftung",
+          "forced_venting": "Zwangsbelüftung",
+          "cutoff": "Abschaltung"
+        }
+      },
       "oil_boiler_operatingstatistics1_burnerhours": {
         "name": "Betriebsstunden Brenner (i42, i43)"
       },
@@ -7294,6 +7552,18 @@
       },
       "oil_boiler_postpurgetime": {
         "name": "Zeit Nachbelüftung (P62)"
+      },
+      "oil_boiler_powerdemand_dhwsettemp": {
+        "name": "Warmwasser-Solltemperatur"
+      },
+      "oil_boiler_powerdemand_heatdemandtemp": {
+        "name": "Angeforderte Vorlauftemperatur"
+      },
+      "oil_boiler_powerdemand_modulation": {
+        "name": "Modulationsanforderung"
+      },
+      "oil_boiler_powerdemand_status": {
+        "name": "Anforderungsstatus"
       },
       "oil_boiler_pumpload": {
         "name": "Pumpenleistung Heizbetrieb (i22)"

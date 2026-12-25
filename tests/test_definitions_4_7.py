@@ -11,18 +11,24 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.model import CONDITIONAL, MODULE_ANSWERS, NEEDS_DEVICE_AT, Model, is_module
 from custom_components.weishaupt.panel import tree
-from defs31 import VERSION, release_of
-from ha_common import make_entry, settled, setup
+from defs31 import release_of
+from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
 from test_definitions_4_5 import ANSWERS
+from test_definitions_4_6 import AGAIN as AGAIN_HYPOTHESES
 
-pytestmark = pytest.mark.skipif(int(release_of(VERSION).split(".")[1]) < 7, reason="definitions 4.7.0 not vendored yet")
 
 ROOMS = [f"fs{n}" for n in range(5, 9)]
 AUTOMATS = [f"{automat}_{n}" for automat in ("ga12", "ga315", "ob") for n in range(2, 6)]
 NEW_CIRCUITS = {"bc5", *ROOMS, *AUTOMATS}
-AGAIN_HYPOTHESES = {"fs4/DHWSwitchDiff", "fs4/LegionellaStartTime",
-                    *(f"bc{n}/ManufacturerSettings{m}" for n in (3, 4) for m in (1, 2))}
+# hypotheses up to 4.6.0
+PROMOTED = {"bc1/ShortCycleLock", "bc2/ShortCycleLock", "ka/LegionellaSolar",
+            *(f"{em}/{n}" for em in ("em2", "em3") for n in ("MixerOpening", "MixerClosing")),
+            *(f"fs{n}/{name}" for n in (1, 2, 3) for name in ("CircWithLegionella", "LegionellaSolar"))}
+# new messages of the circuits of 4.6.0
+NEW = {f"ka/Boiler{n}{what}" for n in (3, 4) for what in ("Status", "Power")} | {
+    f"{automat}/PowerDemand" for automat in ("ga12", "ga315", "ob")}
+ADDED = PROMOTED | NEW
 
 
 def _ids(hass, entry, circuit: str = "") -> set[str]:
@@ -38,6 +44,7 @@ def test_the_new_circuits_are_read_only():
     assert NEW_CIRCUITS <= {m.circuit for m in model.messages.values()}
     assert not [key for key, m in model.messages.items() if m.circuit in NEW_CIRCUITS and m.writable]
     assert set(CONDITIONAL) | set(NEEDS_DEVICE_AT) <= set(model.messages)
+    assert ADDED <= set(model.messages) and not ADDED & set(model.hypotheses)
     assert AGAIN_HYPOTHESES <= {key for key, m in model.messages.items() if m.experimental}
 
 
@@ -122,3 +129,34 @@ async def test_a_room_unit_or_a_module_at_circuit_5(hass, fake, entity_registry_
     assert "room5" in hub.devices and hub.module_circuits == {"fs5"}
     assert not [m for m in hub.mismatches if m.key.startswith("fs5/")]
     assert not [k for k in hub.writer.specs if k.startswith("fs5/")]
+
+
+async def test_the_changeover_with_an_ebusd_still_on_4_6(hass, fake, entity_registry_enabled_by_default):
+    """4.7.0 reads the summer/winter changeover signed, for its "off" (-40.0). An ebusd on 4.6.0 reads it unsigned: the
+    same value, so the entity stays and no repair comes. It is not written until ebusd loads 4.7.0."""
+    key = "em2/SummerWinterChangeOverTemp"
+    lines = fake.definitions["em2"].splitlines()
+    fake.definitions["em2"] = "\n".join(
+        line.replace(",SIN,", ",UIN,") if ",SummerWinterChangeOverTemp," in line else line for line in lines)
+    fake.write_definitions["em2"] = "\n".join(
+        line.replace(",SIN,", ",UIN,") if ",SummerWinterChangeOverTemp," in line else line
+        for line in fake.write_definitions["em2"].splitlines())
+    fake.reads[key] = "19.5"
+    entry = make_entry(hass, fake, writes_enabled=True)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    assert key in hub.usable and hub.mismatches == [] and not ir.async_get(hass).issues
+    assert float(state_of(hass, entry, f"{key}/value").state) == 19.5
+    assert key not in hub.writer.specs and "em2/SupplyMaxTemp" in hub.writer.specs
+
+
+async def test_the_changeover_set_to_off(hass, fake, entity_registry_enabled_by_default):
+    fake.reads["em2/SummerWinterChangeOverTemp"] = "-40.0"
+    entry = make_entry(hass, fake, writes_enabled=True)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    state = state_of(hass, entry, "em2/SummerWinterChangeOverTemp/value")
+    assert state.state == "unknown" and "off" in str(dict(state.attributes)).lower()
+    spec = entry.runtime_data.writer.specs["em2/SummerWinterChangeOverTemp"]
+    assert (spec.minimum, spec.maximum) == (8.0, 30.0)

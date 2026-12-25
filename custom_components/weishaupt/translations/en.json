@@ -506,8 +506,23 @@
     "boiler4": {
       "name": "Boiler 4"
     },
+    "boiler5": {
+      "name": "Boiler 5"
+    },
     "gas-boiler-a": {
       "name": "Gas boiler WTC-A"
+    },
+    "gas-boiler-a-2": {
+      "name": "Boiler 2 (WTC-A)"
+    },
+    "gas-boiler-a-3": {
+      "name": "Boiler 3 (WTC-A)"
+    },
+    "gas-boiler-a-4": {
+      "name": "Boiler 4 (WTC-A)"
+    },
+    "gas-boiler-a-5": {
+      "name": "Boiler 5 (WTC-A)"
     },
     "manager": {
       "name": "System manager"
@@ -536,6 +551,18 @@
     "oil-boiler": {
       "name": "Oil boiler WTC-OB"
     },
+    "oil-boiler-2": {
+      "name": "Boiler 2 (WTC-OB)"
+    },
+    "oil-boiler-3": {
+      "name": "Boiler 3 (WTC-OB)"
+    },
+    "oil-boiler-4": {
+      "name": "Boiler 4 (WTC-OB)"
+    },
+    "oil-boiler-5": {
+      "name": "Boiler 5 (WTC-OB)"
+    },
     "room1": {
       "name": "Room unit – heating circuit 1"
     },
@@ -547,6 +574,18 @@
     },
     "room4": {
       "name": "Heating circuit 4"
+    },
+    "room5": {
+      "name": "Heating circuit 5"
+    },
+    "room6": {
+      "name": "Heating circuit 6"
+    },
+    "room7": {
+      "name": "Heating circuit 7"
+    },
+    "room8": {
+      "name": "Heating circuit 8"
     },
     "solar": {
       "name": "Solar controller WRSol"
@@ -704,6 +743,72 @@
       "manager_boiler2status_service": {
         "name": "Boiler 2 status – Service"
       },
+      "manager_boiler3status_circpump": {
+        "name": "Boiler 3 status – Circulation pump"
+      },
+      "manager_boiler3status_dhwpump": {
+        "name": "Boiler 3 status – Hot water pump"
+      },
+      "manager_boiler3status_error": {
+        "name": "Boiler 3 status – Fault"
+      },
+      "manager_boiler3status_flame": {
+        "name": "Boiler 3 status – Flame"
+      },
+      "manager_boiler3status_gasvalve1": {
+        "name": "Boiler 3 status – Gas valve 1"
+      },
+      "manager_boiler3status_gasvalve2": {
+        "name": "Boiler 3 status – Gas valve 2"
+      },
+      "manager_boiler3status_manualstartup": {
+        "name": "Boiler 3 status – Manual start-up"
+      },
+      "manager_boiler3status_powerrequested": {
+        "name": "Boiler 3 status – Power requested"
+      },
+      "manager_boiler3status_powerrequesttaken": {
+        "name": "Boiler 3 status – Power request taken"
+      },
+      "manager_boiler3status_pump": {
+        "name": "Boiler 3 status – Pump"
+      },
+      "manager_boiler3status_service": {
+        "name": "Boiler 3 status – Service"
+      },
+      "manager_boiler4status_circpump": {
+        "name": "Boiler 4 status – Circulation pump"
+      },
+      "manager_boiler4status_dhwpump": {
+        "name": "Boiler 4 status – Hot water pump"
+      },
+      "manager_boiler4status_error": {
+        "name": "Boiler 4 status – Fault"
+      },
+      "manager_boiler4status_flame": {
+        "name": "Boiler 4 status – Flame"
+      },
+      "manager_boiler4status_gasvalve1": {
+        "name": "Boiler 4 status – Gas valve 1"
+      },
+      "manager_boiler4status_gasvalve2": {
+        "name": "Boiler 4 status – Gas valve 2"
+      },
+      "manager_boiler4status_manualstartup": {
+        "name": "Boiler 4 status – Manual start-up"
+      },
+      "manager_boiler4status_powerrequested": {
+        "name": "Boiler 4 status – Power requested"
+      },
+      "manager_boiler4status_powerrequesttaken": {
+        "name": "Boiler 4 status – Power request taken"
+      },
+      "manager_boiler4status_pump": {
+        "name": "Boiler 4 status – Pump"
+      },
+      "manager_boiler4status_service": {
+        "name": "Boiler 4 status – Service"
+      },
       "manager_circwithlegionella": {
         "name": "Circulation during legionella protection",
         "state_attributes": {
@@ -729,6 +834,9 @@
       },
       "manager_hcmode_valveopening": {
         "name": "Mixer opening"
+      },
+      "manager_legionellasolar": {
+        "name": "Solar recovery during legionella protection"
       },
       "manager_outputmfa1state": {
         "name": "Output MFA 1"
@@ -785,13 +893,22 @@
         "name": "Pump"
       },
       "module_hcmode_valveclosing": {
-        "name": "Mixer closing"
+        "name": "Room unit / module exchange – Mixer closing"
       },
       "module_hcmode_valveopening": {
+        "name": "Room unit / module exchange – Mixer opening"
+      },
+      "module_mixerclosing": {
+        "name": "Mixer closing"
+      },
+      "module_mixeropening": {
         "name": "Mixer opening"
       },
       "module_mixerpump": {
         "name": "Mixer circuit pump"
+      },
+      "oil_boiler_flamesignal": {
+        "name": "Flame signal (i32)"
       },
       "oil_boiler_status_cutoff": {
         "name": "Cutoff (W12)"
@@ -813,6 +930,12 @@
       },
       "oil_boiler_status_solenoidvalve2": {
         "name": "Oil solenoid valve 2"
+      },
+      "room_circwithlegionella": {
+        "name": "Circulation during legionella protection"
+      },
+      "room_legionellasolar": {
+        "name": "Solar recovery during legionella protection"
       },
       "system_kastatus_circpump": {
         "name": "Circulation pump"
@@ -2094,6 +2217,17 @@
       },
       "boiler_returntemp": {
         "name": "Return temperature (i37)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_shortcyclelock": {
+        "name": "Short-cycle lock",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -5770,6 +5904,18 @@
       "gas_boiler_a_outsidetempcorrection": {
         "name": "Outside sensor correction (P20)"
       },
+      "gas_boiler_a_powerdemand_dhwsettemp": {
+        "name": "Hot water setpoint"
+      },
+      "gas_boiler_a_powerdemand_heatdemandtemp": {
+        "name": "Requested flow temperature"
+      },
+      "gas_boiler_a_powerdemand_modulation": {
+        "name": "Modulation demand"
+      },
+      "gas_boiler_a_powerdemand_status": {
+        "name": "Request state"
+      },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Hot water temperature"
       },
@@ -5927,6 +6073,102 @@
       },
       "manager_boiler2status_supplytemp": {
         "name": "Boiler 2 status – Boiler flow temperature"
+      },
+      "manager_boiler3power_currentload": {
+        "name": "Boiler 3 load – Current burner load"
+      },
+      "manager_boiler3power_maxload": {
+        "name": "Boiler 3 load – Maximum burner load"
+      },
+      "manager_boiler3power_minload": {
+        "name": "Boiler 3 load – Minimum burner load"
+      },
+      "manager_boiler3status_dhwtemp": {
+        "name": "Boiler 3 status – Hot water temperature"
+      },
+      "manager_boiler3status_load": {
+        "name": "Boiler 3 status – Burner load"
+      },
+      "manager_boiler3status_operatingphase": {
+        "name": "Boiler 3 status – Operating phase",
+        "state": {
+          "burner_off": "Burner off",
+          "standby_check_fan": "Standby check fan",
+          "prepurge_speed_achieved": "Prepurge speed achieved",
+          "prepurge": "Prepurge",
+          "ignition_speed_achieved": "Ignition speed achieved",
+          "ignition": "Ignition",
+          "burner_in_operation": "Burner in operation",
+          "gas_valve_check": "Gas valve check",
+          "post_purge": "Post purge",
+          "forced_venting": "Forced venting"
+        }
+      },
+      "manager_boiler3status_outsidetemp": {
+        "name": "Boiler 3 status – Outside temperature"
+      },
+      "manager_boiler3status_outsideweightedtemp": {
+        "name": "Boiler 3 status – Weighted outside temperature"
+      },
+      "manager_boiler3status_status1": {
+        "name": "Boiler 3 status – Status byte"
+      },
+      "manager_boiler3status_storagetemp": {
+        "name": "Boiler 3 status – Storage tank temperature"
+      },
+      "manager_boiler3status_supplysettemp": {
+        "name": "Boiler 3 status – Boiler flow setpoint"
+      },
+      "manager_boiler3status_supplytemp": {
+        "name": "Boiler 3 status – Boiler flow temperature"
+      },
+      "manager_boiler4power_currentload": {
+        "name": "Boiler 4 load – Current burner load"
+      },
+      "manager_boiler4power_maxload": {
+        "name": "Boiler 4 load – Maximum burner load"
+      },
+      "manager_boiler4power_minload": {
+        "name": "Boiler 4 load – Minimum burner load"
+      },
+      "manager_boiler4status_dhwtemp": {
+        "name": "Boiler 4 status – Hot water temperature"
+      },
+      "manager_boiler4status_load": {
+        "name": "Boiler 4 status – Burner load"
+      },
+      "manager_boiler4status_operatingphase": {
+        "name": "Boiler 4 status – Operating phase",
+        "state": {
+          "burner_off": "Burner off",
+          "standby_check_fan": "Standby check fan",
+          "prepurge_speed_achieved": "Prepurge speed achieved",
+          "prepurge": "Prepurge",
+          "ignition_speed_achieved": "Ignition speed achieved",
+          "ignition": "Ignition",
+          "burner_in_operation": "Burner in operation",
+          "gas_valve_check": "Gas valve check",
+          "post_purge": "Post purge",
+          "forced_venting": "Forced venting"
+        }
+      },
+      "manager_boiler4status_outsidetemp": {
+        "name": "Boiler 4 status – Outside temperature"
+      },
+      "manager_boiler4status_outsideweightedtemp": {
+        "name": "Boiler 4 status – Weighted outside temperature"
+      },
+      "manager_boiler4status_status1": {
+        "name": "Boiler 4 status – Status byte"
+      },
+      "manager_boiler4status_storagetemp": {
+        "name": "Boiler 4 status – Storage tank temperature"
+      },
+      "manager_boiler4status_supplysettemp": {
+        "name": "Boiler 4 status – Boiler flow setpoint"
+      },
+      "manager_boiler4status_supplytemp": {
+        "name": "Boiler 4 status – Boiler flow temperature"
       },
       "manager_boilermcboosttemp": {
         "name": "Boiler boost offset"
@@ -7217,6 +7459,22 @@
       "oil_boiler_load": {
         "name": "Burner load (i11)"
       },
+      "oil_boiler_operatingphaseregister": {
+        "name": "Operating phase, register (i10)",
+        "state": {
+          "burner_off": "Burner off",
+          "standby_check_fan": "Standby check fan",
+          "oil_preheating": "Oil preheating",
+          "prepurge_preignition": "Prepurge / pre-ignition",
+          "safety_time": "Safety time",
+          "post_ignition": "Post-ignition",
+          "flame_stabilisation": "Flame stabilisation",
+          "control_release": "Control release (burner in operation)",
+          "post_purge": "Post purge",
+          "forced_venting": "Forced venting",
+          "cutoff": "Cutoff"
+        }
+      },
       "oil_boiler_operatingstatistics1_burnerhours": {
         "name": "Burner operating hours (i42, i43)"
       },
@@ -7294,6 +7552,18 @@
       },
       "oil_boiler_postpurgetime": {
         "name": "Post-purge time (P62)"
+      },
+      "oil_boiler_powerdemand_dhwsettemp": {
+        "name": "Hot water setpoint"
+      },
+      "oil_boiler_powerdemand_heatdemandtemp": {
+        "name": "Requested flow temperature"
+      },
+      "oil_boiler_powerdemand_modulation": {
+        "name": "Modulation demand"
+      },
+      "oil_boiler_powerdemand_status": {
+        "name": "Request state"
       },
       "oil_boiler_pumpload": {
         "name": "Heating pump rating (i22)"

@@ -44,19 +44,22 @@ ADDED_4_2 = {"FlowDifferential", "FrostProtectionTemp", "PumpSpeedMax", "PumpSpe
              "OutsideSensorCorrection", "PumpSpeedVariant"}
 # definitions 4.6.0: settings of the modules 2 and 3
 ADDED_4_6 = {"DHWSwitchDiff", "InputH1Function", "MaxDHWChargingTime"}
-LATER = ADDED_3_9_MODULES | ADDED_4_2 | ADDED_4_6
+# definitions 4.7.0: P34 of the boilers 1 and 2, the mixer of the modules 2 and 3; and the manufacturer settings of the
+# boilers 3 and 4 are hypotheses again
+ADDED_4_7 = {"ShortCycleLock", "MixerOpening", "MixerClosing", "ManufacturerSettings1", "ManufacturerSettings2"}
+LATER = ADDED_3_9_MODULES | ADDED_4_2 | ADDED_4_6 | ADDED_4_7
 
 
 def test_the_new_devices_in_the_bundled_metadata():
     model = Model.load()
-    assert release_of(model.version) in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
+    assert release_of(model.version) in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0", "4.7.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
     devices = model.devices
     assert {d: devices[d].type for d in NEW_BOILERS} == {"boiler3": "boiler", "boiler4": "boiler"}
     assert {devices[d].type for d in NEW_MODULES} == {"module"}
     assert {c.address for d in NEW_BOILERS for c in devices[d].circuits} == {"38", "78"}
     # every boiler address the stock-ebusd gate refuses, taken from the device types as the writer takes them
     assert {c.address for d in devices.values() if d.type in BOILER_DEVICE_TYPES for c in d.circuits} == {
-        "08", "18", "38", "78"}
+        "08", "18", "38", "78", "f8"}  # 4.7.0: a fifth
     # bc3 and em5 have the entities of bc1 and em3, under their own keys and translation keys of their type, but
     # for the read-only settings 3.9.0 adds on em2 and em3 only (read there, not on a module 4 to 8)
     for new, old in (("bc3", "bc1"), ("em5", "em3")):

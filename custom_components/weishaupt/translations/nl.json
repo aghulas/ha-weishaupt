@@ -506,8 +506,23 @@
     "boiler4": {
       "name": "Ketel 4"
     },
+    "boiler5": {
+      "name": "Ketel 5"
+    },
     "gas-boiler-a": {
       "name": "Gascondensatieketel WTC-A"
+    },
+    "gas-boiler-a-2": {
+      "name": "Ketel 2 (WTC-A)"
+    },
+    "gas-boiler-a-3": {
+      "name": "Ketel 3 (WTC-A)"
+    },
+    "gas-boiler-a-4": {
+      "name": "Ketel 4 (WTC-A)"
+    },
+    "gas-boiler-a-5": {
+      "name": "Ketel 5 (WTC-A)"
     },
     "manager": {
       "name": "Cascademanager"
@@ -536,6 +551,18 @@
     "oil-boiler": {
       "name": "Stookoliecondensatieketel WTC-OB"
     },
+    "oil-boiler-2": {
+      "name": "Ketel 2 (WTC-OB)"
+    },
+    "oil-boiler-3": {
+      "name": "Ketel 3 (WTC-OB)"
+    },
+    "oil-boiler-4": {
+      "name": "Ketel 4 (WTC-OB)"
+    },
+    "oil-boiler-5": {
+      "name": "Ketel 5 (WTC-OB)"
+    },
     "room1": {
       "name": "Afstandsbedieningseenheid – stookkring 1"
     },
@@ -547,6 +574,18 @@
     },
     "room4": {
       "name": "Stookkring 4"
+    },
+    "room5": {
+      "name": "Stookkring 5"
+    },
+    "room6": {
+      "name": "Stookkring 6"
+    },
+    "room7": {
+      "name": "Stookkring 7"
+    },
+    "room8": {
+      "name": "Stookkring 8"
     },
     "solar": {
       "name": "Zonneregelaar WRSol"
@@ -704,6 +743,72 @@
       "manager_boiler2status_service": {
         "name": "Status ketel 2 – Onderhoud"
       },
+      "manager_boiler3status_circpump": {
+        "name": "Status ketel 3 – Circulatiepomp"
+      },
+      "manager_boiler3status_dhwpump": {
+        "name": "Status ketel 3 – Warmwaterpomp"
+      },
+      "manager_boiler3status_error": {
+        "name": "Status ketel 3 – Fout"
+      },
+      "manager_boiler3status_flame": {
+        "name": "Status ketel 3 – Vlam"
+      },
+      "manager_boiler3status_gasvalve1": {
+        "name": "Status ketel 3 – Gasventiel 1"
+      },
+      "manager_boiler3status_gasvalve2": {
+        "name": "Status ketel 3 – Gasventiel 2"
+      },
+      "manager_boiler3status_manualstartup": {
+        "name": "Status ketel 3 – Handbedrijf"
+      },
+      "manager_boiler3status_powerrequested": {
+        "name": "Status ketel 3 – Vermogen aangevraagd"
+      },
+      "manager_boiler3status_powerrequesttaken": {
+        "name": "Status ketel 3 – Vermogensaanvraag overgenomen"
+      },
+      "manager_boiler3status_pump": {
+        "name": "Status ketel 3 – Pomp"
+      },
+      "manager_boiler3status_service": {
+        "name": "Status ketel 3 – Onderhoud"
+      },
+      "manager_boiler4status_circpump": {
+        "name": "Status ketel 4 – Circulatiepomp"
+      },
+      "manager_boiler4status_dhwpump": {
+        "name": "Status ketel 4 – Warmwaterpomp"
+      },
+      "manager_boiler4status_error": {
+        "name": "Status ketel 4 – Fout"
+      },
+      "manager_boiler4status_flame": {
+        "name": "Status ketel 4 – Vlam"
+      },
+      "manager_boiler4status_gasvalve1": {
+        "name": "Status ketel 4 – Gasventiel 1"
+      },
+      "manager_boiler4status_gasvalve2": {
+        "name": "Status ketel 4 – Gasventiel 2"
+      },
+      "manager_boiler4status_manualstartup": {
+        "name": "Status ketel 4 – Handbedrijf"
+      },
+      "manager_boiler4status_powerrequested": {
+        "name": "Status ketel 4 – Vermogen aangevraagd"
+      },
+      "manager_boiler4status_powerrequesttaken": {
+        "name": "Status ketel 4 – Vermogensaanvraag overgenomen"
+      },
+      "manager_boiler4status_pump": {
+        "name": "Status ketel 4 – Pomp"
+      },
+      "manager_boiler4status_service": {
+        "name": "Status ketel 4 – Onderhoud"
+      },
       "manager_circwithlegionella": {
         "name": "Circulatie tijdens de legionellenbeschermingsfunctie",
         "state_attributes": {
@@ -729,6 +834,9 @@
       },
       "manager_hcmode_valveopening": {
         "name": "Mengkraan open"
+      },
+      "manager_legionellasolar": {
+        "name": "Zonnebenutting tijdens legionellenbescherming"
       },
       "manager_outputmfa1state": {
         "name": "Uitgang MFA 1"
@@ -785,13 +893,22 @@
         "name": "Pomp"
       },
       "module_hcmode_valveclosing": {
-        "name": "Mengkraan dicht"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / uitbreidingsmodule – Mengkraan dicht"
       },
       "module_hcmode_valveopening": {
-        "name": "Mengkraan open"
+        "name": "Gegevensuitwisseling afstandsbedieningseenheid / uitbreidingsmodule – Mengkraan open"
+      },
+      "module_mixerclosing": {
+        "name": "Mengklep dicht"
+      },
+      "module_mixeropening": {
+        "name": "Mengklep open"
       },
       "module_mixerpump": {
         "name": "Mengkraan-stookkringpomp"
+      },
+      "oil_boiler_flamesignal": {
+        "name": "Vlamsignaal (i32)"
       },
       "oil_boiler_status_cutoff": {
         "name": "Uitschakeling (W12)"
@@ -813,6 +930,12 @@
       },
       "oil_boiler_status_solenoidvalve2": {
         "name": "Magneetventiel 2"
+      },
+      "room_circwithlegionella": {
+        "name": "Circulatie tijdens de legionellenbeschermingsfunctie"
+      },
+      "room_legionellasolar": {
+        "name": "Zonnebenutting tijdens legionellenbescherming"
       },
       "system_kastatus_circpump": {
         "name": "Circulatiepomp"
@@ -2094,6 +2217,17 @@
       },
       "boiler_returntemp": {
         "name": "Teruglooptemperatuur (i37)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "boiler_shortcyclelock": {
+        "name": "Cyclusblokkering",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -5770,6 +5904,18 @@
       "gas_boiler_a_outsidetempcorrection": {
         "name": "Buitenvoeler-correctie (P20)"
       },
+      "gas_boiler_a_powerdemand_dhwsettemp": {
+        "name": "Gewenste warmwatertemperatuur"
+      },
+      "gas_boiler_a_powerdemand_heatdemandtemp": {
+        "name": "Gevraagde vertrektemperatuur"
+      },
+      "gas_boiler_a_powerdemand_modulation": {
+        "name": "Modulatievraag"
+      },
+      "gas_boiler_a_powerdemand_status": {
+        "name": "Aanvraagstatus"
+      },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Warmwatertemperatuur"
       },
@@ -5927,6 +6073,102 @@
       },
       "manager_boiler2status_supplytemp": {
         "name": "Status ketel 2 – Vertrektemperatuur van de ketel"
+      },
+      "manager_boiler3power_currentload": {
+        "name": "Vermogen ketel 3 – Actueel brandervermogen"
+      },
+      "manager_boiler3power_maxload": {
+        "name": "Vermogen ketel 3 – Maximaal brandervermogen"
+      },
+      "manager_boiler3power_minload": {
+        "name": "Vermogen ketel 3 – Minimaal brandervermogen"
+      },
+      "manager_boiler3status_dhwtemp": {
+        "name": "Status ketel 3 – Warmwatertemperatuur"
+      },
+      "manager_boiler3status_load": {
+        "name": "Status ketel 3 – Brandervermogen"
+      },
+      "manager_boiler3status_operatingphase": {
+        "name": "Status ketel 3 – Bedrijfsfase",
+        "state": {
+          "burner_off": "Brander uit",
+          "standby_check_fan": "Ruststandscontrole ventilator",
+          "prepurge_speed_achieved": "Voorventilatietoerental bereiken",
+          "prepurge": "Voorventilatie",
+          "ignition_speed_achieved": "Ontstekingstoerental bereiken",
+          "ignition": "Ontsteking",
+          "burner_in_operation": "Brander in werking",
+          "gas_valve_check": "Relaiscontrole gasventielen",
+          "post_purge": "Naventilatie",
+          "forced_venting": "Gedwongen verluchting"
+        }
+      },
+      "manager_boiler3status_outsidetemp": {
+        "name": "Status ketel 3 – Buitentemperatuur"
+      },
+      "manager_boiler3status_outsideweightedtemp": {
+        "name": "Status ketel 3 – Gedempte buitentemperatuur"
+      },
+      "manager_boiler3status_status1": {
+        "name": "Status ketel 3 – Statusbyte"
+      },
+      "manager_boiler3status_storagetemp": {
+        "name": "Status ketel 3 – Temperatuur opslagvat"
+      },
+      "manager_boiler3status_supplysettemp": {
+        "name": "Status ketel 3 – Gewenste vertrektemperatuur van de ketel"
+      },
+      "manager_boiler3status_supplytemp": {
+        "name": "Status ketel 3 – Vertrektemperatuur van de ketel"
+      },
+      "manager_boiler4power_currentload": {
+        "name": "Vermogen ketel 4 – Actueel brandervermogen"
+      },
+      "manager_boiler4power_maxload": {
+        "name": "Vermogen ketel 4 – Maximaal brandervermogen"
+      },
+      "manager_boiler4power_minload": {
+        "name": "Vermogen ketel 4 – Minimaal brandervermogen"
+      },
+      "manager_boiler4status_dhwtemp": {
+        "name": "Status ketel 4 – Warmwatertemperatuur"
+      },
+      "manager_boiler4status_load": {
+        "name": "Status ketel 4 – Brandervermogen"
+      },
+      "manager_boiler4status_operatingphase": {
+        "name": "Status ketel 4 – Bedrijfsfase",
+        "state": {
+          "burner_off": "Brander uit",
+          "standby_check_fan": "Ruststandscontrole ventilator",
+          "prepurge_speed_achieved": "Voorventilatietoerental bereiken",
+          "prepurge": "Voorventilatie",
+          "ignition_speed_achieved": "Ontstekingstoerental bereiken",
+          "ignition": "Ontsteking",
+          "burner_in_operation": "Brander in werking",
+          "gas_valve_check": "Relaiscontrole gasventielen",
+          "post_purge": "Naventilatie",
+          "forced_venting": "Gedwongen verluchting"
+        }
+      },
+      "manager_boiler4status_outsidetemp": {
+        "name": "Status ketel 4 – Buitentemperatuur"
+      },
+      "manager_boiler4status_outsideweightedtemp": {
+        "name": "Status ketel 4 – Gedempte buitentemperatuur"
+      },
+      "manager_boiler4status_status1": {
+        "name": "Status ketel 4 – Statusbyte"
+      },
+      "manager_boiler4status_storagetemp": {
+        "name": "Status ketel 4 – Temperatuur opslagvat"
+      },
+      "manager_boiler4status_supplysettemp": {
+        "name": "Status ketel 4 – Gewenste vertrektemperatuur van de ketel"
+      },
+      "manager_boiler4status_supplytemp": {
+        "name": "Status ketel 4 – Vertrektemperatuur van de ketel"
       },
       "manager_boilermcboosttemp": {
         "name": "Ketel-mengkringverhoging"
@@ -7217,6 +7459,22 @@
       "oil_boiler_load": {
         "name": "Vermogen (i11)"
       },
+      "oil_boiler_operatingphaseregister": {
+        "name": "Bedrijfsfase, register (i10)",
+        "state": {
+          "burner_off": "Brander uit",
+          "standby_check_fan": "Ruststandscontrole ventilator",
+          "oil_preheating": "Stookolievoorverwarming",
+          "prepurge_preignition": "Voorventilatie / voorontsteking",
+          "safety_time": "Veiligheidstijd",
+          "post_ignition": "Naontsteking",
+          "flame_stabilisation": "Vlamstabilisatie",
+          "control_release": "Regelvrijgave (brander in werking)",
+          "post_purge": "Naventilatie",
+          "forced_venting": "Gedwongen verluchting",
+          "cutoff": "Uitschakeling"
+        }
+      },
       "oil_boiler_operatingstatistics1_burnerhours": {
         "name": "Werkingsuren brander (i42, i43)"
       },
@@ -7294,6 +7552,18 @@
       },
       "oil_boiler_postpurgetime": {
         "name": "Tijd naventilatie (P62)"
+      },
+      "oil_boiler_powerdemand_dhwsettemp": {
+        "name": "Gewenste warmwatertemperatuur"
+      },
+      "oil_boiler_powerdemand_heatdemandtemp": {
+        "name": "Gevraagde vertrektemperatuur"
+      },
+      "oil_boiler_powerdemand_modulation": {
+        "name": "Modulatievraag"
+      },
+      "oil_boiler_powerdemand_status": {
+        "name": "Aanvraagstatus"
       },
       "oil_boiler_pumpload": {
         "name": "Pompvermogen verwarming (i22)"

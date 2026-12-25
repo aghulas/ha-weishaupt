@@ -11,6 +11,7 @@ from weishaupt_core.ebusd import parse_definitions, parse_info
 from weishaupt_core.model import ON_OFF, Model, _message, loaded_circuits, single_setting, slug
 from test_definitions_4_2 import PROMOTED
 from test_definitions_4_6 import ADDED as ADDED_4_6
+from test_definitions_4_7 import ADDED as ADDED_4_7, NEW_CIRCUITS as NEW_CIRCUITS_4_7
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent / "data"
@@ -27,7 +28,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.6.0"
+    assert release_of(model.version) == "4.7.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -42,10 +43,13 @@ def test_model_of_the_release(model):
     # 4.2.0: those three are alternates, 42 hypotheses are public, 6 new ones (em2, em3)
     # 4.3.0: InstallerParameters6 to 9 of the four gas boilers; 4.4.0: fs1/RoomSensorCorrection, 2 hypotheses (wrsol)
     # 4.5.0: 173 of fs4 (5 of them hypotheses), one WRSol hypothesis public
-    assert len(model.messages) == 1655 and len(model.hypotheses) == 388
-    assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "gas-boiler-a", "manager",
+    # 4.7.0: heating circuits 5 to 8, boiler 5, the automats of the WTC-A and the WTC-OB at the places 2 to 5
+    assert len(model.messages) == 3320 and len(model.hypotheses) == 938
+    assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
+                                     *(f"gas-boiler-a-{n}" for n in range(2, 6)), "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
-                                     "oil-boiler", "room1", "room2", "room3", "room4", "solar", "system"]
+                                     "oil-boiler", *(f"oil-boiler-{n}" for n in range(2, 6)),
+                                     *(f"room{n}" for n in range(1, 9)), "solar", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
     # 0.8.0 group metadata: stored_only on room-unit DHW/circulation programs and pointer on boiler fault histories
     assert model.groups["fs1/dhw_stored"].stored_only is True
@@ -82,7 +86,7 @@ def test_missing_and_different_definitions_are_found(model, fake):
 
 def test_a_circuit_ebusd_did_not_load_is_all_missing(model):
     found = model.compare({"bc2"}, {})
-    assert len(found) == 44 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32; 4.3.0: 4; 4.6.0: 3
+    assert len(found) == 45 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32; 4.3.0: 4; 4.6.0: 3; 4.7.0: P34
 
 
 def test_present_devices(model, golden):
@@ -123,7 +127,8 @@ def test_entities(model):
     assert "em1/RoomNormalTemp/value" not in by_key and "ka/RoomNormalTemp/value" in by_key
     groups = {e.key: e for e in model.group_entities}
     # 22 weekly programs (4.5.0: 5 of fs4), 5 fault histories (the oil boiler's from 2.4.0, those of bc3 and bc4 from 3.3.0)
-    assert len(groups) == 27
+    # 4.7.0: 20 programs of fs5 to fs8, the fault histories of bc5 and ob_2 to ob_5
+    assert len(groups) == 52
     assert not groups["fs1/group/heating1"].enabled_default and groups["bc1/group/fault_history"].enabled_default
     assert not by_key["ka/BlockingTime/value"].enabled_default and by_key["bc1/Counters/burnerstarts"].enabled_default
     enabled = [e for e in list(model.value_entities) + list(model.group_entities) if e.enabled_default]
@@ -138,10 +143,12 @@ def test_entities(model):
     # CurrentStartOptimisation of fs1 to fs3)
     # 4.5.0: 9 of fs4 (heating circuit 4)
     # 4.6.0: the burner hours at the last service of the four WTC-GB, the three totals of the automat 03.06
-    assert len(enabled) == 440
+    # 4.7.0: 210 of the new circuits, 44 of the boilers 3 and 4 as the manager reports them, 3 of the power demand of
+    # each automat of the WTC-A and WTC-OB (9), the mixer of em2 and em3
+    assert len(enabled) == 707
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
-    assert len([e for e in enabled if e.key.startswith("ob/")]) == 42
+    assert len([e for e in enabled if e.key.startswith("ob/")]) == 45  # 4.7.0: ob/PowerDemand
 
 
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
@@ -219,28 +226,28 @@ def test_renamed_message(model):
     renamed = [e for e in model.value_entities if e.former_key]
     # 3.0.0: the two power-request bits of the boiler status, on the manager's view of each boiler and the broadcast
     bits = [("powerrequesttaken", "burnerstatus"), ("powerrequested", "fan")]
-    assert [(e.key, e.former_key) for e in renamed] == [
+    found = [(e.key, e.former_key) for e in renamed]
+    expected = [
         # 3.2.0: the oil boiler's water pressure, a field and a message (read only: sensors)
         ("ob/SensorValues/waterpressure", "ob/SensorValues/systempressure"),
         ("ob/WaterPressureMin/value", "ob/SystemPressureMin/value"),
-        *((f"ka/Boiler{n}Status/{new}", f"ka/Boiler{n}Status/{old}") for n in (1, 2) for new, old in bits),
+        *((f"ka/Boiler{n}Status/{new}", f"ka/Boiler{n}Status/{old}") for n in (1, 2, 3, 4) for new, old in bits),
         ("ka/DHWLoadingPriority/value", "ka/DHWOperationMode/value"),
         ("ka/DHWExcessTemp/value", "ka/DHWExceeded/value"),
         # 3.9.0: register 2970 of the system manager and the room units is the history selector (read only)
-        ("fs4/HistorySelector/value", "fs4/ErrorId/value"),
-        *((f"fs4/Holiday{edge}Year/value", f"fs4/Holiday{edge}Third/value") for edge in ("Start", "End")),
-        ("fs1/HistorySelector/value", "fs1/ErrorId/value"),
-        *((f"fs1/Holiday{edge}Year/value", f"fs1/Holiday{edge}Third/value") for edge in ("Start", "End")),
         ("em1/HistorySelector/value", "em1/ErrorId/value"),
-        *(entry for room in ("fs2", "fs3") for entry in (
+        *(entry for room in (f"fs{n}" for n in range(1, 9)) for entry in (
             (f"{room}/HistorySelector/value", f"{room}/ErrorId/value"),
             *((f"{room}/Holiday{edge}Year/value", f"{room}/Holiday{edge}Third/value") for edge in ("Start", "End")))),
+        # 4.7.0: the oil boilers at the places 2 to 5 share the fields of `ob`, not the former name of its message
+        *((f"ob_{n}/SensorValues/waterpressure", f"ob_{n}/SensorValues/systempressure") for n in range(2, 6)),
         # 3.7.0: the WRSol's circuit `sol` becomes `wrsol`, its tank temperatures Storage… (sensors TSO / TSU)
         *((f"wrsol/{new}/value", f"sol/{old}/value") for new, old in (
             ("StorageTopTemp", "BufferTopTemp"), ("StorageBottomTemp", "BufferBottomTemp"),
             ("CollectorTemp", "CollectorTemp"), ("YieldPartial", "YieldPartial"), ("YieldTotal", "YieldTotal"),
             ("CollectorPumpHours", "CollectorPumpHours"), ("CollectorMaxTemp", "CollectorMaxTemp"))),
         *((f"broadcast/KaStatus/{new}", f"broadcast/KaStatus/{old}") for new, old in bits)]
+    assert len(found) == len(expected) and set(found) == set(expected)
     assert "ka/DHWOperationMode" not in model.messages and "ka/DHWExceeded" not in model.messages
     assert "ob/SystemPressureMin" not in model.messages
 
@@ -253,11 +260,12 @@ def test_fixtures_of_the_release(model, golden):
     fixtures = json.loads((DATA / "fixtures.json").read_text())
     assert fixtures["schema"] == 2 and fixtures["definitions"]["version"] == model.version
     # 4.1.0: the fixtures also hold readings of the alternates (the level `service`, not in `messages`, ignored by
-    # the integration): 62 of the 57 alternates, checked against the alternates' own fields below
+    # the integration): 62 of 57 alternates, checked against the alternates' own fields below
     metadata = json.loads((ROOT / "custom_components" / "weishaupt" / "metadata.json").read_text(encoding="utf-8"))
     alternates = {key: _message(key, a) for key, a in metadata["alternates"].items()}
     of_alternates = [r for r in fixtures["readings"] if f"{r['circuit']}/{r['message']}" in alternates]
-    assert len(of_alternates) == 62 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == set(alternates)
+    assert len(of_alternates) == 62 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
+        key for key in alternates if not key.startswith("ob_")}  # 4.7.0: no oil boiler 2 to 5 was read
     readings = [r for r in fixtures["readings"] if r not in of_alternates]
     # the date and time broadcast has no read; the hypotheses of 4.0.0 are what the experimental reads are for
     read = {k for k, m in model.messages.items() if (m.read or m.passive) and not m.experimental}
@@ -281,15 +289,20 @@ def test_fixtures_of_the_release(model, golden):
     # 4.4.0: fs1/RoomSensorCorrection
     # 4.5.0: 16 more, of which 11 of fs4: what a heating module at 1c answers
     # 4.6.0: 23 more, the 16 new messages below among them
-    assert len(readings) == 1309 and len(captured) == 809
+    # 4.7.0: 13 more, P34 of bc1 and bc2, three messages of the automat 03.06, the summer/winter changeover set to off
+    assert len(readings) == 1322 and len(captured) == 814
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
     uncaptured = read - captured
     # (3.2.1: bc2/Inputs, read only on bc1 as a burner started and stopped, bc2 being off; 3.3.0: the 162 messages
     # of bc3, bc4 and em4 to em8, an installation of that size not read yet, the files of bc1, bc2 and em2 or em3)
+    # 4.7.0: the circuits of a larger installation, and what ebusd holds in a cascade only
+    uncaptured = {key for key in uncaptured if key.split("/")[0] not in NEW_CIRCUITS_4_7}
+    assert ADDED_4_7 & uncaptured == ADDED_4_7 - {"bc1/ShortCycleLock", "bc2/ShortCycleLock"}
+    uncaptured -= ADDED_4_7
     new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8", "fs4"}  # 4.5.0: fs4, read on a module only
-    assert len([key for key in uncaptured if key.split("/")[0] in new]) == 169 + 157 + 8  # 4.6.0: 8; 4.2.0: em4/SupplyHCTemp; 4.3.0: 8; 4.5.0: 157 of fs4
+    assert len([key for key in uncaptured if key.split("/")[0] in new]) == 169 + 157 + 2  # 4.6.0: 8, 6 of them hypotheses again in 4.7.0; 4.2.0: em4/SupplyHCTemp; 4.3.0: 8; 4.5.0: 157 of fs4
     uncaptured = {key for key in uncaptured if key.split("/")[0] not in new}
     # 3.5.0: the two EEPROM reads of ga315, of which the fixtures hold no telegram; 3.7.0: five more EEPROM reads
     # of the WTC-A automats (ga12 2 and 3, ga315 0, 4 and 5), none in the fixtures either
@@ -309,8 +322,7 @@ def test_fixtures_of_the_release(model, golden):
     assert added_4_6 == {
         "bc2/BurnerHoursAtService", "fs1/LegionellaStartTime", *(f"fs{n}/DHWSwitchDiff" for n in (1, 2, 3)),
         *(f"{em}/{n}" for em in ("em2", "em3") for n in ("DHWSwitchDiff", "InputH1Function", "MaxDHWChargingTime")),
-        *(f"ga12/InstallerParameters{n}" for n in (8, 9, 10, 11)),
-        "ga306/InstallerParameters12", "ga306/InstallerParameters13", "ga306/TotalOperatingHours"}
+        *(f"ga12/InstallerParameters{n}" for n in (8, 9, 10, 11))}  # 4.7.0: the three of ga306 are captured (a third party's)
     uncaptured -= added | added_4_6
     # 4.6.0: the five of ga315 are captured (a third party's)
     assert len(uncaptured) == 47 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "bc2"}

@@ -103,7 +103,7 @@ async def test_the_two_power_request_bits_follow_their_rename(hass, fake, entity
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert release_of(hub.model.version) == "4.6.0" and hub.mismatches == []
+    assert release_of(hub.model.version) == "4.7.0" and hub.mismatches == []
     for (old, new), entity_id in former.items():
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_{old}") is None, old
         assert state_of(hass, entry, new, platform="binary_sensor").entity_id == entity_id, new

@@ -506,8 +506,23 @@
     "boiler4": {
       "name": "Kocioł 4"
     },
+    "boiler5": {
+      "name": "Kocioł 5"
+    },
     "gas-boiler-a": {
       "name": "Gazowy kocioł kondensacyjny WTC-A"
+    },
+    "gas-boiler-a-2": {
+      "name": "Kocioł 2 (WTC-A)"
+    },
+    "gas-boiler-a-3": {
+      "name": "Kocioł 3 (WTC-A)"
+    },
+    "gas-boiler-a-4": {
+      "name": "Kocioł 4 (WTC-A)"
+    },
+    "gas-boiler-a-5": {
+      "name": "Kocioł 5 (WTC-A)"
     },
     "manager": {
       "name": "Menedżer systemu"
@@ -536,6 +551,18 @@
     "oil-boiler": {
       "name": "Olejowy kocioł kondensacyjny WTC-OB"
     },
+    "oil-boiler-2": {
+      "name": "Kocioł 2 (WTC-OB)"
+    },
+    "oil-boiler-3": {
+      "name": "Kocioł 3 (WTC-OB)"
+    },
+    "oil-boiler-4": {
+      "name": "Kocioł 4 (WTC-OB)"
+    },
+    "oil-boiler-5": {
+      "name": "Kocioł 5 (WTC-OB)"
+    },
     "room1": {
       "name": "Moduł pokojowy – obieg grzewczy 1"
     },
@@ -547,6 +574,18 @@
     },
     "room4": {
       "name": "Obieg grzewczy 4"
+    },
+    "room5": {
+      "name": "Obieg grzewczy 5"
+    },
+    "room6": {
+      "name": "Obieg grzewczy 6"
+    },
+    "room7": {
+      "name": "Obieg grzewczy 7"
+    },
+    "room8": {
+      "name": "Obieg grzewczy 8"
     },
     "solar": {
       "name": "Regulator solarny WRSol"
@@ -704,6 +743,72 @@
       "manager_boiler2status_service": {
         "name": "Stan kotła 2 – Serwis"
       },
+      "manager_boiler3status_circpump": {
+        "name": "Stan kotła 3 – Pompa cyrkulacyjna"
+      },
+      "manager_boiler3status_dhwpump": {
+        "name": "Stan kotła 3 – Pompa CWU"
+      },
+      "manager_boiler3status_error": {
+        "name": "Stan kotła 3 – Usterka"
+      },
+      "manager_boiler3status_flame": {
+        "name": "Stan kotła 3 – Płomień"
+      },
+      "manager_boiler3status_gasvalve1": {
+        "name": "Stan kotła 3 – Zawór gazowy 1"
+      },
+      "manager_boiler3status_gasvalve2": {
+        "name": "Stan kotła 3 – Zawór gazowy 2"
+      },
+      "manager_boiler3status_manualstartup": {
+        "name": "Stan kotła 3 – Tryb ręczny"
+      },
+      "manager_boiler3status_powerrequested": {
+        "name": "Stan kotła 3 – Moc żądana"
+      },
+      "manager_boiler3status_powerrequesttaken": {
+        "name": "Stan kotła 3 – Żądanie mocy przyjęte"
+      },
+      "manager_boiler3status_pump": {
+        "name": "Stan kotła 3 – Pompa"
+      },
+      "manager_boiler3status_service": {
+        "name": "Stan kotła 3 – Serwis"
+      },
+      "manager_boiler4status_circpump": {
+        "name": "Stan kotła 4 – Pompa cyrkulacyjna"
+      },
+      "manager_boiler4status_dhwpump": {
+        "name": "Stan kotła 4 – Pompa CWU"
+      },
+      "manager_boiler4status_error": {
+        "name": "Stan kotła 4 – Usterka"
+      },
+      "manager_boiler4status_flame": {
+        "name": "Stan kotła 4 – Płomień"
+      },
+      "manager_boiler4status_gasvalve1": {
+        "name": "Stan kotła 4 – Zawór gazowy 1"
+      },
+      "manager_boiler4status_gasvalve2": {
+        "name": "Stan kotła 4 – Zawór gazowy 2"
+      },
+      "manager_boiler4status_manualstartup": {
+        "name": "Stan kotła 4 – Tryb ręczny"
+      },
+      "manager_boiler4status_powerrequested": {
+        "name": "Stan kotła 4 – Moc żądana"
+      },
+      "manager_boiler4status_powerrequesttaken": {
+        "name": "Stan kotła 4 – Żądanie mocy przyjęte"
+      },
+      "manager_boiler4status_pump": {
+        "name": "Stan kotła 4 – Pompa"
+      },
+      "manager_boiler4status_service": {
+        "name": "Stan kotła 4 – Serwis"
+      },
       "manager_circwithlegionella": {
         "name": "Cyrkulacja podczas ochrony przed legionellą",
         "state_attributes": {
@@ -729,6 +834,9 @@
       },
       "manager_hcmode_valveopening": {
         "name": "Zawór mieszający otwiera"
+      },
+      "manager_legionellasolar": {
+        "name": "Wykorzystanie solarne podczas ochrony przed legionellą"
       },
       "manager_outputmfa1state": {
         "name": "Wyjście MFA 1"
@@ -785,13 +893,22 @@
         "name": "Pompa"
       },
       "module_hcmode_valveclosing": {
-        "name": "Zawór mieszający zamyka"
+        "name": "Wymiana danych moduł pokojowy / moduł – Zawór mieszający zamyka"
       },
       "module_hcmode_valveopening": {
+        "name": "Wymiana danych moduł pokojowy / moduł – Zawór mieszający otwiera"
+      },
+      "module_mixerclosing": {
+        "name": "Zawór mieszający zamyka"
+      },
+      "module_mixeropening": {
         "name": "Zawór mieszający otwiera"
       },
       "module_mixerpump": {
         "name": "Pompa obiegu z zaworem mieszającym"
+      },
+      "oil_boiler_flamesignal": {
+        "name": "Sygnał płomienia (i32)"
       },
       "oil_boiler_status_cutoff": {
         "name": "Wyłączenie (W12)"
@@ -813,6 +930,12 @@
       },
       "oil_boiler_status_solenoidvalve2": {
         "name": "Elektrozawór oleju 2"
+      },
+      "room_circwithlegionella": {
+        "name": "Cyrkulacja podczas ochrony przed legionellą"
+      },
+      "room_legionellasolar": {
+        "name": "Wykorzystanie solarne podczas ochrony przed legionellą"
       },
       "system_kastatus_circpump": {
         "name": "Pompa cyrkulacyjna"
@@ -2094,6 +2217,17 @@
       },
       "boiler_returntemp": {
         "name": "Temperatura powrotu (i37)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "boiler_shortcyclelock": {
+        "name": "Blokada krótkich cykli",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -5770,6 +5904,18 @@
       "gas_boiler_a_outsidetempcorrection": {
         "name": "Korekta czujnika zewnętrznego (P20)"
       },
+      "gas_boiler_a_powerdemand_dhwsettemp": {
+        "name": "Zadana temperatura CWU"
+      },
+      "gas_boiler_a_powerdemand_heatdemandtemp": {
+        "name": "Żądana temperatura zasilania"
+      },
+      "gas_boiler_a_powerdemand_modulation": {
+        "name": "Żądanie modulacji"
+      },
+      "gas_boiler_a_powerdemand_status": {
+        "name": "Stan żądania"
+      },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Temperatura CWU"
       },
@@ -5927,6 +6073,102 @@
       },
       "manager_boiler2status_supplytemp": {
         "name": "Stan kotła 2 – Temperatura zasilania kotła"
+      },
+      "manager_boiler3power_currentload": {
+        "name": "Moc kotła 3 – Aktualna moc palnika"
+      },
+      "manager_boiler3power_maxload": {
+        "name": "Moc kotła 3 – Maksymalna moc palnika"
+      },
+      "manager_boiler3power_minload": {
+        "name": "Moc kotła 3 – Minimalna moc palnika"
+      },
+      "manager_boiler3status_dhwtemp": {
+        "name": "Stan kotła 3 – Temperatura CWU"
+      },
+      "manager_boiler3status_load": {
+        "name": "Stan kotła 3 – Moc palnika"
+      },
+      "manager_boiler3status_operatingphase": {
+        "name": "Stan kotła 3 – Faza pracy",
+        "state": {
+          "burner_off": "Palnik wył.",
+          "standby_check_fan": "Kontrola wentylatora w spoczynku",
+          "prepurge_speed_achieved": "Osiągnięto prędkość przewietrzania wstępnego",
+          "prepurge": "Przewietrzanie wstępne",
+          "ignition_speed_achieved": "Osiągnięto prędkość zapłonu",
+          "ignition": "Zapłon",
+          "burner_in_operation": "Palnik pracuje",
+          "gas_valve_check": "Kontrola zaworów gazowych",
+          "post_purge": "Przewietrzanie końcowe",
+          "forced_venting": "Przewietrzanie wymuszone"
+        }
+      },
+      "manager_boiler3status_outsidetemp": {
+        "name": "Stan kotła 3 – Temperatura zewnętrzna"
+      },
+      "manager_boiler3status_outsideweightedtemp": {
+        "name": "Stan kotła 3 – Uśredniona temperatura zewnętrzna"
+      },
+      "manager_boiler3status_status1": {
+        "name": "Stan kotła 3 – Bajt stanu"
+      },
+      "manager_boiler3status_storagetemp": {
+        "name": "Stan kotła 3 – Temperatura zasobnika"
+      },
+      "manager_boiler3status_supplysettemp": {
+        "name": "Stan kotła 3 – Zadana temperatura zasilania kotła"
+      },
+      "manager_boiler3status_supplytemp": {
+        "name": "Stan kotła 3 – Temperatura zasilania kotła"
+      },
+      "manager_boiler4power_currentload": {
+        "name": "Moc kotła 4 – Aktualna moc palnika"
+      },
+      "manager_boiler4power_maxload": {
+        "name": "Moc kotła 4 – Maksymalna moc palnika"
+      },
+      "manager_boiler4power_minload": {
+        "name": "Moc kotła 4 – Minimalna moc palnika"
+      },
+      "manager_boiler4status_dhwtemp": {
+        "name": "Stan kotła 4 – Temperatura CWU"
+      },
+      "manager_boiler4status_load": {
+        "name": "Stan kotła 4 – Moc palnika"
+      },
+      "manager_boiler4status_operatingphase": {
+        "name": "Stan kotła 4 – Faza pracy",
+        "state": {
+          "burner_off": "Palnik wył.",
+          "standby_check_fan": "Kontrola wentylatora w spoczynku",
+          "prepurge_speed_achieved": "Osiągnięto prędkość przewietrzania wstępnego",
+          "prepurge": "Przewietrzanie wstępne",
+          "ignition_speed_achieved": "Osiągnięto prędkość zapłonu",
+          "ignition": "Zapłon",
+          "burner_in_operation": "Palnik pracuje",
+          "gas_valve_check": "Kontrola zaworów gazowych",
+          "post_purge": "Przewietrzanie końcowe",
+          "forced_venting": "Przewietrzanie wymuszone"
+        }
+      },
+      "manager_boiler4status_outsidetemp": {
+        "name": "Stan kotła 4 – Temperatura zewnętrzna"
+      },
+      "manager_boiler4status_outsideweightedtemp": {
+        "name": "Stan kotła 4 – Uśredniona temperatura zewnętrzna"
+      },
+      "manager_boiler4status_status1": {
+        "name": "Stan kotła 4 – Bajt stanu"
+      },
+      "manager_boiler4status_storagetemp": {
+        "name": "Stan kotła 4 – Temperatura zasobnika"
+      },
+      "manager_boiler4status_supplysettemp": {
+        "name": "Stan kotła 4 – Zadana temperatura zasilania kotła"
+      },
+      "manager_boiler4status_supplytemp": {
+        "name": "Stan kotła 4 – Temperatura zasilania kotła"
       },
       "manager_boilermcboosttemp": {
         "name": "Podwyższenie temperatury kotła"
@@ -7217,6 +7459,22 @@
       "oil_boiler_load": {
         "name": "Moc palnika (i11)"
       },
+      "oil_boiler_operatingphaseregister": {
+        "name": "Faza pracy, rejestr (i10)",
+        "state": {
+          "burner_off": "Palnik wył.",
+          "standby_check_fan": "Kontrola wentylatora w spoczynku",
+          "oil_preheating": "Podgrzewanie oleju",
+          "prepurge_preignition": "Przewietrzanie wstępne / zapłon wstępny",
+          "safety_time": "Czas bezpieczeństwa",
+          "post_ignition": "Zapłon końcowy",
+          "flame_stabilisation": "Stabilizacja płomienia",
+          "control_release": "Zwolnienie regulatora (palnik pracuje)",
+          "post_purge": "Przewietrzanie końcowe",
+          "forced_venting": "Przewietrzanie wymuszone",
+          "cutoff": "Wyłączenie"
+        }
+      },
       "oil_boiler_operatingstatistics1_burnerhours": {
         "name": "Godziny pracy palnika (i42, i43)"
       },
@@ -7294,6 +7552,18 @@
       },
       "oil_boiler_postpurgetime": {
         "name": "Czas przewietrzania końcowego (P62)"
+      },
+      "oil_boiler_powerdemand_dhwsettemp": {
+        "name": "Zadana temperatura CWU"
+      },
+      "oil_boiler_powerdemand_heatdemandtemp": {
+        "name": "Żądana temperatura zasilania"
+      },
+      "oil_boiler_powerdemand_modulation": {
+        "name": "Żądanie modulacji"
+      },
+      "oil_boiler_powerdemand_status": {
+        "name": "Stan żądania"
       },
       "oil_boiler_pumpload": {
         "name": "Moc pompy grzewczej (i22)"

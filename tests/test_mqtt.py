@@ -551,3 +551,22 @@ async def test_the_panel_is_told_when_the_bridge_goes_and_comes_back(
         bus.emit("weishaupt/bridge/state", state)
         event = await asyncio.wait_for(client.receive_json(), 2)
         assert event["event"]["available"] is available
+
+
+async def test_a_write_while_the_bridge_is_offline_names_the_bridge(hass: HomeAssistant,
+                                                                    enable_custom_integrations) -> None:
+    from custom_components.weishaupt.guard import WriteRefused
+    bus = _FakeMqttBus()
+    entry = await _setup_mqtt_entry(hass, bus, writes_enabled=True)
+    writer = entry.runtime_data.writer
+    with patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_publish", side_effect=bus.publish):
+        writer.set_switch(True)
+        await hass.async_block_till_done()
+    bus.emit("weishaupt/bridge/state", "offline")
+    await hass.async_block_till_done()
+    with pytest.raises(WriteRefused) as setting:
+        await writer.async_request("fs1/RoomNormalTemp", 21.5, "user-1")
+    with pytest.raises(WriteRefused) as program:
+        await writer.async_set_program("fs1/heating1", {1: "06:30-18:00"}, "user-1")
+    for err in (setting.value, program.value):
+        assert err.code == "bridge_unavailable"

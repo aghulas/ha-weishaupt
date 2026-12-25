@@ -366,6 +366,9 @@
     "unavailable": {
       "message": "ebusd cannot be reached: write refused."
     },
+    "bridge_unavailable": {
+      "message": "The Weishaupt2MQTT bridge is offline: write refused."
+    },
     "write_failed": {
       "message": "The write of {setting} failed: {reason}"
     },

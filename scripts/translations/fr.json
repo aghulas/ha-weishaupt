@@ -366,6 +366,9 @@
     "unavailable": {
       "message": "ebusd est injoignable : écriture refusée."
     },
+    "bridge_unavailable": {
+      "message": "Le pont Weishaupt2MQTT est hors ligne : écriture refusée."
+    },
     "write_failed": {
       "message": "L'écriture de {setting} a échoué : {reason}"
     },

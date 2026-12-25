@@ -882,7 +882,7 @@ export class WeishauptPanel extends LitElement {
         ${this.narrow ? nothing : this._optionsLink()}
       </header>
       ${this._tree ? this._faultBanner(this._tree) : nothing}
-      ${this._available ? nothing : html`<div class="message warning" role="status">${t(lang, "unavailable")}</div>`}
+      ${this._available ? nothing : html`<div class="message warning" role="status">${t(lang, this._tree?.ebusd.bridge ? "bridge_offline" : "unavailable")}</div>`}
       ${this._reloading ? html`<div class="message" role="status">${t(lang, "reloading")}</div>` : nothing}
       ${this._tree ? html`<div class="top-tools">${this._searchBar()}${this._readBar()}</div>` : nothing}
       ${this._followBar()}

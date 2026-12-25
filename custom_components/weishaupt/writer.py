@@ -400,7 +400,7 @@ class Writer:
                 raise WriteRefused("capability_absent")
             raise WriteRefused("capability_unknown", reason=", ".join(self.probe_answers) or self.capability)
         if not self.hub.available:
-            raise WriteRefused("unavailable")
+            raise WriteRefused("bridge_unavailable" if self.hub.reads_listened else "unavailable")
         if spec.source == "31" and self.hub.own_address != "31":
             raise WriteRefused("source_not_own", setting=key, own=self.hub.own_address or "-")
         if not spec.minimum <= value <= spec.maximum:
@@ -719,7 +719,7 @@ class Writer:
         if not self.clock_writable:
             raise WriteRefused("not_writable", setting=CLOCK_KEY, reason="no write definition of the broadcast")
         if not self.hub.available:
-            raise WriteRefused("unavailable")
+            raise WriteRefused("bridge_unavailable" if self.hub.reads_listened else "unavailable")
         if self.hub.own_address != "31":
             raise WriteRefused("source_not_own", setting=CLOCK_KEY, own=self.hub.own_address or "-")
 

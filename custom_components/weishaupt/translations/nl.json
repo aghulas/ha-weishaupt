@@ -366,6 +366,9 @@
     "unavailable": {
       "message": "ebusd is niet bereikbaar: schrijven geweigerd."
     },
+    "bridge_unavailable": {
+      "message": "De Weishaupt2MQTT-bridge is offline: schrijven geweigerd."
+    },
     "write_failed": {
       "message": "Het schrijven van {setting} is mislukt: {reason}"
     },

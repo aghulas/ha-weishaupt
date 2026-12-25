@@ -258,6 +258,23 @@ test("a line per setting on a phone: each value under the head it has in the tab
   assert.doesNotMatch(bare, /data-label=(Read|Follow|Range)/);
 });
 
+test("the offline banner names what is missing: ebusd, or the bridge of an installation that goes through it", () => {
+  const { p } = panel();
+  p._installations = [{ entry_id: "one", title: "A" }];
+  p._entryId = "one";
+  p._view = () => ({ units: [], faults: [], faults_known: true });
+  p._body = () => undefined;
+  const page = (bridge: boolean): string => {
+    p._tree = { devices: devicesOf("boiler1"), clock: { entity_id: null }, ebusd: { bridge }, writes: null };
+    return markup(p._content(true));
+  };
+  assert.doesNotMatch(page(true), /is offline|does not answer/);
+  p._available = false;
+  assert.match(page(true), /The Weishaupt2MQTT bridge is offline/);
+  assert.doesNotMatch(page(true), /ebusd does not answer/);
+  assert.match(page(false), /ebusd does not answer/);
+});
+
 test("the header on a narrow screen: its actions behind a button, the state of the writes in view", () => {
   const { p } = panel();
   p._installations = [{ entry_id: "one", title: "A" }];

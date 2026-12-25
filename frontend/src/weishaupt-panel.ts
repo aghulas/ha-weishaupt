@@ -40,6 +40,7 @@ import {
   menuTree,
   missingReason,
   parseDay,
+  minutesNow,
   noneSent,
   readingOf,
   redundant,
@@ -1979,6 +1980,7 @@ export class WeishauptPanel extends LitElement {
               unread=${t(lang, program.listened ? "day_unread" : "not_listened")}
               caption=${label(program.label, lang)}
               today=${isoWeekday(new Date())}
+              now=${minutesNow(new Date())}
             ></weishaupt-week-grid>`
           : html`<table class="week">
           <caption class="visually-hidden">${label(program.label, lang)}</caption>

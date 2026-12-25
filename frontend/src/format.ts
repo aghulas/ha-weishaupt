@@ -395,6 +395,11 @@ export function isProgramSensor(entityId: string, attributes: Record<string, unk
   return (days > 0 && others.length === 0) || (days === 0 && /program/.test(entityId));
 }
 
+/** Minutes since midnight, for the mark of the present time. */
+export function minutesNow(date: Date): number {
+  return date.getHours() * 60 + date.getMinutes();
+}
+
 /** Monday 1 … Sunday 7, for the today mark. */
 export function isoWeekday(date: Date): number {
   return ((date.getDay() + 6) % 7) + 1;

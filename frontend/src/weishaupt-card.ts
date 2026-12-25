@@ -9,7 +9,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import "./week-grid.ts";
 import "./installation-card.ts"; // the installation card rides in the same module, loaded on every dashboard
 import {
-  addDragged, clockText, dayTextEntities, dragRange, formatDay, isoWeekday, isProgramSensor, languageOf, parseDay, t,
+  addDragged, clockText, dayTextEntities, dragRange, formatDay, isoWeekday, isProgramSensor, languageOf, minutesNow, parseDay, t,
   weekFromAttributes, WEEKDAYS, writeSwitch,
 } from "./format.ts";
 import type { Days } from "./types.ts";
@@ -93,6 +93,7 @@ export class WeishauptProgramCard extends LitElement {
               unread=${t(lang, "card_unread")}
               caption=${title}
               today=${config.today === false ? 0 : isoWeekday(new Date())}
+              now=${minutesNow(new Date())}
             ></weishaupt-week-grid>
             ${typeof state.attributes.edited_on === "string"
               ? html`<p class="secondary">${t(lang, "card_edited_on", { device: state.attributes.edited_on })}</p>`

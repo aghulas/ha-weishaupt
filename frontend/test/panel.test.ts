@@ -169,3 +169,11 @@ test("the focus goes back to the Change button when its form or its confirmation
   closes({ _tick: 1 }); // once only
   assert.equal(focused.length, 3);
 });
+
+test("the week grid is given the time, so that its line moves on with the panel's clock", () => {
+  const { p } = panel();
+  p._programs = { "fs1/heating1": { 1: [] } };
+  const program = { key: "fs1/heating1", label: { en: "Heating program 1" }, listened: true, writable: false };
+  const template = JSON.stringify(p._programs_view({ id: "room1", label: { en: "Room unit 1" }, programs: [program], menus: [], rows: [] }));
+  assert.match(template, /today=","[^"]*now=/);
+});

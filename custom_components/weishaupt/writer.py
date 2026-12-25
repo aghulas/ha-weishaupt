@@ -412,27 +412,29 @@ class Writer:
 
     # ---- requests from the entities -------------------------------------------------------------------------
 
-    async def async_request(self, key: str, value: float, user_id: str | None,
-                            inline: bool = False) -> dict[str, Any] | None:
+    async def async_request(self, key: str, value: float, user_id: str | None, inline: bool = False,
+                            language: str | None = None) -> dict[str, Any] | None:
         """A user set a setting. Comfort: written now. Regulation: a confirmation is created and
-        ConfirmationPending raised: a repair (an entity), or `inline`, for the panel's own dialog."""
+        ConfirmationPending raised: a repair (an entity), or `inline`, for the panel's own dialog, in the
+        `language` of its user."""
         spec = self._check_static(self.specs.get(key), key, value)
         if not self.needs_confirmation(spec):
             return await self.async_write(key, value, user_id)
-        return self._create_pending(spec, value, user_id, inline)
+        return self._create_pending(spec, value, user_id, inline, language)
 
     def needs_confirmation(self, spec: WriteSpec) -> bool:
         """A regulation setting, or one the bridge takes on its installer topic only (a bridge on other definitions
         than this entry's: 3.9 holds the holiday dates installer, 4.0 user): confirmed before it is written."""
         return spec.risk != "comfort" or self.hub.installer_topic(spec)
 
-    def _create_pending(self, spec: WriteSpec, value: float, user_id: str | None, inline: bool = False) -> None:
+    def _create_pending(self, spec: WriteSpec, value: float, user_id: str | None, inline: bool = False,
+                        language: str | None = None) -> None:
         for old in [p for p in self.pending.values() if p.key == spec.key]:
             self._drop_pending(old.id)
         pending = Pending(uuid.uuid4().hex[:12], spec.key, value, user_id, time.time())
         reading = self.hub.reading(spec.key)
         message = self.hub.model.messages[spec.key]
-        language = self._language()
+        language = language or self._language()
         device = self.hub.model.devices[message.device]
         pending.placeholders = {
             "setting": message.label.get(language, message.label["en"]),
@@ -721,7 +723,8 @@ class Writer:
         if self.hub.own_address != "31":
             raise WriteRefused("source_not_own", setting=CLOCK_KEY, own=self.hub.own_address or "-")
 
-    async def async_request_clock(self, user_id: str | None, inline: bool = False) -> None:
+    async def async_request_clock(self, user_id: str | None, inline: bool = False,
+                                  language: str | None = None) -> None:
         """The set-clock button: a regulation write, so a confirmation first. Raises ConfirmationPending: a repair,
         or `inline` for the panel's own dialog."""
         self._check_clock()
@@ -731,7 +734,7 @@ class Writer:
             offset = None
         for old in [p for p in self.pending.values() if p.key == CLOCK_KEY]:
             self._drop_pending(old.id)
-        language = self._language()
+        language = language or self._language()
         message = self.hub.model.messages[CLOCK_KEY]
         device = self.hub.model.devices[message.device]
         pending = Pending(uuid.uuid4().hex[:12], CLOCK_KEY, 0, user_id, time.time())

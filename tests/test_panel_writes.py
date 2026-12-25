@@ -57,6 +57,23 @@ async def test_regulation_setting_confirmed_in_the_panel(hass, fake, log, hass_w
     assert len(fake.writes) == 1
 
 
+async def test_the_confirmation_is_in_the_language_of_the_user(hass, fake, log, hass_ws_client):
+    """An English server and a user in French: the dialog of the panel says the names, the range and the source in
+    French; a repair, seen by every administrator, stays in the language of the server."""
+    entry, writer = await writing(hass, fake, log)
+    client = await hass_ws_client(hass)
+    shown = (await _ask(client, type="weishaupt/panel/write", entry_id=entry.entry_id, key="ka/BlockingTime",
+                        value=2, language="fr"))["result"]["placeholders"]
+    label = writer.hub.model.messages["ka/BlockingTime"].label
+    assert shown["setting"] == label["fr"] != label["en"]
+    assert shown["device"] == writer.hub.model.devices["manager"].label["fr"]
+    assert " à " in shown["allowed"] and "pas de" in shown["allowed"]
+    assert shown["source_text"] == "adresse de l'outil de service du fabricant"
+    clock = (await _ask(client, type="weishaupt/panel/clock", entry_id=entry.entry_id, language="fr"))["result"]
+    assert clock["placeholders"]["requested"] == "l'heure de Home Assistant"
+    assert fake.writes == []
+
+
 async def test_a_withdrawn_change_writes_nothing(hass, fake, log, hass_ws_client):
     entry, writer = await writing(hass, fake, log)
     client = await hass_ws_client(hass)

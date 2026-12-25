@@ -267,7 +267,8 @@ async def ws_write(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None
     if spec is not None and spec.values is not None:
         value = int(value)
     try:
-        entry = await hub.writer.async_request(msg["key"], value, connection.user.id, inline=True)
+        entry = await hub.writer.async_request(msg["key"], value, connection.user.id, inline=True,
+                                               language=language)
     except ConfirmationPending as pending:
         connection.send_result(msg["id"], {"status": "confirm", "pending_id": pending.pending_id,
                                            "placeholders": pending.placeholders, "kind": "setting"})
@@ -320,7 +321,7 @@ async def ws_clock(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None
     if hub is None:
         return
     try:
-        await hub.writer.async_request_clock(connection.user.id, inline=True)
+        await hub.writer.async_request_clock(connection.user.id, inline=True, language=_language(hass, msg))
     except ConfirmationPending as pending:
         connection.send_result(msg["id"], {"status": "confirm", "pending_id": pending.pending_id,
                                            "placeholders": pending.placeholders, "kind": "clock"})

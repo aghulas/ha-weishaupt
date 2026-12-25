@@ -3,7 +3,7 @@
 
 Development tool, not part of the integration. It runs an ebusd binary in a container WITHOUT any bus device,
 loads the CSV of a definitions release, injects scan answers and telegrams as "already seen" messages
-(`--inject`), and stores the text ebusd answers on its TCP command port:
+(`--inject`), and stores the text ebusd answers on its TCP command port, reached inside the container:
 
 - `info` (version, scanned devices, loaded files),
 - `find -f -c <circuit>` for every circuit of the metadata (the definitions as ebusd loaded them),
@@ -27,9 +27,10 @@ import argparse
 import csv
 import io
 import json
+import os
 import re
+import select
 import shutil
-import socket
 import subprocess
 import tempfile
 import time
@@ -40,7 +41,7 @@ METADATA = ROOT / "custom_components" / "weishaupt" / "metadata.json"
 CONTAINER = "weishaupt-capture"
 # messages a device's own file decodes in place of a broadcast one (custom_components/weishaupt/model.py)
 SUPERSEDES = {"ka/Status": "broadcast/KaStatus", "ob/Status": "broadcast/KaStatus"}
-PORT = 18888
+_channel: subprocess.Popen | None = None  # the connection of `command`
 # The circuits of the recording: the test installation (two WTC-GB, the system manager, three heating modules, three
 # room units) and the files ebusd may load at 08 in place of bc1. The devices of later definitions at other
 # addresses (bc3, bc4, em4 to em8 from 3.3.0, the WRSol at 15 from 3.4.0) are left out, so that the recording keeps
@@ -55,27 +56,50 @@ CLOCK_EVIDENCE = "fe070009000c00451118110326"
 
 
 def command(text: str) -> str:
-    with socket.create_connection(("127.0.0.1", PORT), timeout=10) as sock:
-        sock.sendall(text.encode() + b"\n")
-        buf = b""
-        while b"\n\n" not in buf:
-            chunk = sock.recv(65536)
+    """The answer of the ebusd in CONTAINER, over a connection opened inside that container. No port is published: a
+    port of the host may lead to another container's ebusd, one with a bus, and these commands hold writes."""
+    global _channel
+    if _channel is None or _channel.poll() is not None:
+        _channel = subprocess.Popen(
+            ["docker", "exec", "-i", CONTAINER, "bash", "-c",
+             "exec 3<>/dev/tcp/127.0.0.1/8888 || exit 1; cat <&3 & cat >&3"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    buf, until = b"", time.monotonic() + 10
+    try:
+        _channel.stdin.write(text.encode() + b"\n")
+        _channel.stdin.flush()
+        while not buf.endswith(b"\n\n"):
+            ready, _, _ = select.select([_channel.stdout], [], [], max(0.0, until - time.monotonic()))
+            chunk = os.read(_channel.stdout.fileno(), 65536) if ready else b""
             if not chunk:
-                break
+                raise OSError(f"no answer to {text!r}")
             buf += chunk
-    return buf.split(b"\n\n", 1)[0].decode()
+    except OSError:
+        close()
+        raise
+    return buf[:-2].decode()
+
+
+def close() -> None:
+    """End the connection to the container (the next one is another ebusd)."""
+    global _channel
+    if _channel is not None:
+        _channel.kill()
+        _channel.wait()
+        _channel = None
 
 
 def run(ebusd: Path | None, config: Path, inject: list[str], scanconfig: bool = True, image: str = "") -> None:
     """Start ebusd without a bus device: the binary `ebusd` in a plain image, or the ebusd of `image`. Granted the level
     `install`, which the installer settings carry from definitions 4.0.0: without it ebusd lists no such write line."""
+    close()
     subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True, check=False)
     start = (["-v", f"{ebusd}:/ebusd:ro", "-v", f"{config}:/cfg:ro", "debian:trixie-slim", "/ebusd"] if not image
              else ["-v", f"{config}:/cfg:ro", "--entrypoint", "ebusd", image])
     subprocess.run(
-        ["docker", "run", "-d", "--name", CONTAINER, "-p", f"127.0.0.1:{PORT}:8888", *start,
+        ["docker", "run", "-d", "--name", CONTAINER, *start,
          "-f", *(["--scanconfig"] if scanconfig else []), "--configpath=/cfg", "-d", "/dev/null",
-         "--accesslevel=install", "--inject", *inject],
+         "--accesslevel=install", "--updatecheck=off", "--inject", *inject],
         capture_output=True, check=True)
     for _ in range(40):
         time.sleep(0.5)
@@ -90,17 +114,18 @@ def run(ebusd: Path | None, config: Path, inject: list[str], scanconfig: bool = 
 
 
 def scanned_config(config: Path, info: str) -> Path:
-    """A copy of `config` with, at an address that has several device files, only the one the scan loaded.
+    """A copy of `config` with only the device files the scan loaded.
 
     Without --scanconfig ebusd loads every file at start-up, and two files of one address (definitions 2.4.0 and
-    later: the gas boiler `08.w.bc1` and the oil boiler `08.w.ob`) stop the load with a duplicate ID."""
+    later: the gas boiler `08.w.bc1` and the oil boiler `08.w.ob`; 4.7.0: three automats at `38`, where nothing answers here) stop
+    the load with a duplicate ID."""
     loaded = dict(re.findall(r'address ([0-9a-f]{2}): .*loaded "([^"]+)"', info))
     copy = Path(tempfile.mkdtemp(prefix="weishaupt-capture-", dir=Path.home()))
     shutil.copytree(config, copy, dirs_exist_ok=True)
     for path in copy.rglob("*.csv"):
         address = path.name[:2]
         relative = path.relative_to(copy).as_posix()
-        if path.name[2:5] == ".w." and address in loaded and loaded[address] != relative:
+        if path.name[2:5] == ".w." and loaded.get(address) != relative:
             path.unlink()
     # a scan reads only the folder of the manufacturer a device answers as (`tem/` for a WRSol): the folder of a
     # manufacturer nothing on this bus answers as is left out (definitions 3.7.0: `tem/15..wrsol` and `tem/fc..wrsol`

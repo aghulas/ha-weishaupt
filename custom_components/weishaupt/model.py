@@ -1020,7 +1020,7 @@ def _difference(message: Message, definition) -> str:
             name not in (ours.name, ours.renamed_from) for name, ours in zip(names, message.fields)):
         return f"fields {','.join(f.name for f in loaded)}"
     for ours, theirs in zip(message.fields, loaded):
-        if _base_type(theirs.type) != _base_type(ours.type):
+        if _base_type(theirs.type) != _base_type(ours.type) and not _signed_for_off(theirs.type, ours):
             return f"{ours.name}: type {theirs.type}, expected {ours.type}"
         if ours.values is not None:
             expected = ";".join(f"{raw}={name}" for raw, name in sorted(ours.values.items(), key=lambda i: int(i[0])))
@@ -1031,6 +1031,13 @@ def _difference(message: Message, definition) -> str:
         if theirs.unit != (ours.unit or ""):
             return f"{ours.name}: unit {theirs.unit!r}, expected {ours.unit!r}"
     return ""
+
+
+def _signed_for_off(loaded: str, ours: Field) -> bool:
+    """Whether ebusd reads a setting unsigned that the metadata reads signed for its negative "off" (the summer/winter
+    changeover, -40.0, definitions 4.7.0): the definitions of an earlier release, whose range leaves "off" out. A value
+    of the range is decoded alike, and "off" has no value until ebusd loads the release."""
+    return ours.off is not None and ours.off < 0 and (_base_type(loaded), _base_type(ours.type)) == ("UIN", "SIN")
 
 
 def _fewer_values(loaded: str, ours: dict[str, str] | None) -> bool:
@@ -1062,6 +1069,11 @@ def _value_entities(model: Model) -> tuple[ValueEntity, ...]:
             name = label if single or not message.compose else composed
             drafts.append([message, fld, single, name, composed])
     device_type = {m.key: model.device_of(m).type for m in model.messages.values()}
+
+    def key_of(draft) -> str:
+        message, fld, single = draft[:3]
+        return f"{device_type[message.key]}_{message.name.lower()}" + ("" if single else f"_{fld.name.lower()}")
+
     # a field whose name is already used on its device is prefixed with the label of its message; the circuits of a
     # device that ebusd loads one of (`ga12`, `ga315`) may repeat each other's names
     for _ in range(2):
@@ -1070,10 +1082,13 @@ def _value_entities(model: Model) -> tuple[ValueEntity, ...]:
             message, _, single, name, composed = draft
             if any(used[scope] > 1 for scope in _scopes(model, message, name)) and not single:
                 draft[3] = composed
-    entities = []
-    for message, fld, single, name, _ in drafts:
-        key = f"{device_type[message.key]}_{message.name.lower()}" + ("" if single else f"_{fld.name.lower()}")
-        entities.append(ValueEntity(message, fld, key, name))
+        # the devices of one type share their names: prefixed on one, prefixed on all (`MixerClosing` of the heating
+        # modules 2 and 3, definitions 4.7.0, bears the name of a field of `HcMode`, which the modules 4 to 8 have too)
+        prefixed = {key_of(d) for d in drafts if d[3] is d[4] and not d[2]}
+        for draft in drafts:
+            if key_of(draft) in prefixed:
+                draft[3] = draft[4]
+    entities = [ValueEntity(draft[0], draft[1], key_of(draft), draft[3]) for draft in drafts]
     _check_unique(entities, model)
     return tuple(entities)
 

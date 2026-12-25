@@ -140,7 +140,11 @@ export function overview(hass: Hass, only?: Set<string>): Overview {
   return { units: ordered, faults: faults(found), faults_known: found.some(([e, s]) => tellsFault(e) && !OFF.has(s.state)) };
 }
 
-const FAULT_KEY = /^(manager_errorstatus|oil_boiler_errorstatus|manager_boiler\d+status_error|manager_status_error|system_kastatus_error)$/;
+// the values that are a fault code, and the device of the panel each is about (a room unit: the one of its row)
+const FAULT_CODES: Record<string, string | null> = {
+  manager_errorstatus: "manager", oil_boiler_errorstatus: "oil-boiler", room_errorstatus: null,
+};
+const FAULT_KEY = /^(manager_errorstatus|oil_boiler_errorstatus|room_errorstatus|manager_boiler\d+status_error|manager_status_error|system_kastatus_error)$/;
 
 /** Whether an entity tells a fault pending, as `faults` reads them. */
 function tellsFault(entry: RegistryEntry): boolean {
@@ -153,10 +157,10 @@ export function faults(found: [RegistryEntry, HassEntityState][]): Fault[] {
   for (const [entry, state] of found) {
     const key = entry.translation_key!;
     const base = { entity_id: entry.entity_id, device_id: entry.device_id ?? null };
-    if (key === "manager_errorstatus" || key === "oil_boiler_errorstatus") {
+    if (key in FAULT_CODES) {
       if (OFF.has(state.state) || Number(state.state) === 0) continue;
       const code = (state.attributes.fault_code as string | undefined) ?? state.state;
-      out.push({ ...base, device: key === "manager_errorstatus" ? "manager" : "oil-boiler", code,
+      out.push({ ...base, device: FAULT_CODES[key], code,
         text: (state.attributes.fault as string | undefined) ?? null });
       continue;
     }
@@ -167,7 +171,7 @@ export function faults(found: [RegistryEntry, HassEntityState][]): Fault[] {
     }
   }
   // a fault code and the bit of the same device say one thing: the code, which says more
-  const coded = new Set(out.filter((f) => f.code !== null).map((f) => f.device));
+  const coded = new Set(out.filter((f) => f.code !== null && f.device !== null).map((f) => f.device));
   return out.filter((f) => f.code !== null || !coded.has(f.device));
 }
 

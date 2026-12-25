@@ -164,3 +164,17 @@ test("whether a fault is known: not when no fault value is read, or none exists"
     assert.ok(STRINGS[language].ov_fault_unknown, language);
   }
 });
+
+test("faults: the fault code of a room unit, beside a fault bit of the system", () => {
+  const { faults, faults_known } = overview(hassWith({
+    "sensor.r1": ["room_errorstatus", "dr", "0"],
+    "sensor.r2": ["room_errorstatus", "dr2", "52", { fault_code: "W52", fault: "W52 – No system manager" }],
+    "binary_sensor.k": ["system_kastatus_error", "ds", "on"],
+  }));
+  assert.equal(faults_known, true);
+  assert.deepEqual(faults.map((f) => [f.entity_id, f.code, f.text]), [
+    ["binary_sensor.k", null, null], ["sensor.r2", "W52", "W52 – No system manager"]]);
+  // its device is the one whose row shows the entity
+  const devices = [{ id: "room2", menus: [{ id: "info" }], rows: [{ entity_id: "sensor.r2", menu: "info" }] }];
+  assert.deepEqual(faultTarget(faults[1], devices, []), { device: "room2", faults: false, menu: "info" });
+});

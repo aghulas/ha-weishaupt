@@ -68,7 +68,7 @@ for (const file of ["weishaupt-panel.ts", "installation-card.ts"]) {
     assert.match(source, /static styles = \[unsafeCSS\(FACT_LIST_CSS\), css`/);
     assert.match(source, /<dl class="facts">/);
     // each fact: a row holding its label then its value
-    assert.match(source, /html`<div class="fact">\s*<dt>\$\{factName\(this\.hass, fact\)\}<\/dt>\s*<dd><button class="\w+" @click=\$\{\(\) => this\._open\(fact\.entity_id\)\}>\$\{stateText\(this\.hass, fact\.state\)\}<\/button><\/dd>\s*<\/div>`/);
+    assert.match(source, /html`<div class="fact">\s*<dt>\$\{factName\(this\.hass, fact\)\}<\/dt>\s*<dd><button class="\w+" @click=\$\{\(\) => this\._open\(fact\.entity_id\)\}>\$\{(?:this\._glance\?\.last\.get\(fact\.entity_id\) \?\? )?stateText\(this\.hass, fact\.state\)\}<\/button><\/dd>\s*<\/div>`/);
     // the boxes themselves never wider than the page on a phone
     assert.match(source, /repeat\(auto-fill, minmax\(min\(\d+px, 100%\), 1fr\)\)/);
   });

@@ -51,7 +51,7 @@ import {
   type RowFilter,
 } from "./format.ts";
 import { freshInstallation } from "./installation-state.ts";
-import { factName, faultTarget, overview, stateText, unitTitle, type Fault, type Overview } from "./installation.ts";
+import { factName, faultTarget, overview, stateText, unitTitle, withLastValues, type Fault, type Overview } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
 import {
@@ -218,7 +218,9 @@ export class WeishauptPanel extends LitElement {
   declare _folds: Record<string, boolean>; // device -> unfolded or not in the menu, chosen by hand or by opening a page
   declare _navOpen: boolean; // the menu of a narrow screen, unfolded under its button
   declare _moreOpen: boolean; // the actions of the header, unfolded on a narrow screen
-  private _glance?: { hass: Hass; tree: Tree; view: Overview };
+  private _glance?: {
+    hass: Hass; tree: Tree; readings: Record<string, Reading | null> | null; view: Overview; last: Map<string, string>;
+  };
   private _loggerRequest = 0;
   private _loggerChart?: { key: unknown[]; result: ReturnType<typeof chart> };
   private _snapshotCache: Record<string, Snapshot> = {};
@@ -2712,8 +2714,19 @@ export class WeishauptPanel extends LitElement {
 
   /** The installation at a glance, worked out once for the banner, the menu and the overview of one drawing. */
   private _view(tree: Tree): Overview {
-    if (this._glance?.hass !== this.hass || this._glance.tree !== tree) {
-      this._glance = { hass: this.hass, tree, view: overview(this.hass, this._entryEntities(tree)) };
+    const readings = this._available ? null : this._readings;
+    if (this._glance?.hass !== this.hass || this._glance.tree !== tree || this._glance.readings !== readings) {
+      const only = this._entryEntities(tree);
+      const view = overview(this.hass, only);
+      let last = new Map<string, string>();
+      if (readings) {
+        // the entities are unavailable: the boxes keep the last values received, as the banner says and the rows do.
+        // The faults do not: one of before is not said to be pending now.
+        const known = withLastValues(this.hass, tree.devices.flatMap((d) => d.rows), readings, this._lang);
+        view.units = overview(known.hass, only).units;
+        last = known.last;
+      }
+      this._glance = { hass: this.hass, tree, readings, view, last };
     }
     return this._glance.view;
   }
@@ -2809,7 +2822,7 @@ export class WeishauptPanel extends LitElement {
                   ${unit.facts.map(
                     (fact) => html`<div class="fact">
                       <dt>${factName(this.hass, fact)}</dt>
-                      <dd><button class="link" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></dd>
+                      <dd><button class="link" @click=${() => this._open(fact.entity_id)}>${this._glance?.last.get(fact.entity_id) ?? stateText(this.hass, fact.state)}</button></dd>
                     </div>`,
                   )}
                 </dl>

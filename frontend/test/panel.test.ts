@@ -74,6 +74,48 @@ test("the tree of an installation left meanwhile is not shown", async () => {
   assert.deepEqual(subs.map((s) => s.entry), ["two"]);
 });
 
+test("offline: the overview keeps the last values received, not the faults; back online, the states count again", async () => {
+  const row = (key: string, entity_id: string, more: object = {}): object => ({
+    key, message: key, messages: [key], index: 0, menu: "m", entity_id, follow: null, values: null, unit: null, off: null,
+    absent: null, ...more,
+  });
+  const tree = {
+    ebusd: { bridge: true },
+    devices: [{ id: "manager", menus: [{ id: "m" }], rows: [
+      row("ka/OutsideTemp", "sensor.outside", { unit: "°C", absent: -100 }),
+      row("ka/DHWTemp", "sensor.dhw", { unit: "°C", absent: -100 }),
+      row("ka/ErrorStatus", "sensor.fault"),
+    ] }],
+  };
+  const { p, subs } = panel({ tree: () => tree });
+  const entity = (id: string, key: string): object => ({ entity_id: id, platform: "weishaupt", translation_key: key, device_id: "dm" });
+  p.hass = {
+    ...p.hass,
+    states: Object.fromEntries(["sensor.outside", "sensor.dhw", "sensor.fault"].map((id) => [id, { state: "unavailable", attributes: {} }])),
+    entities: {
+      "sensor.outside": entity("sensor.outside", "manager_outsidetemp"),
+      "sensor.dhw": entity("sensor.dhw", "manager_dhwtemp"),
+      "sensor.fault": entity("sensor.fault", "manager_errorstatus"),
+    },
+  };
+  void p._select("one");
+  await settle();
+  subs.forEach(opened);
+  await settle();
+  subs[0].emit({ now: 0, available: false, readings: {
+    "ka/OutsideTemp": { values: ["9.0"], when: 0 }, "ka/DHWTemp": { values: ["-100"], when: 0 }, "ka/ErrorStatus": { values: ["36"], when: 0 },
+  } });
+  const view = p._view(p._tree);
+  assert.equal(p._glance.last.get("sensor.outside"), "9.0 °C");
+  assert.equal(p._glance.last.has("sensor.dhw"), false); // no sensor: a dash, not -100
+  assert.deepEqual(view.units.map((u: { kind: string }) => u.kind).includes("system"), true);
+  assert.deepEqual([view.faults, view.faults_known], [[], false]); // a fault of before is not said to be pending
+  assert.equal(p.hass.states["sensor.outside"].state, "unavailable"); // Home Assistant's state is left alone
+  subs[0].emit({ now: 1, available: true });
+  p._view(p._tree);
+  assert.equal(p._glance.last.size, 0);
+});
+
 test("a journal that cannot be read says so on its page, and the panel stays", async () => {
   let up = false;
   const { p, subs } = panel({ journal: () => { if (!up) throw new Error("no loaded entry"); return [{ time: 1 }]; } });

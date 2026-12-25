@@ -1233,6 +1233,8 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.13.1: while the bridge or ebusd does not answer, the overview of the panel shows the last values received, as
+  its banner says and as the other pages do; it showed dashes. The entities and the dashboard card stay unavailable.
 - 2.13.0: the definitions shipped are 4.7.0. **Update the Weishaupt2MQTT add-on to 0.14.0 (or, with the ebusd
   transport, the files of ebusd to 4.7.0) first, or at the same time.** The devices of the panel's menu fold, and
   start folded and grouped beyond six devices; on a phone the panel shows a line per setting in place of its tables,

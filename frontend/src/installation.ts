@@ -3,8 +3,8 @@
 // `device_id`). Nothing is asked from the bus and no command of the panel is called, so that the dashboard card can
 // use it for every user (the panel's WebSocket commands are for administrators). No Lit and no DOM here.
 
-import { t } from "./format.ts";
-import type { Hass, HassEntityState, RegistryEntry } from "./types.ts";
+import { formatValue, NOT_AVAILABLE, noneSent, readingOf, t } from "./format.ts";
+import type { Hass, HassEntityState, Reading, RegistryEntry, Row } from "./types.ts";
 
 export type UnitKind = "boiler" | "oil_boiler" | "system" | "hot_water" | "circuit" | "room";
 export const UNIT_KINDS: UnitKind[] = ["boiler", "oil_boiler", "system", "hot_water", "circuit", "room"];
@@ -116,6 +116,26 @@ function entities(hass: Hass, only?: Set<string>): [RegistryEntry, HassEntitySta
     .filter((e) => !only || only.has(e.entity_id))
     .sort((a, b) => a.entity_id.localeCompare(b.entity_id))
     .map((e) => [e, hass.states[e.entity_id]]);
+}
+
+/** The states with, for each entity unavailable while the bridge or ebusd does not answer, the last value the panel
+ * received of it, as its row shows it (`last` keeps that text by entity). An entity nothing was received of, or whose
+ * value is none ("not available", no sensor), stays as it is. Nothing here changes Home Assistant's own state. */
+export function withLastValues(hass: Hass, rows: Row[], readings: Record<string, Reading | null>, language: string):
+  { hass: Hass; last: Map<string, string> } {
+  const last = new Map<string, string>();
+  const states = { ...hass.states };
+  for (const row of rows) {
+    const reading = readingOf(row, readings);
+    const raw = reading?.values[row.index];
+    if (raw === undefined || raw === "" || raw === NOT_AVAILABLE || noneSent(row, raw)) continue;
+    for (const id of new Set([row.entity_id, row.follow?.entity_id])) {
+      if (!id || states[id]?.state !== "unavailable") continue;
+      states[id] = { ...states[id], state: raw };
+      last.set(id, formatValue(row, reading, language)!);
+    }
+  }
+  return { hass: { ...hass, states }, last };
 }
 
 /** The overview of the installations in this Home Assistant (the card's), or of one: its entities (`only`, the

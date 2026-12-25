@@ -254,8 +254,11 @@ export class WeishauptPanel extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-    this._timer = window.setInterval(() => (this._tick += 1), 30000); // ages move on
-    if (this._entryId) void this._subscribe(this._entryId);
+    this._timer = window.setInterval(() => {
+      this._tick += 1; // ages move on
+      if (this.hass) void this._loadInstallations();
+    }, 30000);
+    if (this._entryId) this._subscribe(this._entryId).catch(() => this._retry(this._entryId!));
   }
 
   disconnectedCallback(): void {
@@ -267,13 +270,22 @@ export class WeishauptPanel extends LitElement {
   protected willUpdate(changed: PropertyValues): void {
     if (changed.has("hass") && this.hass && this._installations === undefined && !this._loading) {
       this._loading = "installations";
-      this.hass
-        .callWS<Installation[]>({ type: "weishaupt/panel/installations" })
-        .then((found) => {
-          this._installations = found;
-          if (found.length) void this._select(found[0].entry_id);
-        })
-        .catch((err: Error) => (this._error = err.message));
+      void this._loadInstallations();
+    }
+  }
+
+  /** The entries loaded now. Read again from time to time: one whose ebusd or bridge does not answer is loaded
+   * later. The one shown stays in the list while it reloads. */
+  private async _loadInstallations(): Promise<void> {
+    try {
+      const found = await this.hass.callWS<Installation[]>({ type: "weishaupt/panel/installations" });
+      const shown = this._installations?.find((i) => i.entry_id === this._entryId);
+      if (shown && !found.some((i) => i.entry_id === shown.entry_id)) found.push(shown);
+      if (JSON.stringify(found) !== JSON.stringify(this._installations)) this._installations = found;
+      this._error = undefined;
+      if (!this._entryId && found.length) void this._select(found[0].entry_id);
+    } catch (err) {
+      if (this._installations === undefined) this._error = (err as Error).message;
     }
   }
 
@@ -293,6 +305,7 @@ export class WeishauptPanel extends LitElement {
   private async _select(entryId: string, again = false): Promise<void> {
     this._entryId = entryId;
     if (!again) {
+      this._reloading = false;
       this._tree = undefined;
       this._device = undefined;
       this._menu = undefined;
@@ -318,8 +331,21 @@ export class WeishauptPanel extends LitElement {
     } catch (err) {
       if (this._entryId !== entryId) return;
       if (again) throw err;
-      this._error = (err as Error).message;
+      this._retry(entryId); // not loaded: it is reloading, or its ebusd or bridge does not answer
     }
+  }
+
+  /** Ask an entry that is not loaded for its tree until it is: every 2 s for a reload, then every 10 s (Home
+   * Assistant tries again on its own when ebusd or the bridge does not answer). */
+  private _retry(entryId: string, attempt = 0): void {
+    this._reloading = true;
+    window.setTimeout(() => {
+      if (this._entryId !== entryId || !this.isConnected) return;
+      this._select(entryId, true).then(
+        () => { if (this._entryId === entryId) this._reloading = false; },
+        () => this._retry(entryId, attempt + 1),
+      );
+    }, attempt < 15 ? 2000 : 10000);
   }
 
   /** The fault tables, again shortly after one of their messages was read (several arrive together). */
@@ -526,21 +552,11 @@ export class WeishauptPanel extends LitElement {
     if (event.reloaded) {
       // the entry unloaded (a reload): ask the new one for its tree and readings, once it is loaded again
       this._unsubscribe = undefined;
-      this._reloading = true;
       // reads on demand live in the hub that unloaded: what they had not asked is gone
       this._reads = Object.fromEntries(Object.entries(this._reads).map(([scope, read]) => [
         scope, read.job && !read.job.ended ? { ...read, reloaded: true } : read,
       ]));
-      const retry = (left: number): void => {
-        window.setTimeout(() => {
-          if (!this._entryId || !this.isConnected) return;
-          this._select(this._entryId, true).then(
-            () => (this._reloading = false),
-            () => (left > 0 ? retry(left - 1) : (this._error = t(this._lang, "reloading"))),
-          );
-        }, 2000);
-      };
-      retry(15);
+      if (this._entryId) this._retry(this._entryId);
       return;
     }
     if (event.available !== undefined) this._available = event.available;

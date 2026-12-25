@@ -88,3 +88,56 @@ test("a journal that cannot be read says so on its page, and the panel stays", a
   assert.equal(p._journalError, undefined);
   assert.equal(p._journal.length, 1);
 });
+
+test("a reload that lasts (ebusd away) does not end in an error: the panel comes back with the entry", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  let up = true;
+  const { p, subs } = panel({ tree: () => { if (!up) throw new Error("no loaded entry"); return { devices: [] }; } });
+  Object.defineProperty(p, "isConnected", { value: true });
+  void p._select("one");
+  await settle();
+  opened(subs[0]);
+  await settle();
+  up = false;
+  subs[0].emit({ now: 0, reloaded: true });
+  for (let i = 0; i < 120; i++) { context.mock.timers.tick(1000); await settle(); }
+  assert.equal(p._error, undefined);
+  assert.equal(p._reloading, true);
+  up = true;
+  for (let i = 0; i < 15; i++) { context.mock.timers.tick(1000); await settle(); subs.forEach(opened); }
+  await settle();
+  assert.equal(p._reloading, false);
+  assert.ok(subs.length > 1);
+});
+
+test("an installation that is not loaded when it is chosen is asked again", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  let up = false;
+  const { p, subs } = panel({ tree: () => { if (!up) throw new Error("no loaded entry"); return { devices: [] }; } });
+  Object.defineProperty(p, "isConnected", { value: true });
+  void p._select("one");
+  await settle();
+  assert.equal(p._error, undefined);
+  assert.equal(p._reloading, true);
+  up = true;
+  for (let i = 0; i < 5; i++) { context.mock.timers.tick(1000); await settle(); subs.forEach(opened); }
+  await settle();
+  assert.ok(p._tree);
+  assert.equal(p._reloading, false);
+});
+
+test("the list of installations is read again: one that loads later appears, the one shown stays", async () => {
+  let list: { entry_id: string; title: string }[] = [];
+  const { p, subs } = panel({ installations: () => list });
+  await p._loadInstallations();
+  assert.deepEqual(p._installations, []);
+  list = [{ entry_id: "one", title: "A" }];
+  await p._loadInstallations();
+  await settle();
+  assert.equal(p._entryId, "one");
+  subs.forEach(opened);
+  list = [{ entry_id: "two", title: "B" }]; // the one shown is reloading: it is not in the list for a moment
+  await p._loadInstallations();
+  assert.deepEqual(p._installations.map((i: { entry_id: string }) => i.entry_id).sort(), ["one", "two"]);
+  assert.equal(p._entryId, "one");
+});

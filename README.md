@@ -63,8 +63,11 @@ address 15: slave #2, scanned "MF=Kromschroeder;ID=W;SW=…;HW=…", loaded "kro
 | Heating module 2, heating module 3 | 51, 52 | `51.w.em2`, `52.w.em3` |
 | Room units 1, 2, 3 | 35, 75, f5 | `35.w.fs1`, `75.w.fs2`, `f5.w.fs3` |
 | Heating circuit 4: a room unit, or a heating module (definitions 4.5.0) | 1c | `1c.w.fs4` |
+| Heating circuits 5, 6, 7, 8: a room unit, or a heating module (definitions 4.7.0) | 3c, 7c, fc, 24 | `3c.w.fs5`, `7c.w.fs6`, `fc.w.fs7`, `24.w.fs8` |
+| Boilers 3, 4 (definitions 3.3.0) and 5 (4.7.0) | 38, 78, f8 | `38.w.bc3.SW1104`, `78.w.bc4.SW1104`, `f8.w.bc5.SW1104` |
 | Oil boiler WTC-OB (definitions 2.4.0 and later), in place of boiler 1 | 08 | `08.w.ob.HW5103` |
 | Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (definitions 4.0.0 and later), in place of boiler 1 | 08 | `08.w.ga12.SW1200`, `08.w.ga315.SW0315`, `08.w.ga306.SW0306` |
+| WTC-OB or WTC-A (12.00 or 03.15) as boiler 2, 3, 4 or 5 of a cascade (definitions 4.7.0) | 18, 38, 78, f8 | the names above with the address and the place: `18.w.ob_2.HW5103`, `38.w.ga12_3.SW1200`, … |
 
 The first line of `ebusctl info` names the ebusd build: `version: ebusd 26.1.p20261120` for the build with the
 run-time checksum (`v26.1-weishaupt.2`), another string for a stock 26.1 (`ebusd 26.1.26.1` in the official image).
@@ -116,7 +119,7 @@ means none of them could be reached. A stopped add-on is kept without being test
 ### 5. What you then see
 
 - A device **ebusd** and one device per controller found on the bus: *Boiler 1*, *Boiler 2*, *System manager*,
-  *Heating module 2*, *Heating module 3*, *Room unit – heating circuit 1/2/3*, *Heating circuit 4*, and *Installation* for what is broadcast.
+  *Heating module 2*, *Heating module 3*, *Room unit – heating circuit 1/2/3*, *Heating circuit 4* to *8*, and *Installation* for what is broadcast.
 - On an installation with all nine devices, 673 entities, 202 of them enabled: live values, states, operating
   counters, fault memories. Settings and weekly programs exist as disabled diagnostic sensors: enable those you
   want ([What you get](#what-you-get)).
@@ -935,13 +938,13 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 
 | Device | Bus address(es) | Read | Written (run-time checksum build, or stock ebusd with *Allow writes on a stock ebusd* for the non-boiler controllers) |
 |---|---|---|---|
-| WTC gas condensing boiler (automat W-FM, one per boiler) | 08, 18 | live values, statistics and counters, fault memory and fault counters | — |
-| WTC oil boiler WTC-OB (definitions 2.4.0 and later) | 08 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
-| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later) | 08 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals) | — |
+| WTC gas condensing boiler (automat W-FM, one per boiler; boilers 3 and 4 from definitions 3.3.0, 5 from 4.7.0) | 08, 18, 38, 78, f8 | live values, statistics and counters, fault memory and fault counters | — |
+| WTC oil boiler WTC-OB (definitions 2.4.0 and later; from 4.7.0 also as boiler 2 to 5) | 08, 18, 38, 78, f8 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals) | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
-| Heating circuit 4 (definitions 4.5.0): a room unit WCM-FS, or a heating module WCM-EM | 1c | room unit: room values, settings, weekly programs; module: 11 values of its circuit | — (read only) |
+| Heating circuit 4 (definitions 4.5.0), 5 to 8 (4.7.0): a room unit WCM-FS, or a heating module WCM-EM | 1c, 3c, 7c, fc, 24 | room unit: room values, settings, weekly programs; module: 11 values of its circuit | — (read only) |
 | WRSol 2.0 solar controller, software 2522 (definitions 3.4.0 and later) | 15 | buffer top and bottom, collector and its daily maximum, partial and total yield, collector pump hours (from 3.8.0 also the solar pump speed, and the 2.40 file) | — |
 
 What is read or written is decided by the definitions release, message by message, with evidence; a device or a
@@ -1014,6 +1017,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.13 | 4.7.0, as the Weishaupt2MQTT bridge 0.6.3 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.12 | 4.6.0, as the Weishaupt2MQTT add-on 0.13.0, bridge 0.6.2 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.11 | 4.5.0, as the Weishaupt2MQTT add-on 0.12.0, bridge 0.6.2 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.10 | 4.4.0, as the Weishaupt2MQTT add-on 0.11.0, bridge 0.6.1 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1035,9 +1039,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.6.0 (`weishaupt-metadata-4.6.0.json`: 1655 messages, 388 of
+The integration ships the metadata file of definitions 4.7.0 (`weishaupt-metadata-4.7.0.json`: 3320 messages, 938 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT add-on 0.13.0, bridge 0.6.2, bundles the same release) and builds everything from it. Its 57
+only; the Weishaupt2MQTT bridge 0.6.3 is made for the same release) and builds everything from it. Its 101
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1050,8 +1054,10 @@ integration compares, message by message, what ebusd loaded with that file:
 - `InstallerParameters9` of the gas boilers (P13, P16 and P17, definitions 4.3.0) is the one message ebusd offers by
   condition: only on a boiler without a flue gas damper, and some seconds after its start. Not offered is no fault: no
   repair, and its three disabled entities stay without a value;
-- a heating module at the address `1c` of heating circuit 4 is offered 11 of the circuit's messages only (the rest
-  of the file is for a room unit): the others get no entity and no repair;
+- what the system manager reports of the boilers 3 and 4 is offered only with a boiler at `38` or `78`, and the power
+  demand sent to a WTC-A or a WTC-OB only in a cascade (definitions 4.7.0): without them no entity and no repair;
+- a heating module at the address of heating circuit 4 to 8 (`1c`, `3c`, `7c`, `fc`, `24`) is offered 11 of the
+  circuit's messages only (the rest of the file is for a room unit): the others get no entity and no repair;
 - a device whose circuit a later release renamed (the WRSol's `sol`, `wrsol` from 3.7.0) is read under its former
   circuit and names while ebusd runs the earlier release, on the entities of now.
 
@@ -1227,6 +1233,19 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.13.0: the definitions shipped are 4.7.0. **Update the Weishaupt2MQTT add-on to 0.14.0 (or, with the ebusd
+  transport, the files of ebusd to 4.7.0) first, or at the same time.** The devices of the panel's menu fold, and
+  start folded and grouped beyond six devices; on a phone the panel shows a line per setting in place of its tables,
+  with the menu and the actions of the header behind buttons. The panel comes back by itself when the integration
+  loads later, and the report, the CSV and the snapshots show "off" and "no sensor" as the panel does. Everything
+  new on the bus is read only. New devices: heating circuits 5 to 8, a fifth boiler, and a WTC-OB or WTC-A as boiler 2 to 5; the overview
+  shows one box per boiler, mixed cascades included. New values: opening and closing of the mixer of the heating
+  modules 2 and 3 (enabled), the short-cycle lock P34 of the boilers 1 and 2 and two settings of the legionella
+  protection (created disabled). Removed, as no device confirmed them there: the manufacturer settings of the boilers
+  3 and 4, the hot-water switching difference and the start time of the legionella protection of heating circuit 4;
+  with the bridge's experimental reads they stay, with their history. The offline banner and a refused write say when
+  it is the bridge that is offline. A summer/winter changeover set to off is read as off (it had no value); with
+  ebusd still on 4.6.0 it is read as before and not written.
 - 2.12.0: the definitions shipped are 4.6.0. **Update the Weishaupt2MQTT add-on to 0.13.0 (or, with the ebusd
   transport, the files of ebusd to 4.6.0) first, or at the same time.** Everything new is read only. Each gas boiler
   WTC-GB has 27 manufacturer settings, created disabled, and the burner hours at its last service. A WTC-A has more

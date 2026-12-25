@@ -259,7 +259,11 @@ export function reportRows(tree: Tree, readings: Record<string, Reading | null>,
       const raw = reading?.values[row.index];
       // a blank never stands for a value: a value not read says why, as the panel does
       let value: string;
-      if (raw === undefined) value = t(language, missingReason(row));
+      let unit = row.values ? "" : (row.unit ?? "");
+      if (raw !== undefined && (noneSent(row, raw) || isOff(row, raw))) {
+        value = formatValue(row, reading, language)!;
+        unit = "";
+      } else if (raw === undefined) value = t(language, missingReason(row));
       else if (raw === NOT_AVAILABLE) value = t(language, "not_available");
       else value = row.values ? label(row.values[raw], language) || raw : raw;
       const choice = row.values || row.writable?.options;
@@ -278,7 +282,7 @@ export function reportRows(tree: Tree, readings: Record<string, Reading | null>,
         menu: path(row.menu),
         label: label(row.label, language),
         value,
-        unit: row.values ? "" : (row.unit ?? ""),
+        unit,
         range: choice ? allowed : rangeText(range, null, language),
         writable: row.writable ? t(language, row.writable.risk) : t(language, "read_only"),
         code: codeText(row),

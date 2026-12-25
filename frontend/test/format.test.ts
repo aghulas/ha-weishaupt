@@ -406,3 +406,13 @@ test("a setting that reads its off value (the frost protection limit's 1.0): off
   assert.equal(initialDraft(frost, off), ""); // 1.0 is outside -20 to 0: never offered as the start value
   assert.equal(initialDraft(frost, { values: ["-2.5"], when: 0 }), "-2.5");
 });
+
+test("the report says off and no sensor as the panel does; what a snapshot compares stays the raw value", () => {
+  const tree = {
+    devices: [{ id: "room1", label: { en: "Room unit 1" }, menus: [{ id: "settings", parent: null, label: { en: "Settings" } }],
+      rows: [row({ key: "frost", off: 1 }), row({ key: "sensor", absent: -40, messages: ["fs1/X"] })], programs: [] }],
+  } as unknown as Tree;
+  const readings = { "em2/RoomNormalTemp": { values: ["1.0"], when: 0 }, "fs1/X": { values: ["-40.0"], when: 0 } };
+  assert.deepEqual(reportRows(tree, readings, "en").map((r) => [r.key, r.value, r.unit, r.raw]),
+    [["frost", "off", "", "1.0"], ["sensor", "no sensor", "", "-40.0"]]);
+});

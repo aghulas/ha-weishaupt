@@ -141,3 +141,31 @@ test("the list of installations is read again: one that loads later appears, the
   assert.deepEqual(p._installations.map((i: { entry_id: string }) => i.entry_id).sort(), ["one", "two"]);
   assert.equal(p._entryId, "one");
 });
+
+test("the focus goes back to the Change button when its form or its confirmation closes", () => {
+  const { p } = panel();
+  const focused: string[] = [];
+  const button = (key: string, disabled = false) => ({ dataset: { edit: key }, disabled, focus: () => focused.push(key) });
+  let buttons = [button("a"), button("__clock__", true)];
+  Object.defineProperty(p, "renderRoot", { value: {
+    activeElement: null, querySelector: () => null, querySelectorAll: () => buttons } });
+  const closes = (what: Record<string, unknown>): void => p.updated(new Map(Object.entries(what)));
+  p._editing = undefined;
+  closes({ _editing: "a" }); // Escape, Cancel, or a comfort setting written
+  assert.deepEqual(focused, ["a"]);
+  // the confirmation opens as the form closes: the focus is the dialog's, then the button's
+  p._dialog = { answer: {}, target: "a" };
+  closes({ _editing: "a", _dialog: undefined });
+  assert.deepEqual(focused, ["a"]);
+  p._dialog = undefined;
+  closes({ _dialog: { answer: {}, target: "a" } });
+  assert.deepEqual(focused, ["a", "a"]);
+  // a button still disabled while the answer is awaited: once it can take the focus
+  closes({ _dialog: { answer: {}, target: "__clock__" } });
+  assert.equal(focused.length, 2);
+  buttons = [button("a"), button("__clock__")];
+  closes({ _busy: true });
+  assert.deepEqual(focused, ["a", "a", "__clock__"]);
+  closes({ _tick: 1 }); // once only
+  assert.equal(focused.length, 3);
+});

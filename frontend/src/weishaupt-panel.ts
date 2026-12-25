@@ -223,6 +223,7 @@ export class WeishauptPanel extends LitElement {
   private _offset = 0; // browser clock minus Home Assistant's clock, in seconds
   private _timer?: number;
   private _loading?: string;
+  private _focusBack?: string; // the setting whose Change button takes the focus back
 
   constructor() {
     super();
@@ -300,6 +301,28 @@ export class WeishauptPanel extends LitElement {
     } else if (changed.has("_editing") && this._editing) {
       this.renderRoot.querySelector<HTMLElement>("form.edit input, form.edit select")?.focus();
     }
+    this._returnFocus(changed);
+  }
+
+  /** A form or a confirmation that closes takes the focus with it: back to the button that opened it, for the
+   * keyboard and screen readers. Not when the user is already elsewhere in the panel. */
+  private _returnFocus(changed: PropertyValues): void {
+    if (this._editing || this._dialog) {
+      this._focusBack = undefined;
+      return;
+    }
+    const dialog = changed.get("_dialog") as { target: string } | undefined;
+    this._focusBack = dialog?.target ?? (changed.get("_editing") as string | undefined) ?? this._focusBack;
+    if (!this._focusBack) return;
+    if ((this.renderRoot as ShadowRoot).activeElement) {
+      this._focusBack = undefined;
+      return;
+    }
+    const button = Array.from(this.renderRoot.querySelectorAll<HTMLButtonElement>("button[data-edit]"))
+      .find((b) => b.dataset.edit === this._focusBack);
+    if (button?.disabled) return; // the answer is awaited: at the next update
+    button?.focus();
+    this._focusBack = undefined;
   }
 
   private async _select(entryId: string, again = false): Promise<void> {
@@ -820,7 +843,7 @@ export class WeishauptPanel extends LitElement {
             </span>`
           : nothing}
         ${this._tree?.writes?.clock_writable
-          ? html`<button class="link" ?disabled=${this._busy} @click=${() => this._setClock()}>
+          ? html`<button class="link" data-edit="__clock__" ?disabled=${this._busy} @click=${() => this._setClock()}>
               ${t(lang, "set_clock")}
             </button>`
           : nothing}
@@ -1066,7 +1089,7 @@ export class WeishauptPanel extends LitElement {
     } else if (this._editing === row.key) {
       action = nothing; // the form is on its own line below the row
     } else {
-      action = html`<button class="link" @click=${() => this._startEdit(row)}>${t(lang, "edit")}</button>`;
+      action = html`<button class="link" data-edit=${row.key} @click=${() => this._startEdit(row)}>${t(lang, "edit")}</button>`;
     }
     return html`${badge}${action}${result
       ? html`<div class=${result.error ? "error" : "secondary"} role="status">

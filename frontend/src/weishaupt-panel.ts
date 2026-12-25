@@ -154,6 +154,7 @@ export class WeishauptPanel extends LitElement {
     _dragPreview: { state: true },
     _dragError: { state: true },
     _journal: { state: true },
+    _journalError: { state: true },
     _history: { state: true },
     _copy: { state: true },
     _snapshots: { state: true },
@@ -198,6 +199,7 @@ export class WeishauptPanel extends LitElement {
   declare _dragPreview: { program: string; day: string; start: number; end: number } | undefined;
   declare _dragError: Record<string, string>; // `${program}|${day}` -> i18n error key
   declare _journal: JournalEntry[] | undefined;
+  declare _journalError: string | undefined;
   declare _history: Record<string, Series>; // entity id -> its last 24 h, from Home Assistant's history
   private _historyAt: Record<string, number> = {}; // entity id -> when its history was fetched (ms)
   declare _snapshots: SnapshotSummary[] | undefined;
@@ -276,7 +278,7 @@ export class WeishauptPanel extends LitElement {
   }
 
   protected updated(changed: PropertyValues): void {
-    if (changed.has("_menu") && this._menu === JOURNAL) void this._loadJournal();
+    if ((changed.has("_menu") || changed.has("_tree")) && this._menu === JOURNAL) void this._loadJournal();
     if (changed.has("_menu") && this._menu === SNAPSHOTS) void this._loadSnapshots();
     if (changed.has("_menu") || changed.has("_device") || changed.has("_tree")) void this._loadHistory();
     if (this._menu === LOGGER && this._tree
@@ -2576,19 +2578,24 @@ export class WeishauptPanel extends LitElement {
   }
 
   private async _loadJournal(): Promise<void> {
-    if (!this._entryId) return;
+    const entryId = this._entryId;
+    if (!entryId) return;
     try {
-      this._journal = await this.hass.callWS<JournalEntry[]>({
-        type: "weishaupt/panel/journal", entry_id: this._entryId, language: this._lang,
+      const journal = await this.hass.callWS<JournalEntry[]>({
+        type: "weishaupt/panel/journal", entry_id: entryId, language: this._lang,
       });
+      if (this._entryId !== entryId) return;
+      this._journal = journal;
+      this._journalError = undefined;
     } catch (err) {
-      this._error = (err as Error).message;
+      // during a reload of the integration the entry is not there: the page says it, the tree read next asks again
+      if (this._entryId === entryId) this._journalError = (err as Error).message;
     }
   }
 
   /** The write journal: each change asked, newest first, kept across restarts by the integration. */
   private _journalView(): TemplateResult {
-    return renderJournalView(this._lang, this._journal, JOURNAL_KEEP, () => this._loadJournal());
+    return renderJournalView(this._lang, this._journal, JOURNAL_KEEP, () => this._loadJournal(), this._journalError);
   }
 
   /** The entities of the installation shown: those its rows and programs link to. */

@@ -10,14 +10,16 @@ export function renderJournalView(
   entries: JournalEntry[] | undefined,
   journalKeep: number,
   onRefresh: () => void,
+  error?: string,
 ): TemplateResult {
   return html`<h2>${t(lang, "journal")}</h2>
     <p class="secondary">
       ${t(lang, "journal_hint", { n: journalKeep })}
       <button class="link" @click=${onRefresh}>${t(lang, "journal_refresh")}</button>
     </p>
+    ${error ? html`<p class="error" role="alert">${error}</p>` : nothing}
     ${entries === undefined
-      ? html`<p class="secondary">${t(lang, "loading")}</p>`
+      ? error ? nothing : html`<p class="secondary">${t(lang, "loading")}</p>`
       : entries.length === 0
         ? html`<p class="secondary">${t(lang, "journal_empty")}</p>`
         : html`<div class="scroll">

@@ -10,6 +10,7 @@ export function freshInstallation() {
     _deleting: undefined,
     _copy: undefined,
     _journal: undefined,
+    _journalError: undefined,
     _faults: undefined,
     _editing: undefined,
     _draft: "",

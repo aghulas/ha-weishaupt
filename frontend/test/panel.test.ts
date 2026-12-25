@@ -73,3 +73,18 @@ test("the tree of an installation left meanwhile is not shown", async () => {
   assert.equal(p._tree.entry, "two");
   assert.deepEqual(subs.map((s) => s.entry), ["two"]);
 });
+
+test("a journal that cannot be read says so on its page, and the panel stays", async () => {
+  let up = false;
+  const { p, subs } = panel({ journal: () => { if (!up) throw new Error("no loaded entry"); return [{ time: 1 }]; } });
+  void p._select("one");
+  await settle();
+  subs.forEach(opened);
+  await p._loadJournal();
+  assert.equal(p._error, undefined);
+  assert.equal(p._journalError, "no loaded entry");
+  up = true;
+  await p._loadJournal();
+  assert.equal(p._journalError, undefined);
+  assert.equal(p._journal.length, 1);
+});

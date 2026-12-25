@@ -1,0 +1,75 @@
+// The panel's exchanges with the integration, without a page: Lit's build for Node gives the element, nothing is drawn.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+Object.assign(globalThis, { window: globalThis }); // the timers of the panel are the window's
+await import("../src/weishaupt-panel.ts");
+
+/** A promise resolved by the test, when it wants. */
+function later<T>(): { promise: Promise<T>; resolve: (value: T) => void; reject: (err: Error) => void } {
+  let resolve!: (value: T) => void;
+  let reject!: (err: Error) => void;
+  const promise = new Promise<T>((a, b) => { resolve = a; reject = b; });
+  return { promise, resolve, reject };
+}
+
+const settle = async (): Promise<void> => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
+
+interface Sub { entry: string; emit: (event: unknown) => void; stopped: number; ready: ReturnType<typeof later<() => void>> }
+
+/** A panel that never draws, on a connection whose subscriptions the test opens; `answers` per command. */
+function panel(answers: Record<string, (message: any) => unknown> = {}): { p: any; subs: Sub[] } {
+  const subs: Sub[] = [];
+  const p = new (customElements.get("weishaupt-panel") as unknown as { new (): any })();
+  p.scheduleUpdate = () => undefined;
+  p.hass = {
+    language: "en", states: {},
+    callWS: async (message: { type: string }) => {
+      const command = message.type.replace("weishaupt/panel/", "");
+      if (command in answers) return answers[command](message);
+      return command === "tree" ? { devices: [], entry: (message as unknown as { entry_id: string }).entry_id } : [];
+    },
+    connection: {
+      subscribeMessage: (emit: (event: unknown) => void, message: { entry_id: string }) => {
+        const sub: Sub = { entry: message.entry_id, emit, stopped: 0, ready: later<() => void>() };
+        subs.push(sub);
+        return sub.ready.promise;
+      },
+    },
+  };
+  return { p, subs };
+}
+const opened = (sub: Sub): void => sub.ready.resolve(() => { sub.stopped += 1; });
+
+test("another installation chosen before the first one answered: only the last one is followed", async () => {
+  const { p, subs } = panel();
+  void p._select("one");
+  await settle();
+  void p._select("two");
+  await settle();
+  subs.forEach(opened);
+  await settle();
+  const one = subs.filter((s) => s.entry === "one");
+  const two = subs.filter((s) => s.entry === "two");
+  assert.equal(two.length, 1);
+  assert.deepEqual(one.map((s) => s.stopped), one.map(() => 1)); // each given back once
+  assert.equal(two[0].stopped, 0);
+  // what the first one still sends is not shown as the second one's
+  for (const s of one) s.emit({ now: 0, available: false, readings: { "ka/OutsideTemp": { values: ["-9"], when: 0 } } });
+  assert.equal(p._available, true);
+  assert.deepEqual(p._readings, {});
+  two[0].emit({ now: 0, readings: { "ka/OutsideTemp": { values: ["7"], when: 0 } } });
+  assert.deepEqual(p._readings["ka/OutsideTemp"].values, ["7"]);
+});
+
+test("the tree of an installation left meanwhile is not shown", async () => {
+  const slow = later<unknown>();
+  const { p, subs } = panel({ tree: (m) => (m.entry_id === "one" ? slow.promise : { devices: [], entry: "two" }) });
+  void p._select("one");
+  void p._select("two");
+  await settle();
+  slow.resolve({ devices: [], entry: "one" });
+  await settle();
+  assert.equal(p._tree.entry, "two");
+  assert.deepEqual(subs.map((s) => s.entry), ["two"]);
+});

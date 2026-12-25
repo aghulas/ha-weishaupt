@@ -217,6 +217,7 @@ export class WeishauptPanel extends LitElement {
   private _drag?: { program: string; day: string; from: number; element: HTMLElement };
 
   private _unsubscribe?: () => void;
+  private _subscription = 0; // the subscription wanted: an earlier one that answers later is given back
   private _offset = 0; // browser clock minus Home Assistant's clock, in seconds
   private _timer?: number;
   private _loading?: string;
@@ -258,8 +259,7 @@ export class WeishauptPanel extends LitElement {
   disconnectedCallback(): void {
     super.disconnectedCallback();
     window.clearInterval(this._timer);
-    this._unsubscribe?.();
-    this._unsubscribe = undefined;
+    this._stopLive();
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -303,6 +303,7 @@ export class WeishauptPanel extends LitElement {
     this._queued = {};
     try {
       const tree = await this.hass.callWS<Tree>({ type: "weishaupt/panel/tree", entry_id: entryId });
+      if (this._entryId !== entryId) return; // another installation was chosen meanwhile
       this._tree = tree;
       this._loadFaults(0);
       // after a reload, stay on the device and menu shown
@@ -313,6 +314,7 @@ export class WeishauptPanel extends LitElement {
       if (!again) this._menu = OVERVIEW; // the installation at a glance first
       await this._subscribe(entryId);
     } catch (err) {
+      if (this._entryId !== entryId) return;
       if (again) throw err;
       this._error = (err as Error).message;
     }
@@ -322,9 +324,11 @@ export class WeishauptPanel extends LitElement {
   private _loadFaults(delay: number): void {
     window.clearTimeout(this._faultTimer);
     this._faultTimer = window.setTimeout(async () => {
-      if (!this._entryId) return;
+      const entryId = this._entryId;
+      if (!entryId) return;
       try {
-        this._faults = await this.hass.callWS<FaultTable[]>({ type: "weishaupt/panel/faults", entry_id: this._entryId });
+        const faults = await this.hass.callWS<FaultTable[]>({ type: "weishaupt/panel/faults", entry_id: entryId });
+        if (this._entryId === entryId) this._faults = faults;
       } catch {
         // the tables stay as they were; the next reading asks again
       }
@@ -498,11 +502,21 @@ export class WeishauptPanel extends LitElement {
   }
 
   private async _subscribe(entryId: string): Promise<void> {
+    this._stopLive();
+    const wanted = this._subscription;
+    const stop = await this.hass.connection.subscribeMessage<LiveEvent>(
+      (event) => { if (wanted === this._subscription) this._live(event); },
+      { type: "weishaupt/panel/subscribe", entry_id: entryId },
+    );
+    if (wanted === this._subscription) this._unsubscribe = stop;
+    else void stop();
+  }
+
+  /** Give the subscription back, and take nothing more from one still being opened. */
+  private _stopLive(): void {
+    this._subscription += 1;
     this._unsubscribe?.();
-    this._unsubscribe = await this.hass.connection.subscribeMessage<LiveEvent>((event) => this._live(event), {
-      type: "weishaupt/panel/subscribe",
-      entry_id: entryId,
-    });
+    this._unsubscribe = undefined;
   }
 
   private _live(event: LiveEvent): void {

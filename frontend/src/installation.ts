@@ -41,7 +41,7 @@ interface Rule {
   kind: UnitKind;
   slot: string;
   key: RegExp; // the translation key; group 1, if any, is the number of the boiler
-  per: "device" | "number" | "one";
+  per: "device" | "number" | "place" | "one"; // `place`: the number of the device in the cascade
 }
 
 // In order of preference within a slot: the message of definitions 3.0.0 first (`ka/Status`, `ob/Status`), then
@@ -52,6 +52,9 @@ const RULES: Rule[] = [
   { kind: "boiler", slot: "load", key: /^manager_boiler(\d+)power_currentload$/, per: "number" },
   { kind: "boiler", slot: "load", key: /^manager_boiler(\d+)status_load$/, per: "number" },
   { kind: "boiler", slot: "supply", key: /^manager_boiler(\d+)status_supplytemp$/, per: "number" },
+  // the boiler's own values, where no manager reports it: alone, or the fifth of a cascade
+  { kind: "boiler", slot: "load", key: /^boiler_operation_load$/, per: "place" },
+  { kind: "boiler", slot: "supply", key: /^boiler_supplytemp$/, per: "place" },
   // a single gas boiler of the WTC-A series (definitions 3.1.0): its own status, on its device
   { kind: "boiler", slot: "phase", key: /^gas_boiler_a_status_operatingphase$/, per: "device" },
   { kind: "boiler", slot: "flame", key: /^gas_boiler_a_status_flame$/, per: "device" },
@@ -126,9 +129,11 @@ export function overview(hass: Hass, only?: Set<string>): Overview {
       const match = rule.key.exec(entry.translation_key!);
       if (!match) return;
       // an oil boiler or a WTC-A at a further place of a cascade is that boiler, whose status the manager gives too
-      const place = rule.kind === "oil_boiler" || rule.kind === "boiler" && rule.per === "device"
+      const place = rule.kind === "oil_boiler" || rule.kind === "boiler" && rule.per !== "number"
         ? boilerNumber(definedDevice(hass, entry.device_id)) : null;
-      const n = rule.per === "number" ? match[1] : place !== null && place > 1 ? String(place) : null;
+      if (rule.per === "place" && place === null) return;
+      const n = rule.per === "number" ? match[1]
+        : place !== null && (place > 1 || rule.per === "place") ? String(place) : null;
       const id = n !== null ? `boiler${n}` : rule.per === "device" ? entry.device_id ?? entry.entity_id : rule.kind;
       const unit = units.get(id)
         ?? { kind: n !== null ? "boiler" : rule.kind, id, n, device_id: n !== null ? null : entry.device_id ?? null, facts: [] };

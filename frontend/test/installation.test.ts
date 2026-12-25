@@ -204,6 +204,17 @@ test("a cascade of several automats: a box per boiler, the manager's values and 
     new Set(["sensor.b2_supply", "sensor.oil2_phase", "binary_sensor.oil2_flame"]));
 });
 
+test("a boiler the manager does not report shows its own values, the others the manager's", () => {
+  const { units } = overview(cascade({
+    "sensor.m1_supply": ["manager_boiler1status_supplytemp", "dm", "60"],
+    "sensor.b1_supply": ["boiler_supplytemp", "b1", "61"],
+    "sensor.b5_supply": ["boiler_supplytemp", "b5", "58"],
+    "sensor.b5_load": ["boiler_operation_load", "b5", "40"],
+  }, { b1: "boiler1", b5: "boiler5" }));
+  assert.deepEqual(units.map((u) => [u.id, u.facts.map((f) => f.entity_id)]),
+    [["boiler1", ["sensor.m1_supply"]], ["boiler5", ["sensor.b5_load", "sensor.b5_supply"]]]);
+});
+
 test("a cascade of several automats: a fault code names its boiler, once, and leads to its page", () => {
   const { faults } = overview(cascade({
     "sensor.oil2": ["oil_boiler_errorstatus", "o2", "57"],

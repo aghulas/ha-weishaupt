@@ -2397,7 +2397,7 @@ export class WeishauptPanel extends LitElement {
     const drawn = this._loggerChart && this._loggerChart.key.every((k, i) => k === key[i])
       ? this._loggerChart.result
       : chart({
-          shown, start, end, offset: -new Date(start * 1000).getTimezoneOffset() * 60,
+          shown, start, end, offset: (time) => -new Date(time * 1000).getTimezoneOffset() * 60,
           tickText: (at, step) => step >= 86400 ? day.format(at * 1000)
             : span > 86400 ? `${day.format(at * 1000)} ${time.format(at * 1000)}` : time.format(at * 1000),
           valueText: number, gapText: t(lang, "logger_gap"), onText: t(lang, "logger_on"),

@@ -251,3 +251,18 @@ test("the extent of a series over a period, and the gaps all series of a band sh
   assert.deepEqual(commonGaps([[[0, 50]], []]), []);
   assert.deepEqual(commonGaps([]), []);
 });
+
+test("time ticks stay on local midnight across a change of the clocks", () => {
+  // Europe/Paris, 23 to 28 October 2026: UTC+2, then UTC+1 from the 25th at 01:00 UTC
+  const change = Date.UTC(2026, 9, 25, 1) / 1000;
+  const offset = (t: number): number => (t < change ? 7200 : 3600);
+  const { ticks, step } = timeTicks(Date.UTC(2026, 9, 22, 12) / 1000, Date.UTC(2026, 9, 28, 12) / 1000, 8, offset);
+  assert.equal(step, 86400);
+  assert.deepEqual(ticks.map((t) => new Date((t + offset(t)) * 1000).toISOString().slice(5, 16)),
+    ["10-23T00:00", "10-24T00:00", "10-25T00:00", "10-26T00:00", "10-27T00:00", "10-28T00:00"]);
+  // and in spring: 29 March 2026, UTC+1 then UTC+2
+  const spring = Date.UTC(2026, 2, 29, 1) / 1000;
+  const ahead = (t: number): number => (t < spring ? 3600 : 7200);
+  assert.deepEqual(timeTicks(Date.UTC(2026, 2, 27, 12) / 1000, Date.UTC(2026, 3, 1, 12) / 1000, 8, ahead).ticks
+    .map((t) => (t + ahead(t)) % 43200), timeTicks(Date.UTC(2026, 2, 27, 12) / 1000, Date.UTC(2026, 3, 1, 12) / 1000, 8, ahead).ticks.map(() => 0));
+});

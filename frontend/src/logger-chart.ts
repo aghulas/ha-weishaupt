@@ -87,7 +87,7 @@ export function chart(options: {
   valueText: (v: number) => string;
   gapText: string;
   onText: string;
-  offset: number; // local time minus UTC, seconds
+  offset: (t: number) => number; // local time minus UTC at a time, seconds
 }): { body: SVGTemplateResult; height: number; axisTop: number } {
   const { shown, start, end } = options;
   const layoutPlan = plan(shown, start, end);

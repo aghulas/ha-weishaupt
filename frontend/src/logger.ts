@@ -428,12 +428,19 @@ export function commonGaps(all: [number, number][][]): [number, number][] {
 
 /** Time ticks over [start, end] on round local times, at most about `count`; `offset` is the local time's offset
  * from UTC in seconds. */
-export function timeTicks(start: number, end: number, count = 8, offset = 0): { ticks: number[]; step: number } {
+export function timeTicks(start: number, end: number, count = 8,
+  offset: number | ((t: number) => number) = 0): { ticks: number[]; step: number } {
   const steps = [60, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400, 2 * 86400, 7 * 86400];
   const step = steps.find((s) => (end - start) / s <= count) ?? steps[steps.length - 1];
   const ticks: number[] = [];
-  let tick = Math.ceil((start + offset) / step) * step - offset;
-  for (; tick <= end; tick += step) ticks.push(tick);
+  // counted in local time, each tick brought back to UTC by the offset in force then: the clocks may change within
+  const at = typeof offset === "number" ? () => offset : offset;
+  for (let local = Math.floor((start + at(start)) / step) * step; ; local += step) {
+    const near = local - at(local - at(start));
+    const tick = local - at(near);
+    if (tick > end) break;
+    if (tick >= start && tick !== ticks[ticks.length - 1]) ticks.push(tick);
+  }
   return { ticks, step };
 }
 

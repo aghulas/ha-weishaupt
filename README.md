@@ -443,6 +443,10 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   folded device still shows its pending faults, a week being changed and the choices to follow not applied yet. What
   is folded or unfolded by hand is kept per installation in the browser. On a narrow screen the menu is behind a
   button that names the page shown.
+- **On a phone** (up to 640 px wide): a line per setting in place of the table, with its value beside its name and all
+  the table says under it (code, age, range, class, *Change*, *Open*, *Follow*); the journal, the snapshots and the
+  fault history likewise. Nothing scrolls sideways. On any narrow screen the report, the CSV, *Set the clock* and
+  *Options* are behind the ⋮ button of the header.
 - **Options**: at the right of the header, a link to the entry shown on the integration's page (scrolled to it and
   highlighted): its *Configure* button opens the options (bus load and writes, which ebusd, the telegram log of each
   ebusd), its *⋮ → Reconfigure* the connection (the bridge, the ebusd endpoints). Home Assistant opens an entry's

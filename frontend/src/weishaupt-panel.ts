@@ -169,6 +169,7 @@ export class WeishauptPanel extends LitElement {
     _loggerHover: { state: true },
     _folds: { state: true },
     _navOpen: { state: true },
+    _moreOpen: { state: true },
   };
 
   declare hass: Hass;
@@ -216,6 +217,7 @@ export class WeishauptPanel extends LitElement {
   declare _loggerHover: number | undefined; // the time pointed at in the logger's plot, seconds
   declare _folds: Record<string, boolean>; // device -> unfolded or not in the menu, chosen by hand or by opening a page
   declare _navOpen: boolean; // the menu of a narrow screen, unfolded under its button
+  declare _moreOpen: boolean; // the actions of the header, unfolded on a narrow screen
   private _glance?: { hass: Hass; tree: Tree; view: Overview };
   private _loggerRequest = 0;
   private _loggerChart?: { key: unknown[]; result: ReturnType<typeof chart> };
@@ -256,6 +258,7 @@ export class WeishauptPanel extends LitElement {
     this._dragError = {};
     this._folds = {};
     this._navOpen = false;
+    this._moreOpen = false;
   }
 
   private get _lang(): string {
@@ -476,27 +479,27 @@ export class WeishauptPanel extends LitElement {
                 ? html`<p class="secondary">${t(lang, "fault_none")}</p>`
                 : html`${table.history.ordered ? nothing : html`<p class="secondary">${t(lang, "fault_unordered")}</p>`}
                     <div class="scroll">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th scope="col">${t(lang, "fault_code")}</th>
-                            <th scope="col">${t(lang, "fault_text")}</th>
-                            <th scope="col">${t(lang, "fault_values")}</th>
-                            <th scope="col">${t(lang, "fault_slot")}</th>
+                      <table class="stack" role="table">
+                        <thead role="rowgroup">
+                          <tr role="row">
+                            <th scope="col" role="columnheader">${t(lang, "fault_code")}</th>
+                            <th scope="col" role="columnheader">${t(lang, "fault_text")}</th>
+                            <th scope="col" role="columnheader">${t(lang, "fault_values")}</th>
+                            <th scope="col" role="columnheader">${t(lang, "fault_slot")}</th>
                           </tr>
                         </thead>
-                        <tbody>
+                        <tbody role="rowgroup">
                           ${table.history.entries.map(
-                            (e) => html`<tr>
-                              <th scope="row" class="nowrap">${e.code}</th>
-                              <td>${label(e.text, lang) || "-"}</td>
-                              <td class="secondary">
+                            (e) => html`<tr role="row">
+                              <th role="rowheader" scope="row" class="nowrap" data-label=${t(lang, "fault_code")}>${e.code}</th>
+                              <td role="cell" data-label=${t(lang, "fault_text")}>${label(e.text, lang) || "-"}</td>
+                              <td role="cell" class="secondary" data-label=${t(lang, "fault_values")}>
                                 ${e.values
                                   .map((v) => `${label(v.label, lang)} ${v.value_labels ? label(v.value_labels, lang)
                                     : v.value === null ? "-" : `${v.value}${v.unit ? ` ${v.unit}` : ""}`}`)
                                   .join(" · ")}
                               </td>
-                              <td>${e.slot}</td>
+                              <td role="cell" data-label=${t(lang, "fault_slot")}>${e.slot}</td>
                             </tr>`,
                           )}
                         </tbody>
@@ -852,28 +855,31 @@ export class WeishauptPanel extends LitElement {
           : nothing}
         ${this._clock()}
         ${this._writesPill()}
-        ${this._tree
-          ? html`<button class="link" @click=${() => this._report()}>${t(lang, "report")}</button>
-              <button class="link" @click=${() => this._csv()}>${t(lang, "export_csv")}</button>`
-          : nothing}
-        ${this._rowResult.__report__
-          ? html`<span class="error" role="alert">
-              ${this._rowResult.__report__.text}
-              <button class="ghost" type="button" aria-label=${t(lang, "dismiss")} @click=${() => this._dismissRowResult("__report__")}>×</button>
-            </span>`
-          : nothing}
-        ${this._tree?.writes?.clock_writable
-          ? html`<button class="link" data-edit="__clock__" ?disabled=${this._busy} @click=${() => this._setClock()}>
-              ${t(lang, "set_clock")}
-            </button>`
-          : nothing}
-        ${this._rowResult.__clock__
-          ? html`<span class=${this._rowResult.__clock__.error ? "error" : "secondary"} role="status">
-              ${this._rowResult.__clock__.text}
-              <button class="ghost" type="button" aria-label=${t(lang, "dismiss")} @click=${() => this._dismissRowResult("__clock__")}>×</button>
-            </span>`
-          : nothing}
-        ${this._optionsLink()}
+        ${this.narrow
+          ? html`<button type="button" class="more" aria-label=${t(lang, "more_actions")} title=${t(lang, "more_actions")}
+              aria-expanded=${this._moreOpen ? "true" : "false"} aria-controls="more-actions"
+              @click=${() => (this._moreOpen = !this._moreOpen)}>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                <path fill="currentColor" d="M12,16A2,2 0 1,1 12,20A2,2 0 1,1 12,16M12,10A2,2 0 1,1 12,14A2,2 0 1,1 12,10M12,4A2,2 0 1,1 12,8A2,2 0 1,1 12,4Z" />
+              </svg>
+            </button>
+            <div id="more-actions" class="more-actions" ?hidden=${!this._moreOpen}
+              @keydown=${(e: KeyboardEvent) => {
+                if (e.key !== "Escape") return;
+                this._moreOpen = false;
+                this.renderRoot.querySelector<HTMLElement>("button.more")?.focus();
+              }}>${this._actions()}</div>`
+          : this._actions()}
+        ${(["__report__", "__clock__"] as const).map((key) => {
+          const result = this._rowResult[key];
+          return result
+            ? html`<span class=${result.error ? "error" : "secondary"} role=${key === "__report__" ? "alert" : "status"}>
+                ${result.text}
+                <button class="ghost" type="button" aria-label=${t(lang, "dismiss")} @click=${() => this._dismissRowResult(key)}>×</button>
+              </span>`
+            : nothing;
+        })}
+        ${this.narrow ? nothing : this._optionsLink()}
       </header>
       ${this._tree ? this._faultBanner(this._tree) : nothing}
       ${this._available ? nothing : html`<div class="message warning" role="status">${t(lang, "unavailable")}</div>`}
@@ -883,6 +889,21 @@ export class WeishauptPanel extends LitElement {
       ${this._tree ? this._body(this._tree) : html`<div class="message">${t(lang, "loading")}</div>`}
       ${this._dialog ? this._confirmDialog(this._dialog.answer) : nothing}
     `;
+  }
+
+  /** What the header offers: the report, the CSV, the clock and, with the others on a narrow screen, the options. */
+  private _actions(): TemplateResult {
+    const lang = this._lang;
+    return html`${this._tree
+        ? html`<button class="link" @click=${() => this._report()}>${t(lang, "report")}</button>
+            <button class="link" @click=${() => this._csv()}>${t(lang, "export_csv")}</button>`
+        : nothing}
+      ${this._tree?.writes?.clock_writable
+        ? html`<button class="link" data-edit="__clock__" ?disabled=${this._busy} @click=${() => this._setClock()}>
+            ${t(lang, "set_clock")}
+          </button>`
+        : nothing}
+      ${this.narrow ? this._optionsLink() : nothing}`;
   }
 
   // ---- writes: through the integration's writer and its guard (panel.py); nothing is written here --------------
@@ -1878,7 +1899,7 @@ export class WeishauptPanel extends LitElement {
     const lang = this._lang;
     const next: Record<CodeSort, CodeSort> = { "": "asc", asc: "desc", desc: "" };
     const sort = this._codeSort;
-    return html`<th scope="col" aria-sort=${sort === "asc" ? "ascending" : sort === "desc" ? "descending" : "none"}>
+    return html`<th scope="col" role="columnheader" class="sorting" aria-sort=${sort === "asc" ? "ascending" : sort === "desc" ? "descending" : "none"}>
       <button type="button" class="sort" title=${t(lang, "sort_by_code")} @click=${() => (this._codeSort = next[sort])}>
         ${t(lang, "code")}<span aria-hidden="true">${sort === "asc" ? " ▲" : sort === "desc" ? " ▼" : " ↕"}</span>
       </button>
@@ -1887,9 +1908,9 @@ export class WeishauptPanel extends LitElement {
 
   private _codeCell(row: Row): TemplateResult {
     const text = codeText(row);
-    if (!text) return html`<td></td>`;
+    if (!text) return html`<td role="cell"></td>`;
     const title = codeTitle(row, this._lang);
-    return html`<td class="nowrap code"><abbr title=${title} aria-label=${`${text} (${title})`}>${text}</abbr></td>`;
+    return html`<td role="cell" class="nowrap code" data-label=${t(this._lang, "code")}><abbr title=${title} aria-label=${`${text} (${title})`}>${text}</abbr></td>`;
   }
 
   private _table(rows: Row[]): TemplateResult {
@@ -1897,34 +1918,36 @@ export class WeishauptPanel extends LitElement {
     void this._tick;
     rows = sortByCode(rows, this._codeSort);
     return html`<div class="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">${t(lang, "name")}</th>
+        <table class="settings" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">${t(lang, "name")}</th>
               ${this._codeHeader()}
-              <th scope="col">${t(lang, "value")}</th>
-              <th scope="col">${t(lang, "age")}</th>
-              <th scope="col">${t(lang, "range")}</th>
-              <th scope="col">${t(lang, "write")}</th>
-              <th scope="col">${t(lang, "entity")}</th>
-              <th scope="col">${t(lang, "follow")}</th>
+              <th scope="col" role="columnheader">${t(lang, "value")}</th>
+              <th scope="col" role="columnheader">${t(lang, "age")}</th>
+              <th scope="col" role="columnheader">${t(lang, "range")}</th>
+              <th scope="col" role="columnheader">${t(lang, "write")}</th>
+              <th scope="col" role="columnheader">${t(lang, "entity")}</th>
+              <th scope="col" role="columnheader">${t(lang, "follow")}</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             ${rows.map((row) => {
               const reading = readingOf(row, this._readings);
               const value = formatValue(row, reading, lang);
               const description = redundant(label(row.description, lang), label(row.label, lang))
                 ? ""
                 : label(row.description, lang);
-              return html`<tr>
-                <th scope="row">
+              const age = reading || row.passive || row.experimental;
+              const range = formatRange(row, lang);
+              return html`<tr role="row">
+                <th scope="row" role="rowheader">
                   ${label(row.label, lang)}
                   ${description ? html`<div class="description">${description}</div>` : nothing}
                 </th>
                 ${this._codeCell(row)}
-                <td class="nowrap num">${value ?? html`<span class="secondary">${t(lang, missingReason(row))}</span>`}${this._spark(row)}</td>
-                <td class="secondary nowrap">
+                <td role="cell" class="nowrap num value">${value ?? html`<span class="secondary">${t(lang, missingReason(row))}</span>`}${this._spark(row)}</td>
+                <td role="cell" class="secondary nowrap" data-label=${age ? t(lang, "age") : nothing}>
                   ${reading ? this._age(reading) : ""}${reading?.kept
                     ? html`<div class="kept">${t(lang, "kept")}</div>`
                     : nothing}${row.passive ? html`<div>${t(lang, "passive")}</div>` : nothing}${row.experimental
@@ -1933,16 +1956,16 @@ export class WeishauptPanel extends LitElement {
                     ? html`<div class="kept">${t(lang, "read_once")}</div>`
                     : nothing}
                 </td>
-                <td class="nowrap num">${formatRange(row, lang)}</td>
-                <td>${this._writeCell(row)}</td>
-                <td>
+                <td role="cell" class="nowrap num" data-label=${range ? t(lang, "range") : nothing}>${range}</td>
+                <td role="cell" class="write">${this._writeCell(row)}</td>
+                <td role="cell">
                   ${row.entity_id
                     ? html`<button class="ghost" @click=${() => this._open(row.entity_id!)}>${t(lang, "open")}</button>`
                     : nothing}
                 </td>
-                <td class="follow-cell">${this._followCell(row.follow, false, label(row.label, lang))}</td>
+                <td role="cell" class="follow-cell" data-label=${row.follow ? t(lang, "follow") : nothing}>${this._followCell(row.follow, false, label(row.label, lang))}</td>
               </tr>${this._editing === row.key
-                ? html`<tr class="edit-row"><td colspan="8">${this._editForm(row)}</td></tr>`
+                ? html`<tr role="row" class="edit-row"><td role="cell" colspan="8">${this._editForm(row)}</td></tr>`
                 : nothing}`;
             })}
           </tbody>
@@ -2585,22 +2608,22 @@ export class WeishauptPanel extends LitElement {
         ? html`<p class="secondary">${t(lang, "loading")}</p>`
         : list.length === 0
           ? html`<p class="secondary">${t(lang, "snapshots_empty")}</p>`
-          : html`<div class="scroll"><table>
-              <thead><tr>
-                <th scope="col">${t(lang, "journal_time")}</th>
-                <th scope="col">${t(lang, "snapshot_name")}</th>
-                <th scope="col">${t(lang, "journal_user")}</th>
-                <th scope="col">${t(lang, "snapshot_count")}</th>
-                <th scope="col">${t(lang, "definitions")}</th>
-                <th scope="col"><span class="visually-hidden">${t(lang, "snapshot_actions")}</span></th>
+          : html`<div class="scroll"><table class="stack" role="table">
+              <thead role="rowgroup"><tr role="row">
+                <th scope="col" role="columnheader">${t(lang, "journal_time")}</th>
+                <th scope="col" role="columnheader">${t(lang, "snapshot_name")}</th>
+                <th scope="col" role="columnheader">${t(lang, "journal_user")}</th>
+                <th scope="col" role="columnheader">${t(lang, "snapshot_count")}</th>
+                <th scope="col" role="columnheader">${t(lang, "definitions")}</th>
+                <th scope="col" role="columnheader"><span class="visually-hidden">${t(lang, "snapshot_actions")}</span></th>
               </tr></thead>
-              <tbody>${list.map((s) => html`<tr>
-                <td class="nowrap">${when(s.time)}</td>
-                <td>${s.name}</td>
-                <td>${s.user ?? "—"}</td>
-                <td class="num">${s.count}</td>
-                <td>${s.definitions ?? "—"}</td>
-                <td class="nowrap">
+              <tbody role="rowgroup">${list.map((s) => html`<tr role="row">
+                <td role="cell" class="nowrap" data-label=${t(lang, "journal_time")}>${when(s.time)}</td>
+                <td role="cell" data-label=${t(lang, "snapshot_name")}>${s.name}</td>
+                <td role="cell" data-label=${t(lang, "journal_user")}>${s.user ?? "—"}</td>
+                <td role="cell" class="num" data-label=${t(lang, "snapshot_count")}>${s.count}</td>
+                <td role="cell" data-label=${t(lang, "definitions")}>${s.definitions ?? "—"}</td>
+                <td role="cell" class="nowrap">
                   <button class="link" @click=${() => this._startCompare(s.id)}>${t(lang, "snapshot_compare")}</button>
                   <button class=${this._deleting === s.id ? "primary" : "ghost"} @click=${() => this._deleteSnapshot(s.id)}>
                     ${t(lang, this._deleting === s.id ? "snapshot_delete_confirm" : "snapshot_delete")}</button>
@@ -2636,18 +2659,18 @@ export class WeishauptPanel extends LitElement {
         ${b === NOW ? t(lang, "snapshot_now_hint") : nothing}
       </p>
       ${differences.length
-        ? html`<div class="scroll"><table>
-            <thead><tr>
-              <th scope="col">${t(lang, "col_device")}</th>
-              <th scope="col">${t(lang, "col_menu")}</th>
-              <th scope="col">${t(lang, "col_label")}</th>
-              <th scope="col">${title(a)}</th>
-              <th scope="col">${b === NOW ? t(lang, "snapshot_now_column") : title(b)}</th>
+        ? html`<div class="scroll"><table class="stack" role="table">
+            <thead role="rowgroup"><tr role="row">
+              <th scope="col" role="columnheader">${t(lang, "col_device")}</th>
+              <th scope="col" role="columnheader">${t(lang, "col_menu")}</th>
+              <th scope="col" role="columnheader">${t(lang, "col_label")}</th>
+              <th scope="col" role="columnheader">${title(a)}</th>
+              <th scope="col" role="columnheader">${b === NOW ? t(lang, "snapshot_now_column") : title(b)}</th>
             </tr></thead>
-            <tbody>${differences.map((d) => html`<tr>
-              <td>${d.device}</td><td>${d.menu}</td><td>${d.label}</td>
-              <td>${d.before ?? html`<span class="secondary">${t(lang, "snapshot_absent")}</span>`}</td>
-              <td>${d.after ?? html`<span class="secondary">${t(lang, "snapshot_absent")}</span>`}</td>
+            <tbody role="rowgroup">${differences.map((d) => html`<tr role="row">
+              <td role="cell" data-label=${t(lang, "col_device")}>${d.device}</td><td role="cell" data-label=${t(lang, "col_menu")}>${d.menu}</td><td role="cell" data-label=${t(lang, "col_label")}>${d.label}</td>
+              <td role="cell" data-label=${title(a)}>${d.before ?? html`<span class="secondary">${t(lang, "snapshot_absent")}</span>`}</td>
+              <td role="cell" data-label=${b === NOW ? t(lang, "snapshot_now_column") : title(b)}>${d.after ?? html`<span class="secondary">${t(lang, "snapshot_absent")}</span>`}</td>
             </tr>`)}</tbody>
           </table></div>`
         : nothing}

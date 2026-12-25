@@ -23,24 +23,24 @@ export function renderJournalView(
       : entries.length === 0
         ? html`<p class="secondary">${t(lang, "journal_empty")}</p>`
         : html`<div class="scroll">
-            <table>
-              <thead>
-                <tr>
+            <table class="stack" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
                   ${["journal_time", "journal_user", "journal_what", "journal_change", "journal_read_back",
-                    "journal_result", "journal_frames"].map((k) => html`<th scope="col">${t(lang, k)}</th>`)}
+                    "journal_result", "journal_frames"].map((k) => html`<th scope="col" role="columnheader">${t(lang, k)}</th>`)}
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 ${entries.map((entry) => {
                   const line = journalLine(entry, lang);
-                  return html`<tr>
-                    <td class="nowrap">${new Date(entry.time * 1000).toLocaleString(localeOf(lang))}</td>
-                    <td>${line.user}</td>
-                    <td>${line.what}</td>
-                    <td>${line.change}</td>
-                    <td>${line.read_back}</td>
-                    <td>${line.result}</td>
-                    <td><code>${line.frames}</code></td>
+                  return html`<tr role="row">
+                    <td class="nowrap" role="cell" data-label=${t(lang, "journal_time")}>${new Date(entry.time * 1000).toLocaleString(localeOf(lang))}</td>
+                    <td role="cell" data-label=${t(lang, "journal_user")}>${line.user}</td>
+                    <td role="cell" data-label=${t(lang, "journal_what")}>${line.what}</td>
+                    <td role="cell" data-label=${t(lang, "journal_change")}>${line.change}</td>
+                    <td role="cell" data-label=${t(lang, "journal_read_back")}>${line.read_back}</td>
+                    <td role="cell" data-label=${t(lang, "journal_result")}>${line.result}</td>
+                    <td role="cell" data-label=${t(lang, "journal_frames")}><code>${line.frames}</code></td>
                   </tr>`;
                 })}
               </tbody>

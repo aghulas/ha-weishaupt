@@ -235,3 +235,43 @@ test("the menu on a narrow screen: a button names the page with its device", () 
   p._device = "room1"; p._menu = "info";
   assert.match(markup(p._nav(p._tree)).replace(/\s+/g, " "), /class="choose" aria-expanded=false aria-controls="nav-tree" .*<span>room1 › Info<\/span>/);
 });
+
+test("a line per setting on a phone: each value under the head it has in the table, none without one", () => {
+  const { p } = panel();
+  const row = (extra: object) => ({
+    key: "em2/X/value", message: "em2/X", index: 0, menu: "info", kind: "setting", label: { en: "Normal room temperature" },
+    description: null, unit: "°C", values: null, range: [5, 30], writable: null, messages: ["em2/X"], read: true, listened: true,
+    passive: false, absent: null, edited_on: null, entity_id: "number.x", codes: [], follow: { entity_id: "sensor.x", enabled: true }, ...extra,
+  });
+  p._readings = { "em2/X": { values: ["21.5"], when: Date.now() / 1000 } };
+  const text = markup(p._table([row({})])).replace(/\s+/g, " ");
+  const cells = text.split("<tbody")[1].split(/<t[dh] /).slice(1);
+  assert.equal(cells.length, text.split("<thead")[1].split("</thead>")[0].split("<th ").length - 1); // nothing left out
+  assert.match(text, /class="nowrap num value">21\.5 °C/);
+  assert.match(text, /data-label=Read> /);
+  assert.match(text, /data-label=Follow>/);
+  // still a table for a screen reader once it is laid out otherwise
+  for (const role of ["table", "row", "columnheader", "rowheader", "cell"]) assert.match(text, new RegExp(`role="${role}"`));
+  // never read, not followed: no head without a value under it
+  p._readings = {};
+  const bare = markup(p._table([row({ follow: null, range: null })])).replace(/\s+/g, " ");
+  assert.doesNotMatch(bare, /data-label=(Read|Follow|Range)/);
+});
+
+test("the header on a narrow screen: its actions behind a button, the state of the writes in view", () => {
+  const { p } = panel();
+  p._installations = [{ entry_id: "one", title: "A" }];
+  p._entryId = "one";
+  p._tree = { devices: devicesOf("boiler1"), clock: { entity_id: null }, ebusd: {}, writes: { switch: false, clock_writable: true, writes_last_hour: 0, max_per_hour: 30 } };
+  p._view = () => ({ units: [], faults: [], faults_known: true });
+  p._body = () => undefined;
+  const header = (): string => markup(p._content(true)).split("</header>")[0].replace(/\s+/g, " ");
+  assert.doesNotMatch(header(), /class="more"/); // a computer: as before
+  p.narrow = true;
+  const [before, behind] = header().split('id="more-actions"');
+  assert.match(before, /writes-pill/);
+  assert.match(before, /class="more" aria-label=More actions .*aria-expanded=false/);
+  for (const action of ["Printable report", "Export CSV", "Set the clock", "Options"]) {
+    assert.ok(behind.includes(action) && !before.includes(action), action);
+  }
+});

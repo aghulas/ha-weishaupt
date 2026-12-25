@@ -569,8 +569,12 @@ export const PANEL_CSS = `
       border-width: 0 2px 2px 0;
       transform: rotate(-45deg);
     }
-    [aria-expanded="true"] > .chevron {
+    [aria-expanded="true"] > .chevron,
+    button.choose > .chevron {
       transform: rotate(45deg);
+    }
+    button.choose[aria-expanded="true"] > .chevron {
+      transform: rotate(-135deg);
     }
     select {
       font: inherit;
@@ -941,9 +945,179 @@ export const PANEL_CSS = `
       clip: rect(0 0 0 0);
       white-space: nowrap;
     }
+    button.more {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      margin-inline-start: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      cursor: pointer;
+    }
+    .more-actions:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      flex-basis: 100%;
+      gap: 8px;
+    }
+    .more-actions .options {
+      margin: 0;
+    }
     @media (max-width: 600px) {
       dl {
         grid-template-columns: 1fr;
+      }
+    }
+    /* A phone: a line per setting instead of a table that scrolls sideways. The panel is narrow at this width
+     * (Home Assistant's own limit is 870 px): a computer keeps its tables. The roles written on the tables keep
+     * them tables for a screen reader. */
+    @media (max-width: 640px) {
+      .layout {
+        gap: 10px;
+        padding: 10px;
+      }
+      tbody th {
+        min-width: 0;
+      }
+      select,
+      .logger-controls > * {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .scroll th,
+      .scroll td {
+        padding: 6px 4px;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+      }
+      .scroll thead th {
+        overflow-wrap: break-word;
+        hyphens: manual;
+      }
+      table.settings,
+      table.settings tbody,
+      table.settings thead,
+      table.stack,
+      table.stack tbody,
+      table.stack tr,
+      table.stack tbody th,
+      table.stack td,
+      table.settings .edit-row,
+      table.settings .edit-row td {
+        display: block;
+      }
+      table.settings thead tr {
+        display: flex;
+        justify-content: flex-end;
+      }
+      table.settings thead th {
+        border: 0;
+        padding: 2px 0;
+      }
+      table.settings thead th:not(.sorting),
+      table.stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      table.settings tbody tr:not(.edit-row) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        row-gap: 4px;
+      }
+      table.settings tbody tr,
+      table.stack tbody tr {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--divider-color);
+      }
+      table.settings tbody tr.edit-row {
+        padding: 0 8px 10px;
+      }
+      table.settings tbody th,
+      table.settings td,
+      table.stack tbody th,
+      table.stack td {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+        padding: 0;
+        border: 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
+      table.settings tbody th {
+        flex: 0 0 60%;
+        padding-inline-end: 8px;
+        hyphens: auto;
+      }
+      table.settings td.value {
+        flex: 0 0 40%;
+        font-weight: 500;
+        text-align: end;
+      }
+      table.settings td.value .secondary {
+        font-weight: 400;
+      }
+      table.settings td:not(.value) {
+        order: 1; /* the value beside the name, the rest under them */
+      }
+      table.settings td[data-label] {
+        margin-inline-end: 14px;
+        color: var(--secondary-text-color);
+        font-size: 0.9em;
+      }
+      table.settings td.write {
+        flex: 1 1 auto;
+      }
+      table.settings td.write button.link {
+        margin-inline-start: 8px;
+      }
+      table.settings td.follow-cell {
+        margin-inline-end: 0;
+        text-align: start;
+      }
+      table.settings td button:not(.sort),
+      table.settings td label {
+        min-height: 32px;
+      }
+      td[data-label]::before,
+      th[data-label]::before {
+        content: attr(data-label) "\u00a0: ";
+        color: var(--secondary-text-color);
+        font-size: 0.9em;
+        font-weight: 400;
+      }
+      table.settings td.follow-cell::before {
+        content: attr(data-label) " ";
+      }
+      table.stack td {
+        margin-top: 3px;
+      }
+      table.week,
+      table.week thead,
+      table.week tbody,
+      table.week tr,
+      table.week th,
+      table.week td {
+        display: block;
+      }
+      table.week .scale {
+        margin: 0 8px; /* over the bars of the days */
+        padding: 0;
+        border: 0;
+      }
+      table.week th {
+        width: auto;
+        padding-bottom: 0;
+        border: 0;
       }
     }
 `;

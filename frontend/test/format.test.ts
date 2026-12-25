@@ -416,3 +416,18 @@ test("the report says off and no sensor as the panel does; what a snapshot compa
   assert.deepEqual(reportRows(tree, readings, "en").map((r) => [r.key, r.value, r.unit, r.raw]),
     [["frost", "off", "", "1.0"], ["sensor", "no sensor", "", "-40.0"]]);
 });
+
+test("the card: the write switch of the program's own installation when there are several", () => {
+  const entity = (entity_id: string, device_id: string, translation_key: string) =>
+    ({ entity_id, device_id, translation_key, platform: "weishaupt" });
+  const entities = {
+    "switch.a": entity("switch.a", "da", "writes"), "switch.b": entity("switch.b", "db", "writes"),
+    "sensor.p": entity("sensor.p", "room", "room_heating1"),
+  };
+  const states = { "switch.a": { state: "on", attributes: {} }, "switch.b": { state: "off", attributes: {} } };
+  const devices = { da: { config_entries: ["one"] }, db: { config_entries: ["two"] }, room: { config_entries: ["two"] } };
+  assert.equal(writeSwitch(entities, states, "sensor.p", devices)?.entity_id, "switch.b");
+  assert.equal(writeSwitch(entities, states, "sensor.p", { ...devices, room: { config_entries: ["one"] } })?.on, true);
+  // an installation whose writes are not enabled has no switch: never another one's
+  assert.equal(writeSwitch(entities, states, "sensor.p", { ...devices, room: { config_entries: ["three"] } }), null);
+});

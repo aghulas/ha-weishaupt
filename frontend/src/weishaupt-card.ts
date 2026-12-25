@@ -237,7 +237,7 @@ export class WeishauptProgramCard extends LitElement {
       return [day, "error" in parsed ? parsed.error : null];
     }));
     const invalid = Object.values(errors).some(Boolean);
-    const writes = writeSwitch(this.hass.entities, this.hass.states);
+    const writes = writeSwitch(this.hass.entities, this.hass.states, this._config.entity, this.hass.devices);
     return html`<p class="secondary">${t(lang, "drag_hint")}</p>
       <div class="scale" aria-hidden="true">
         ${[0, 6, 12, 18, 24].map((h) => html`<span style="left:${(h / 24) * 100}%">${h}</span>`)}

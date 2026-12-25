@@ -417,11 +417,16 @@ export function dayTextEntities(entities: Record<string, RegistryEntry> | undefi
   return Object.keys(found).length === DAY_KEYS.length ? found : null;
 }
 
-/** The write switch of the integration and its counters, from its entity (translation key `writes`). */
+/** The write switch of the integration and its counters, from its entity (translation key `writes`): with several
+ * installations, the one of the config entry `beside` belongs to. */
 export function writeSwitch(entities: Record<string, RegistryEntry> | undefined,
-  states: Record<string, { state: string; attributes: Record<string, unknown> }>):
+  states: Record<string, { state: string; attributes: Record<string, unknown> }>,
+  beside?: string, devices?: Record<string, { config_entries?: string[] }>):
   { entity_id: string; on: boolean; used: number | null; max: number | null } | null {
-  const entry = Object.values(entities ?? {}).find((e) => e.platform === "weishaupt" && e.translation_key === "writes");
+  const entriesOf = (e: RegistryEntry | undefined): string[] => (e?.device_id && devices?.[e.device_id]?.config_entries) || [];
+  const own = entriesOf(beside ? entities?.[beside] : undefined);
+  const entry = Object.values(entities ?? {}).find((e) => e.platform === "weishaupt" && e.translation_key === "writes"
+    && (!own.length || entriesOf(e).some((id) => own.includes(id))));
   const state = entry ? states[entry.entity_id] : undefined;
   if (!entry || !state) return null;
   const n = (v: unknown): number | null => (typeof v === "number" ? v : null);

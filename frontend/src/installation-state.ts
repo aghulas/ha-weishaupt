@@ -25,5 +25,6 @@ export function freshInstallation() {
     _logger: undefined, // the logger's choice: read again from this browser for the installation chosen
     _loggerData: undefined,
     _loggerHover: undefined,
+    _navOpen: false,
   };
 }

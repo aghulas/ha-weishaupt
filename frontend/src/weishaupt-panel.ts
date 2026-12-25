@@ -51,7 +51,7 @@ import {
   type RowFilter,
 } from "./format.ts";
 import { freshInstallation } from "./installation-state.ts";
-import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "./installation.ts";
+import { factName, faultTarget, overview, stateText, unitTitle, type Fault, type Overview } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
 import {
@@ -60,6 +60,7 @@ import {
 } from "./curve.ts";
 import { entryPageUrl } from "./entry.ts";
 import { showMenuButton } from "./menu-button.ts";
+import { isOpen, loadFolds, navGroups, saveFold } from "./nav-fold.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import {
   buildPreset, channelName, channels, historyPoints, loadChoice, localStamp, loggerCsv, periodRange, PERIODS, PRESETS, saveChoice,
@@ -166,6 +167,8 @@ export class WeishauptPanel extends LitElement {
     _logger: { state: true },
     _loggerData: { state: true },
     _loggerHover: { state: true },
+    _folds: { state: true },
+    _navOpen: { state: true },
   };
 
   declare hass: Hass;
@@ -211,6 +214,9 @@ export class WeishauptPanel extends LitElement {
   declare _logger: LoggerChoice | undefined; // the logger's device, values and period, kept per installation
   declare _loggerData: LoggerData | undefined;
   declare _loggerHover: number | undefined; // the time pointed at in the logger's plot, seconds
+  declare _folds: Record<string, boolean>; // device -> unfolded or not in the menu, chosen by hand or by opening a page
+  declare _navOpen: boolean; // the menu of a narrow screen, unfolded under its button
+  private _glance?: { hass: Hass; tree: Tree; view: Overview };
   private _loggerRequest = 0;
   private _loggerChart?: { key: unknown[]; result: ReturnType<typeof chart> };
   private _snapshotCache: Record<string, Snapshot> = {};
@@ -248,6 +254,8 @@ export class WeishauptPanel extends LitElement {
     this._filter = "all";
     this._codeSort = "";
     this._dragError = {};
+    this._folds = {};
+    this._navOpen = false;
   }
 
   private get _lang(): string {
@@ -274,6 +282,16 @@ export class WeishauptPanel extends LitElement {
       this._loading = "installations";
       void this._loadInstallations();
     }
+    // the device of a page opened, from the menu or a link, stays unfolded once another page is shown
+    const shown = this._pageDevice();
+    if ((changed.has("_device") || changed.has("_menu")) && shown && !this._folds[shown]) {
+      this._folds = { ...this._folds, [shown]: true };
+    }
+  }
+
+  /** The device of the page shown; none on the pages of the whole installation. */
+  private _pageDevice(): string | undefined {
+    return this._menu && ![OVERVIEW, JOURNAL, SNAPSHOTS, LOGGER, DEFINITIONS].includes(this._menu) ? this._device : undefined;
   }
 
   /** The entries loaded now. Read again from time to time: one whose ebusd or bridge does not answer is loaded
@@ -334,6 +352,7 @@ export class WeishauptPanel extends LitElement {
       this._device = undefined;
       this._menu = undefined;
       Object.assign(this, freshInstallation()); // nothing of the installation shown before
+      this._folds = loadFolds(this._storage(), entryId);
     }
     this._readings = {};
     this._history = {};
@@ -1708,95 +1727,112 @@ export class WeishauptPanel extends LitElement {
     return rowPending + progPending;
   }
 
+  private _toggleFold(device: string, open: boolean): void {
+    if (device === this._pageDevice()) return; // the page shown keeps its place in the menu
+    this._folds = { ...this._folds, [device]: open };
+    if (this._entryId) saveFold(this._storage(), this._entryId, device, open);
+  }
+
+  /** The menu beside the page; on a narrow screen a button that names the page and unfolds it. */
   private _nav(tree: Tree): TemplateResult {
-    const lang = this._lang;
-    const selectMenu = (device: string, menu: string): void => {
-      this._device = device;
-      this._menu = menu;
-      if (this._searchActive()) this._clearSearch();
+    if (!this.narrow) return this._navTree(tree);
+    const close = (): void => {
+      this._navOpen = false;
+      this.renderRoot.querySelector<HTMLElement>("button.choose")?.focus();
     };
-    if (this.narrow) {
-      // a phone: one list to choose from, so that the table is not pushed below the whole tree
-      const current = `${this._device ?? ""}|${this._menu ?? ""}`;
-      return html`<label class="choose"
-        >${t(lang, "devices")}
-        <select
-          @change=${(e: Event) => {
-            const [device, menu] = (e.target as HTMLSelectElement).value.split("|");
-            selectMenu(device, menu);
-          }}
-        >
-          <option value=${`${this._device ?? ""}|${OVERVIEW}`} ?selected=${this._menu === OVERVIEW}>
-            ${t(lang, "overview")}
-          </option>
-          ${tree.devices.map(
-            (device) => html`<optgroup label=${label(device.label, lang)}>
-              ${menuTree(device.menus).map(
-                ([menu, depth]) =>
-                  html`<option value=${`${device.id}|${menu.id}`} ?selected=${current === `${device.id}|${menu.id}`}>
-                    ${"\u00a0\u00a0".repeat(depth)}${label(menu.label, lang)}
-                  </option>`,
-              )}
-              ${this._faults?.some((f) => f.device === device.id)
-                ? html`<option value=${`${device.id}|${FAULTS}`} ?selected=${current === `${device.id}|${FAULTS}`}>
-                    ${t(lang, "faults")}
-                  </option>`
-                : nothing}
-            </optgroup>`,
-          )}
-          <option value=${`${this._device ?? ""}|${JOURNAL}`} ?selected=${this._menu === JOURNAL}>
-            ${t(lang, "journal")}
-          </option>
-          <option value=${`${this._device ?? ""}|${SNAPSHOTS}`} ?selected=${this._menu === SNAPSHOTS}>
-            ${t(lang, "snapshots")}
-          </option>
-          <option value=${`${this._device ?? ""}|${LOGGER}`} ?selected=${this._menu === LOGGER}>
-            ${t(lang, "logger")}
-          </option>
-          <option value=${`${this._device ?? ""}|${DEFINITIONS}`} ?selected=${this._menu === DEFINITIONS}>
-            ${t(lang, "definitions")}
-          </option>
-        </select></label
-      >`;
-    }
+    return html`<div @keydown=${(e: KeyboardEvent) => e.key === "Escape" && this._navOpen && close()}>
+      <button type="button" class="choose" aria-expanded=${this._navOpen ? "true" : "false"} aria-controls="nav-tree"
+        @click=${() => (this._navOpen = !this._navOpen)}>
+        <span>${this._pageName(tree)}</span><span class="chevron" aria-hidden="true"></span>
+      </button>
+      <div id="nav-tree" ?hidden=${!this._navOpen}>${this._navTree(tree, close)}</div>
+    </div>`;
+  }
+
+  /** The page shown, with its device: "Room unit 1 › Settings". */
+  private _pageName(tree: Tree): string {
+    const lang = this._lang;
+    if (this._searchActive()) return t(lang, "devices");
+    const pages: Record<string, string> = {
+      [OVERVIEW]: "overview", [JOURNAL]: "journal", [SNAPSHOTS]: "snapshots", [LOGGER]: "logger", [DEFINITIONS]: "definitions",
+    };
+    if (this._menu && pages[this._menu]) return t(lang, pages[this._menu]);
+    const device = tree.devices.find((d) => d.id === this._device);
+    if (!device) return t(lang, "devices");
+    const menu = this._menu === FAULTS ? t(lang, "faults") : label(device.menus.find((m) => m.id === this._menu)?.label, lang);
+    return [label(device.label, lang), menu].filter(Boolean).join(" › ");
+  }
+
+  private _navTree(tree: Tree, chosen?: () => void): TemplateResult {
+    const lang = this._lang;
+    const page = this._pageDevice();
+    const pendingFaults = this._pendingFaults(tree);
     const item = (device: string, menu: string, text: string, depth: number, badge = ""): TemplateResult => {
       const current = !this._searchActive() && this._device === device && this._menu === menu;
       return html`<li>
         <button
           class="menu depth${depth}"
           aria-current=${current ? "page" : "false"}
-          @click=${() => selectMenu(device, menu)}
+          @click=${() => {
+            this._device = device;
+            this._menu = menu;
+            if (this._searchActive()) this._clearSearch();
+            chosen?.();
+          }}
         >
           <span>${text}</span>
           ${badge ? html`<span class="nav-badge">${badge}</span>` : nothing}
         </button>
       </li>`;
     };
+    const deviceItem = (device: Device): TemplateResult => {
+      const open = isOpen(this._folds, device.id, page, tree.devices.length);
+      const faultCount = this._faultBadge(device.id);
+      const faults = pendingFaults[device.id] ?? 0;
+      const hasWeekDraft = device.programs.some((p) => this._weekDraft[p.key] !== undefined);
+      // folded, what its entries would say: a week being changed, choices not applied yet
+      const waiting = open ? 0 : [...device.rows, ...device.programs]
+        .filter((r) => r.follow && this._pending[r.follow.entity_id] !== undefined).length;
+      const mark = open ? "" : waiting ? String(waiting) : hasWeekDraft ? "•" : "";
+      return html`<li>
+        <button type="button" class="device" aria-expanded=${open ? "true" : "false"} aria-controls=${`nav-${device.id}`}
+          aria-disabled=${device.id === page ? "true" : "false"} @click=${() => this._toggleFold(device.id, !open)}>
+          <span class="chevron" aria-hidden="true"></span>
+          <span class="device-name">${label(device.label, lang)}</span>
+          ${mark ? html`<span class="nav-badge">${mark}</span>` : nothing}
+          ${faults
+            ? html`<span class="nav-badge fault">${t(lang, faults === 1 ? "nav_fault_one" : "nav_faults", { n: faults })}</span>`
+            : nothing}
+        </button>
+        <ul id=${`nav-${device.id}`} ?hidden=${!open}>
+          ${menuTree(device.menus).map(([menu, depth]) => {
+            const pending = this._menuPendingCount(device, menu.id);
+            const badge = menu.id === PROGRAMS && hasWeekDraft ? "•" : pending > 0 ? String(pending) : "";
+            return item(device.id, menu.id, label(menu.label, lang), depth, badge);
+          })}
+          ${this._faults?.some((f) => f.device === device.id)
+            ? item(device.id, FAULTS, t(lang, "faults"), 0, faultCount > 0 ? String(faultCount) : "")
+            : nothing}
+        </ul>
+      </li>`;
+    };
+    const none = this._device ?? "";
+    const tools = html`${item(none, JOURNAL, t(lang, "journal"), 0)}
+      ${item(none, SNAPSHOTS, t(lang, "snapshots"), 0)}
+      ${item(none, LOGGER, t(lang, "logger"), 0)}
+      ${item(none, DEFINITIONS, t(lang, "definitions"), 0)}`;
+    const groups = navGroups(tree.devices);
     return html`<ul>
-      ${item(this._device ?? "", OVERVIEW, t(lang, "overview"), 0)}
-      <li class="nav-sep" role="separator"></li>
-      ${tree.devices.map((device) => {
-        const faultCount = this._faultBadge(device.id);
-        const hasWeekDraft = device.programs.some((p) => this._weekDraft[p.key] !== undefined);
-        return html`<li>
-          <span class="device">${label(device.label, lang)}</span>
-          <ul>
-            ${menuTree(device.menus).map(([menu, depth]) => {
-              const pending = this._menuPendingCount(device, menu.id);
-              const badge = menu.id === PROGRAMS && hasWeekDraft ? "•" : pending > 0 ? String(pending) : "";
-              return item(device.id, menu.id, label(menu.label, lang), depth, badge);
-            })}
-            ${this._faults?.some((f) => f.device === device.id)
-              ? item(device.id, FAULTS, t(lang, "faults"), 0, faultCount > 0 ? String(faultCount) : "")
-              : nothing}
-          </ul>
-        </li>`;
-      })}
-      <li class="nav-sep" role="separator"></li>
-      ${item(this._device ?? "", JOURNAL, t(lang, "journal"), 0)}
-      ${item(this._device ?? "", SNAPSHOTS, t(lang, "snapshots"), 0)}
-      ${item(this._device ?? "", LOGGER, t(lang, "logger"), 0)}
-      ${item(this._device ?? "", DEFINITIONS, t(lang, "definitions"), 0)}
+      ${item(none, OVERVIEW, t(lang, "overview"), 0)}
+      <li class="nav-sep" aria-hidden="true"></li>
+      ${groups.map(({ group, devices }) => group === null
+        ? devices.map(deviceItem)
+        : html`<li>
+            <span class="nav-group" id=${`nav-group-${group}`}>${t(lang, `nav_${group}`)}</span>
+            <ul aria-labelledby=${`nav-group-${group}`}>${devices.map(deviceItem)}</ul>
+          </li>`)}
+      <li class="nav-sep" aria-hidden="true"></li>
+      ${tools}
     </ul>`;
   }
 
@@ -2651,6 +2687,24 @@ export class WeishauptPanel extends LitElement {
     return ids;
   }
 
+  /** The installation at a glance, worked out once for the banner, the menu and the overview of one drawing. */
+  private _view(tree: Tree): Overview {
+    if (this._glance?.hass !== this.hass || this._glance.tree !== tree) {
+      this._glance = { hass: this.hass, tree, view: overview(this.hass, this._entryEntities(tree)) };
+    }
+    return this._glance.view;
+  }
+
+  /** The faults pending on each device of the tree. */
+  private _pendingFaults(tree: Tree): Record<string, number> {
+    const count: Record<string, number> = {};
+    for (const fault of this._view(tree).faults) {
+      const device = faultTarget(fault, tree.devices, this._faults ?? [])?.device;
+      if (device) count[device] = (count[device] ?? 0) + 1;
+    }
+    return count;
+  }
+
   /** The device a fault is on, as the tree names it, else the entity's name. */
   private _faultDevice(tree: Tree, fault: Fault): string {
     const target = faultTarget(fault, tree.devices, this._faults ?? []);
@@ -2682,7 +2736,7 @@ export class WeishauptPanel extends LitElement {
   /** The faults pending, under the header on every page: code and label, and where to see more. */
   private _faultBanner(tree: Tree): TemplateResult | typeof nothing {
     const lang = this._lang;
-    const found = overview(this.hass, this._entryEntities(tree)).faults;
+    const found = this._view(tree).faults;
     if (!found.length) return nothing;
     const shown = found.slice(0, 3);
     return html`<div class="message error fault-banner" role="alert">
@@ -2703,7 +2757,7 @@ export class WeishauptPanel extends LitElement {
   /** The installation at a glance, from the states of its entities: nothing is asked from the bus. */
   private _overview(tree: Tree): TemplateResult {
     const lang = this._lang;
-    const view = overview(this.hass, this._entryEntities(tree));
+    const view = this._view(tree);
     const writes = tree.writes;
     return html`<h2>${t(lang, "ov_title")}</h2>
       <p class="secondary">

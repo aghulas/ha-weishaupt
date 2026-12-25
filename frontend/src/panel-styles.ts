@@ -538,11 +538,39 @@ export const PANEL_CSS = `
       margin: 0;
       padding: 0;
     }
-    label.choose {
+    button.choose {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      color: var(--secondary-text-color);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid var(--divider-color);
+      border-radius: 6px;
+      background: none;
+      color: var(--primary-color);
+      text-align: start;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .layout.narrow #nav-tree {
+      margin-top: 8px;
+    }
+    .layout.narrow #nav-tree button {
+      min-height: 40px; /* a finger */
+    }
+    .chevron {
+      flex: none;
+      width: 6px;
+      height: 6px;
+      margin: 0 3px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(-45deg);
+    }
+    [aria-expanded="true"] > .chevron {
+      transform: rotate(45deg);
     }
     select {
       font: inherit;
@@ -552,10 +580,34 @@ export const PANEL_CSS = `
       border: 1px solid var(--divider-color);
       border-radius: 6px;
     }
-    .device {
+    .nav-group {
       display: block;
+      margin: 14px 0 2px;
+      padding: 0 4px;
+      color: var(--secondary-text-color);
+      font-size: 0.85em;
+    }
+    button.device {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      margin: 4px 0 2px;
+      padding: 6px 4px;
+      border: 0;
+      border-radius: 6px;
+      background: none;
       font-weight: 500;
-      margin: 12px 0 4px;
+      text-align: start;
+      cursor: pointer;
+    }
+    button.device[aria-disabled="true"] {
+      cursor: default;
+    }
+    .device-name {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: break-word;
     }
     button {
       font: inherit;
@@ -582,11 +634,20 @@ export const PANEL_CSS = `
       color: var(--primary-color);
       font-weight: 500;
     }
-    button.menu.depth1 {
-      padding-inline-start: 24px;
+    .nav-badge.fault {
+      flex: none;
+      background: none;
+      border: 1px solid currentColor;
+      color: var(--error-color);
     }
-    button.menu.depth2 {
-      padding-inline-start: 40px;
+    .device + ul button.menu {
+      padding-inline-start: 22px; /* under the name of the device */
+    }
+    .device + ul button.menu.depth1 {
+      padding-inline-start: 38px;
+    }
+    .device + ul button.menu.depth2 {
+      padding-inline-start: 54px;
     }
     button.menu[aria-current="page"] {
       background: var(--secondary-background-color);

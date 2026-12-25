@@ -177,3 +177,61 @@ test("the week grid is given the time, so that its line moves on with the panel'
   const template = JSON.stringify(p._programs_view({ id: "room1", label: { en: "Room unit 1" }, programs: [program], menus: [], rows: [] }));
   assert.match(template, /today=","[^"]*now=/);
 });
+
+/** Every button of a template that has a text, as [text, attributes]: enough to look at the menu without a page. */
+const markup = (value: any): string => {
+  if (value === null || value === undefined || typeof value === "symbol" || typeof value === "function") return "";
+  if (Array.isArray(value)) return value.map(markup).join("");
+  if (value.strings) return value.strings.map((s: string, i: number) => s + (i < value.values.length ? markup(value.values[i]) : "")).join("");
+  return String(value);
+};
+const deviceButton = (text: string, id: string): string =>
+  text.split("<button").find((b) => b.includes(`aria-controls=nav-${id}`))!.replace(/\s+/g, " ");
+const devicesOf = (...ids: string[]) => ids.map((id) => ({
+  id, label: { en: id }, programs: [], menus: [{ id: "info", parent: "", label: { en: "Info" } }],
+  rows: [{ key: `${id}/x`, menu: "info", entity_id: `sensor.${id}`, follow: { entity_id: `sensor.${id}`, enabled: true } }],
+}));
+const MANY = ["boiler1", "boiler2", "boiler3", "manager", "module2", "room1", "room2", "system"];
+
+test("the menu: folded beyond six devices but for the page shown, whose device does not fold", () => {
+  const { p } = panel();
+  p._tree = { devices: devicesOf(...MANY) };
+  p._device = "boiler1"; p._menu = "__overview__";
+  assert.match(deviceButton(markup(p._nav(p._tree)), "boiler1"), /aria-expanded=false/);
+  p._device = "room1"; p._menu = "info";
+  p.willUpdate(new Map([["_device", "boiler1"], ["_menu", "__overview__"]]));
+  assert.match(deviceButton(markup(p._nav(p._tree)), "room1"), /aria-expanded=true .*aria-disabled=true/);
+  p._toggleFold("room1", false);
+  assert.match(deviceButton(markup(p._nav(p._tree)), "room1"), /aria-expanded=true/);
+  // another page: the device left stays unfolded, until it is folded by hand
+  p._device = "boiler2";
+  p.willUpdate(new Map([["_device", "room1"]]));
+  assert.match(deviceButton(markup(p._nav(p._tree)), "room1"), /aria-expanded=true .*aria-disabled=false/);
+  p._toggleFold("room1", false);
+  p._tree = { devices: devicesOf(...MANY) }; // new data
+  assert.match(deviceButton(markup(p._nav(p._tree)), "room1"), /aria-expanded=false/);
+  // a small installation: nothing to unfold, no groups
+  p._tree = { devices: devicesOf("boiler1", "room1", "system") }; p._folds = {};
+  assert.match(deviceButton(markup(p._nav(p._tree)), "system"), /aria-expanded=true/);
+  assert.doesNotMatch(markup(p._nav(p._tree)), /nav-group/);
+});
+
+test("the menu: a folded device still tells its pending fault and the changes not applied", () => {
+  const { p } = panel();
+  p._tree = { devices: devicesOf(...MANY) };
+  p._device = "boiler1"; p._menu = "__overview__";
+  p._view = () => ({ units: [], faults: [{ entity_id: "sensor.manager", device_id: null, device: "manager", code: "F36", text: null }], faults_known: true });
+  p._pending = { "sensor.room2": false };
+  const text = markup(p._nav(p._tree));
+  assert.match(deviceButton(text, "manager"), /aria-expanded=false .*nav-badge fault">1 fault</);
+  assert.match(deviceButton(text, "room2"), /aria-expanded=false .*nav-badge">1</);
+  assert.doesNotMatch(deviceButton(text, "boiler1"), /nav-badge/);
+});
+
+test("the menu on a narrow screen: a button names the page with its device", () => {
+  const { p } = panel();
+  p.narrow = true;
+  p._tree = { devices: devicesOf(...MANY) };
+  p._device = "room1"; p._menu = "info";
+  assert.match(markup(p._nav(p._tree)).replace(/\s+/g, " "), /class="choose" aria-expanded=false aria-controls="nav-tree" .*<span>room1 › Info<\/span>/);
+});

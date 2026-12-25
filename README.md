@@ -437,6 +437,12 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
 
 - **Menu button**: on a narrow screen, or with the sidebar always hidden, a bar at the top holds the button that opens
   Home Assistant's menu. It stays in view while the page scrolls.
+- **Devices**: the menu beside the page lists the devices with their menus; each device folds and unfolds. Up to six
+  devices, all start unfolded; beyond, they start folded and are grouped (boilers, heating circuits, installation).
+  The device of the page shown is always unfolded, and one that was opened stays so until it is folded by hand. A
+  folded device still shows its pending faults, a week being changed and the choices to follow not applied yet. What
+  is folded or unfolded by hand is kept per installation in the browser. On a narrow screen the menu is behind a
+  button that names the page shown.
 - **Options**: at the right of the header, a link to the entry shown on the integration's page (scrolled to it and
   highlighted): its *Configure* button opens the options (bus load and writes, which ebusd, the telegram log of each
   ebusd), its *⋮ → Reconfigure* the connection (the bridge, the ebusd endpoints). Home Assistant opens an entry's
@@ -576,8 +582,7 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
 - The offset of the clock master in the header.
 
 The panel follows the language (English, French, German, Dutch; English for any other) and the theme of Home
-Assistant, and becomes one
-choice list on a phone. Its file is served by the integration; nothing is added to the dashboards
+Assistant. Its file is served by the integration; nothing is added to the dashboards
 and nothing has to be installed apart from the integration.
 
 ## Dashboard card: the installation

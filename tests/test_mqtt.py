@@ -509,3 +509,29 @@ async def test_writes_switch_follows_the_bridge(hass: HomeAssistant) -> None:
         assert writer.switch_on
 
         assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_refusal_of_the_bridge_is_told_with_its_reason(hass: HomeAssistant, enable_custom_integrations) -> None:
+    """A reason the integration has no text for, or whose text needs values the bridge does not give: the write is
+    told as failed with the words of the bridge, never as an unknown error."""
+    from custom_components.weishaupt.guard import WriteGuard, WriteRefused
+    from custom_components.weishaupt.writer import WriteFailed
+    bus = _FakeMqttBus()
+    entry = await _setup_mqtt_entry(hass, bus, writes_enabled=True)
+    writer = entry.runtime_data.writer
+    with patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_publish", side_effect=bus.publish):
+        writer.set_switch(True)
+        await hass.async_block_till_done()
+    for reason, detail, kind in (("rate_limit", "30 writes in the last hour", WriteFailed),
+                                 ("linked_unknown", "the lower bound is not known", WriteFailed),
+                                 ("", "", WriteFailed), ("writes_disabled", "off in the bridge", WriteRefused)):
+        res = {"status": "refused", "reason": reason, "detail": detail}
+        writer.guard = WriteGuard(True)  # no write a moment ago
+        with patch.object(writer, "_publish_and_wait", AsyncMock(return_value=res)):
+            with pytest.raises((WriteRefused, WriteFailed)) as setting:
+                await writer.async_request("fs1/RoomNormalTemp", 21.5, "user-1")
+            with pytest.raises((WriteRefused, WriteFailed)) as program:
+                await writer.async_set_program("fs1/heating1", {1: "06:30-18:00"}, "user-1")
+        for err in (setting.value, program.value):
+            assert type(err) is kind
+            assert err.placeholders["reason"] == (detail or "refused")

@@ -283,6 +283,17 @@ def _mqtt_program_specs(model: Model, circuits: set[str], usable: set[str]) -> t
     return programs, slot_specs
 
 
+def _refusal(setting: str, result: dict[str, Any]) -> WriteRefused | WriteFailed:
+    """The refusal the bridge answers with. It has reasons of its own (`rate_limit`, `out_of_range`), and gives a
+    detail in words, not the values some texts of the guard need: those are told with its detail."""
+    reason = result.get("reason") or result["status"]
+    detail = result.get("detail") or reason
+    try:
+        return WriteRefused(reason, setting=setting, reason=detail)
+    except KeyError:
+        return WriteFailed("write_failed", setting=setting, reason=detail)
+
+
 def _raw_of_name(spec: WriteSpec, value: Any) -> Any:
     """The raw number of a value-list entry the bridge gives by name (`Outside` -> 1); a number, or a name the list
     does not have, as it came."""
@@ -974,7 +985,7 @@ class MqttWriter(Writer):
         if status in ("ok", "unchanged"):
             return entry
         if status in ("refused", "confirmation_required"):
-            raise WriteRefused(res.get("reason", "refused"), setting=key, reason=res.get("detail", status))
+            raise _refusal(key, res)
         if status == "not_taken":
             raise WriteFailed(
                 "not_taken",
@@ -1024,5 +1035,5 @@ class MqttWriter(Writer):
         if status in ("ok", "unchanged"):
             return res
         if status == "refused":
-            raise WriteRefused(res.get("reason", "refused"), setting=program_key, reason=res.get("detail", status))
+            raise _refusal(program_key, res)
         raise WriteFailed("write_failed", setting=program_key, reason=res.get("detail") or status)

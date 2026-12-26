@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   addDragged, faultCode, initialDraft, queuedText, dayTextEntities, writeSwitch, isoWeekday, isProgramSensor, weekFromAttributes, reportHtml, reportRows, toCsv, bars, formatAge, formatDay, parseDay, formatRange, formatValue, isOff, languageOf, menuTree, missingReason, noneSent, notUsable, readingOf, redundant,
-  STRINGS, t, journalLine,
+  STRINGS, t, journalLine, decimalMarks,
 } from "../src/format.ts";
 import type { Row, Tree } from "../src/types.ts";
 
@@ -439,4 +439,13 @@ test("the card: the write switch of the program's own installation when there ar
   assert.equal(writeSwitch(entities, states, "sensor.p", { ...devices, room: { config_entries: ["one"] } })?.on, true);
   // an installation whose writes are not enabled has no switch: never another one's
   assert.equal(writeSwitch(entities, states, "sensor.p", { ...devices, room: { config_entries: ["three"] } }), null);
+});
+
+test("a number the integration gives as a text: with the decimal mark of the language, any other text as it is", () => {
+  assert.equal(decimalMarks("21.5 °C", "fr"), "21,5 °C");
+  assert.equal(decimalMarks("-10.0 à -1.0 °C, pas de 0.5", "fr"), "-10,0 à -1,0 °C, pas de 0,5");
+  assert.equal(decimalMarks("21.5 °C", "en"), "21.5 °C");
+  for (const text of ["2 min", "-", "06:30-18:00, 19:00-21:00", "12.01.2027", "Programme 1.5", "2 à 40, pas de 1"]) {
+    assert.equal(decimalMarks(text, "de"), text);
+  }
 });

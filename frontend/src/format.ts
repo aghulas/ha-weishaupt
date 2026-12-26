@@ -32,6 +32,13 @@ export function decimalMark(raw: string, language: string): string {
   return /^-?\d+\.\d+$/.test(raw) && language !== "en" ? raw.replace(".", ",") : raw;
 }
 
+/** A text of the integration that is a number, with its unit or its range (`21.5 °C`, `15.0 to 35.0 °C, step 0.5`), with
+ * the decimal mark of the language. Any other text (a label, a time, ranges of a day) stays as it is. */
+export function decimalMarks(text: string, language: string): string {
+  if (language === "en" || !/^-?\d+\.\d+(?![\d.])/.test(text)) return text;
+  return text.replace(/(^|[^\d.])(\d+)\.(\d+)(?![\d.])/g, "$1$2,$3");
+}
+
 /** The value of a row as the device holds it: a value-list entry by its label, a number with its unit; "off" for
  * the value a setting holds for off. */
 export function formatValue(row: Row, reading: Reading | null | undefined, language: string): string | null {
@@ -649,8 +656,9 @@ export function journalLine(entry: JournalEntry, language: string): {
   const day = entry.day ? ` — ${(WEEKDAYS[language] ?? WEEKDAYS.en)[entry.day - 1] ?? entry.day}` : "";
   return {
     what: `${device ? `${device} — ` : ""}${setting}${day}`,
-    change: entry.before === null ? entry.after : `${entry.before} → ${entry.after}`,
-    read_back: entry.read_back ?? "—",
+    change: entry.before === null ? decimalMarks(entry.after, language)
+      : `${decimalMarks(entry.before, language)} → ${decimalMarks(entry.after, language)}`,
+    read_back: decimalMarks(entry.read_back ?? "—", language),
     result: entry.result_text,
     frames: entry.frames.join(", ") || "—",
     user: entry.user ?? "—",

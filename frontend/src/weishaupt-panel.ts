@@ -12,6 +12,7 @@ import {
   bars,
   choose,
   decimalMark,
+  decimalMarks,
   clockText,
   dragRange,
   followPlan,
@@ -1067,8 +1068,8 @@ export class WeishauptPanel extends LitElement {
     }
     return {
       text: t(lang, "written_line", {
-        before: answer.before ?? "-",
-        after: answer.after ?? "",
+        before: decimalMarks(answer.before ?? "-", lang),
+        after: decimalMarks(answer.after ?? "", lang),
         frame: answer.frame ? ` (${answer.frame})` : "",
         result: answer.result_text ?? answer.result ?? "",
       }),
@@ -1161,11 +1162,11 @@ export class WeishauptPanel extends LitElement {
               <p>${t(lang, "clock_confirm", { send_at: p.send_at ?? "", late: p.late ?? "" })}</p>`
           : html`<dl>
                 <dt>${t(lang, "current")}</dt>
-                <dd>${p.current}</dd>
+                <dd>${decimalMarks(p.current ?? "", lang)}</dd>
                 <dt>${t(lang, "new_value")}</dt>
-                <dd><strong>${p.requested}</strong></dd>
+                <dd><strong>${decimalMarks(p.requested ?? "", lang)}</strong></dd>
                 <dt>${t(lang, "allowed")}</dt>
-                <dd>${p.allowed}</dd>
+                <dd>${decimalMarks(p.allowed ?? "", lang)}</dd>
               </dl>
               <p class="secondary">${t(lang, "regulation_note")}</p>
               ${this._technical(t(lang, "path", p))}`}

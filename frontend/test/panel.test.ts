@@ -503,3 +503,12 @@ test("the state of a boiler: its phase, and its flame when the phase has no valu
   assert.equal(state("unavailable", "off"), "off");
   assert.equal(state("unknown", "unknown"), "—");
 });
+
+test("a change of a setting: its confirmation and its result with the decimal mark of the language, as its row", () => {
+  const { p } = panel();
+  p.hass = { ...p.hass, language: "fr" };
+  const text = markup(p._confirmDialog({ kind: "setting", placeholders: { setting: "Pente", device: "Appareil d'ambiance 1",
+    current: "21.5 °C", requested: "22.5 °C", allowed: "15.0 à 35.0 °C, pas de 0.5", address: "35", register: "64 05" } }));
+  for (const value of ["21,5 °C", "22,5 °C", "15,0 à 35,0 °C, pas de 0,5"]) assert.ok(text.includes(value), value);
+  assert.match(p._resultText({ status: "written", result: "ok", before: "21.5 °C", after: "22.0 °C" }).text, /21,5 °C → 22,0 °C/);
+});

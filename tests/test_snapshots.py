@@ -3,6 +3,7 @@ panel. Admin only; nothing asked from the bus; removed with the entry."""
 from __future__ import annotations
 
 from custom_components.weishaupt.panel import SNAPSHOTS_KEEP
+from defs471 import bundled, install, signed
 from ha_common import make_entry, setup
 
 ROWS = {"em2/RoomNormalTemp/value": {"raw": "21.5", "value": "21.5", "unit": "°C"},
@@ -67,3 +68,30 @@ async def test_snapshots_are_for_administrators_and_go_with_the_entry(hass, fake
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert f"weishaupt.{entry.entry_id}.snapshots" not in hass_storage
+
+
+async def test_a_setting_without_a_value_is_neither_kept_nor_compared(hass, fake, hass_ws_client, hass_storage):
+    """`-` is not a value. A snapshot taken with definitions 4.7.0 holds it as the number of 0x8000."""
+    install(hass, signed(bundled()))
+    entry = make_entry(hass, fake)
+    none = {"em2/GradientCurve/value": {"raw": "3276.8", "value": "3276.8", "unit": ""},
+            "em2/RoomSetbackTemp/value": {"raw": "-", "value": "-", "unit": "°C"},
+            "fs1/HolidayTempLevel/value": {"raw": "32768", "value": "32768", "unit": ""}}
+    # of a message the metadata does not know, and of a field read unsigned: values as any other
+    other = {"em2/Gone/value": {"raw": "3276.8", "value": "3276.8", "unit": ""},
+             "ka/ConfigStatus/value": {"raw": "32768", "value": "32768", "unit": ""}}
+    hass_storage[f"weishaupt.{entry.entry_id}.snapshots"] = {
+        "version": 1, "minor_version": 1, "key": f"weishaupt.{entry.entry_id}.snapshots",
+        "data": {"snapshots": [{"id": "old", "name": "", "time": 1.0, "user_id": None, "definitions": "4.7.0",
+                                "rows": ROWS | none | other}]}}
+    await setup(hass, entry)
+    client = await hass_ws_client(hass)
+    listed = (await _ask(client, type="weishaupt/panel/snapshots", entry_id=entry.entry_id))["result"]
+    assert [s["count"] for s in listed] == [len(ROWS) + 2]
+    old = (await _ask(client, type="weishaupt/panel/snapshot", entry_id=entry.entry_id, snapshot_id="old"))["result"]
+    assert old["rows"] == ROWS | other
+    saved = (await _ask(client, type="weishaupt/panel/snapshot_save", entry_id=entry.entry_id,
+                        rows=ROWS | none))["result"]
+    assert saved["count"] == len(ROWS)
+    stored = hass_storage[f"weishaupt.{entry.entry_id}.snapshots"]["data"]["snapshots"]
+    assert stored[-1]["rows"] == ROWS

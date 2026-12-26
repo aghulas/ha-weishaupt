@@ -5,6 +5,7 @@ import {
   buildPreset, channels, commonGaps, extentOf, gaps, historyPoints, layout, loadChoice, loggerCsv, niceScale, onStretches, periodRange,
   placeOf, PRESETS, saveChoice, spliceTail, statisticPoints, stepPath, timeTicks, validChoice, valueAt, type Channel,
 } from "../src/logger.ts";
+import { chart, WIDTH, type ChartSeries } from "../src/logger-chart.ts";
 import type { Device, Row, Tree } from "../src/types.ts";
 
 /** A row of the tree as panel.py sends it, followed by an enabled sensor unless said otherwise. */
@@ -265,4 +266,21 @@ test("time ticks stay on local midnight across a change of the clocks", () => {
   const ahead = (t: number): number => (t < spring ? 3600 : 7200);
   assert.deepEqual(timeTicks(Date.UTC(2026, 2, 27, 12) / 1000, Date.UTC(2026, 3, 1, 12) / 1000, 8, ahead).ticks
     .map((t) => (t + ahead(t)) % 43200), timeTicks(Date.UTC(2026, 2, 27, 12) / 1000, Date.UTC(2026, 3, 1, 12) / 1000, 8, ahead).ticks.map(() => 0));
+});
+
+test("the units of the right axis end at the edge of the drawing: several are longer than its margin", () => {
+  const series = (key: string, unit: string): ChartSeries =>
+    ({ key, name: key, unit, onoff: false, color: "#000", points: [[0, 1], [100, 2]] });
+  const drawn = chart({
+    shown: [series("a", "°C"), series("b", "%"), series("c", "µA"), series("d", "1/s")], start: 0, end: 100, offset: () => 0,
+    tickText: () => "", valueText: String, gapText: "", onText: "",
+  });
+  const flat = (part: unknown): string => {
+    const t = part as { strings?: string[]; values?: unknown[] };
+    if (Array.isArray(part)) return part.map(flat).join("");
+    return t?.strings ? t.strings.map((s, i) => s + (i < t.values!.length ? flat(t.values![i]) : "")).join("") : String(part ?? "");
+  };
+  const units = [...flat(drawn.body).matchAll(/<text class="unit" x=(\d+) y=\d+ text-anchor="(\w+)">([^<]*)</g)];
+  assert.deepEqual(units.map((m) => [m[3], m[2]]), [["°C", "end"], ["%, µA, 1/s", "end"]]);
+  assert.ok(Number(units[1][1]) <= WIDTH);
 });

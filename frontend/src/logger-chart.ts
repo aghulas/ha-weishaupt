@@ -110,7 +110,7 @@ export function chart(options: {
       const anchor = right ? "start" : "end";
       const tx = right ? LEFT + PLOT + 6 : LEFT - 6;
       return svg`${sideOf.scale.ticks.map((v) => svg`<text x=${tx} y=${at(v) + 4} text-anchor=${anchor}>${options.valueText(v)}</text>`)}
-        <text class="unit" x=${right ? LEFT + PLOT + 6 : LEFT - 6} y=${band.top - 8} text-anchor=${anchor}>${sideOf.units.join(", ")}</text>`;
+        <text class="unit" x=${right ? WIDTH - 2 : LEFT - 6} y=${band.top - 8} text-anchor="end">${sideOf.units.join(", ")}</text>`;
     };
     const lines = (sideOf: Band["left"]) => sideOf
       ? sideOf.series.map((s) => {

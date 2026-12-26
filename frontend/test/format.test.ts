@@ -449,3 +449,11 @@ test("a number the integration gives as a text: with the decimal mark of the lan
     assert.equal(decimalMarks(text, "de"), text);
   }
 });
+
+test("a fault number in place of the operating phase is shown with its meaning", () => {
+  const row = { index: 1, values: { BurnerOff: { en: "Burner off" } }, unit: null, off: null, absent: null } as unknown as Parameters<typeof formatValue>[0];
+  const fault = { index: 1, code: "W33", text: "W33 – Flue gas" };
+  assert.equal(formatValue(row, { values: ["1", "33"], when: 0, fault }, "en"), "W33 – Flue gas");
+  assert.equal(formatValue(row, { values: ["1", "13"], when: 0 }, "en"), "13");
+  assert.equal(formatValue(row, { values: ["1", "BurnerOff"], when: 0 }, "en"), "Burner off");
+});

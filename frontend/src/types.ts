@@ -254,6 +254,8 @@ export interface Reading {
   when: number; // seconds since the epoch, on Home Assistant's clock
   kept?: boolean; // kept across a reload of the entry, not read again yet
   once?: boolean; // no enabled entity reads it: read once on demand, not kept up to date
+  // the value at `index` is the number of a fault, as the entity names it (its attributes `fault_code` and `fault`)
+  fault?: { index: number; code: string; text: string };
 }
 
 export type Days = Record<string, string[][] | null>; // "1" (Monday) … "7" -> [[from, to], …], null while unread

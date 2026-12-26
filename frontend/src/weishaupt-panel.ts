@@ -55,7 +55,7 @@ import {
 } from "./format.ts";
 import { freshInstallation } from "./installation-state.ts";
 import {
-  atAGlance, factName, faultTarget, hasValue, overview, stateText, unitTitle, withLastValues, type Fact, type Fault, type Glance, type Overview,
+  atAGlance, factName, faultOf, faultTarget, hasValue, overview, stateText, unitTitle, withLastValues, type Fact, type Fault, type Glance, type Overview,
   type Unit,
 } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
@@ -2943,9 +2943,11 @@ export class WeishauptPanel extends LitElement {
       let last = new Map<string, string>();
       if (readings) {
         // the entities are unavailable: the boxes keep the last values received, as the banner says and the rows do.
-        // The faults do not: one of before is not said to be pending now.
+        // The faults of before are named apart: they are not said to be pending now.
         const known = withLastValues(this.hass, tree.devices.flatMap((d) => d.rows), readings, this._lang);
-        view.units = overview(known.hass, only).units;
+        const before = overview(known.hass, only);
+        view.units = before.units;
+        view.last_faults = before.faults;
         last = known.last;
       }
       this._glance = { hass: this.hass, tree, readings, view, last };
@@ -3033,7 +3035,8 @@ export class WeishauptPanel extends LitElement {
     const tile = (name: string, value: unknown, more: unknown = nothing, kind = ""): TemplateResult =>
       html`<div class="tile ${kind}"><dt>${name}</dt><dd>${value}${more}</dd></div>`;
     return html`<dl class="tiles">
-      ${tile(t(lang, "faults"), view.faults.length || t(lang, view.faults_known ? "none" : "cap_unknown"), nothing,
+      ${tile(t(lang, "faults"), view.faults.length || t(lang, view.faults_known ? "none" : "cap_unknown"),
+        view.last_faults?.length ? html` <small>${t(lang, "ov_faults_last", { n: view.last_faults.length })}</small>` : nothing,
         view.faults.length ? "fault" : "")}
       ${glance.boilers.length
         ? tile(t(lang, glance.boilers.length === 1 ? "ov_boiler" : "nav_boilers", { n: "" }).trim(), boilers,
@@ -3049,14 +3052,19 @@ export class WeishauptPanel extends LitElement {
   }
 
   /** The units of one kind as a table, a line each; a column no unit has a value for is left out. */
-  private _unitTable(title: string, units: Unit[], columns: [slots: string[], name: string][], isOn: (unit: Unit) => boolean): TemplateResult {
+  private _unitTable(title: string, units: Unit[], columns: [slots: string[], name: string][], isOn: (unit: Unit) => boolean,
+    faultIn: (unit: Unit) => Fault | undefined = () => undefined): TemplateResult {
     const lang = this._lang;
+    // a boiler in fault says so in its first column, the state: "off", or a phase of its own, would hide it
+    const faultButton = (f: Fault): TemplateResult => html`<button class="fact-value" title=${f.text ?? ""}
+      @click=${() => this._open(f.entity_id)}>${f.code === null ? t(lang, "ov_fault_bit")
+        : /^\d/.test(f.code) ? t(lang, "ov_fault_code", { code: f.code }) : f.code}</button>`;
     // the first of the slots with a value (a phase the list does not name leaves the flame), else the first there is
     const factIn = (unit: Unit, slots: string[]): Fact | undefined => {
       const found = slots.flatMap((slot) => unit.facts.filter((f) => f.slot === slot));
       return found.find(hasValue) ?? found[0];
     };
-    const used = columns.filter(([slots]) => units.some((unit) => factIn(unit, slots)));
+    const used = columns.filter(([slots], i) => units.some((unit) => factIn(unit, slots) || (i === 0 && faultIn(unit))));
     return html`<h3>${title}</h3>
       <div class="scroll"><table class="units" role="table">
         <thead role="rowgroup"><tr role="row">
@@ -3068,12 +3076,26 @@ export class WeishauptPanel extends LitElement {
             <th scope="row" role="rowheader">${unitTitle(this.hass, unit, lang)}</th>
             ${used.map(([slots, name], i) => {
               const fact = factIn(unit, slots);
+              const state = slots === columns[0][0];
+              const fault = state ? faultIn(unit) : undefined;
               const lit = i === 0 && isOn(unit);
-              return html`<td role="cell" class="num ${fact ? "" : "empty"} ${lit ? "on" : ""}" data-label=${t(lang, name)}>${fact ? this._factButton(fact) : "—"}</td>`;
+              return html`<td role="cell" class="num ${fact || fault ? "" : "empty"} ${lit ? "on" : ""} ${fault ? "fault" : ""}" data-label=${t(lang, name)}>${fault
+                ? faultButton(fault) : fact ? this._factButton(fact) : "—"}</td>`;
             })}
           </tr>`)}
         </tbody>
       </table></div>`;
+  }
+
+  private _faultList(tree: Tree, found: Fault[]): TemplateResult {
+    return html`<ul class="ov-faults">
+      ${found.map(
+        (f) => html`<li>
+          <strong>${this._faultDevice(tree, f)}</strong>
+          — ${f.text ?? f.code ?? t(this._lang, "ov_fault_bit")} ${this._faultLink(tree, f)}
+        </li>`,
+      )}
+    </ul>`;
   }
 
   /** The installation at a glance, from the states of its entities: nothing is asked from the bus. */
@@ -3085,19 +3107,15 @@ export class WeishauptPanel extends LitElement {
     return html`<h2>${t(lang, "ov_title")}</h2>
       ${view.units.length || view.faults_known || view.faults.length ? this._tiles(view, glance) : nothing}
       ${view.faults.length
-        ? html`<h3>${t(lang, "ov_faults")}</h3><ul class="ov-faults">
-            ${view.faults.map(
-              (f) => html`<li>
-                <strong>${this._faultDevice(tree, f)}</strong>
-                — ${f.text ?? f.code ?? t(lang, "ov_fault_bit")} ${this._faultLink(tree, f)}
-              </li>`,
-            )}
-          </ul>`
-        : view.faults_known ? nothing : html`<p class="secondary">${t(lang, "ov_fault_unknown")}</p>`}
+        ? html`<h3>${t(lang, "ov_faults")}</h3>${this._faultList(tree, view.faults)}`
+        : view.last_faults?.length
+          ? html`<h3>${t(lang, "ov_last_faults")}</h3><p class="secondary">${t(lang, "ov_last_faults_note")}</p>${this._faultList(tree, view.last_faults)}`
+          : view.faults_known ? nothing : html`<p class="secondary">${t(lang, "ov_fault_unknown")}</p>`}
       ${view.units.length ? nothing : html`<p class="secondary">${t(lang, "ov_empty")}</p>`}
       ${glance.boilers.length
         ? this._unitTable(t(lang, "nav_boilers"), glance.boilers.map((b) => b.unit),
-            [[["phase", "flame"], "ov_state"], [["load"], "ov_output"], [["supply"], "ov_flow"]], (unit) => lit.has(unit))
+            [[["phase", "flame"], "ov_state"], [["load"], "ov_output"], [["supply"], "ov_flow"]], (unit) => lit.has(unit),
+            (unit) => faultOf(unit, view.last_faults ?? view.faults))
         : nothing}
       ${glance.circuits.length
         ? this._unitTable(t(lang, "nav_circuits"), glance.circuits,

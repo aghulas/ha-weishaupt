@@ -35,6 +35,7 @@ export interface Overview {
   units: Unit[];
   faults: Fault[];
   faults_known: boolean; // a value that tells a fault is read: without one, no fault found is not "no fault"
+  last_faults?: Fault[]; // while the bridge or ebusd does not answer: those of the last values, not said to be current
 }
 
 interface Rule {
@@ -160,7 +161,8 @@ export function withLastValues(hass: Hass, rows: Row[], readings: Record<string,
     if (raw === undefined || raw === "" || raw === NOT_AVAILABLE || noneSent(row, raw)) continue;
     for (const id of new Set([row.entity_id, row.follow?.entity_id])) {
       if (!id || states[id]?.state !== "unavailable") continue;
-      states[id] = { ...states[id], state: raw };
+      const fault = reading!.fault?.index === row.index ? { fault_code: reading!.fault.code, fault: reading!.fault.text } : {};
+      states[id] = { state: raw, attributes: { ...states[id].attributes, ...fault } };
       last.set(id, formatValue(row, reading, language)!);
     }
   }
@@ -279,6 +281,12 @@ export function faults(found: [RegistryEntry, HassEntityState][], hass?: Hass): 
     : !out.some((o) => o !== f && number(o.fault) === number(f.fault)
       && (o.from === "code" ? f.echo || o.about === f.about : o.from === "phase" && f.echo && !o.echo))))
     .map((f) => f.fault);
+}
+
+/** The fault of a boiler of the overview, by its place in the cascade; the one with a code first. */
+export function faultOf(unit: Unit, pending: Fault[]): Fault | undefined {
+  const own = pending.filter((f) => boilerNumber(f.device) === Number(unit.n ?? 1));
+  return own.find((f) => f.code !== null) ?? own[0];
 }
 
 /** A state as shown: Home Assistant's own formatting when it offers it, else the state and its unit. */

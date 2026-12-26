@@ -339,6 +339,10 @@ export const PANEL_CSS = `
       font-weight: 500;
       color: var(--primary-color);
     }
+    table.units td.fault {
+      font-weight: 500;
+      color: var(--error-color);
+    }
     table.units td.on::after {
       content: " \\25cf";
     }

@@ -50,7 +50,8 @@ export function formatValue(row: Row, reading: Reading | null | undefined, langu
   if (isOff(row, raw)) return t(language, "setting_off");
   if (row.values) {
     const entry = row.values[raw];
-    return entry ? label(entry, language) : raw;
+    // a boiler puts the number of a fault in place of its operating phase
+    return entry ? label(entry, language) : reading.fault?.index === row.index ? reading.fault.text : raw;
   }
   const text = decimalMark(raw, language);
   return row.unit ? `${text} ${row.unit}` : text;

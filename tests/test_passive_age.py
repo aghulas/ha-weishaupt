@@ -11,6 +11,7 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.weishaupt.const import DOMAIN, PASSIVE_INTERVAL, PASSIVE_MAX_AGE
 from custom_components.weishaupt.ebusd import parse_last_heard
+from custom_components.weishaupt.panel import _reading as reading_of
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
 from test_mqtt import _FakeMqttBus
@@ -276,6 +277,11 @@ async def test_the_number_in_place_of_the_phase(hass, entity_registry_enabled_by
     state = state_of(hass, entry, f"{KEY}/operatingphase")
     assert state.state == ("burner_off" if phase == "BurnerOff" else "unknown")
     assert {k: v for k, v in state.attributes.items() if k in ("phase_number", "fault_code", "fault")} == expected
+    # the panel names it with the reading, which it still has when the bridge is offline and the entity is not
+    fault = {"code": expected["fault_code"], "text": expected["fault"]} if "fault" in expected else None
+    bus.emit("weishaupt/bridge/state", "offline")
+    index = next(f.index for f in entry.runtime_data.model.messages[KEY].fields if f.name == "operatingphase")
+    assert reading_of(entry.runtime_data, KEY).get("fault") == (fault and {"index": index} | fault)
     await _close(hass, entry, patches)
 
 

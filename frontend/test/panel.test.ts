@@ -119,6 +119,39 @@ test("offline: the overview keeps the last values received, not the faults; back
   assert.equal(p._glance.last.size, 0);
 });
 
+test("offline: the last known faults are named apart, with their text, and the state of the boiler is its code", async () => {
+  const row = (key: string, index: number, entity_id: string, more: object = {}): object => ({
+    key: `${key}/${index}`, message: key, messages: [key], index, menu: "m", entity_id, follow: null, values: null, unit: null,
+    off: null, absent: null, ...more });
+  const status = "ka/Boiler2Status";
+  const tree = { ebusd: { bridge: true }, devices: [{ id: "manager", label: { en: "System manager" }, menus: [{ id: "m" }], rows: [
+    row(status, 0, "sensor.phase", { values: { BurnerOff: { en: "Burner off" } } }), row(status, 1, "binary_sensor.flame"),
+    row(status, 2, "binary_sensor.error"), row("ka/Boiler4Status", 0, "binary_sensor.error4"),
+    row("ka/Boiler4Status", 1, "binary_sensor.flame4")] }] };
+  const { p, subs } = panel({ tree: () => tree });
+  const ids: Record<string, string> = { "sensor.phase": "manager_boiler2status_operatingphase", "binary_sensor.flame": "manager_boiler2status_flame",
+    "binary_sensor.error": "manager_boiler2status_error", "binary_sensor.error4": "manager_boiler4status_error",
+    "binary_sensor.flame4": "manager_boiler4status_flame" };
+  p.hass = { ...p.hass, states: Object.fromEntries(Object.keys(ids).map((id) => [id, { state: "unavailable", attributes: {} }])),
+    entities: Object.fromEntries(Object.entries(ids).map(([id, key]) =>
+      [id, { entity_id: id, platform: "weishaupt", translation_key: key, device_id: "dm" }])) };
+  void p._select("one");
+  await settle();
+  subs.forEach(opened);
+  await settle();
+  subs[0].emit({ now: 0, available: false, readings: {
+    [status]: { values: ["33", "off", "on"], when: 0, fault: { index: 0, code: "W33", text: "W33 – Flue gas" } },
+    "ka/Boiler4Status": { values: ["on", "off"], when: 0 } } });
+  const view = p._view(p._tree);
+  assert.deepEqual([view.faults, view.faults_known], [[], false]); // nothing is said to be pending: no banner
+  const page = markup(p._overview(p._tree)).replace(/\s+/g, " ");
+  assert.match(page, /Faults<\/dt><dd>unknown <small>\(last known: 2\)/);
+  assert.match(page, /Last known faults<\/h3>[\s\S]*fault reported[\s\S]*W33 – Flue gas/);
+  assert.doesNotMatch(page, /no value that tells a fault/);
+  const states = [...page.matchAll(/data-label=State>.*?@click=>([^<]*)</g)].map((m) => m[1]);
+  assert.deepEqual(states, ["W33", "fault reported"]);
+});
+
 test("a journal that cannot be read says so on its page, and the panel stays", async () => {
   let up = false;
   const { p, subs } = panel({ journal: () => { if (!up) throw new Error("no loaded entry"); return [{ time: 1 }]; } });
@@ -538,6 +571,18 @@ test("the state of a boiler: its phase, and its flame when the phase has no valu
   assert.equal(state("unknown", "on"), "on");
   assert.equal(state("unavailable", "off"), "off");
   assert.equal(state("unknown", "unknown"), "—");
+});
+
+test("the state of a boiler in fault is its fault, whatever its phase or its flame say", () => {
+  const { p } = panel();
+  const fact = (slot: string, value: string) => ({ slot, entity_id: `sensor.${slot}`, state: { state: value, attributes: {} } });
+  const unit = (n: string) => ({ kind: "boiler", id: `boiler${n}`, n, device_id: null, facts: [fact("phase", "unknown"), fact("flame", "off")] });
+  const fault = (device: string | null, code: string | null) => ({ entity_id: "sensor.x", device_id: null, device, code, text: null });
+  p.hass = { ...p.hass, states: { "sensor.x": { state: "1", attributes: {} } } };
+  p._view = () => ({ units: ["1", "2", "3", "4"].map(unit), faults_known: true,
+    faults: [fault("boiler2", null), fault("oil-boiler-2", "57"), fault("boiler4", "W24"), fault("manager", "F9"), fault(null, "F8")] });
+  const states = [...markup(p._overview({ devices: [] })).replace(/\s+/g, " ").matchAll(/data-label=State>.*?@click=>([^<]*)</g)].map((m) => m[1]);
+  assert.deepEqual(states, ["off", "fault 57", "off", "W24"]);
 });
 
 test("the programs of a heating module in place of a room unit are not copied", () => {

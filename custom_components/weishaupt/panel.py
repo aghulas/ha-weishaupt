@@ -20,6 +20,7 @@ from homeassistant.helpers import entity_registry as er
 from . import endpoints
 from .const import DOMAIN
 from .devices import registered
+from .entity import parse_number
 from .hub import Hub
 from .model import NEEDS_DEVICE_AT, Field, Message, joined, language_of, superseded
 from .panel_faults import (
@@ -37,6 +38,7 @@ from .panel_snapshots import (
     ws_snapshots,
 )
 from .programs import range_of_fields
+from .sensor import phase_number
 
 PANEL_URL = DOMAIN  # /weishaupt
 PANEL_ELEMENT = "weishaupt-panel"
@@ -387,8 +389,24 @@ def _reading(hub: Hub, key: str) -> dict[str, Any] | None:
     """The last reading; `kept` while it is the one kept across a reload of the entry, not yet read again; `once`
     when no enabled entity reads the message: read once on demand, not kept up to date."""
     found = hub.readings.get(key)
-    return None if found is None else {"values": list(found.values), "when": found.when,
-                                       "kept": key in hub.restored, "once": key not in hub.listened()}
+    if found is None:
+        return None
+    return {"values": list(found.values), "when": found.when, "kept": key in hub.restored,
+            "once": key not in hub.listened()} | _fault(hub, key, found.values)
+
+
+def _fault(hub: Hub, key: str, values: tuple[str, ...]) -> dict[str, Any]:
+    """The fault a reading tells by its number, named as the entity does (`fault_code`, `fault`), which has these
+    attributes no longer while the bridge or ebusd does not answer."""
+    message, language = hub.model.messages[key], hub.hass.config.language.split("-")[0]
+    if hub.silent(key):
+        return {}
+    for fld in message.fields:
+        told = hub.model.fault_attributes(fld, parse_number(values[fld.index]), language, boilers=hub.boilers) \
+            if fld.code_lists else phase_number(hub, message, fld, values)
+        if "fault_code" in told:
+            return {"fault": {"index": fld.index, "code": told["fault_code"], "text": told["fault"]}}
+    return {}
 
 
 def program_days(hub: Hub, group_key: str) -> dict[str, list[list[str]] | None]:

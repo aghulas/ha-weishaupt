@@ -485,6 +485,14 @@ export const PANEL_CSS = `
       margin: 0 0 8px;
       cursor: pointer;
     }
+    details.technical {
+      margin: 4px 0;
+      color: var(--secondary-text-color);
+      font-size: 0.9em;
+    }
+    form.edit details.technical {
+      flex-basis: 100%;
+    }
     details summary {
       cursor: pointer;
       color: var(--primary-color);

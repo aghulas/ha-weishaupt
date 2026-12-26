@@ -167,11 +167,11 @@ test("the report: settings only, in the order of the menus, values as read, CSV 
 
 test("the estimate of a Read now: only what is requested, and what it waits behind", () => {
   assert.equal(queuedText({ queued: 7, seconds: 15, ahead: 0, wait: 0, first_pass: false }, "en"),
-    "7 requests queued (about 15 s).");
+    "7 readings requested (about 15 s).");
   assert.equal(queuedText({ queued: 7, seconds: 15, ahead: 95, wait: 200, first_pass: true }, "fr"),
-    "7 requêtes en file (environ 15 s). Elles passent après la première lecture qui suit un démarrage : 95 lectures encore dues, environ 3 min.");
+    "7 lectures demandées (environ 15 s). Elles passent après la première lecture qui suit un démarrage : 95 lectures encore dues, environ 3 min.");
   assert.equal(queuedText({ queued: 1, seconds: 2, ahead: 4, wait: 8, first_pass: false }, "en"),
-    "1 request queued (about 2 s). They come after 4 reads already due, about 8 s.");
+    "1 reading requested (about 2 s). They come after 4 reads already due, about 8 s.");
   assert.ok(queuedText({ queued: 0, seconds: 0, ahead: 0, wait: 0, first_pass: false }, "en").startsWith("Nothing"));
 });
 
@@ -224,10 +224,10 @@ test("the card: the write switch and its counters", () => {
 test("read on demand: its cost before it starts, then where it stands", async () => {
   const { priceText, jobText } = await import("../src/format.ts");
   const price = { queued: 223, seconds: 446, ahead: 0, wait: 0, first_pass: false };
-  assert.equal(priceText(price, "en"), "223 requests, about 7 min.");
-  assert.equal(priceText({ ...price, queued: 1, seconds: 2 }, "fr"), "1 requête, environ 2 s.");
+  assert.equal(priceText(price, "en"), "223 readings, about 7 min.");
+  assert.equal(priceText({ ...price, queued: 1, seconds: 2 }, "fr"), "1 lecture, environ 2 s.");
   assert.equal(priceText({ ...price, ahead: 50, wait: 100, first_pass: true }, "en"),
-    "223 requests, about 7 min. They come after the first pass that follows a start: 50 reads still due, about 2 min.");
+    "223 readings, about 7 min. They come after the first pass that follows a start: 50 reads still due, about 2 min.");
   assert.equal(priceText({ ...price, queued: 0 }, "en"), t("en", "read_nothing"));
   const job = { id: "read1", total: 12, done: 5, read: 4, stopped: 0, ended: false };
   assert.equal(jobText(job, "en"), "Reading: 5 of 12 asked, 4 with a value.");

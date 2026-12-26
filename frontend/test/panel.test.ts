@@ -380,6 +380,15 @@ test("the definitions page: the state of the run-time checksum in the language o
   assert.match(page("fr", "something new"), /: something new /);
 });
 
+test("the confirmation of a write: the values in view, the address and the register behind the technical details", () => {
+  const { p } = panel();
+  const text = markup(p._confirmDialog({ kind: "setting", placeholders: { setting: "Slope", device: "Room unit 1", current: "10.0",
+    requested: "11.0", allowed: "2.5 … 40", address: "35", register: "0x1a", source: "31", source_text: "panel" } }));
+  const [before, behind] = text.split("<details");
+  for (const value of ["10.0", "11.0", "2.5 … 40"]) assert.ok(before.includes(value), value);
+  assert.match(behind, /bus address 35, register 0x1a/);
+});
+
 test("the values stored with a fault: with the decimal mark of the language", () => {
   const { p } = panel();
   p.hass = { ...p.hass, language: "fr" };

@@ -1118,7 +1118,7 @@ export class WeishauptPanel extends LitElement {
     }
     if (e.key !== "Tab") return;
     const dialog = e.currentTarget as HTMLElement;
-    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>("button:not([disabled]), [href], input, select, [tabindex]:not([tabindex='-1'])"));
+    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>("summary, button:not([disabled]), [href], input, select, [tabindex]:not([tabindex='-1'])"));
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -1159,8 +1159,8 @@ export class WeishauptPanel extends LitElement {
                 <dt>${t(lang, "allowed")}</dt>
                 <dd>${p.allowed}</dd>
               </dl>
-              <p>${t(lang, "path", p)}</p>
-              <p class="secondary">${t(lang, "regulation_note")}</p>`}
+              <p class="secondary">${t(lang, "regulation_note")}</p>
+              ${this._technical(t(lang, "path", p))}`}
         <div class="actions">
           <button class="link cancel" @click=${() => this._withdrawn()}>${t(lang, "cancel")}</button>
           <button class="primary" @click=${() => this._confirmed()}>
@@ -1216,6 +1216,11 @@ export class WeishauptPanel extends LitElement {
       : nothing}`;
   }
 
+  /** What only a technician needs (addresses, registers, versions), a click away. */
+  private _technical(text: string): TemplateResult {
+    return html`<details class="technical"><summary>${t(this._lang, "technical")}</summary>${text}</details>`;
+  }
+
   private _editForm(row: Row): TemplateResult {
     const lang = this._lang;
     const writable = row.writable!;
@@ -1250,11 +1255,13 @@ export class WeishauptPanel extends LitElement {
         </button>
         <button class="link" type="button" @click=${() => (this._editing = undefined)}>${t(lang, "cancel")}</button>
         <div class="secondary">
-          ${formatValue(row, reading, lang) ?? "-"} ·
-          ${t(lang, "path_short", { address: writable.address ?? "", register: writable.register ?? "", source: writable.source })}
+          ${t(lang, "current")}${lang === "fr" ? " " : ""}: ${formatValue(row, reading, lang) ?? "-"}
         </div>
         ${this._curvePreviewLine(row)}
         <div class="secondary">${t(lang, writable.risk === "comfort" ? "comfort_note" : "regulation_note")}</div>
+        ${this._technical(t(lang, "path_short", {
+          address: writable.address ?? "", register: writable.register ?? "", source: writable.source,
+        }))}
         ${this._tree?.writes && !switchOn ? this._switchOffHint() : nothing}
       </form>`;
   }
@@ -1947,7 +1954,7 @@ export class WeishauptPanel extends LitElement {
       .map(([m]) => [m, device.rows.filter((row) => row.menu === m.id)] as const)
       .filter(([, rows]) => rows.length);
     return html`<h2>${label(device.label, lang)}${menu ? html` — ${label(menu.label, lang)}` : nothing}</h2>
-      ${info.length ? html`<p class="secondary">${info.join(" · ")}</p>` : nothing}
+      ${info.length ? this._technical(info.join(" · ")) : nothing}
       ${device.rows.some((r) => !r.listened && r.read && !r.passive) ? this._readBar(device.id) : nothing}
       ${this._menu === PROGRAMS ? this._programs_view(device) : nothing}
       ${(device.curves ?? [])

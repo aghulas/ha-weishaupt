@@ -1089,6 +1089,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.15 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 and 0.6.6 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.14 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.13 | 4.7.0, as the Weishaupt2MQTT bridge 0.6.3 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.12 | 4.6.0, as the Weishaupt2MQTT add-on 0.13.0, bridge 0.6.2 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1308,6 +1309,15 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.15.0: the panel is easier to read; the definitions stay 4.7.1, and the entities and what can be written do not
+  change. The overview starts with the figures of the installation, then its boilers and its circuits as tables. In the
+  device tables the values nothing reads are folded in one line, and a program not read yet takes one line. Addresses,
+  registers and versions are under *Technical details*. A phone has one bar for the title, the writes, the search and
+  the actions. Leaving the panel by a link, or closing the tab, with a weekly program changed and not written asks
+  first. The installation card can show one installation of several. Corrected: through the bridge, a weekly program
+  written from the panel was told as *not written* although it was, and the action `weishaupt.set_program` now returns
+  `written` and `unchanged` there too; a program opened for editing before it was read, then read, counted its empty
+  days as changes, which writing would have cleared.
 - 2.14.0: the definitions shipped are 4.7.1. From this version on the integration reads ebusd or the bridge on 4.7.0 as
   on 4.7.1, and the order of the updates does not matter. **With the ebusd transport, still update the integration
   before the files of ebusd**: 2.13.1 drops every message whose type 4.7.1 changes (225 on the test installation),

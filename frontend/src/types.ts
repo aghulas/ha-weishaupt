@@ -177,6 +177,7 @@ export interface Device {
   type: string;
   label: Labels;
   addresses: string[];
+  heating_module?: boolean; // a heating module answers in place of this room unit: nothing is written there
   software: string | null;
   hardware: string | null;
   menus: Menu[];

@@ -50,8 +50,9 @@ from .ebusd import (
     EbusdOutOfRange,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import (BOILER_ADDRESSES, CONDITIONAL, Device, Message, Mismatch, Model, in_language, is_module,
-                    label_language_of, loaded_circuits, manager_status_listed, signed_values, status_not_established, superseded)
+from .model import (BOILER_ADDRESSES, CONDITIONAL, MODULE_VERSIONS, ROOM_OR_MODULE, Device, Message, Mismatch, Model,
+                    in_language, is_module, label_language_of, loaded_circuits, manager_status_listed, signed_values,
+                    status_not_established, superseded)
 from .programs import slot_time
 
 _LOGGER = logging.getLogger(__name__)
@@ -577,6 +578,11 @@ class Hub:
         """Last valid reading of a message, None when there is none (or, for a passive message, none recent)."""
         found = self.readings.get(key)
         return None if found is None or self.silent(key) else found.values
+
+    def heating_module(self, circuit: str) -> bool:
+        """Whether the device answering for this room unit said it is a heating module (`ROOM_OR_MODULE`)."""
+        values = self.reading(ROOM_OR_MODULE[circuit]) if circuit in ROOM_OR_MODULE else None
+        return bool(values) and values[0] in MODULE_VERSIONS
 
     def silent(self, key: str) -> bool:
         """Whether a passive message is no longer received: its last value is too old to be shown."""

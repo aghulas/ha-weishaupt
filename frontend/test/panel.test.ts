@@ -369,6 +369,27 @@ test("a setting not offered: its reason when the integration gives one, never th
   assert.match(cell("writes_disabled"), /writes are not enabled/);
 });
 
+test("a heating module at the address of a room unit: said once at the top, in the language of the panel", () => {
+  const { p } = panel();
+  p.hass.language = "fr";
+  p._tree = { devices: [], writes: { switch: true } };
+  p._menu = "programs";
+  const program = { key: "fs3/dhw1", label: { en: "Hot water" }, listened: true, read: true, to_read: 0, writable: false,
+    stored_only: false, edited_on: null, entity_id: null, follow: null };
+  const view = (heating_module: boolean): string => markup(p._device_view({ id: "room3", type: "room", addresses: [], software: null,
+    hardware: null, label: { en: "Room unit 3" }, heating_module, programs: [program], menus: [], rows: [] }));
+  const why = /Un module d'extension répond à cette adresse/g;
+  assert.equal(view(true).match(why)?.length, 1);
+  assert.equal(view(false).match(why), null);
+  p._programs = { "fs3/dhw1": { 1: [] } }; // read: the reason is the module, not a missing proof
+  assert.doesNotMatch(view(true), /écriture non prouvée/);
+  assert.match(view(false), /écriture non prouvée/);
+  const cell = markup(p._writeCell({ key: "fs3/X/value", edited_on: null,
+    writable: { risk: "comfort", through: null, offered: false, why_not: "heating_module" } }));
+  assert.match(cell, /un module d'extension répond à cette adresse/);
+  assert.doesNotMatch(cell, /heating/);
+});
+
 test("the confirmation of the clock: the time it needs, as the integration gives it", () => {
   const { p } = panel();
   for (const language of ["en", "fr", "de", "nl"]) {

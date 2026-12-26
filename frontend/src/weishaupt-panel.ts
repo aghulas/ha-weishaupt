@@ -1213,6 +1213,8 @@ export class WeishauptPanel extends LitElement {
       action = html`<div class="secondary">
         ${writable.why_not === "writes_disabled"
           ? t(lang, "not_offered_writes_disabled")
+          : writable.why_not === "heating_module"
+            ? t(lang, "not_offered", { reason: t(lang, "module_reason") })
           : writable.why_not && writable.why_not !== "not_offered"
             ? t(lang, "not_offered", { reason: writable.why_not })
             : t(lang, "not_offered_here")}
@@ -2020,6 +2022,7 @@ export class WeishauptPanel extends LitElement {
       .filter(([, rows]) => rows.length);
     return html`<h2>${label(device.label, lang)}${menu ? html` — ${label(menu.label, lang)}` : nothing}</h2>
       ${info.length ? this._technical(info.join(" · ")) : nothing}
+      ${device.heating_module ? html`<p>${t(lang, "module_here")}</p>` : nothing}
       ${device.rows.some((r) => !r.listened && r.read && !r.passive) ? this._readBar(device.id) : nothing}
       ${this._menu === PROGRAMS ? this._programs_view(device) : nothing}
       ${(device.curves ?? [])
@@ -2210,7 +2213,7 @@ export class WeishauptPanel extends LitElement {
           ? t(lang, known ? "program_not_listened" : "day_unread")
           : program.writable
             ? t(lang, "editable")
-            : t(lang, "not_editable");
+            : t(lang, device.heating_module ? "module_not_editable" : "not_editable");
       const result = this._weekResult[program.key];
       if (!editing && !known) return this._unreadProgram(program, note);
       return html`<section class="program">

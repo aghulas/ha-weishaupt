@@ -45,8 +45,15 @@ async def test_a_heating_module_is_offered_no_write(hass, fake, log, version):
     assert fake.writes == [] and sent(fake) == []
     (room,) = [d for d in tree(hass, entry.runtime_data)["devices"] if d["id"] == "room3"]
     row = next(r for r in room["rows"] if r["message"] == SETTING)
-    assert row["writable"]["offered"] is False and row["writable"]["why_not"] == MODULE_REASON
+    assert row["writable"]["offered"] is False and row["writable"]["why_not"] == "heating_module"
+    assert writer.not_writable[SETTING] == MODULE_REASON
     assert not any(program["writable"] for program in room["programs"])
+    # the panel is told what answers there; the programs of a room unit are not said to be stored in it
+    assert room["heating_module"] is True and not any(program["stored_only"] for program in room["programs"])
+    others = [d for d in tree(hass, entry.runtime_data)["devices"] if d["id"] != "room3"]
+    assert others and not any(d["heating_module"] for d in others)
+    (second,) = [d for d in others if d["id"] == "room2"]
+    assert any(program["stored_only"] for program in second["programs"])
 
 
 @pytest.mark.parametrize("version", ["196", "327", "555", "-"])
@@ -60,6 +67,17 @@ async def test_a_room_unit_and_a_version_not_on_record_are_written(hass, fake, l
     writer.set_switch(True)
     assert (await writer.async_write(SETTING, 21.0, None, confirmed=True))["result"] == "ok"
     assert len(_asked(fake, "fs3")) == 1
+
+
+async def test_the_panel_names_the_module_with_the_writes_off_too(hass, fake):
+    """Once its version is read, by its own sensor or a read of the panel."""
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    hub = entry.runtime_data
+    room = lambda: next(d for d in tree(hass, hub)["devices"] if d["id"] == "room3")  # noqa: E731
+    assert hub.writer is None and room()["heating_module"] is False
+    hub.store(VERSION, ("372",))
+    assert room()["heating_module"] is True and not any(p["stored_only"] for p in room()["programs"])
 
 
 async def test_a_reload_asks_for_the_version_again(hass, fake, log):

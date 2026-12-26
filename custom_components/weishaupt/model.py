@@ -516,6 +516,7 @@ READ_AT_F6 = "ga306"
 # software of the scan answer is no proof: ebusd may show that of the module at the address of a real room unit.
 ROOM_OR_MODULE = {f"fs{n}": f"fs{n}/VersionMajor" for n in (2, 3)}
 MODULE_VERSIONS = frozenset({"323", "372"})  # software 23.05 and 72.03; 196 and 327 are room units
+MODULE_REASON = "a heating module answers at this address, not a room unit"
 
 
 def is_module(circuit: str, listed: Iterable[str]) -> bool:

@@ -66,14 +66,13 @@ from . import clock
 from .ebusd import EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
-from .model import MODULE_VERSIONS, ROOM_OR_MODULE, Message, language_of, signed_values, single_setting
+from .model import MODULE_REASON, ROOM_OR_MODULE, Message, language_of, signed_values, single_setting
 from .writes import WriteSpec, capability, linked, write_specs
 
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
 CLOCK_KEY = "broadcast/Datetime"
 CLOCK_REGISTER = "fe:0700"  # key of the rate limit of the clock broadcast
-MODULE_REASON = "a heating module answers at this address, not a room unit"
 
 
 class ConfirmationPending(Exception):
@@ -377,8 +376,7 @@ class Writer:
 
     def heating_module(self, circuit: str) -> bool:
         """Whether the device answering for this room unit said it is a heating module."""
-        values = self.hub.reading(ROOM_OR_MODULE[circuit]) if circuit in ROOM_OR_MODULE else None
-        return bool(values) and values[0] in MODULE_VERSIONS
+        return self.hub.heating_module(circuit)
 
     def _watch_versions(self) -> None:
         """Withdraw the writes of a room unit as soon as its version, read before or later, says it is a module."""

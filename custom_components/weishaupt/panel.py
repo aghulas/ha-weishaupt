@@ -21,7 +21,7 @@ from . import endpoints
 from .const import DOMAIN
 from .devices import registered
 from .hub import Hub
-from .model import NEEDS_DEVICE_AT, Field, Message, joined, language_of, superseded
+from .model import MODULE_REASON, NEEDS_DEVICE_AT, Field, Message, joined, language_of, superseded
 from .panel_faults import (
     _fault_entry as _fault_entry,
     fault_tables as fault_tables,
@@ -435,6 +435,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
         scan = hub.address_of(device)
         other = _other_circuits(hub, device)
         messages = [m for m in model.messages.values() if m.device == device.id and m.circuit not in other]
+        module = any(hub.heating_module(c.circuit) for c in device.circuits)
         # the hypotheses (definitions 4.0.0) only while the bridge reads them, marked experimental
         rows = [_row(hub, message, fld, links, twins.get(message.key, []), device.type) for message in messages
                 if message.family != "program" and (message.read or message.passive) and not message.same_as
@@ -443,7 +444,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
         programs = [{
             "key": group.key, "label": group.label,
             "writable": writer is not None and group.key in writer.programs,
-            "stored_only": group.stored_only and with_manager,
+            "stored_only": group.stored_only and with_manager and not module,
             "read": all(key in hub.usable for key in group.members),
             "listened": any(key in listened for key in group.members),
             "slots": len(group.members),
@@ -461,6 +462,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
         devices.append({
             "id": device.id, "type": device.type, "label": device.label,
             "addresses": [c.address for c in device.circuits if c.address != "fe"],
+            "heating_module": module,  # in place of this room unit: nothing is written there
             "software": scan.software if scan else None, "hardware": scan.hardware if scan else None,
             "menus": [menu for menu in menus if menu["id"] in used or _has_child(menu["id"], menus, used)],
             "rows": rows, "programs": programs, "curves": _curves(hub, device.id)})
@@ -577,13 +579,14 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
     (writes enabled, the write definition loaded, a range), why not, the raw values of a choice."""
     writer = hub.writer
     spec = writer.specs.get(message.key) if writer is not None else None
+    why_not = "writes_disabled" if writer is None else writer.not_writable.get(message.key, "not_offered")
     return {
         "risk": write.risk, "source": write.source, "proof": write.proof, "level": write.level,
         "installer": hub.installer_topic(spec) if spec else None,
         "through": through.circuit if through else None, "key": message.key,
         "offered": spec is not None,
-        "why_not": None if spec is not None else (
-            "writes_disabled" if writer is None else writer.not_writable.get(message.key, "not_offered")),
+        # a code the panel has words for, else the reason in English
+        "why_not": None if spec is not None else "heating_module" if why_not == MODULE_REASON else why_not,
         "register": f"{spec.register[:2]} {spec.register[2:]}" if spec else None,
         "address": spec.zz if spec else None,
         "minimum": spec.minimum if spec else None, "maximum": spec.maximum if spec else None,

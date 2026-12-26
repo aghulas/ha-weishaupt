@@ -524,6 +524,9 @@
     "gas-boiler-a-5": {
       "name": "Ketel 5 (WTC-A)"
     },
+    "gas-boiler-a-early": {
+      "name": "Gascondensatieketel WTC-A"
+    },
     "manager": {
       "name": "Cascademanager"
     },
@@ -2296,14 +2299,29 @@
       "gas_boiler_a_automatdhwtemp": {
         "name": "Warmwatertemperatuur (automaat)"
       },
+      "gas_boiler_a_automatfanspeed": {
+        "name": "Ventilatortoerental (automaat)"
+      },
       "gas_boiler_a_automatfluegastemp": {
         "name": "Rookgastemperatuur (automaat)"
       },
       "gas_boiler_a_automationisation": {
         "name": "Ionisatiesignaal (automaat)"
       },
+      "gas_boiler_a_automatload": {
+        "name": "Branderbelasting (automaat)"
+      },
       "gas_boiler_a_automatoutsidetemp": {
         "name": "Buitentemperatuur (automaat)"
+      },
+      "gas_boiler_a_automatpumpsignal": {
+        "name": "Signaal van de verwarmingspomp (automaat)"
+      },
+      "gas_boiler_a_automatpumpsignalrange_highest": {
+        "name": "Hoogste pompsignaal"
+      },
+      "gas_boiler_a_automatpumpsignalrange_lowest": {
+        "name": "Laagste pompsignaal"
       },
       "gas_boiler_a_automatsupplytemp": {
         "name": "Vertrektemperatuur (automaat)"
@@ -2313,6 +2331,27 @@
       },
       "gas_boiler_a_counters_burnerstarts": {
         "name": "Branderstarts sinds reset (I40)"
+      },
+      "gas_boiler_a_early_usersettings_dhwsetpoint": {
+        "name": "Gewenste warmwatertemperatuur"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointnormal": {
+        "name": "Gewenste ruimtetemperatuur, normaal"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointsetback": {
+        "name": "Gewenste ruimtetemperatuur, verlaagd"
+      },
+      "gas_boiler_a_early_usersettings_summerwinterflag": {
+        "name": "Zomer/winter-bit"
+      },
+      "gas_boiler_a_early_usersettings_summerwintertemp": {
+        "name": "Omschakeling zomer/winter"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointnormal": {
+        "name": "Gewenste vertrektemperatuur, normaal"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointsetback": {
+        "name": "Gewenste vertrektemperatuur, verlaagd"
       },
       "gas_boiler_a_installerparameters0_burnerblockingtime": {
         "name": "Uitstel van de branderstart (P34)"
@@ -5990,6 +6029,24 @@
       },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Totaal aantal werkingsuren"
+      },
+      "gas_boiler_a_usersettings_dhwsetpoint": {
+        "name": "Gewenste warmwatertemperatuur"
+      },
+      "gas_boiler_a_usersettings_roomsetpointnormal": {
+        "name": "Gewenste ruimtetemperatuur, normaal"
+      },
+      "gas_boiler_a_usersettings_roomsetpointsetback": {
+        "name": "Gewenste ruimtetemperatuur, verlaagd"
+      },
+      "gas_boiler_a_usersettings_summerwintertemp": {
+        "name": "Omschakeling zomer/winter"
+      },
+      "gas_boiler_a_usersettings_supplysetpointnormal": {
+        "name": "Gewenste vertrektemperatuur, normaal"
+      },
+      "gas_boiler_a_usersettings_supplysetpointsetback": {
+        "name": "Gewenste vertrektemperatuur, verlaagd"
       },
       "manager_blockingtime": {
         "name": "Spertijd",

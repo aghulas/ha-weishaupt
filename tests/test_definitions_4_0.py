@@ -48,7 +48,7 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert release_of(model.version) == "4.7.1" and model.write_levels
+    assert release_of(model.version) == "4.8.0" and model.write_levels
     assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
     # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
@@ -56,8 +56,9 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # register reads of the boilers, modules and room units (test_definitions_4_1.py); 4.2.0: 42 public, three
     # grouped reads now alternates, 6 new (test_definitions_4_2.py); 4.4.0: 2 of the WRSol 2.40; 4.5.0: 5 of fs4, 1 less;
     # 4.6.0: 14 public, 6 gone, 68 new; 4.7.0: 13 public, 6 again, the rest on the new circuits; 4.7.1: 27 public and 3
-    # alternates, six readings of the automat 03.15 at five addresses (test_definitions_4_7_1.py)
-    assert len(hypotheses) == 908 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
+    # alternates, six readings of the automat 03.15 at five addresses (test_definitions_4_7_1.py);
+    # 4.8.0: 22 public or alternates, 168 more: 44 of the automat 02.16 (test_definitions_4_8.py)
+    assert len(hypotheses) == 1054 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
     # never written, never compared with ebusd's definitions, never a normal entity
     assert all(m.write is None and m.hypothesis.get("id") for m in hypotheses.values())
     assert not {d.message.key for d in model.value_entities} & set(hypotheses)
@@ -70,12 +71,13 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # 4.4.0: h442 and h443, two values of the WRSol 2.40; 4.5.0 made h442 public; 4.6.0: h030 public (the manufacturer settings
     # of the WTC-GB), h444 to h494 (3 automats of the WTC-A, oil automat, WTC-GB)
     # 4.7.1: six of ga315 confirmed on a boiler (flow, flue gas, ionisation, outside, hot water, total counters)
-    confirmed = {"h039", "h040", "h043", "h445", "h448", "h478"}
+    # 4.8.0: the user settings, the fan, the pump and the load of the 03.15 and 12.00; their place on boiler E, and 44 of ga216
+    confirmed = {"h039", "h040", "h043", "h445", "h448", "h478", "h450", "h468", "h479", "h530", "h537", "h538"}
     assert set(memory) == {f"h{n:03}" for n in range(26, 56)} - {"h030"} - confirmed | {"h443"} | {
-        f"h{n}" for n in (*range(444, 495), *range(498, 531), *range(533, 541), 545, 546)} - confirmed  # 4.7.0: from h498
+        f"h{n}" for n in (*range(444, 495), *range(498, 531), *range(533, 541), 545, 546, *range(579, 625))} - confirmed  # 4.7.0: from h498
     assert {i for i, c in memory.items() if c.startswith("ga")} == {
         f"h{n:03}" for n in (*range(31, 56), *range(444, 480), *range(498, 516), 524, 525, *range(527, 531),
-                             *range(533, 539))} - confirmed
+                             *range(533, 539), *range(579, 625))} - confirmed
     # the installer level: 41 settings, among them the system manager's hot-water setpoint; the holiday dates are
     # user settings (comfort) from 4.0.0
     levels = {k: m.write.level for k, m in model.messages.items() if m.write is not None}
@@ -584,7 +586,7 @@ def test_one_file_per_room_unit(model):
     """4.0.0-rc.1 and rc.2 gave the remote control WCM-FB (hardware 0000) its own file of room units 1 and 2
     (`35.w.fs1.HW0000`, `75.w.fs2.HW0000`); from 4.0.0 the room unit's file holds its lines, which ebusd keeps for
     hardware 0000 only. An FS 2.0 and a WCM-FB both load `35.w.fs1` (`75.w.fs2`): the same circuit, the same
-    device, and the hypotheses of the WCM-FB still on `fs1` and `fs2`."""
+    device, and the hypotheses of the WCM-FB still on `fs1` and `fs2` (122 of each, 147 from 4.8.0)."""
     for device_id, circuit, address in (("room1", "fs1", "35"), ("room2", "fs2", "75")):
         device = model.devices[device_id]
         assert [(c.circuit, c.address, c.file) for c in device.circuits] == [
@@ -595,5 +597,5 @@ def test_one_file_per_room_unit(model):
         assert loaded == {address: {circuit}}
         assert set(model.present_devices({address}, loaded)) == {device_id, "system"}
         remote = [m for m in model.hypotheses.values() if m.circuit == circuit and m.name.startswith("Fb")]
-        assert len(remote) == 122 and {model.device_of(m).id for m in remote} == {device_id}
+        assert len(remote) == 147 and {model.device_of(m).id for m in remote} == {device_id}
     assert not [c.file for d in model.devices.values() for c in d.circuits if "HW0000" in c.file]

@@ -524,6 +524,9 @@
     "gas-boiler-a-5": {
       "name": "Kessel 5 (WTC-A)"
     },
+    "gas-boiler-a-early": {
+      "name": "Gas-Brennwertkessel WTC-A"
+    },
     "manager": {
       "name": "Kaskadenmanager"
     },
@@ -2296,14 +2299,29 @@
       "gas_boiler_a_automatdhwtemp": {
         "name": "Warmwassertemperatur (Automat)"
       },
+      "gas_boiler_a_automatfanspeed": {
+        "name": "Gebläsedrehzahl (Automat)"
+      },
       "gas_boiler_a_automatfluegastemp": {
         "name": "Abgastemperatur (Automat)"
       },
       "gas_boiler_a_automationisation": {
         "name": "Ionisationssignal (Automat)"
       },
+      "gas_boiler_a_automatload": {
+        "name": "Brennerleistung (Automat)"
+      },
       "gas_boiler_a_automatoutsidetemp": {
         "name": "Außentemperatur (Automat)"
+      },
+      "gas_boiler_a_automatpumpsignal": {
+        "name": "Signal der Heizkreispumpe (Automat)"
+      },
+      "gas_boiler_a_automatpumpsignalrange_highest": {
+        "name": "Größtes Pumpensignal"
+      },
+      "gas_boiler_a_automatpumpsignalrange_lowest": {
+        "name": "Kleinstes Pumpensignal"
       },
       "gas_boiler_a_automatsupplytemp": {
         "name": "Vorlauftemperatur (Automat)"
@@ -2313,6 +2331,27 @@
       },
       "gas_boiler_a_counters_burnerstarts": {
         "name": "Brennerstarts seit Rücksetzung (I40)"
+      },
+      "gas_boiler_a_early_usersettings_dhwsetpoint": {
+        "name": "Warmwassersollwert"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointnormal": {
+        "name": "Raumsollwert, normal"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointsetback": {
+        "name": "Raumsollwert, Absenkung"
+      },
+      "gas_boiler_a_early_usersettings_summerwinterflag": {
+        "name": "Kennbit Sommer/Winter"
+      },
+      "gas_boiler_a_early_usersettings_summerwintertemp": {
+        "name": "Umschaltung Sommer/Winter"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointnormal": {
+        "name": "Vorlaufsollwert, normal"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointsetback": {
+        "name": "Vorlaufsollwert, Absenkung"
       },
       "gas_boiler_a_installerparameters0_burnerblockingtime": {
         "name": "Brennertaktsperre (P34)"
@@ -5990,6 +6029,24 @@
       },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Betriebsstunden gesamt"
+      },
+      "gas_boiler_a_usersettings_dhwsetpoint": {
+        "name": "Warmwassersollwert"
+      },
+      "gas_boiler_a_usersettings_roomsetpointnormal": {
+        "name": "Raumsollwert, normal"
+      },
+      "gas_boiler_a_usersettings_roomsetpointsetback": {
+        "name": "Raumsollwert, Absenkung"
+      },
+      "gas_boiler_a_usersettings_summerwintertemp": {
+        "name": "Umschaltung Sommer/Winter"
+      },
+      "gas_boiler_a_usersettings_supplysetpointnormal": {
+        "name": "Vorlaufsollwert, normal"
+      },
+      "gas_boiler_a_usersettings_supplysetpointsetback": {
+        "name": "Vorlaufsollwert, Absenkung"
       },
       "manager_blockingtime": {
         "name": "Sperrzeit",

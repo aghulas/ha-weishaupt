@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Record what a real ebusd answers at 08 for the gas boilers of the WTC-A series (definitions 3.1.0 and later), as
 test data for the simulated ebusd: the `info` line of 08 and `find -f -c <circuit>`, with 08 answering the scan as an
-automat with software 12.00 (`ga12`) or 03.15 (`ga315`).
+automat with software 12.00 (`ga12`), 03.15 (`ga315`) or 02.16 (`ga216`, definitions 4.8.0).
 
 `scripts/capture_ebusd.py` answers the scan of every address as a WTC-GB (software 11.04): ebusd loads `bc1` at 08 and
 none of these. Development tool, not part of the integration; ebusd runs in a container without a bus device. Usage:
@@ -23,12 +23,13 @@ capture = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(capture)
 
 # identification, software and hardware the automats give in their scan answer (evidence records of the definitions)
-AUTOMATS = {"ga12": ("W-", "1200", "0401"), "ga315": ("W ", "0315", "0301")}
+AUTOMATS = {"ga12": ("W-", "1200", "0401"), "ga315": ("W ", "0315", "0301"),
+            "ga216": ("W\x0f\0\0\xb1", "0216", "0101")}
 
 
 def scan_answer(ident: str, software: str, hardware: str) -> str:
     """Manufacturer 0x50 (Kromschröder), the identification on 5 bytes, software and hardware: with its length."""
-    body = "50" + ident.encode().ljust(5, b"\0").hex() + software + hardware
+    body = "50" + ident.encode("latin-1").ljust(5, b"\0").hex() + software + hardware
     return f"{len(bytes.fromhex(body)):02x}{body}"
 
 

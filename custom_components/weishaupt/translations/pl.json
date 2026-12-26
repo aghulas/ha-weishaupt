@@ -524,6 +524,9 @@
     "gas-boiler-a-5": {
       "name": "Kocioł 5 (WTC-A)"
     },
+    "gas-boiler-a-early": {
+      "name": "Gazowy kocioł kondensacyjny WTC-A"
+    },
     "manager": {
       "name": "Menedżer systemu"
     },
@@ -2296,14 +2299,29 @@
       "gas_boiler_a_automatdhwtemp": {
         "name": "Temperatura CWU (automat)"
       },
+      "gas_boiler_a_automatfanspeed": {
+        "name": "Prędkość wentylatora (automat)"
+      },
       "gas_boiler_a_automatfluegastemp": {
         "name": "Temperatura spalin (automat)"
       },
       "gas_boiler_a_automationisation": {
         "name": "Sygnał jonizacji (automat)"
       },
+      "gas_boiler_a_automatload": {
+        "name": "Moc palnika (automat)"
+      },
       "gas_boiler_a_automatoutsidetemp": {
         "name": "Temperatura zewnętrzna (automat)"
+      },
+      "gas_boiler_a_automatpumpsignal": {
+        "name": "Sygnał pompy obiegu grzewczego (automat)"
+      },
+      "gas_boiler_a_automatpumpsignalrange_highest": {
+        "name": "Najwyższy sygnał pompy"
+      },
+      "gas_boiler_a_automatpumpsignalrange_lowest": {
+        "name": "Najniższy sygnał pompy"
       },
       "gas_boiler_a_automatsupplytemp": {
         "name": "Temperatura zasilania (automat)"
@@ -2313,6 +2331,27 @@
       },
       "gas_boiler_a_counters_burnerstarts": {
         "name": "Starty palnika od resetu (I40)"
+      },
+      "gas_boiler_a_early_usersettings_dhwsetpoint": {
+        "name": "Zadana temperatura CWU"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointnormal": {
+        "name": "Zadana temperatura pomieszczenia, normalna"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointsetback": {
+        "name": "Zadana temperatura pomieszczenia, obniżona"
+      },
+      "gas_boiler_a_early_usersettings_summerwinterflag": {
+        "name": "Bit lato/zima"
+      },
+      "gas_boiler_a_early_usersettings_summerwintertemp": {
+        "name": "Przełączanie lato/zima"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointnormal": {
+        "name": "Zadana temperatura zasilania, normalna"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointsetback": {
+        "name": "Zadana temperatura zasilania, obniżona"
       },
       "gas_boiler_a_installerparameters0_burnerblockingtime": {
         "name": "Blokada taktowania palnika (P34)"
@@ -5990,6 +6029,24 @@
       },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Łączne godziny pracy"
+      },
+      "gas_boiler_a_usersettings_dhwsetpoint": {
+        "name": "Zadana temperatura CWU"
+      },
+      "gas_boiler_a_usersettings_roomsetpointnormal": {
+        "name": "Zadana temperatura pomieszczenia, normalna"
+      },
+      "gas_boiler_a_usersettings_roomsetpointsetback": {
+        "name": "Zadana temperatura pomieszczenia, obniżona"
+      },
+      "gas_boiler_a_usersettings_summerwintertemp": {
+        "name": "Przełączanie lato/zima"
+      },
+      "gas_boiler_a_usersettings_supplysetpointnormal": {
+        "name": "Zadana temperatura zasilania, normalna"
+      },
+      "gas_boiler_a_usersettings_supplysetpointsetback": {
+        "name": "Zadana temperatura zasilania, obniżona"
       },
       "manager_blockingtime": {
         "name": "Czas blokady",

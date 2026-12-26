@@ -159,7 +159,7 @@ def test_a_value_outside_its_type_is_not_encoded(specs):
     with pytest.raises(ValueError):
         specs["ka/RegulationP"].raw(70000)
     with pytest.raises(ValueError):
-        specs["ka/BlockingTime"].raw(-1)
+        specs["ka/BlockingTime"].raw(-32768)  # signed from definitions 4.8.0; 0x8000 means "no value"
 
 
 def test_steps(specs):

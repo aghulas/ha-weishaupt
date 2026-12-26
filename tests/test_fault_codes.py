@@ -46,7 +46,7 @@ def test_lists_of_the_release():
         ("W15", "F15"), {"en": "Flow/return difference too large", "fr": "Écart départ/retour trop élevé"})
     # the fields that read a fault number name their lists, in order
     fields = {f"{m.key}/{f.name}": f.code_lists for m in model.messages.values() for f in m.fields if f.code_lists}
-    assert len(fields) == 188  # 4.7.1: seven hypotheses of ga12 and ga315 at five addresses; 4.7.0: six of bc5, sixteen of each of ob_2 to ob_5; 3.3.0: bc3 and bc4, six slots each; 3.8.0: the sixteen of ob; 4.2.0: ErrorStatus of fs1-3
+    assert len(fields) == 193  # 4.8.0: AutomatFaultCode of bc1 to bc5; 4.7.1: seven hypotheses of ga12 and ga315 at five addresses; 4.7.0: six of bc5, sixteen of each of ob_2 to ob_5; 3.3.0: bc3 and bc4, six slots each; 3.8.0: the sixteen of ob; 4.2.0: ErrorStatus of fs1-3
     assert fields["bc1/FaultHistorySlot1/number"] == fields["bc2/FaultHistorySlot6/number"] == ("wtc-gb-faults",)
     assert fields["bc3/FaultHistorySlot1/number"] == fields["bc4/FaultHistorySlot6/number"] == ("wtc-gb-faults",)
     for key in ("em1/ErrorCode", "fs1/ErrorCode", "fs2/ErrorCode", "fs3/ErrorCode", "ka/ErrorStatus"):

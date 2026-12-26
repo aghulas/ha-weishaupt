@@ -524,6 +524,9 @@
     "gas-boiler-a-5": {
       "name": "Caldaia 5 (WTC-A)"
     },
+    "gas-boiler-a-early": {
+      "name": "Caldaia a gas WTC-A"
+    },
     "manager": {
       "name": "Gestore di sistema"
     },
@@ -2296,14 +2299,29 @@
       "gas_boiler_a_automatdhwtemp": {
         "name": "Temperatura acqua calda (centralina)"
       },
+      "gas_boiler_a_automatfanspeed": {
+        "name": "Velocità ventilatore (centralina)"
+      },
       "gas_boiler_a_automatfluegastemp": {
         "name": "Temperatura fumi (centralina)"
       },
       "gas_boiler_a_automationisation": {
         "name": "Segnale di ionizzazione (centralina)"
       },
+      "gas_boiler_a_automatload": {
+        "name": "Potenza del bruciatore (centralina)"
+      },
       "gas_boiler_a_automatoutsidetemp": {
         "name": "Temperatura esterna (centralina)"
+      },
+      "gas_boiler_a_automatpumpsignal": {
+        "name": "Segnale della pompa di riscaldamento (centralina)"
+      },
+      "gas_boiler_a_automatpumpsignalrange_highest": {
+        "name": "Segnale massimo della pompa"
+      },
+      "gas_boiler_a_automatpumpsignalrange_lowest": {
+        "name": "Segnale minimo della pompa"
       },
       "gas_boiler_a_automatsupplytemp": {
         "name": "Temperatura di mandata (centralina)"
@@ -2313,6 +2331,27 @@
       },
       "gas_boiler_a_counters_burnerstarts": {
         "name": "Avviamenti bruciatore dall'azzeramento (I40)"
+      },
+      "gas_boiler_a_early_usersettings_dhwsetpoint": {
+        "name": "Setpoint acqua calda"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointnormal": {
+        "name": "Setpoint ambiente, normale"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointsetback": {
+        "name": "Setpoint ambiente, ridotto"
+      },
+      "gas_boiler_a_early_usersettings_summerwinterflag": {
+        "name": "Bit estate/inverno"
+      },
+      "gas_boiler_a_early_usersettings_summerwintertemp": {
+        "name": "Commutazione estate/inverno"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointnormal": {
+        "name": "Setpoint di mandata, normale"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointsetback": {
+        "name": "Setpoint di mandata, ridotto"
       },
       "gas_boiler_a_installerparameters0_burnerblockingtime": {
         "name": "Blocco cicli brevi bruciatore (P34)"
@@ -5990,6 +6029,24 @@
       },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Ore di funzionamento totali"
+      },
+      "gas_boiler_a_usersettings_dhwsetpoint": {
+        "name": "Setpoint acqua calda"
+      },
+      "gas_boiler_a_usersettings_roomsetpointnormal": {
+        "name": "Setpoint ambiente, normale"
+      },
+      "gas_boiler_a_usersettings_roomsetpointsetback": {
+        "name": "Setpoint ambiente, ridotto"
+      },
+      "gas_boiler_a_usersettings_summerwintertemp": {
+        "name": "Commutazione estate/inverno"
+      },
+      "gas_boiler_a_usersettings_supplysetpointnormal": {
+        "name": "Setpoint di mandata, normale"
+      },
+      "gas_boiler_a_usersettings_supplysetpointsetback": {
+        "name": "Setpoint di mandata, ridotto"
       },
       "manager_blockingtime": {
         "name": "Tempo di blocco",

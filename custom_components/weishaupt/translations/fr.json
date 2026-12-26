@@ -524,6 +524,9 @@
     "gas-boiler-a-5": {
       "name": "Chaudière 5 (WTC-A)"
     },
+    "gas-boiler-a-early": {
+      "name": "Chaudière gaz WTC-A"
+    },
     "manager": {
       "name": "Manager de cascade"
     },
@@ -2296,14 +2299,29 @@
       "gas_boiler_a_automatdhwtemp": {
         "name": "Température d'eau chaude (automate)"
       },
+      "gas_boiler_a_automatfanspeed": {
+        "name": "Vitesse du ventilateur (automate)"
+      },
       "gas_boiler_a_automatfluegastemp": {
         "name": "Température des fumées (automate)"
       },
       "gas_boiler_a_automationisation": {
         "name": "Signal d'ionisation (automate)"
       },
+      "gas_boiler_a_automatload": {
+        "name": "Charge du brûleur (automate)"
+      },
       "gas_boiler_a_automatoutsidetemp": {
         "name": "Température extérieure (automate)"
+      },
+      "gas_boiler_a_automatpumpsignal": {
+        "name": "Signal du circulateur de chauffage (automate)"
+      },
+      "gas_boiler_a_automatpumpsignalrange_highest": {
+        "name": "Signal maximal du circulateur"
+      },
+      "gas_boiler_a_automatpumpsignalrange_lowest": {
+        "name": "Signal minimal du circulateur"
       },
       "gas_boiler_a_automatsupplytemp": {
         "name": "Température de départ (automate)"
@@ -2313,6 +2331,27 @@
       },
       "gas_boiler_a_counters_burnerstarts": {
         "name": "Démarrages brûleur depuis la remise à zéro (I40)"
+      },
+      "gas_boiler_a_early_usersettings_dhwsetpoint": {
+        "name": "Consigne d'eau chaude"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointnormal": {
+        "name": "Consigne d'ambiance, normal"
+      },
+      "gas_boiler_a_early_usersettings_roomsetpointsetback": {
+        "name": "Consigne d'ambiance, réduit"
+      },
+      "gas_boiler_a_early_usersettings_summerwinterflag": {
+        "name": "Indicateur été/hiver"
+      },
+      "gas_boiler_a_early_usersettings_summerwintertemp": {
+        "name": "Commutation été/hiver"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointnormal": {
+        "name": "Consigne de départ, normal"
+      },
+      "gas_boiler_a_early_usersettings_supplysetpointsetback": {
+        "name": "Consigne de départ, réduit"
       },
       "gas_boiler_a_installerparameters0_burnerblockingtime": {
         "name": "Blocage anti-court-cycle du brûleur (P34)"
@@ -5990,6 +6029,24 @@
       },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Heures de fonctionnement cumulées"
+      },
+      "gas_boiler_a_usersettings_dhwsetpoint": {
+        "name": "Consigne d'eau chaude"
+      },
+      "gas_boiler_a_usersettings_roomsetpointnormal": {
+        "name": "Consigne d'ambiance, normal"
+      },
+      "gas_boiler_a_usersettings_roomsetpointsetback": {
+        "name": "Consigne d'ambiance, réduit"
+      },
+      "gas_boiler_a_usersettings_summerwintertemp": {
+        "name": "Commutation été/hiver"
+      },
+      "gas_boiler_a_usersettings_supplysetpointnormal": {
+        "name": "Consigne de départ, normal"
+      },
+      "gas_boiler_a_usersettings_supplysetpointsetback": {
+        "name": "Consigne de départ, réduit"
       },
       "manager_blockingtime": {
         "name": "Temps de blocage",

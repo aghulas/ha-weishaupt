@@ -15,14 +15,19 @@ from test_definitions_3_0 import _close, _mqtt
 from test_ha_writes import log, number_id, sent, writing  # noqa: F401 (the fixture)
 
 FROST = [f"{room}/FrostProtectionLimitTemp" for room in ("fs1", "fs2", "fs3")]
+HOLIDAY = {f"{room}/{name}" for room in (f"fs{n}" for n in range(1, 9))  # from 4.8.0, off at 0: no date set
+           for name in ("HolidayStartDay", "HolidayStartMonth", "HolidayEndDay", "HolidayEndMonth")}
+HOLIDAY_FB = {key.replace("/", "/Fb") for key in HOLIDAY if key[:3] in ("fs1", "fs2")}  # of the remote control, hidden
 
 
 def test_the_messages_with_a_value_for_off():
     model = Model.load()
     marked = sorted(m.key for m in model.messages.values() for f in m.fields if f.off is not None)
     changeover = {k for k in model.messages if k.endswith("SummerWinterChangeOverTemp")}  # from 4.7.0, off at -40.0
-    assert set(marked) == set(FROST) | changeover and len(changeover) == 18
+    assert set(marked) == set(FROST) | changeover | HOLIDAY | HOLIDAY_FB and len(changeover) == 18
     assert {model.messages[k].fields[0].off for k in changeover} == {-40.0}
+    assert {model.messages[k].fields[0].off for k in HOLIDAY | HOLIDAY_FB} == {0.0}
+    assert HOLIDAY_FB <= set(model.hypotheses)
     for key in FROST:
         fld = model.messages[key].fields[0]
         assert (fld.minimum, fld.maximum, fld.step, fld.off) == (-20.0, 0.0, 0.5, 1.0)
@@ -102,7 +107,7 @@ async def test_the_panel_row_carries_off(hass, fake, log):
     frost = next(r for r in rows if r["message"] == "fs1/FrostProtectionLimitTemp")
     assert frost["off"] == 1.0 and frost["writable"]["maximum"] == 0.0
     assert {r["message"] for r in rows if r["off"] is not None
-            and not r["message"].endswith("/SummerWinterChangeOverTemp")} <= set(FROST)
+            and not r["message"].endswith("/SummerWinterChangeOverTemp")} <= set(FROST) | HOLIDAY
     assert next(r for r in rows if r["message"] == "fs1/RoomFrostProtectionTemp")["off"] is None
 
 

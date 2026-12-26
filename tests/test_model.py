@@ -28,7 +28,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.7.1"
+    assert release_of(model.version) == "4.8.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -45,9 +45,11 @@ def test_model_of_the_release(model):
     # 4.5.0: 173 of fs4 (5 of them hypotheses), one WRSol hypothesis public
     # 4.7.0: heating circuits 5 to 8, boiler 5, the automats of the WTC-A and the WTC-OB at the places 2 to 5
     # 4.7.1: 27 hypotheses of the automat 03.15 are public, 3 more are alternates (not messages)
-    assert len(model.messages) == 3317 and len(model.hypotheses) == 908
+    # 4.8.0: the automat 02.16 of the WTC-A (ga216: 1 public, 44 hypotheses), 21 more hypotheses public (ga12, ga315),
+    # 124 more hypotheses of the manager and the room units
+    assert len(model.messages) == 3485 and len(model.hypotheses) == 1054
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
-                                     *(f"gas-boiler-a-{n}" for n in range(2, 6)), "manager",
+                                     *(f"gas-boiler-a-{n}" for n in range(2, 6)), "gas-boiler-a-early", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", *(f"oil-boiler-{n}" for n in range(2, 6)),
                                      *(f"room{n}" for n in range(1, 9)), "solar", "system"]
@@ -262,12 +264,13 @@ def test_fixtures_of_the_release(model, golden):
     fixtures = json.loads((DATA / "fixtures.json").read_text())
     assert fixtures["schema"] == 2 and fixtures["definitions"]["version"] == model.version
     # 4.1.0: the fixtures also hold readings of the alternates (the level `service`, not in `messages`, ignored by
-    # the integration): 66 of 60 alternates (4.7.1: 4 of the 3 of ga315), checked against the alternates' own fields below
+    # the integration): 72 of 63 alternates (4.7.1: 4 of the 3 of ga315; 4.8.0: 6), checked against the alternates' own fields below
     metadata = json.loads((ROOT / "custom_components" / "weishaupt" / "metadata.json").read_text(encoding="utf-8"))
     alternates = {key: _message(key, a) for key, a in metadata["alternates"].items()}
     of_alternates = [r for r in fixtures["readings"] if f"{r['circuit']}/{r['message']}" in alternates]
-    assert len(of_alternates) == 66 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
-        key for key in alternates if not key.startswith("ob_")}  # 4.7.0: no oil boiler 2 to 5 was read
+    assert len(of_alternates) == 72 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
+        key for key in alternates if not key.startswith("ob_")  # 4.7.0: no oil boiler 2 to 5 was read
+        and (not key.startswith("fs") or key.startswith("fs1/"))}  # 4.8.0: read on one room unit at 35
     # 4.7.1: a wrong answer of the total counters, which ebusd refuses: no text, no value
     refused = [r for r in fixtures["readings"] if "error" in r]
     assert [(r["circuit"], r["message"], r["case"]) for r in refused] == [("ga315", "TotalCounters", "refused")]
@@ -298,7 +301,9 @@ def test_fixtures_of_the_release(model, golden):
     # 4.7.0: 13 more, P34 of bc1 and bc2, three messages of the automat 03.06, the summer/winter changeover set to off
     # 4.7.1: 15 more: 6 of three messages of ga315 it makes public (TotalCounters, AutomatFlueGasTemp, AutomatIonisation),
     # 5 of the room units 96.22 (three of them without a value, `-`), one of a heating module 23.05, 3 heat demands
-    assert len(readings) == 1337 and len(captured) == 819
+    # 4.8.0: 8 more: 7 of the three messages of ga315 it makes public (fan speed, pump signal and its range), one of
+    # fs1/SupplyMinTemp
+    assert len(readings) == 1345 and len(captured) == 822
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
@@ -334,6 +339,10 @@ def test_fixtures_of_the_release(model, golden):
         *(f"ga12/InstallerParameters{n}" for n in (8, 9, 10, 11))}  # 4.7.0: the three of ga306 are captured (a third party's)
     uncaptured -= added | added_4_6
     # 4.6.0: the five of ga315 are captured (a third party's)
+    # 4.8.0: the user settings of the WTC-A automats, of which the fixtures hold no telegram
+    settings = {f"{c}/UserSettings" for c in ("ga12", "ga216", "ga315")}
+    assert settings <= uncaptured
+    uncaptured -= settings
     assert len(uncaptured) == 47 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "bc2"}
     assert {key for key in uncaptured if key.startswith("ga12/")} == {
         "ga12/InstallerParameters", "ga12/InstallerParameters2", "ga12/InstallerParameters3"}

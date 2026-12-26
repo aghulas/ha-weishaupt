@@ -138,7 +138,7 @@ async def test_over_ebusd_started_again_the_load_stays_while_the_status_comes(
 
 
 async def test_through_the_bridge_a_quiet_circuit_does_not_expire(hass, monkeypatch, entity_registry_enabled_by_default):
-    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    entry, bus, patches = await _mqtt(hass, "4.8.0")
     hub, real = entry.runtime_data, time.time
     bus.emit("weishaupt/ka/state", {"Boiler2Status": STATUS})
     monkeypatch.setattr("custom_components.weishaupt.hub.time.time", lambda: real() + 10 * PASSIVE_MAX_AGE)
@@ -155,14 +155,14 @@ async def test_the_retained_state_of_a_silent_device_is_unknown_from_the_start(h
         return bus
 
     monkeypatch.setattr("test_definitions_3_0._FakeMqttBus", bus_with_state)
-    entry, _, patches = await _mqtt(hass, "4.7.1")
+    entry, _, patches = await _mqtt(hass, "4.8.0")
     assert state_of(hass, entry, f"{KEY}/supplytemp").state == "unknown"
     assert state_of(hass, entry, "ka/OutsideTemp/value").state == "7.0"
     await _close(hass, entry, patches)
 
 
 async def test_through_the_bridge_a_silent_device_is_unknown(hass, entity_registry_enabled_by_default):
-    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    entry, bus, patches = await _mqtt(hass, "4.8.0")
     since = "2026-12-25T13:12:18+01:00"
     bus.emit("weishaupt/ka/state", {"Boiler2Status": STATUS, "OutsideTemp": 7.0, "_silent": {"Boiler2Status": since}})
     await hass.async_block_till_done()
@@ -186,7 +186,7 @@ async def test_through_the_bridge_a_silent_device_is_unknown(hass, entity_regist
     (None, "off", {}),
 ])
 async def test_the_number_in_place_of_the_phase(hass, entity_registry_enabled_by_default, phase, error, expected):
-    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    entry, bus, patches = await _mqtt(hass, "4.8.0")
     entry.runtime_data.boilers = frozenset({"boiler"})
     bus.emit("weishaupt/ka/state", {"Boiler2Status": {**STATUS, "operatingphase": phase, "error": error}})
     await hass.async_block_till_done()
@@ -197,7 +197,7 @@ async def test_the_number_in_place_of_the_phase(hass, entity_registry_enabled_by
 
 
 async def test_two_types_of_boiler_that_disagree_give_no_code(hass, entity_registry_enabled_by_default):
-    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    entry, bus, patches = await _mqtt(hass, "4.8.0")
     model = entry.runtime_data.model
     assert model.boiler_fault_attributes(36, "en", frozenset({"boiler"}))
     assert model.boiler_fault_attributes(36, "en", None) == {}
@@ -226,7 +226,7 @@ async def test_over_ebusd_the_load_is_as_old_as_the_status(hass, fake, entity_re
 
 
 async def _wtc_a(hass, state: dict):
-    entry, bus, patches = await _mqtt(hass, "4.7.1", ["ga315", "broadcast"])
+    entry, bus, patches = await _mqtt(hass, "4.8.0", ["ga315", "broadcast"])
     bus.emit("weishaupt/ga315/state", state)
     await hass.async_block_till_done()
     attributes = state_of(hass, entry, "ga315/Status/operatingphase").attributes
@@ -245,7 +245,7 @@ async def test_a_wtc_a_through_an_older_bridge(hass, entity_registry_enabled_by_
 
 
 async def test_only_a_number_of_11_or_more_with_the_bit_is_a_fault(hass, entity_registry_enabled_by_default):
-    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    entry, bus, patches = await _mqtt(hass, "4.8.0")
     hub = entry.runtime_data
     for key, bit_name, on in ((KEY, "error", "on"), ("ga315/Status", "ukn2_8", "1"), ("ga12/Status", "ukn2_8", "1")):
         message = hub.model.messages[key]
@@ -261,7 +261,7 @@ async def test_only_a_number_of_11_or_more_with_the_bit_is_a_fault(hass, entity_
 
 
 async def test_each_boiler_of_a_mixed_cascade_has_its_own_list(hass, entity_registry_enabled_by_default):
-    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    entry, bus, patches = await _mqtt(hass, "4.8.0")
     hub, messages = entry.runtime_data, entry.runtime_data.model.messages
     devices = hub.model.devices
     hub.devices = {name: devices[name] for name in ("gas-boiler-a", "boiler2", "oil-boiler-3")}

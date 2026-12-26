@@ -115,7 +115,7 @@ def test_an_ebusd_still_on_definitions_1_x_is_not_written_by_the_bundled_field(g
     spec = write_specs(model, loaded)[0]["fs1/SwitchOnRuntime"]
     assert (spec.divisor, spec.maximum, spec.step) == (-15, 240.0, 15.0)
     assert spec.raw(45) == 3 and spec.value_of(3) == 45.0
-    old = {c: parse_definitions("\n".join(line.replace(",UIN,-15,min,", ",UIN,,min,") for line in t.splitlines()))
+    old = {c: parse_definitions("\n".join(line.replace(",SIN,-15,min,", ",SIN,,min,") for line in t.splitlines()))
            for c, t in golden["write_definitions"].items()}
     mixed = write_specs(model, old)
     assert "fs1/SwitchOnRuntime" not in mixed[0]

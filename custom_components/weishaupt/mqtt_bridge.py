@@ -9,6 +9,7 @@ import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 import voluptuous as vol
@@ -106,6 +107,14 @@ async def async_probe_bridge(hass: HomeAssistant, base_topic: str) -> str | None
     if seen.get("state") != "online" or "info" not in seen:
         return "no_bridge"
     return None
+
+
+def _time_of(text: Any) -> float:
+    """An ISO time of the bridge as `time.time()` counts, now when it is not one."""
+    try:
+        return datetime.fromisoformat(text).timestamp()
+    except (TypeError, ValueError):
+        return time.time()
 
 
 def _decode_mqtt_message(message: Message, val: Any) -> tuple[str, ...]:
@@ -336,6 +345,8 @@ class MqttHub(Hub):
         super().__init__(hass, entry, None, model)  # type: ignore[arg-type]
         self.base_topic = (base_topic or DEFAULT_BASE_TOPIC).strip("/") or DEFAULT_BASE_TOPIC
         self._unsubs: list[CALLBACK_TYPE] = []
+        # the passive messages the bridge says are no longer received (`_silent`, bridge 0.6.9), and since when
+        self._silent: dict[str, float] = {}
         self._info_event = asyncio.Event()
         self.bridge_info: dict[str, Any] = {}
         self._bridge_state: str | None = None
@@ -363,6 +374,11 @@ class MqttHub(Hub):
         # name an entry from before the last fault as the most recent one
         self._pointers = {f"{g.circuit}/{g.pointer.message if g.pointer else 'FaultHistoryPointer'}"
                           for g in model.groups.values() if g.family == "fault_history"}
+
+    def silent(self, key: str) -> bool:
+        """The bridge alone knows: it publishes a state when a value changes, so that the time of a state says nothing
+        of the age of a value (a quiet circuit sends none for hours). A bridge before 0.6.9 does not say."""
+        return key in self._silent and self.model.messages[key].passive
 
     async def async_setup(self, expected: set[str] | None = None) -> None:
         """Subscribe to `weishaupt2mqtt` topics and wait for the retained `bridge/info` message."""
@@ -577,6 +593,8 @@ class MqttHub(Hub):
             return
         if not isinstance(data, dict):
             return
+        said = data.get("_silent")
+        silent = {name: _time_of(since) for name, since in said.items()} if isinstance(said, dict) else {}
         for msg_name, val in data.items():
             if msg_name.startswith("_"):
                 continue
@@ -587,7 +605,12 @@ class MqttHub(Hub):
                 message = self.model.messages.get(key)
             if message is None:
                 continue
-            self.store(key, _decode_mqtt_message(message, val))
+            if message.passive and msg_name in silent:
+                self._silent[key] = silent[msg_name]
+            else:
+                self._silent.pop(key, None)
+            # a silent message keeps the time of its last telegram, not that of the state that repeats it
+            self.store(key, _decode_mqtt_message(message, val), self._silent.get(key))
 
     @callback
     def _on_program(self, msg: mqtt.ReceiveMessage) -> None:
@@ -785,8 +808,8 @@ class MqttHub(Hub):
             job.ended = job.ended or time.time()
             self._tell()
 
-    def store(self, key: str, values: tuple[str, ...]) -> None:
-        super().store(key, values)
+    def store(self, key: str, values: tuple[str, ...], when: float | None = None) -> None:
+        super().store(key, values, when)
         self._release(*self._unpublished.pop(key, ()))
 
     @callback

@@ -85,6 +85,7 @@ class FakeEbusd:
         # recorded from a real ebusd, received now unless a test says otherwise
         self.clock_raw: str | None = golden["clock"]["telegram"].rstrip("/")
         self.clock_received: datetime | None = None
+        self.heard: dict[str, datetime] = {}  # passive message -> when ebusd last received it; now for the others
         # `hex` (the installation report): answered only when `hex_enabled` (ebusd's --enablehex), from `hex_answers`
         # (telegram -> slave bytes `NN data`), `ERR: no answer` otherwise; `last_telegram` holds what `read -f` sent
         self.hex_enabled = False
@@ -209,6 +210,12 @@ class FakeEbusd:
             received = self.clock_received or datetime.now()
             return (f"Broadcast Datetime = {self.clock_raw} /  [ZZ=fe, lastup={received:%Y-%m-%d %H:%M:%S}, "
                     "passive read]")
+        if command == "find -p -d -h -vvv":
+            lines = [f"{circuit} {row[2]} = 00 /  [ZZ={row[5] or 'any'}, lastup="
+                     f"{self.heard.get(f'{circuit}/{row[2]}', datetime.now()):%Y-%m-%d %H:%M:%S}, passive read]"
+                     for circuit, text in self.definitions.items() for row in csv.reader(io.StringIO(text))
+                     if len(row) > 8 and row[0].startswith("u") and f"{circuit}/{row[2]}" in self.reads]
+            return "\n".join(lines) or "ERR: element not found"
         if command == "find -f":
             return "\n".join(text for text in self.definitions.values() if text)
         if match := _FIND_HEX.match(command):

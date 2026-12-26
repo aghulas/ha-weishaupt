@@ -1,7 +1,7 @@
 """Sensors built from the metadata: values, enumerations, weekly programs, fault history. Read-only."""
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
@@ -147,6 +147,9 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         if self._field.off is not None and (values := self.hub.reading(self._key)) is not None \
                 and self._field.is_off(parse_number(values[self._index])):
             attributes["off"] = True
+        if self.hub.silent(self._key):
+            attributes["last_received"] = datetime.fromtimestamp(self.hub.readings[self._key].when, UTC).isoformat(
+                timespec="seconds")
         return attributes or None
 
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from collections.abc import AsyncIterator, Callable, Iterable
 from contextlib import asynccontextmanager
@@ -49,8 +50,8 @@ from .ebusd import (
     EbusdOutOfRange,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import (CONDITIONAL, Device, Message, Mismatch, Model, in_language, is_module, label_language_of,
-                    loaded_circuits, manager_status_listed, signed_values, status_not_established, superseded)
+from .model import (CONDITIONAL, Device, Message, Mismatch, Model, in_language, is_module,
+                    label_language_of, loaded_circuits, manager_status_listed, signed_values, status_not_established, superseded)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,6 +73,9 @@ ONCE_PRIORITY = 4  # read once for the panel: after everything an entity waits f
 REPEAT_DURING_FIRST_PASS = 900
 FIRST_READ_FROM_DEVICE = True  # False: the behaviour of 0.3.0rc5 (first pass answered from ebusd's cache), for the bench
 
+
+# `ka/Boiler1Power` and so on
+_LOAD = re.compile(r"^(Boiler\d+)Power$")
 
 @dataclass
 class Reading:
@@ -198,6 +202,9 @@ class Hub:
         # entities exist only then; never with a direct ebusd
         self.experimental_reads = False
         self.readings: dict[str, Reading] = {}
+        # when ebusd last received each passive message, as it writes it, and when that was seen to change (time.time())
+        self._heard: dict[tuple[str, str], tuple[str, float]] = {}
+        self._heard_at: float | None = None  # when it was last asked (monotonic)
         self.statistics = Statistics()
         self.available = True
         self._listeners: dict[str, list[CALLBACK_TYPE]] = {}
@@ -496,11 +503,11 @@ class Hub:
             finally:
                 self._last_request = time.monotonic()
 
-    def store(self, key: str, values: tuple[str, ...]) -> None:
+    def store(self, key: str, values: tuple[str, ...], when: float | None = None) -> None:
         """A reading obtained outside the reader (the read-back of a write, a state of the bridge): keep it and tell
-        the listeners."""
+        the listeners. `when` it is from, now without it."""
         self.restored.discard(key)
-        self.readings[key] = Reading(signed_values(self.model.messages[key], values), time.time())
+        self.readings[key] = Reading(signed_values(self.model.messages[key], values), when or time.time())
         self._failures.pop(key, None)
         self._notify(key)
 
@@ -546,11 +553,35 @@ class Hub:
     def reading(self, key: str) -> tuple[str, ...] | None:
         """Last valid reading of a message, None when there is none (or, for a passive message, none recent)."""
         found = self.readings.get(key)
-        if found is None:
-            return None
-        if self.model.messages[key].passive and time.time() - found.when > PASSIVE_MAX_AGE:
-            return None
-        return found.values
+        return None if found is None or self.silent(key) else found.values
+
+    def silent(self, key: str) -> bool:
+        """Whether a passive message is no longer received: its last value is too old to be shown."""
+        found = self.readings.get(key)
+        return (found is not None and self.model.messages[key].passive
+                and time.time() - found.when > PASSIVE_MAX_AGE)
+
+    async def _received(self, message: Message) -> float:
+        """When a passive message was last received (time.time()). ebusd answers its value however old it is. The time
+        ebusd gives is only compared with the one before, never with this clock (its host may run another time zone): a
+        message already silent at the start counts from the start. Asked once for all of them, from ebusd's memory;
+        now, when ebusd does not say."""
+        if self._heard_at is None or time.monotonic() - self._heard_at >= PASSIVE_INTERVAL / 2:
+            self._heard_at = time.monotonic()
+            try:
+                heard = await self.client.last_heard()
+            except EbusdError as err:
+                _LOGGER.debug("time of receipt of the passive messages not read: %s", err)
+            else:
+                now = time.time()
+                for name, when in heard.items():
+                    if name not in self._heard or self._heard[name][0] != when:
+                        self._heard[name] = (when, now)
+        circuit, name = self.ebusd_name(message)
+        # a boiler sends its load only while heat is asked of it: it is as old as the status of that boiler, if newer
+        times = [self._heard[key][1] for key in ((circuit.lower(), name),
+                                                 (circuit.lower(), _LOAD.sub(r"\1Status", name))) if key in self._heard]
+        return max(times, default=time.time())
 
     @staticmethod
     def poll_class(message: Message) -> str | None:
@@ -717,10 +748,11 @@ class Hub:
         if guard is not None and values[guard.index] != "0":
             self._invalid(message, f"first answer byte {values[guard.index]}", forced, once)
             return 0.0
+        received = await self._received(message) if message.passive else time.time()
         self._failures.pop(key, None)
         self._forced.discard(key)
         self.restored.discard(key)
-        self.readings[key] = Reading(signed_values(message, values), time.time())
+        self.readings[key] = Reading(signed_values(message, values), received)
         self._due[key] = now + interval
         self._notify(key)
         return 0.0

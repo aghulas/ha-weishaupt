@@ -345,6 +345,11 @@ newly enabled entity first, before the other values.
 
 Things to know:
 
+- The devices send some values by themselves (boiler status, heat demand, exchange with the heating modules). One not
+  received for more than 15 minutes is shown as unknown, with the attribute `last_received` on a sensor. Through the
+  bridge this needs a bridge that says so (`_silent`, after 0.6.8); with an older one the last value stays. A boiler
+  sends its burner load (`Boiler1Power` and so on) only while heat is asked of it: the last one stays in between, as
+  long as the status of that boiler comes.
 - A value the device does not have (ebusd answers `-`) is shown as unknown, and so is a temperature whose sensor
   is not fitted (−40 °C on the boilers, −100 °C elsewhere), with the attribute `no_sensor`. The system manager, the
   heating modules and the room units answer `0x8000` for a register they hold no value for: unknown too with

@@ -25,13 +25,14 @@ async def test_only_reading_commands_reach_ebusd(hass, fake):
     # the writes are the two checksum probes of the build, under a circuit no message has: refused by ebusd
     # before sending (since 0.12.0 they run whether writes are enabled or not)
     assert all(re.fullmatch(r"info|find -f (-w )?-c \w+|read -m \d+ -c \w+ \w+|find -p -h -vvv -c broadcast Datetime"
+                            r"|find -p -d -h -vvv"
                             r"|write -c weishaupt-probe -h [0-9a-f]+", c)
                for _, c in fake.commands)
     assert len(fake.reads_of("write")) == 2 and fake.writes == []
     assert fake.max_active == 1  # one command at a time
     # ten circuits, the last date and time broadcast for the clock offset (from ebusd's cache), and the write
     # definitions of the eight circuits with writable settings (for the probe)
-    finds = [c for _, c in fake.reads_of("find") if "-w" not in c]
+    finds = [c for _, c in fake.reads_of("find") if "-w" not in c and c != "find -p -d -h -vvv"]
     assert len(fake.reads_of("info")) == 1 and len(finds) == 11
     # each message that an enabled entity shows was asked once, no other
     asked = [_message(c) for _, c in fake.reads_of()]

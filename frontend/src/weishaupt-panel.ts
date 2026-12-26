@@ -1098,6 +1098,7 @@ export class WeishauptPanel extends LitElement {
 
   private _handle(answer: WriteAnswer, target: string): void {
     if (answer.status === "confirm") {
+      this._dismissRowResult(target); // the "writing…" of the request: nothing is sent before the confirmation
       this._dialog = { answer, target };
       return;
     }
@@ -1120,9 +1121,6 @@ export class WeishauptPanel extends LitElement {
   private async _withdrawn(): Promise<void> {
     const dialog = this._dialog!;
     this._dialog = undefined;
-    const rest = { ...this._rowResult };
-    delete rest[dialog.target]; // the "writing…" of the request: nothing was written
-    this._rowResult = rest;
     await this._call({ type: "weishaupt/panel/cancel", pending_id: dialog.answer.pending_id });
   }
 

@@ -585,6 +585,15 @@ test("the state of a boiler in fault is its fault, whatever its phase or its fla
   assert.deepEqual(states, ["off", "fault 57", "off", "W24"]);
 });
 
+test("a confirmation waiting: nothing is said to be written", async () => {
+  const { p } = panel({ clock: () => ({ status: "confirm", kind: "clock", pending_id: "x" }) });
+  await p._setClock();
+  assert.ok(p._dialog);
+  assert.deepEqual(p._rowResult, {});
+  await p._withdrawn();
+  assert.deepEqual([p._dialog, p._rowResult], [undefined, {}]);
+});
+
 test("the programs of a heating module in place of a room unit are not copied", () => {
   const { p } = panel();
   const program = (key: string, writable: boolean) => ({ key, label: { en: key }, listened: true, read: true, to_read: 0, writable,

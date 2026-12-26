@@ -904,7 +904,8 @@ tr,td,th{break-inside:avoid;page-break-inside:avoid}
       color: var(--success-color, var(--primary-color));
     }
     .badge.regulation {
-      color: var(--warning-color, var(--primary-color));
+      color: var(--primary-text-color);
+      border-color: var(--warning-color, var(--primary-color));
     }
     .message {
       padding: 16px;
@@ -912,9 +913,14 @@ tr,td,th{break-inside:avoid;page-break-inside:avoid}
     .message.error {
       color: var(--error-color);
     }
+    /* the warning colour of the default theme is too light for text: it marks the edge, the text keeps its own */
     .message.warning,
     .follow-bar .warning {
-      color: var(--warning-color);
+      color: var(--primary-text-color);
+      border-left: 4px solid var(--warning-color);
+    }
+    .follow-bar .warning {
+      padding-left: 8px;
     }
     table.week th {
       width: 8em;

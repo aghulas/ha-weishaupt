@@ -183,6 +183,7 @@ export class WeishauptPanel extends LitElement {
     _navOpen: { state: true },
     _moreOpen: { state: true },
     _unreadOpen: { state: true },
+    _searchOpen: { state: true },
   };
 
   declare hass: Hass;
@@ -231,6 +232,7 @@ export class WeishauptPanel extends LitElement {
   declare _folds: Record<string, boolean>; // device -> unfolded or not in the menu, chosen by hand or by opening a page
   declare _navOpen: boolean; // the menu of a narrow screen, unfolded under its button
   declare _unreadOpen: Record<string, boolean>; // `${device}|${menu}` -> its rows without a value are unfolded
+  declare _searchOpen: boolean; // the search of a narrow screen, shown by its button
   declare _moreOpen: boolean; // the actions of the header, unfolded on a narrow screen
   private _glance?: {
     hass: Hass; tree: Tree; readings: Record<string, Reading | null> | null; view: Overview; last: Map<string, string>;
@@ -276,6 +278,7 @@ export class WeishauptPanel extends LitElement {
     this._navOpen = false;
     this._moreOpen = false;
     this._unreadOpen = {};
+    this._searchOpen = false;
   }
 
   private get _lang(): string {
@@ -847,6 +850,7 @@ export class WeishauptPanel extends LitElement {
         </svg>
       </button>
       <h1>${t(this._lang, "title")}</h1>
+      ${this.narrow && this._installations?.length && !this._error ? this._narrowTools() : nothing}
     </div>`;
   }
 
@@ -860,51 +864,52 @@ export class WeishauptPanel extends LitElement {
     if (this._error) return html`<div class="message error" role="alert">${this._error}</div>`;
     if (this._installations === undefined) return html`<div class="message">${t(lang, "loading")}</div>`;
     if (!this._installations.length) return html`<div class="message">${t(lang, "no_installation")}</div>`;
-    return html`
-      <header>
-        ${titled ? html`<h1>${t(lang, "title")}</h1>` : nothing}
-        ${this._installations.length > 1
-          ? html`<label
-              >${t(lang, "installation")}
-              <select @change=${(e: Event) => this._select((e.target as HTMLSelectElement).value)}>
-                ${this._installations.map(
-                  (i) => html`<option value=${i.entry_id} ?selected=${i.entry_id === this._entryId}>${i.title}</option>`,
-                )}
-              </select></label
-            >`
-          : nothing}
-        ${this._clock()}
-        ${this._writesPill()}
-        ${this.narrow
-          ? html`<button type="button" class="more" aria-label=${t(lang, "more_actions")} title=${t(lang, "more_actions")}
-              aria-expanded=${this._moreOpen ? "true" : "false"} aria-controls="more-actions"
-              @click=${() => (this._moreOpen = !this._moreOpen)}>
-              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                <path fill="currentColor" d="M12,16A2,2 0 1,1 12,20A2,2 0 1,1 12,16M12,10A2,2 0 1,1 12,14A2,2 0 1,1 12,10M12,4A2,2 0 1,1 12,8A2,2 0 1,1 12,4Z" />
-              </svg>
-            </button>
+    const chooser = this._installations.length > 1
+      ? html`<label
+          >${t(lang, "installation")}
+          <select @change=${(e: Event) => this._select((e.target as HTMLSelectElement).value)}>
+            ${this._installations.map(
+              (i) => html`<option value=${i.entry_id} ?selected=${i.entry_id === this._entryId}>${i.title}</option>`,
+            )}
+          </select></label
+        >`
+      : nothing;
+    const results = (["__report__", "__clock__"] as const).filter((key) => this._rowResult[key]).map((key) => {
+      const result = this._rowResult[key];
+      return html`<span class=${result.error ? "error" : "secondary"} role=${key === "__report__" ? "alert" : "status"}>
+        ${result.text}
+        <button class="ghost" type="button" aria-label=${t(lang, "dismiss")} @click=${() => this._dismissRowResult(key)}>×</button>
+      </span>`;
+    });
+    // a narrow screen: the bar has the title and the tools, the header is only there for what it adds
+    const header = this.narrow
+      ? titled || chooser !== nothing || results.length || this._moreOpen
+        ? html`<header>
+            ${titled ? html`<h1>${t(lang, "title")}</h1>${this._narrowTools()}` : nothing}
+            ${chooser}
             <div id="more-actions" class="more-actions" ?hidden=${!this._moreOpen}
               @keydown=${(e: KeyboardEvent) => {
                 if (e.key !== "Escape") return;
                 this._moreOpen = false;
                 this.renderRoot.querySelector<HTMLElement>("button.more")?.focus();
-              }}>${this._actions()}</div>`
-          : this._actions()}
-        ${(["__report__", "__clock__"] as const).map((key) => {
-          const result = this._rowResult[key];
-          return result
-            ? html`<span class=${result.error ? "error" : "secondary"} role=${key === "__report__" ? "alert" : "status"}>
-                ${result.text}
-                <button class="ghost" type="button" aria-label=${t(lang, "dismiss")} @click=${() => this._dismissRowResult(key)}>×</button>
-              </span>`
-            : nothing;
-        })}
-        ${this.narrow ? nothing : this._optionsLink()}
-      </header>
+              }}>${this._actions()}</div>
+            ${results}
+          </header>`
+        : nothing
+      : html`<header>
+          ${titled ? html`<h1>${t(lang, "title")}</h1>` : nothing}
+          ${chooser} ${this._clock()} ${this._writesPill()} ${this._actions()} ${results} ${this._optionsLink()}
+        </header>`;
+    const search = !this.narrow || this._searchOpen || this._searchActive();
+    const readAll = !this.narrow || this._reads[ALL] !== undefined;
+    return html`
+      ${header}
       ${this._tree ? this._faultBanner(this._tree) : nothing}
       ${this._available ? nothing : html`<div class="message warning" role="status">${t(lang, this._tree?.ebusd.bridge ? "bridge_offline" : "unavailable")}</div>`}
       ${this._reloading ? html`<div class="message" role="status">${t(lang, "reloading")}</div>` : nothing}
-      ${this._tree ? html`<div class="top-tools">${this._searchBar()}${this._readBar()}</div>` : nothing}
+      ${this._tree && (search || readAll)
+        ? html`<div class="top-tools">${search ? this._searchBar() : nothing}${readAll ? this._readBar() : nothing}</div>`
+        : nothing}
       ${this._followBar()}
       ${this._tree ? this._body(this._tree) : html`<div class="message">${t(lang, "loading")}</div>`}
       ${this._dialog ? this._confirmDialog(this._dialog.answer) : nothing}
@@ -923,7 +928,47 @@ export class WeishauptPanel extends LitElement {
             ${t(lang, "set_clock")}
           </button>`
         : nothing}
-      ${this.narrow ? this._optionsLink() : nothing}`;
+      ${this.narrow
+        ? html`${this._tree && !this._reads[ALL]
+            ? html`<button class="link" @click=${() => { this._moreOpen = false; this._price(); }}>${t(lang, "read_scope_all")}</button>`
+            : nothing}${this._clock()}${this._optionsLink()}`
+        : nothing}`;
+  }
+
+  /** What the bar of a narrow screen holds beside the title: the state of the writes, the search, the actions. */
+  private _narrowTools(): TemplateResult {
+    const lang = this._lang;
+    const searching = this._searchOpen || this._searchActive();
+    return html`<span class="bar-tools">
+      ${this._writesPill()}
+      ${this._tree
+        ? html`<button type="button" class="icon search" aria-label=${t(lang, "search")} title=${t(lang, "search")}
+            aria-expanded=${searching ? "true" : "false"} @click=${() => this._toggleSearch(!searching)}>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path fill="currentColor" d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z" />
+            </svg>
+          </button>`
+        : nothing}
+      <button type="button" class="icon more" aria-label=${t(lang, "more_actions")} title=${t(lang, "more_actions")}
+        aria-expanded=${this._moreOpen ? "true" : "false"}
+        @click=${() => (this._moreOpen = !this._moreOpen)}>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path fill="currentColor" d="M12,16A2,2 0 1,1 12,20A2,2 0 1,1 12,16M12,10A2,2 0 1,1 12,14A2,2 0 1,1 12,10M12,4A2,2 0 1,1 12,8A2,2 0 1,1 12,4Z" />
+        </svg>
+      </button>
+    </span>`;
+  }
+
+  /** Shows the search of a narrow screen, ready to type, or hides it with what it had found. */
+  private async _toggleSearch(open: boolean): Promise<void> {
+    this._searchOpen = open;
+    if (!open) {
+      this._clearSearch();
+      return;
+    }
+    await this.updateComplete;
+    window.scrollTo?.({ top: 0 });
+    this.renderRoot?.querySelector<HTMLElement>('input[type="search"]')?.focus();
   }
 
   // ---- writes: through the integration's writer and its guard (panel.py); nothing is written here --------------
@@ -970,13 +1015,21 @@ export class WeishauptPanel extends LitElement {
     const max = typeof state?.attributes.max_writes_per_hour === "number"
       ? state.attributes.max_writes_per_hour
       : writes.max_per_hour;
-    const text = on ? t(lang, "writes_pill_on", { n: used, max }) : t(lang, "writes_pill_off");
+    const full = on ? t(lang, "writes_pill_on", { n: used, max }) : t(lang, "writes_pill_off");
+    // a narrow screen: a padlock, open or closed, and the count when they are on; the words stay for a screen reader
+    const text = this.narrow
+      ? html`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d=${on
+            ? "M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10A2,2 0 0,1 6,8H15V6A3,3 0 0,0 12,3A3,3 0 0,0 9,6H7A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18Z"
+            : "M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"} />
+        </svg><span aria-hidden="true">${on ? `${used}/${max}` : t(lang, "writes")}</span><span class="visually-hidden">${full}</span>`
+      : full;
     if (writes.switch_entity_id) {
-      return html`<button class="writes-pill ${on ? "on" : "off"}" @click=${() => this._open(writes.switch_entity_id!)}>
+      return html`<button class="writes-pill ${on ? "on" : "off"}" title=${full} @click=${() => this._open(writes.switch_entity_id!)}>
         ${text}
       </button>`;
     }
-    return html`<span class="writes-pill ${on ? "on" : "off"}">${text}</span>`;
+    return html`<span class="writes-pill ${on ? "on" : "off"}" title=${full}>${text}</span>`;
   }
 
   private _switchOffHint(): TemplateResult {

@@ -1045,18 +1045,36 @@ export const PANEL_CSS = `
       clip: rect(0 0 0 0);
       white-space: nowrap;
     }
-    button.more {
+    .bar-tools {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 2px;
+      margin-inline-start: auto;
+    }
+    .bar-tools .writes-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+      margin-inline-end: 4px;
+      color: inherit; /* on the bar's own colour, which may be the primary one */
+    }
+    button.icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 40px;
       height: 40px;
-      margin-inline-start: auto;
       padding: 0;
       border: 0;
       border-radius: 50%;
       background: none;
       cursor: pointer;
+    }
+    .bar-tools button:focus-visible {
+      outline-color: currentColor;
+      outline-offset: -2px;
     }
     .more-actions:not([hidden]) {
       display: flex;

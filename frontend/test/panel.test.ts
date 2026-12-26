@@ -429,10 +429,25 @@ test("the header on a narrow screen: its actions behind a button, the state of t
   const header = (): string => markup(p._content(true)).split("</header>")[0].replace(/\s+/g, " ");
   assert.doesNotMatch(header(), /class="more"/); // a computer: as before
   p.narrow = true;
-  const [before, behind] = header().split('id="more-actions"');
-  assert.match(before, /writes-pill/);
-  assert.match(before, /class="more" aria-label=More actions .*aria-expanded=false/);
-  for (const action of ["Printable report", "Export CSV", "Set the clock", "Options"]) {
-    assert.ok(behind.includes(action) && !before.includes(action), action);
+  const bar = (): string => markup(p._toolbar()).replace(/\s+/g, " ");
+  assert.doesNotMatch(markup(p._content(false)), /<header>/); // the bar holds everything: the page starts under it
+  assert.match(bar(), /writes-pill[\s\S]*Writes: locked/);
+  assert.match(bar(), /class="icon more" aria-label=More actions .*aria-expanded=false/);
+  p._moreOpen = true;
+  const behind = markup(p._content(false)).split("</header>")[0];
+  for (const action of ["Printable report", "Export CSV", "Set the clock", "Read everything once", "Options"]) {
+    assert.ok(behind.includes(action) && !bar().includes(action), action);
   }
+  // the search: behind its button, shown as long as it filters
+  assert.doesNotMatch(markup(p._content(false)), /type="search"/);
+  void p._toggleSearch(true);
+  assert.match(markup(p._content(false)), /type="search"/);
+  p._searchOpen = false;
+  p._query = "flow";
+  assert.match(markup(p._content(false)), /type="search"/);
+  void p._toggleSearch(false);
+  assert.equal(p._query, "");
+  assert.doesNotMatch(markup(p._content(false)), /type="search"/);
+  // no bar of our own (kiosk mode): the header has the title and the tools
+  assert.match(markup(p._content(true)).split("</header>")[0], /<h1>[\s\S]*writes-pill[\s\S]*icon more/);
 });

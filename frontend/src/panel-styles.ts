@@ -1,4 +1,188 @@
 // Styles of the Weishaupt panel.
+
+/** The settings, a line each. */
+const SETTINGS_IN_LINES = `
+      table.settings,
+      table.settings tbody,
+      table.settings thead,
+      table.settings .edit-row,
+      table.settings .edit-row td {
+        display: block;
+      }
+      table.settings thead tr {
+        display: flex;
+        justify-content: flex-end;
+      }
+      table.settings thead th {
+        border: 0;
+        padding: 2px 0;
+      }
+      table.settings thead th:not(.sorting) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      table.settings tbody tr:not(.edit-row) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        row-gap: 4px;
+      }
+      table.settings tbody tr {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--divider-color);
+      }
+      table.settings tbody tr.edit-row {
+        padding: 0 8px 10px;
+      }
+      table.settings tbody th,
+      table.settings td {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+        padding: 0;
+        border: 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
+      table.settings tbody th {
+        flex: 0 0 60%;
+        padding-inline-end: 8px;
+        hyphens: auto;
+      }
+      table.settings .fold-row td {
+        flex: 1 1 100%;
+        padding: 0 8px;
+      }
+      table.settings td.value {
+        flex: 0 0 40%;
+        font-weight: 500;
+        text-align: end;
+      }
+      table.settings td.value .secondary {
+        font-weight: 400;
+      }
+      table.settings td:not(.value) {
+        order: 1; /* the value beside the name, the rest under them */
+      }
+      table.settings td[data-label] {
+        margin-inline-end: 14px;
+        color: var(--secondary-text-color);
+        font-size: 0.9em;
+      }
+      table.settings td.write {
+        flex: 1 1 auto;
+      }
+      table.settings td.write button.link {
+        margin-inline-start: 8px;
+      }
+      table.settings td.follow-cell {
+        margin-inline-end: 0;
+        text-align: start;
+      }
+      table.settings td button:not(.sort),
+      table.settings td label {
+        min-height: 32px;
+      }
+      table.settings td[data-label]::before,
+      table.settings th[data-label]::before {
+        content: attr(data-label) "\u00a0: ";
+        color: var(--secondary-text-color);
+        font-size: 0.9em;
+        font-weight: 400;
+      }
+      table.settings td.follow-cell::before {
+        content: attr(data-label) " ";
+      }
+`;
+
+/** The other tables, a line per row. */
+const TABLES_IN_LINES = `
+      .scroll th,
+      .scroll td {
+        padding: 6px 4px;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+      }
+      .scroll thead th {
+        overflow-wrap: break-word;
+        hyphens: manual;
+      }
+      table.stack,
+      table.stack tbody,
+      table.stack tr,
+      table.stack tbody th,
+      table.stack td {
+        display: block;
+      }
+      table.stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      table.stack tbody tr {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--divider-color);
+      }
+      table.stack tbody th,
+      table.stack td {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+        padding: 0;
+        border: 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
+      table.stack td[data-label]::before,
+      table.stack th[data-label]::before,
+      table.units td[data-label]::before {
+        content: attr(data-label) "\u00a0: ";
+        color: var(--secondary-text-color);
+        font-size: 0.9em;
+        font-weight: 400;
+      }
+      table.stack td {
+        margin-top: 3px;
+      }
+      table.units,
+      table.units tbody {
+        display: block;
+      }
+      table.units thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      table.units tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--divider-color);
+      }
+      table.units tbody th,
+      table.units td {
+        padding: 0;
+        border: 0;
+      }
+      table.units tbody th {
+        flex: 1 1 100%;
+      }
+      table.units td.empty {
+        display: none;
+      }
+`;
+
 export const PANEL_CSS = `
     .read-bar {
       display: flex;
@@ -754,6 +938,7 @@ export const PANEL_CSS = `
     }
     .scroll {
       overflow-x: auto;
+      container-type: inline-size; /* the tables follow the width they have */
     }
     table {
       border-collapse: collapse;
@@ -1106,9 +1291,6 @@ export const PANEL_CSS = `
         grid-template-columns: 1fr;
       }
     }
-    /* A phone: a line per setting instead of a table that scrolls sideways. The panel is narrow at this width
-     * (Home Assistant's own limit is 870 px): a computer keeps its tables. The roles written on the tables keep
-     * them tables for a screen reader. */
     @media (max-width: 640px) {
       .layout {
         gap: 10px;
@@ -1122,155 +1304,8 @@ export const PANEL_CSS = `
         min-width: 0;
         max-width: 100%;
       }
-      .scroll th,
-      .scroll td {
-        padding: 6px 4px;
-        overflow-wrap: anywhere;
-        hyphens: auto;
-      }
-      .scroll thead th {
-        overflow-wrap: break-word;
-        hyphens: manual;
-      }
-      table.settings,
-      table.settings tbody,
-      table.settings thead,
-      table.stack,
-      table.stack tbody,
-      table.stack tr,
-      table.stack tbody th,
-      table.stack td,
-      table.settings .edit-row,
-      table.settings .edit-row td {
-        display: block;
-      }
-      table.settings thead tr {
-        display: flex;
-        justify-content: flex-end;
-      }
-      table.settings thead th {
-        border: 0;
-        padding: 2px 0;
-      }
-      table.settings thead th:not(.sorting),
-      table.stack thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-      }
-      table.settings tbody tr:not(.edit-row) {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        row-gap: 4px;
-      }
-      table.settings tbody tr,
-      table.stack tbody tr {
-        padding: 10px 0;
-        border-bottom: 1px solid var(--divider-color);
-      }
-      table.settings tbody tr.edit-row {
-        padding: 0 8px 10px;
-      }
-      table.settings tbody th,
-      table.settings td,
-      table.stack tbody th,
-      table.stack td {
-        box-sizing: border-box;
-        min-width: 0;
-        max-width: 100%;
-        padding: 0;
-        border: 0;
-        overflow-wrap: anywhere;
-        white-space: normal;
-      }
-      table.settings tbody th {
-        flex: 0 0 60%;
-        padding-inline-end: 8px;
-        hyphens: auto;
-      }
-      table.settings .fold-row td {
-        flex: 1 1 100%;
-        padding: 0 8px;
-      }
-      table.settings td.value {
-        flex: 0 0 40%;
-        font-weight: 500;
-        text-align: end;
-      }
-      table.settings td.value .secondary {
-        font-weight: 400;
-      }
-      table.settings td:not(.value) {
-        order: 1; /* the value beside the name, the rest under them */
-      }
-      table.settings td[data-label] {
-        margin-inline-end: 14px;
-        color: var(--secondary-text-color);
-        font-size: 0.9em;
-      }
-      table.settings td.write {
-        flex: 1 1 auto;
-      }
-      table.settings td.write button.link {
-        margin-inline-start: 8px;
-      }
-      table.settings td.follow-cell {
-        margin-inline-end: 0;
-        text-align: start;
-      }
-      table.settings td button:not(.sort),
-      table.settings td label {
-        min-height: 32px;
-      }
-      td[data-label]::before,
-      th[data-label]::before {
-        content: attr(data-label) "\u00a0: ";
-        color: var(--secondary-text-color);
-        font-size: 0.9em;
-        font-weight: 400;
-      }
-      table.settings td.follow-cell::before {
-        content: attr(data-label) " ";
-      }
-      table.stack td {
-        margin-top: 3px;
-      }
       dl.tiles {
         grid-template-columns: 1fr 1fr;
-      }
-      table.units,
-      table.units tbody {
-        display: block;
-      }
-      table.units thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-      }
-      table.units tbody tr {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2px 14px;
-        padding: 8px 0;
-        border-bottom: 1px solid var(--divider-color);
-      }
-      table.units tbody th,
-      table.units td {
-        padding: 0;
-        border: 0;
-      }
-      table.units tbody th {
-        flex: 1 1 100%;
-      }
-      table.units td.empty {
-        display: none;
       }
       table.week,
       table.week thead,
@@ -1290,5 +1325,24 @@ export const PANEL_CSS = `
         padding-bottom: 0;
         border: 0;
       }
+    }
+    /* A line per setting instead of a table that scrolls sideways, by the width the table has and not that of the
+     * screen: beside the two menus a tablet or a small window leaves less than a phone on its side. The settings
+     * have eight columns, up to 940 px in the longest language; the other tables hold in far less. The roles
+     * written on the tables keep them tables for a screen reader. */
+    @container (max-width: 1100px) {
+      table.settings td.value {
+        white-space: normal; /* a long choice, before the table gives way to lines */
+      }
+    }
+    @container (max-width: 940px) {
+${SETTINGS_IN_LINES}    }
+    @container (max-width: 600px) {
+${TABLES_IN_LINES}    }
+    /* A browser from before container queries (Safari 16, Chrome 105, Firefox 110): the lines on a phone, by the
+     * width of the screen; on a tablet its tables scroll sideways. */
+    @supports not (container-type: inline-size) {
+      @media (max-width: 640px) {
+${SETTINGS_IN_LINES}${TABLES_IN_LINES}      }
     }
 `;

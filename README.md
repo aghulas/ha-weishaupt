@@ -459,9 +459,11 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   folded device still shows its pending faults, a week being changed and the choices to follow not applied yet. What
   is folded or unfolded by hand is kept per installation in the browser. On a narrow screen the menu is behind a
   button that names the page shown.
-- **On a phone** (up to 640 px wide): a line per setting in place of the table, with its value beside its name and all
-  the table says under it (code, age, range, class, *Change*, *Open*, *Follow*); the journal, the snapshots and the
-  fault history likewise. Nothing scrolls sideways. On any narrow screen one bar holds the title, the state of the
+- **On a phone, a tablet or a small window** (a table of settings with less than 940 px): a line per setting in place
+  of the table, with its value beside its name and all the table says under it (code, age, range, class, *Change*,
+  *Open*, *Follow*); on a phone the overview, the journal, the snapshots and the fault history likewise. Nothing
+  scrolls sideways. A browser older than Safari 16 (iOS 16), Chrome 105 or Firefox 110 does this on a phone only: on a
+  tablet its table of settings still scrolls sideways. On any narrow screen one bar holds the title, the state of the
   writes (a padlock, with their count when they are on), the search behind a magnifier and the ⋮ button with the
   report, the CSV, *Set the clock*, *Read everything once*, the offset of the clock master and *Options*.
 - **Options**: at the right of the header, a link to the entry shown on the integration's page (scrolled to it and

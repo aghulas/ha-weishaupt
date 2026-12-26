@@ -10,7 +10,9 @@ from pathlib import Path
 import pytest
 
 from weishaupt_core import report_core as rc
+from weishaupt_core.const import BOILER_DEVICE_TYPES
 from weishaupt_core.ebusd import CommandRefused, check_command, check_report_hex
+from weishaupt_core.model import Model
 
 
 def _telegrams():
@@ -168,7 +170,7 @@ def test_wrsol_reads():
 
 # LIST_VERSION -> list_fingerprint(). The bridge (weishaupt2mqtt, tests/test_report.py) pins the same table: a list
 # changed without its version raised, or one copy changed and not the other, fails here or there.
-FINGERPRINTS = {2: "0d03679007ee81c0"}
+FINGERPRINTS = {2: "0d03679007ee81c0", 3: "5e460cbd406fc3c1"}
 BRIDGE_COPY = Path(__file__).resolve().parents[2] / "weishaupt2mqtt" / "src" / "weishaupt2mqtt" / "report_core.py"
 
 
@@ -186,13 +188,28 @@ def test_the_bridge_copy_of_the_same_version_is_the_same_file():
     assert text == Path(rc.__file__).read_text(encoding="utf-8")
 
 
+MODULES = ("50", "51", "52", "53", "54", "55", "56", "57")
+
+
 def _largest_installation() -> list[rc.Slave]:
-    """Every address of every target: an oil boiler at 08 (one request more than a gas boiler), the WRSol at 15
-    (more than a system manager), three room units, four mixer modules."""
+    """Every address of every target: an oil boiler at 08 (one request more than a gas boiler), four more boilers, the
+    WRSol at 15 (more than a system manager), eight room units, eight mixer modules."""
     return ([rc.Slave("08", "Kromschroeder", "W", "0500", "5103", ("ob",)),
              rc.Slave("18", "Kromschroeder", "W", "0315", "0301", ("ga315",)),
              rc.Slave("15", "TEM", "19146", "2522", "1112", ("sol",))]
-            + [rc.Slave(a, "Kromschroeder", "W", "0110", "0301") for a in ("35", "75", "f5", "50", "51", "52", "53")])
+            + [rc.Slave(a, "Kromschroeder", "W", "1104", "0301") for a in ("38", "78", "f8")]
+            + [rc.Slave(a, "Kromschroeder", "W", "0110", "0301")
+               for a in ("35", "75", "f5", "1c", "3c", "7c", "fc", "24", *MODULES)])
+
+
+def test_every_device_of_the_definitions_is_asked():
+    """Each address the definitions give a boiler, a room unit or a heating module gets more than its identification."""
+    model = Model.load()
+    for kind, types in (("boiler", BOILER_DEVICE_TYPES), ("room", {"room"}), ("module", {"module"})):
+        addresses = {c.address for d in model.devices.values() if d.type in types for c in d.circuits}
+        assert addresses and addresses <= rc.TARGETS[kind].addresses, kind
+        for address in addresses:
+            assert any(r.target == kind for _, r in rc.plan([rc.Slave(address, "Kromschroeder", "W", "2305")])), address
 
 
 def test_the_largest_installation_fits_with_room_to_spare():
@@ -200,28 +217,28 @@ def test_the_largest_installation_fits_with_room_to_spare():
     addresses = set().union(*(t.addresses for t in rc.TARGETS.values()))
     assert addresses <= {s.address for s in slaves}  # no target left out of the worst case
     planned = rc.plan(slaves)
-    assert len(planned) == 99
+    assert len(planned) == 201
     others = [rc.Slave(a, "Vaillant", "x") for a in ("06", "0c", "16", "26", "36", "46", "56", "76", "86", "96", "a6",
-                                                       "b6", "c6", "d6", "e6", "f6", "0d", "1d", "2d", "3d", "4d")]
-    assert len(rc.plan(slaves + others)) == rc.MAX_REQUESTS  # 21 other slaves: their identification only
+                                                       "b6", "c6", "d6", "e6", "f6", "0d", "1d", "2d", "3d", "4d", "5d", "6d", "7d")]
+    assert len(rc.plan(slaves + others)) == rc.MAX_REQUESTS  # 24 other slaves: their identification only
     kept, left = rc.cap(rc.plan(slaves + others[:12]))
-    assert len(kept) == 111 and not left
+    assert len(kept) == 213 and not left
 
 
 def test_over_the_cap_the_longest_device_gives_way():
     slaves = _largest_installation()
     planned = rc.plan(slaves)
-    kept, left = rc.cap(planned, 60)
-    assert len(kept) == 60 and len(left) == 39 and sorted(kept + left, key=planned.index) == planned
+    kept, left = rc.cap(planned, 120)
+    assert len(kept) == 120 and len(left) == 81 and sorted(kept + left, key=planned.index) == planned
     assert [p for p in planned if p in kept] == kept  # the plan's order
     per_device = {s.address: sum(1 for a, _ in kept if a == s.address) for s in slaves}
     assert all(per_device.values()) and all((a, "identification") in {(x, r.id) for x, r in kept} for a in per_device)
     # the short lists (mixer modules, 4) are whole; the long ones were cut to within one of each other
-    assert all(per_device[a] == 4 for a in ("50", "51", "52", "53"))
-    cut = [per_device[a] for a in ("08", "15", "18", "35", "75", "f5")]
+    assert all(per_device[a] == 4 for a in MODULES)
+    cut = [count for a, count in per_device.items() if a not in MODULES]
     assert max(cut) - min(cut) <= 1
-    assert not {a for a, _ in left} & {"50", "51", "52", "53"}
-    assert rc.cap(planned, 200) == (planned, [])
+    assert not {a for a, _ in left} & set(MODULES)
+    assert rc.cap(planned, 201) == (planned, [])
 
 
 async def test_what_is_left_out_is_reported():
@@ -233,7 +250,7 @@ async def test_what_is_left_out_is_reported():
         return None
 
     raw = await rc.collect(Ebusd(), _largest_installation(), [], slot, max_requests=50)
-    assert len(raw["requests"]) == 50 and raw["planned"] == 99 and len(raw["not_sent_over_cap"]) == 49
+    assert len(raw["requests"]) == 50 and raw["planned"] == 201 and len(raw["not_sent_over_cap"]) == 151
     assert "15:wrsol_block_f5d0" in raw["not_sent_over_cap"] and "53:identification" not in raw["not_sent_over_cap"]
     assert raw["list_version"] == rc.LIST_VERSION and raw["list_fingerprint"] == rc.list_fingerprint()
 

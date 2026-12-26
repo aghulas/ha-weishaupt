@@ -53,7 +53,7 @@ ISSUE_FIELD_PROBLEM = "problem"
 HYPOTHESES_PROBLEM = "Experimental reads report"
 URL_LIMIT = 6000  # characters of the link to the new issue; browsers and GitHub take about 8 000
 COOLDOWN = 600  # seconds after a report before another one may be read from the bus
-BRIDGE_TIMEOUT = 600.0  # seconds the bridge has to read its list and answer
+BRIDGE_TIMEOUT = 900.0  # seconds the bridge has to read its list (up to 8 minutes) and answer
 LINK_VALID = timedelta(hours=1)
 DOWNLOAD_URL = "/api/weishaupt/report/{entry_id}"
 FILE_NAME = "weishaupt-installation-report.json"

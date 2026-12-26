@@ -573,7 +573,7 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   texts; the fault-log entry the system manager's operating unit has selected, with its time and
   the code and label of its fault number (selecting another entry is a write, which the panel does
   not do). Messages no enabled entity reads have *Read now*: read once, at the pace of the bus, after
-  what the entities wait for, with the number of requests shown.
+  what the entities wait for, with the time it takes.
 - **Report and CSV**: *Printable report* opens every setting of the installation (device, menu,
   setting, value as read or why it is not, unit, range and step or the entries of a choice,
   writable and its class, vendor code) in a page the browser prints, with page margins and the table header
@@ -628,7 +628,8 @@ then a box per boiler (`boiler`), the oil boiler (`oil_boiler`), the system (`sy
 each heating circuit (`circuit`) and room unit (`room`). It reads only the states of the integration's entities
 already in the browser: it calls no command of the integration, asks nothing from the bus and writes nothing. A
 value or a fault opens its entity. The visual editor sets the title, the boxes, the faults and, when
-there are several, the installation.
+there are several, the installation. With several installations, use a card for each: a single card for all of them
+has one box for the system, one for hot water and one per boiler number, whichever installation the values are from.
 
 ## Dashboard card: one weekly program
 

@@ -27,6 +27,11 @@ export function isOff(row: Pick<Row, "off">, raw: string): boolean {
   return raw !== "" && Number.isFinite(value) && row.off !== null && row.off !== undefined && value === row.off;
 }
 
+/** A number as the device gave it, digit for digit (`21.0` keeps its zero), with the decimal mark of the language. */
+export function decimalMark(raw: string, language: string): string {
+  return /^-?\d+\.\d+$/.test(raw) && language !== "en" ? raw.replace(".", ",") : raw;
+}
+
 /** The value of a row as the device holds it: a value-list entry by its label, a number with its unit; "off" for
  * the value a setting holds for off. */
 export function formatValue(row: Row, reading: Reading | null | undefined, language: string): string | null {
@@ -40,8 +45,7 @@ export function formatValue(row: Row, reading: Reading | null | undefined, langu
     const entry = row.values[raw];
     return entry ? label(entry, language) : raw;
   }
-  // the digits the device gave (`21.0` keeps its zero), with the decimal mark of the language
-  const text = /^-?\d+\.\d+$/.test(raw) && language !== "en" ? raw.replace(".", ",") : raw;
+  const text = decimalMark(raw, language);
   return row.unit ? `${text} ${row.unit}` : text;
 }
 

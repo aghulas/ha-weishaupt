@@ -11,6 +11,7 @@ import { renderDefinitionsView, renderJournalView } from "./panel-views.ts";
 import {
   bars,
   choose,
+  decimalMark,
   clockText,
   dragRange,
   followPlan,
@@ -498,7 +499,7 @@ export class WeishauptPanel extends LitElement {
                               <td role="cell" class="secondary" data-label=${t(lang, "fault_values")}>
                                 ${e.values
                                   .map((v) => `${label(v.label, lang)} ${v.value_labels ? label(v.value_labels, lang)
-                                    : v.value === null ? "-" : `${v.value}${v.unit ? ` ${v.unit}` : ""}`}`)
+                                    : v.value === null ? "-" : `${decimalMark(v.value, lang)}${v.unit ? ` ${v.unit}` : ""}`}`)
                                   .join(" · ")}
                               </td>
                               <td role="cell" data-label=${t(lang, "fault_slot")}>${e.slot}</td>

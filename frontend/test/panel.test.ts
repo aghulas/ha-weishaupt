@@ -328,6 +328,17 @@ test("the definitions page: the state of the run-time checksum in the language o
   assert.match(page("fr", "something new"), /: something new /);
 });
 
+test("the values stored with a fault: with the decimal mark of the language", () => {
+  const { p } = panel();
+  p.hass = { ...p.hass, language: "fr" };
+  const text = markup(p._faultsView({
+    device: "boiler1", label: { en: "Boiler 1" }, counters: null, log: null, keys: [], not_listened: 0, to_read: 0, unread: 0,
+    history: { ordered: true, entries: [{ slot: 1, code: "W12", number: 12, text: null,
+      values: [{ label: { en: "Ionisation" }, value: "17.3", value_labels: null, unit: "µA" }] }] },
+  }));
+  assert.match(text, /Ionisation 17,3 µA/);
+});
+
 test("fault counters never read: one line, not a row for each fault", () => {
   const { p } = panel();
   const page = (...counts: (number | null)[]): string => markup(p._faultsView({

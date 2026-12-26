@@ -19,6 +19,7 @@ from homeassistant.helpers import entity_registry as er
 
 from . import endpoints
 from .const import DOMAIN
+from .devices import registered
 from .hub import Hub
 from .model import NEEDS_DEVICE_AT, Field, Message, joined, language_of, superseded
 from .panel_faults import (
@@ -426,6 +427,9 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
     for message in model.messages.values():
         if message.same_as:
             twins.setdefault(message.same_as, []).append(message)
+    # Beside a system manager a room unit only stores its hot-water and circulation programs; without one it applies
+    # them itself. A manager known to the installation counts while it does not answer.
+    with_manager = "manager" in hub.devices or "manager" in registered(hass, entry)
     devices = []
     for device in hub.devices.values():
         scan = hub.address_of(device)
@@ -439,7 +443,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
         programs = [{
             "key": group.key, "label": group.label,
             "writable": writer is not None and group.key in writer.programs,
-            "stored_only": group.stored_only,
+            "stored_only": group.stored_only and with_manager,
             "read": all(key in hub.usable for key in group.members),
             "listened": any(key in listened for key in group.members),
             "slots": len(group.members),

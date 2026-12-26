@@ -28,6 +28,15 @@ test("copy targets: writable programs of the same shape, on any device but the s
     [["Room unit 1", "fs1/heating2"], ["Room unit 3", "fs3/heating1"]]);
 });
 
+test("a stored program is copied to only where the installation applies it (no system manager)", () => {
+  const source = program("fs1/dhw_stored");
+  const targets = (stored_only: boolean): string[] => copyTargets(
+    { devices: [{ label: { en: "Room unit 3" }, programs: [program("fs3/dhw_stored", { stored_only })] }] } as unknown as Tree,
+    source).map((t) => t.program.key);
+  assert.deepEqual(targets(true), []);
+  assert.deepEqual(targets(false), ["fs3/dhw_stored"]);
+});
+
 test("copy plan: before -> after per day, the changed days and their writes at most", () => {
   const source = week([["06:00", "22:00"]], { "6": [], "7": [] });
   const target = week([["06:00", "22:00"]], { "1": [["05:30", "21:00"]], "7": null });

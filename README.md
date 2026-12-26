@@ -1338,7 +1338,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.16.0 (not released): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
+- 2.16.0 (2026-12-26): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
   or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
   integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the
   files of ebusd still on 4.7.1, a WTC-A 03.15 or 12.00 has a repair, which names its new values as missing. New, created
@@ -1349,16 +1349,19 @@ The release notes on GitHub give each version in full; here only what changed wh
   03.15, its burner load at `08` (the status gives it), and, of the user settings, the flow setpoints of a 03.15, the
   hot-water setpoint of a 12.00 and the summer/winter flag of both. One you renamed stays, named in a repair. A setting
   with a range that holds no value, and a holiday date that is not set, are unknown. Writes: nothing is offered nor sent to
-  room unit 2 or 3 where a heating module answers in its place, told by the version read from the device; the panel says
-  so on the page of that device. *Set the clock* confirmed with too little time before second 00 is sent at the minute
+  room unit 2 or 3 where a heating module answers in its place, told by the version read from the device, again
+  before a write when that was more than 5 minutes ago; the panel says so on the page of that device. *Set the clock* confirmed with too little time before second 00 is sent at the minute
   after. Read: the WTC-A of software 03.06 is not read beside a system manager, which answers in its place; the status a
-  device no longer sends becomes unknown after 15 minutes (through a bridge, from version 0.6.9); the number of a fault a
+  device no longer sends becomes unknown after 15 minutes, also when ebusd or the bridge started again since (through a
+  bridge, from version 0.6.9); the number of a fault a
   boiler sends as its phase is shown with its meaning (for a WTC-A through a bridge, from version 0.6.9); the load of a
-  boiler stays between two heat demands; a program slot starting at midnight is read, one of no length (`00:00-00:00`) is
+  boiler stays between two heat demands; a program slot starting at midnight is read (through a bridge, from version 0.6.9), one of no length (`00:00-00:00`) is
   unused, and a legionella protection at midnight is shown as `00:00`. The panel: no table of settings scrolls sideways on
   a tablet, a fault known only by its number in the phase is counted, a fault number of the system manager or a room unit
   that a boiler gives too is counted for the boiler only, a single oil boiler shows its outside temperature, and without a
-  system manager the hot-water programs of a room unit are no longer called stored only. The installation report reads the
+  system manager the hot-water programs of a room unit are no longer called stored only. The overview gives the fault of a
+  boiler as its state, and keeps the last known faults, named as such, while ebusd or the bridge does not answer. The
+  heating curve has no line for a summer/winter changeover that is off. The installation report names the bridge's version and reads the
   boilers 3 to 5, the circuits 4 to 8 and the modules at 54 to 57 too; through a bridge, what its own copy of the list
   holds.
 - 2.15.0: the panel is easier to read; the definitions stay 4.7.1, and the entities and what can be written do not

@@ -795,7 +795,8 @@ on the time within two minutes (another time zone or clock): the figure would th
 
 With writes enabled, a button **Set the clock from Home Assistant** (same device). Regulation
 class: pressing it opens a confirmation in *Repairs* with the current offset. Confirmed, the
-integration keeps the bus quiet before second 00 of the next minute and broadcasts Home Assistant's
+integration keeps the bus quiet before second 00 of the next minute (10 s, the time an answer may
+take, and the gap: reads and writes wait) and broadcasts Home Assistant's
 time **at second 00 exactly**, from ebusd's own address; every controller takes it over, seconds
 included. If the connection to ebusd is not free within 2 s of second 00, **nothing is sent**: a
 time sent late would set the whole installation late. There is no action: no automation sets the

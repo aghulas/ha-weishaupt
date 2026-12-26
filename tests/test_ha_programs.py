@@ -1,4 +1,6 @@
 """Weekly programs and the clock inside a Home Assistant test instance, against the simulated ebusd."""
+import asyncio
+import time
 from datetime import datetime, timedelta
 
 import pytest
@@ -10,7 +12,7 @@ from custom_components.weishaupt import clock
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.writer import ConfirmationPending, WriteFailed
-from ha_common import make_entry, settled, setup
+from ha_common import make_entry, settled, setup, wait_until
 from test_ha_writes import sent, switch_id, telegram_log
 
 
@@ -316,6 +318,34 @@ async def test_set_clock_gives_up_rather_than_send_late(hass, fake, log):
         await writer.async_set_clock(None)
     assert err.value.code == "clock_late" and fake.writes == [] and sent(fake) == []
     assert writer.journal[-1]["result"] == "given up"
+
+
+@pytest.mark.parametrize("before,phase", [(2.5, 0.0), (1.2, 0.3), (1.0, 0.5), (0.8, 0.02)])
+async def test_set_clock_while_reads_are_due(hass, fake, log, before, phase):
+    """Confirmed `before` seconds ahead of second 00, long before or just in time, `phase` seconds after a request of the
+    reader, which always waits for its next turn: the bus is kept, the broadcast leaves at second 00, with the gap on
+    either side of it."""
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    hub, gap = entry.runtime_data, 0.6
+    hub.request_gap, hub.client.timeout = gap, 1.0
+    fake._delay = lambda command: 0.1 if command.startswith("read") else 0
+    for key in hub.listened():
+        if not hub.model.messages[key].passive:
+            hub._due[key] = 0.0
+    fake.commands.clear()
+    hub._wake.set()
+    await wait_until(lambda: any(text.startswith("read") and "Status" not in text for _, text in fake.commands))
+    await asyncio.sleep(phase)
+    start, base = time.monotonic(), datetime(2026, 11, 18, 11, 45) - timedelta(seconds=before)
+    writer._now = lambda: base + timedelta(seconds=time.monotonic() - start)
+    done = await writer.async_set_clock(None)
+    assert done["result"] == "sent" and done["requested"] == "11:45:00" and done["late"] < 0.15
+    await wait_until(lambda: "read" in fake.commands[-1][1] and "Status" not in fake.commands[-1][1])
+    bus = [(when, text.split()[0]) for when, text in fake.commands
+           if text.startswith(("read", "write")) and "Status" not in text]
+    at = [verb for _, verb in bus].index("write")
+    assert at > 0 and min(b[0] - a[0] for a, b in zip(bus, bus[1:])) >= gap - 0.02
 
 
 async def test_set_clock_needs_its_confirmation_and_the_switch(hass, fake, log):

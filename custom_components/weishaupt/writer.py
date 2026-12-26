@@ -775,20 +775,20 @@ class Writer:
             "time": time.time(), "key": CLOCK_KEY, "register": CLOCK_REGISTER, "source": "31", "risk": "regulation",
             "confirmed": True, "user_id": user_id, "before": None, "requested": target.strftime("%H:%M:%S"),
             "telegram": telegram, "read_back": None, "result": None, "frame": f"31{telegram}"}
-        # keep the bus quiet for the gap before second 00, so that the broadcast's turn is free when it comes
-        lead = (target - self._now()).total_seconds() - self.hub.request_gap - 0.1
+        # keep the bus quiet before second 00: for a request still waiting for its answer then, and the gap after it
+        lead = (target - self._now()).total_seconds() - self.hub.client.timeout - self.hub.request_gap - 0.1
         if lead > 0:
             await self._sleep(lead)
-        await self.hub.async_bus_slot()
-        wait = (target - self._now()).total_seconds()
-        if wait > 0:
-            await self._sleep(wait)
         deadline = target.timestamp() + clock.LATE
-        self.guard.record(CLOCK_REGISTER, None)
-        await self._save_guard()
         try:
-            entry["answer"] = await self.hub.client.write_broadcast(
-                telegram, lambda: self._now().timestamp() <= deadline)
+            async with self.hub.async_bus_reserved():
+                wait = (target - self._now()).total_seconds()
+                if wait > 0:
+                    await self._sleep(wait)
+                self.guard.record(CLOCK_REGISTER, None)
+                await self._save_guard()
+                entry["answer"] = await self.hub.client.write_broadcast(
+                    telegram, lambda: self._now().timestamp() <= deadline)
         except EbusdLate as err:
             entry["result"] = "given up"
             self._trace_clock(entry)

@@ -10,7 +10,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import AsyncIterator, Callable, Iterable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -219,6 +220,7 @@ class Hub:
         self._failures: dict[str, int] = {}
         self._last_request = 0.0
         self._turn = asyncio.Lock()  # held while waiting for the gap (`_async_gap`)
+        self._reserved = asyncio.Lock()  # held while the bus is kept for one request (`async_bus_reserved`)
         self._wake = asyncio.Event()
         # messages whose last answer ebusd refused, or whose first byte was not 0: ebusd holds that answer in its cache,
         # so the next read is a `read -f`, once (`_invalid`)
@@ -472,9 +474,26 @@ class Hub:
         """In turn: the reader and the writer waiting for the same end of the gap would send together, and one of them
         checking again after each request of the other could wait for as long as it has any."""
         async with self._turn:
-            while (wait := self._last_request + self.request_gap - time.monotonic()) > 0:
+            while True:
+                async with self._reserved:  # not while the bus is kept: also when that began during the wait
+                    pass
+                if (wait := self._last_request + self.request_gap - time.monotonic()) <= 0:
+                    break
                 await asyncio.sleep(wait)
             self._last_request = time.monotonic()
+
+    @asynccontextmanager
+    async def async_bus_reserved(self) -> AsyncIterator[None]:
+        """Keep the bus for one request that must go at a given time (the clock): entered once the gap after the last
+        request is over, before whoever waits for its turn; until the end, nobody else takes a slot."""
+        async with self._reserved:
+            while (wait := self._last_request + self.request_gap - time.monotonic()) > 0:
+                await asyncio.sleep(wait)
+            self.statistics.bus_requests += 1
+            try:
+                yield
+            finally:
+                self._last_request = time.monotonic()
 
     def store(self, key: str, values: tuple[str, ...]) -> None:
         """A reading obtained outside the reader (the read-back of a write, a state of the bridge): keep it and tell

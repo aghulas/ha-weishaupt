@@ -26,7 +26,7 @@ from .model import WEEKDAYS
 from .programs import MAX_LENGTH, Program
 from .writer import WriteFailed
 
-PARALLEL_UPDATES = 1
+PARALLEL_UPDATES = 0  # as the numbers: one write at a time by `Writer.entity_writes`
 ENABLED_PROGRAM = "heating1"
 
 
@@ -73,7 +73,8 @@ class ProgramDayText(WeishauptEntity, TextEntity):
     async def async_set_value(self, value: str) -> None:
         user_id = self._context.user_id if self._context else None
         try:
-            await self.hub.writer.async_write_day(self._program.key, self._day, value, user_id)
+            async with self.hub.writer.entity_writes[self._platform()]:
+                await self.hub.writer.async_write_day(self._program.key, self._day, value, user_id)
         except WriteRefused as err:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key=err.code,
                                          translation_placeholders=err.placeholders) from err

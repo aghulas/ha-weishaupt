@@ -13,7 +13,7 @@ from .model import NumberDescription
 from .number import SettingEntity
 from .writes import WriteSpec
 
-PARALLEL_UPDATES = 1  # one write at a time
+PARALLEL_UPDATES = 0  # as the numbers: one write at a time by `Writer.entity_writes`
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry,

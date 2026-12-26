@@ -118,6 +118,27 @@ async def test_a_write_and_the_reader_keep_the_gap(hass, fake, log):
     assert 2 <= asked <= 5  # the reader went on meanwhile, at most one read before each step of the write
 
 
+async def test_entities_write_one_at_a_time(hass, fake, log):
+    """By the writer, not by Home Assistant's limit, which the reads asked by `homeassistant.update_entity` share."""
+    entry, writer = await writing(hass, fake, log)
+    original, active, most = writer.async_write, 0, 0
+
+    async def write(*args, **kwargs):
+        nonlocal active, most
+        active += 1
+        most = max(most, active)
+        try:
+            return await original(*args, **kwargs)
+        finally:
+            active -= 1
+
+    writer.async_write = write
+    await hass.services.async_call("number", "set_value", {"entity_id": [
+        number_id(hass, entry, f"{circuit}/RoomNormalTemp") for circuit in ("fs1", "em2", "em3")], "value": 23},
+        blocking=True)
+    assert most == 1 and len(fake.writes) == 3
+
+
 async def test_switch_off_refuses(hass, fake, log):
     entry, writer = await writing(hass, fake, log, switch=False)
     with pytest.raises(ServiceValidationError) as err:

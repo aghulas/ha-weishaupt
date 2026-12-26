@@ -28,7 +28,9 @@ from .sensor import UNITS
 from .writer import ConfirmationPending, WriteFailed
 from .writes import WriteSpec
 
-PARALLEL_UPDATES = 1  # one write at a time
+# not Home Assistant's limit, which updates share with writes: a write would wait for every read asked before it, and
+# the reads of one call could not be asked together. Writes go one at a time by `Writer.entity_writes`.
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry,
@@ -89,7 +91,8 @@ class SettingEntity(WeishauptEntity):
         writer = self.hub.writer
         user_id = self._context.user_id if self._context else None
         try:
-            await writer.async_request(self._spec.key, value, user_id)
+            async with writer.entity_writes[self._platform()]:
+                await writer.async_request(self._spec.key, value, user_id)
         except ConfirmationPending:
             pass  # not an error: the repair and a notification ask for the confirmation
         except WriteRefused as err:

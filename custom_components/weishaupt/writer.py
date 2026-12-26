@@ -40,7 +40,7 @@ import time
 from collections.abc import Callable
 from datetime import datetime
 import uuid
-from collections import deque
+from collections import defaultdict, deque
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -291,6 +291,8 @@ class Writer:
         # entity of each setting key, (program, day) and the clock, for the logbook entry of a change
         self.entity_ids: dict[Any, str] = {}
         self.slot_specs: dict[str, SlotSpec] = {}
+        # one write at a time from the entities of a platform (number, select, text)
+        self.entity_writes: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self.clock_writable = False  # the date and time broadcast: write conditions and its write definition
         self.last_clock: clock.Broadcast | None = None
         # clock and sleep of the clock broadcast, replaced by the tests

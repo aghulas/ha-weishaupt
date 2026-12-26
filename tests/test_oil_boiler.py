@@ -27,7 +27,7 @@ import custom_components.weishaupt as integration
 from defs31 import release_of
 from ha_common import make_entry, setup
 from test_mqtt import _bridge_info, _FakeMqttBus
-from weishaupt_core.model import Model, loaded_circuits
+from weishaupt_core.model import BOILER_ADDRESSES, Model, loaded_circuits
 
 RELEASE = Path(__file__).resolve().parent / "data" / "release-2.4.0"
 METADATA = RELEASE / "weishaupt-metadata-2.4.0.json"
@@ -212,7 +212,11 @@ def test_the_panel_treats_minus_40_as_no_sensor_on_the_oil_boiler():
 
 
 def test_writer_counts_the_oil_boiler_as_a_boiler():
-    assert {"boiler", "oil_boiler", "gas_boiler_a"} == set(BOILER_DEVICE_TYPES)  # the WTC-A series from 3.1.0
+    # the WTC-A series from 3.1.0, that of software 02.16 from 4.8.0: every type of the metadata at a boiler's address
+    assert {"boiler", "oil_boiler", "gas_boiler_a", "gas_boiler_a_early"} == set(BOILER_DEVICE_TYPES)
+    assert set(BOILER_DEVICE_TYPES) == {d.type for d in Model.load().devices.values()
+                                        if any(c.address in BOILER_ADDRESSES for c in d.circuits)}
+    assert MODELS["gas_boiler_a_early"] == MODELS["gas_boiler_a"] == "WTC-A"
     assert MODELS["oil_boiler"] == "WTC-OB"
 
 

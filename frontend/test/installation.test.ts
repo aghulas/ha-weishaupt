@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  atAGlance, entitiesOf, factName, faultTarget, installationsOf, overview, stateText, unitTitle, type Fault,
+  atAGlance, boilerNumber, entitiesOf, factName, faultTarget, installationsOf, overview, stateText, unitTitle, type Fault,
 } from "../src/installation.ts";
 import { STRINGS } from "../src/strings.ts";
 import type { Hass } from "../src/types.ts";
@@ -290,4 +290,13 @@ test("the panel's overview: the flow of a single boiler stands in for one the sy
   for (const none of ["unknown", "unavailable"]) assert.equal(flow(none, "55"), "sensor.b1");
   assert.equal(flow("unknown", "unknown"), "sensor.system"); // neither: a dash that opens the system's
   assert.equal(flow("unknown", "55", { "sensor.b2": ["manager_boiler2status_supplytemp", "dm", "60"] }), "sensor.system");
+});
+
+test("a WTC-A of software 02.16 is the first boiler", () => {
+  assert.equal(boilerNumber("gas-boiler-a-early"), 1);
+  assert.equal(boilerNumber("gas-boiler-a-2"), 2);
+  assert.equal(boilerNumber("gas-boiler-a-late"), null);
+  // the manager's fault bit of boiler 1 leads to its page
+  const fault: Fault = { entity_id: "x", device_id: null, device: "boiler1", code: null, text: null };
+  assert.equal(faultTarget(fault, [{ id: "gas-boiler-a-early", menus: [{ id: "info" }], rows: [] }], [])?.device, "gas-boiler-a-early");
 });

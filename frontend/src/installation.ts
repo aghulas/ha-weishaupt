@@ -97,9 +97,9 @@ const RULES: Rule[] = [
 const OFF = new Set(["unknown", "unavailable", ""]);
 
 /** The number of a boiler in a cascade, from its id in the definitions: `boiler2`, `oil-boiler-2` and `gas-boiler-a-2`
- * are three automats of one place; an automat without a number is the first boiler. Null for any other device. */
+ * are three automats of one place, `gas-boiler-a-early` a WTC-A of software 02.16; an automat without a number is the first boiler. Null for any other device. */
 export function boilerNumber(id: string | null | undefined): number | null {
-  const match = /^(?:boiler(\d+)|(?:oil-boiler|gas-boiler-a)(?:-(\d+))?)$/.exec(id ?? "");
+  const match = /^(?:boiler(\d+)|(?:oil-boiler|gas-boiler-a(?:-early)?)(?:-(\d+))?)$/.exec(id ?? "");
   return match ? Number(match[1] ?? match[2] ?? 1) : null;
 }
 

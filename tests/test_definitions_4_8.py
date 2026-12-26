@@ -5,6 +5,7 @@ the WTC-A come disabled. 0 in a holiday date means that none is set."""
 from __future__ import annotations
 
 import pytest
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 
@@ -77,6 +78,23 @@ async def test_a_wtc_a_0216(hass, fake):
     registry = er.async_get(hass)
     own = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if "_ga216/" in e.unique_id]
     assert len(own) == 7 and all(e.disabled_by is er.RegistryEntryDisabler.INTEGRATION for e in own)
+
+
+async def test_a_wtc_a_0216_with_a_manager(hass, fake):
+    """The device has the model of the series; a fault number of the manager stays a number, as the boiler that caused it
+    has no list."""
+    gas_boiler_a_at_08(fake, "ga216")
+    fake.remove_address("18")
+    fake.reads["ka/ErrorStatus"] = "33"
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    (device,) = [d for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+                 if d.identifiers == {("weishaupt", f"{entry.entry_id}_gas-boiler-a-early")}]
+    assert device.model == "WTC-A" and device.name == "Gas boiler WTC-A"
+    assert entry.runtime_data.boilers == {"gas_boiler_a_early"}
+    state = state_of(hass, entry, "ka/ErrorStatus/value")
+    assert state.state == "33" and not {"fault_code", "fault"} & set(state.attributes)
 
 
 def test_no_fault_list_for_the_0216():

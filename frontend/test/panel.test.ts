@@ -489,3 +489,17 @@ test("the header on a narrow screen: its actions behind a button, the state of t
   // no bar of our own (kiosk mode): the header has the title and the tools
   assert.match(markup(p._content(true)).split("</header>")[0], /<h1>[\s\S]*writes-pill[\s\S]*icon more/);
 });
+
+test("the state of a boiler: its phase, and its flame when the phase has no value", () => {
+  const { p } = panel();
+  const state = (phase: string, flame: string): string => {
+    const fact = (slot: string, value: string) => ({ slot, entity_id: `sensor.${slot}`, state: { state: value, attributes: {} } });
+    const unit = { kind: "boiler", id: "boiler1", n: "1", device_id: null, facts: [fact("phase", phase), fact("flame", flame)] };
+    p._view = () => ({ units: [unit], faults: [], faults_known: true });
+    return /data-label=State>.*?@click=>([^<]*)</.exec(markup(p._overview({ devices: [] })))![1];
+  };
+  assert.equal(state("BurnerOn", "on"), "BurnerOn");
+  assert.equal(state("unknown", "on"), "on");
+  assert.equal(state("unavailable", "off"), "off");
+  assert.equal(state("unknown", "unknown"), "—");
+});

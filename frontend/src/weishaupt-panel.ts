@@ -54,7 +54,7 @@ import {
 } from "./format.ts";
 import { freshInstallation } from "./installation-state.ts";
 import {
-  atAGlance, factName, faultTarget, overview, stateText, unitTitle, withLastValues, type Fact, type Fault, type Glance, type Overview,
+  atAGlance, factName, faultTarget, hasValue, overview, stateText, unitTitle, withLastValues, type Fact, type Fault, type Glance, type Overview,
   type Unit,
 } from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
@@ -3021,8 +3021,11 @@ export class WeishauptPanel extends LitElement {
   /** The units of one kind as a table, a line each; a column no unit has a value for is left out. */
   private _unitTable(title: string, units: Unit[], columns: [slots: string[], name: string][], isOn: (unit: Unit) => boolean): TemplateResult {
     const lang = this._lang;
-    const factIn = (unit: Unit, slots: string[]): Fact | undefined =>
-      slots.map((slot) => unit.facts.find((f) => f.slot === slot)).find((f) => f !== undefined);
+    // the first of the slots with a value (a phase the list does not name leaves the flame), else the first there is
+    const factIn = (unit: Unit, slots: string[]): Fact | undefined => {
+      const found = slots.flatMap((slot) => unit.facts.filter((f) => f.slot === slot));
+      return found.find(hasValue) ?? found[0];
+    };
     const used = columns.filter(([slots]) => units.some((unit) => factIn(unit, slots)));
     return html`<h3>${title}</h3>
       <div class="scroll"><table class="units" role="table">

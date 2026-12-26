@@ -278,3 +278,16 @@ test("two installations: each has its own entities, and is named by its connecti
   const outside = (entry: string) => overview(hass, entitiesOf(hass, entry)).units.map((u) => u.facts[0].entity_id);
   assert.deepEqual([outside("ENTRYA"), outside("ENTRYB"), outside("GONE")], [["sensor.a_out"], ["sensor.b_out"], []]);
 });
+
+test("the panel's overview: the flow of a single boiler stands in for one the system has no value for", () => {
+  const flow = (system: string, boiler: string, more: Record<string, [string, string, string]> = {}) => {
+    const hass = hassWith({
+      "sensor.system": ["manager_decoupletemp", "dm", system], "sensor.b1": ["manager_boiler1status_supplytemp", "dm", boiler], ...more,
+    });
+    return atAGlance(hass, overview(hass).units).supply?.entity_id;
+  };
+  assert.equal(flow("50", "55"), "sensor.system");
+  for (const none of ["unknown", "unavailable"]) assert.equal(flow(none, "55"), "sensor.b1");
+  assert.equal(flow("unknown", "unknown"), "sensor.system"); // neither: a dash that opens the system's
+  assert.equal(flow("unknown", "55", { "sensor.b2": ["manager_boiler2status_supplytemp", "dm", "60"] }), "sensor.system");
+});

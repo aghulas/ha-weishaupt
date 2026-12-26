@@ -322,6 +322,9 @@ export interface Glance {
   rest: Fact[]; // what the system says beside these
 }
 
+/** Whether a fact has a value: read, and of an entity that is available. */
+export const hasValue = (fact: Fact | null): boolean => fact !== null && !OFF.has(fact.state.state);
+
 const factOf = (unit: Unit | undefined, slot: string): Fact | null => unit?.facts.find((f) => f.slot === slot) ?? null;
 
 /** Whether a boiler runs: by its flame, else by its load; null when neither is read. */
@@ -347,8 +350,9 @@ export function atAGlance(hass: Hass, units: Unit[]): Glance {
   const boilers = units.filter((u) => u.kind === "boiler" || u.kind === "oil_boiler")
     .sort((a, b) => by(Number(a.n ?? 1), Number(b.n ?? 1)))
     .map((unit) => ({ unit, running: running(unit) }));
-  // alone, a boiler gives the flow temperature of the installation
-  const supply = factOf(system, "supply") ?? (boilers.length === 1 ? factOf(boilers[0].unit, "supply") : null);
+  // alone, a boiler gives the flow temperature of the installation the system has no value for
+  const flows = [factOf(system, "supply"), boilers.length === 1 ? factOf(boilers[0].unit, "supply") : null];
+  const supply = flows.find(hasValue) ?? flows.find((f) => f !== null) ?? null;
   return {
     boilers,
     circuits: units.filter((u) => u.kind === "circuit" || u.kind === "room").sort((a, b) => by(place(a), place(b))),

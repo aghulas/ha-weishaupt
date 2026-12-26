@@ -513,6 +513,9 @@ export class WeishauptPanel extends LitElement {
         ? (() => {
             const zeroCount = table.counters.filter((c) => c.count === 0).length;
             const visible = this._hideZeroFaults ? table.counters.filter((c) => c.count !== 0) : table.counters;
+            if (table.counters.length && table.counters.every((c) => c.count === null)) {
+              return html`<h3>${t(lang, "fault_counters")}</h3><p class="secondary">${t(lang, "day_unread")}</p>`;
+            }
             return html`<h3>${t(lang, "fault_counters")}</h3>
               ${zeroCount > 0
                 ? html`<label class="inline-check secondary">

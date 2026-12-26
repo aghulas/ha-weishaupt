@@ -328,6 +328,17 @@ test("the definitions page: the state of the run-time checksum in the language o
   assert.match(page("fr", "something new"), /: something new /);
 });
 
+test("fault counters never read: one line, not a row for each fault", () => {
+  const { p } = panel();
+  const page = (...counts: (number | null)[]): string => markup(p._faultsView({
+    device: "boiler1", label: { en: "Boiler 1" }, history: null, log: null, keys: [], not_listened: 0, to_read: 0, unread: 0,
+    counters: counts.map((count, i) => ({ number: 40 + i, count, text: { en: `F${40 + i}` } })),
+  })).replace(/\s+/g, " ");
+  assert.match(page(null, null), /<p class="secondary">not read yet<\/p>/);
+  assert.doesNotMatch(page(null, null), /F40/);
+  assert.match(page(null, 2), /F40/); // some read: the table, which says which
+});
+
 test("the offline banner names what is missing: ebusd, or the bridge of an installation that goes through it", () => {
   const { p } = panel();
   p._installations = [{ entry_id: "one", title: "A" }];

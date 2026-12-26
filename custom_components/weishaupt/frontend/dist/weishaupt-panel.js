@@ -1403,7 +1403,7 @@ tr,td,th{break-inside:avoid;page-break-inside:avoid}
                       </table>
                     </div>
                     <p class="secondary">${a(e,"fault_no_time")}</p>`}`:_}
-      ${t.counters?(()=>{let o=t.counters.filter(c=>c.count===0).length,l=this._hideZeroFaults?t.counters.filter(c=>c.count!==0):t.counters;return u`<h3>${a(e,"fault_counters")}</h3>
+      ${t.counters?(()=>{let o=t.counters.filter(c=>c.count===0).length,l=this._hideZeroFaults?t.counters.filter(c=>c.count!==0):t.counters;return t.counters.length&&t.counters.every(c=>c.count===null)?u`<h3>${a(e,"fault_counters")}</h3><p class="secondary">${a(e,"day_unread")}</p>`:u`<h3>${a(e,"fault_counters")}</h3>
               ${o>0?u`<label class="inline-check secondary">
                     <input
                       type="checkbox"

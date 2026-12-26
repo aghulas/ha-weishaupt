@@ -576,11 +576,11 @@ class Hub:
         return (found is not None and self.model.messages[key].passive
                 and time.time() - found.when > PASSIVE_MAX_AGE)
 
-    async def _received(self, message: Message) -> float:
+    async def _received(self, message: Message, otherwise: float | None = None) -> float:
         """When a passive message was last received (time.time()). ebusd answers its value however old it is. The time
         ebusd gives is only compared with the one before, never with this clock (its host may run another time zone): a
         message already silent when Home Assistant starts counts from then, not again from a reload. Asked once for all of
-        them, from ebusd's memory; now, when ebusd does not say."""
+        them, from ebusd's memory; `otherwise`, or else now, when ebusd does not say."""
         if self._heard_at is None or time.monotonic() - self._heard_at >= PASSIVE_INTERVAL / 2:
             self._heard_at = time.monotonic()
             try:
@@ -596,7 +596,7 @@ class Hub:
         # a boiler sends its load only while heat is asked of it: it is as old as the status of that boiler, if newer
         times = [self.heard[key][1] for key in ((circuit.lower(), name),
                                                 (circuit.lower(), _LOAD.sub(r"\1Status", name))) if key in self.heard]
-        return max(times, default=time.time())
+        return max(times, default=time.time() if otherwise is None else otherwise)
 
     def phase_fault(self, message: Message, values: tuple[str, ...]) -> int | None:
         """The number of a warning or a fault a boiler sends in place of its operating phase: 11 or more, while the bit
@@ -731,7 +731,9 @@ class Hub:
         except EbusdNoData:
             self._done(message)
             self._due[key] = now + interval  # passive message not seen yet: nothing wrong
-            if self.silent(key):  # nor since ebusd started again: the value kept from before is too old now
+            if message.passive and (kept := self.readings.get(key)) is not None:  # kept from before ebusd started again
+                kept.when = max(kept.when, await self._received(message, kept.when))  # a load: its status goes on
+            if self.silent(key):  # the value kept is too old now
                 self._notify(key)
             return 0.0
         except EbusdNotFound as err:
@@ -1020,9 +1022,11 @@ class Hub:
         for key, reading in readings.items():
             if key not in self.usable:
                 continue
-            if 0 <= now - reading.when < self.interval(self.model.messages[key]):
+            message = self.model.messages[key]
+            if 0 <= now - reading.when and (message.passive or now - reading.when < self.interval(message)):
+                # a passive value too old to be shown (`silent`) still tells when it was last received
                 # kept from before a reload, which may have brought other metadata
-                self.readings[key] = Reading(shown_values(self.model.messages[key], reading.values), reading.when,
+                self.readings[key] = Reading(shown_values(message, reading.values), reading.when,
                                              reading.read)
                 self.restored.add(key)
 

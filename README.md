@@ -461,16 +461,18 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   button that names the page shown.
 - **On a phone** (up to 640 px wide): a line per setting in place of the table, with its value beside its name and all
   the table says under it (code, age, range, class, *Change*, *Open*, *Follow*); the journal, the snapshots and the
-  fault history likewise. Nothing scrolls sideways. On any narrow screen the report, the CSV, *Set the clock* and
-  *Options* are behind the ⋮ button of the header.
+  fault history likewise. Nothing scrolls sideways. On any narrow screen one bar holds the title, the state of the
+  writes (a padlock, with their count when they are on), the search behind a magnifier and the ⋮ button with the
+  report, the CSV, *Set the clock*, *Read everything once*, the offset of the clock master and *Options*.
 - **Options**: at the right of the header, a link to the entry shown on the integration's page (scrolled to it and
   highlighted): its *Configure* button opens the options (bus load and writes, which ebusd, the telegram log of each
   ebusd), its *⋮ → Reconfigure* the connection (the bridge, the ebusd endpoints). Home Assistant opens an entry's
   options dialog only from its own pages, so the panel cannot open it itself.
-- **Overview**: the page the panel opens on. One box per boiler, the oil boiler, the system, hot water, each heating
-  circuit and room unit, with the few values that say how it runs (operating phase, flame, burner load, flow and
-  outside temperatures, setpoints, pumps), taken from the entities' states: it asks nothing from the bus. A value
-  opens its entity. The faults pending are listed first.
+- **Overview**: the page the panel opens on. First the figures of the installation: faults pending, boilers running
+  (by their flame, else by their load), outside, flow and hot water temperatures. Then a line per boiler (state,
+  output, flow) and per heating circuit (room and flow temperatures, flow setpoint, pump), in the order of the
+  installation, a room unit before the module of the same number, and what else the system says. All from the
+  entities' states: it asks nothing from the bus. A value opens its entity.
 - **Fault banner**: under the header, on every page, while a device reports a fault: the device and its code with
   its label (*Fault on System manager: F36 – System water pressure too low*) and a link to that device's fault
   tables; beyond three faults, a link to the overview.
@@ -478,7 +480,8 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   Assistant's history (one request for the table shown, nothing from the bus). Its tooltip gives the lowest and
   highest values; a click opens Home Assistant's history of that sensor. Without the recorder there is none.
 - **Data logger**: the values of one device against time, like the graph window of the vendor's service tool, from
-  Home Assistant's history: nothing is asked from the bus. Choose a device, then its values (its followed sensors
+  Home Assistant's history: nothing is asked from the bus. It opens on the first preset of the device, or on its
+  temperatures when none applies. Choose a device, then its values (its followed sensors
   with a number or an on/off state), or a preset built from the values this installation has: *Gas boiler* (flow,
   return, flue gas and outside temperatures, burner load, ionisation, pump rating, fan set and actual speed), *Oil
   boiler WTC-OB* (the `SensorValues` temperatures and pressures, pump rating, load in %, flame, solenoid valves and the
@@ -508,8 +511,8 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   removed with the entry. Nothing is asked from the bus.
 
 - **Changing a setting**: *Change* on a writable row shows the value as a number (range and step) or
-  as a choice (its labels), with the write path in words (bus address, register, source address)
-  and its class. A comfort setting is written at once and read back. A regulation setting opens a
+  as a choice (its labels), with its class and, under *Technical details*, the write path in words (bus address,
+  register, source address). A comfort setting is written at once and read back. A regulation setting opens a
   confirmation in the panel with the facts of the repair (current and new value, allowed values,
   address, register, source): nothing is written until it is confirmed, and cancelling withdraws
   it. The result shows before → after, the frame sent and the read-back, as the logbook entry. A
@@ -539,11 +542,14 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   every day, Monday to Friday, the weekend or one day. Before writing, the panel shows the days
   changed, the writes they may cost (at most three a day: only changed slots are written) and the
   writes left this hour. Each day is written as by its program-day entity: three slots, read back.
-  Programs not proven writable are read only.
+  Programs not proven writable are read only. A change not written is kept from one page of the panel to another;
+  leaving the panel by a link, choosing another installation or closing the tab asks first (the browser's *Back*
+  button does not).
 - **Setting the clock**: the header's *Set the clock* asks for the same confirmation as the
   button entity and sends at second 00.
-- **Reading what no entity follows**: a row that no enabled entity reads says *not read: no enabled entity*.
-  *Read this menu once* (above each table), *Read this device once* and *Read everything once* (under the header)
+- **Reading what no entity follows**: a row that no enabled entity reads says *not read*. From three of them, a
+  table folds them in one line at its end (*20 values not read*), which a click unfolds; a setting that can be changed
+  stays in view. *Read this menu once* (on that line, or above the table), *Read this device once* and *Read everything once* (under the header)
   first show what it would cost: the requests, their time at the reader's pace and what they wait behind; nothing is
   asked until *Start*. Then a progress bar, and *Stop*, which withdraws what is not asked yet (the request under way
   finishes). The reads go into the reader's queue after what the entities wait for, one request at a time, at the
@@ -577,7 +583,7 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   is empty.
 
 - **Devices and menus**: one node per device on the bus, with its bus address and software and
-  hardware versions, and the menus of the definitions under it (*Info → Sensors*, *Process
+  hardware versions under *Technical details*, and the menus of the definitions under it (*Info → Sensors*, *Process
   values*, *Statistics*, *Settings*, *Weekly programs*…).
 - **The table of a menu**: name and description, the vendor code (the numbering it belongs to as a tooltip; the
   header sorts the table by code), value with its unit (a value-list entry by its
@@ -588,10 +594,10 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   whichever is read and where it is changed ("through em1"). A temperature equal to the value the definitions
   mark as "sensor not fitted" (−40.0 °C on a boiler, −100.0 °C elsewhere) is shown as *no sensor*; a °C field
   they do not mark gets the same rule by device (−40.0 on a boiler, −100.0 on the system manager or a module). A value that is not read says
-  why: not loaded by ebusd, or no enabled entity reads it.
+  why: *not read* (nothing follows it), or *not available*, which *Definitions* explains.
 - **Weekly programs**: every program the definitions know, as a week grid (bars over 24 h and
   the ranges in text); the programs proven writable are edited in the grid (above) or through
-  their program-day entities, the others are read only. A program no enabled entity reads has a button *Read now*: its 21 slots
+  their program-day entities, the others are read only. A program not read yet takes one line, with a button *Read* that says how long it takes: its 21 slots
   are read once, at the pace of the bus and after what the entities wait for (about 45 s); it is
   not kept up to date unless its sensor is enabled. Opening the panel reads nothing.
 - **Definitions**: the definitions in use (shipped or a file beside the configuration), how many
@@ -612,6 +618,7 @@ and nothing has to be installed apart from the integration.
 ```yaml
 type: custom:weishaupt-installation-card
 title: Boiler room                  # optional
+installation: 01JABCDEF…            # optional, with several installations: the config entry shown, all by default
 sections: [boiler, system, hot_water, circuit]   # optional: the boxes shown, all by default
 faults: true                        # the faults pending first (default)
 ```
@@ -620,7 +627,8 @@ The overview of the panel on a dashboard, for every user who sees it, administra
 then a box per boiler (`boiler`), the oil boiler (`oil_boiler`), the system (`system`), hot water (`hot_water`),
 each heating circuit (`circuit`) and room unit (`room`). It reads only the states of the integration's entities
 already in the browser: it calls no command of the integration, asks nothing from the bus and writes nothing. A
-value or a fault opens its entity. The visual editor sets the title, the boxes and the faults.
+value or a fault opens its entity. The visual editor sets the title, the boxes, the faults and, when
+there are several, the installation.
 
 ## Dashboard card: one weekly program
 

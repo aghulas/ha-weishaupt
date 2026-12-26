@@ -1,9 +1,11 @@
-"""How old a passive value is, over ebusd and through the bridge."""
+"""How old a passive value is, over ebusd and through the bridge, and the fault number a boiler sends as its phase."""
 from __future__ import annotations
 
 import json
 import time
 from datetime import datetime
+
+import pytest
 
 from custom_components.weishaupt.const import PASSIVE_INTERVAL, PASSIVE_MAX_AGE
 from custom_components.weishaupt.ebusd import parse_last_heard
@@ -81,6 +83,33 @@ async def test_through_the_bridge_a_silent_device_is_unknown(hass, entity_regist
     await _close(hass, entry, patches)
 
 
+@pytest.mark.parametrize(("phase", "error", "expected"), [
+    ("36", "on", {"phase_number": 36, "fault_code": "F36", "fault": "F36 – System water pressure too low"}),
+    (36, "on", {"phase_number": 36, "fault_code": "F36", "fault": "F36 – System water pressure too low"}),
+    ("13", "off", {"phase_number": 13}),  # without the error bit it may be a phase that is not in the list
+    ("BurnerOff", "on", {}),
+    (None, "off", {}),
+])
+async def test_the_number_in_place_of_the_phase(hass, entity_registry_enabled_by_default, phase, error, expected):
+    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    entry.runtime_data.boilers = frozenset({"boiler"})
+    bus.emit("weishaupt/ka/state", {"Boiler2Status": {**STATUS, "operatingphase": phase, "error": error}})
+    await hass.async_block_till_done()
+    state = state_of(hass, entry, f"{KEY}/operatingphase")
+    assert state.state == ("burner_off" if phase == "BurnerOff" else "unknown")
+    assert {k: v for k, v in state.attributes.items() if k in ("phase_number", "fault_code", "fault")} == expected
+    await _close(hass, entry, patches)
+
+
+async def test_two_types_of_boiler_that_disagree_give_no_code(hass, entity_registry_enabled_by_default):
+    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    model = entry.runtime_data.model
+    assert model.boiler_fault_attributes(36, "en", frozenset({"boiler"}))
+    assert model.boiler_fault_attributes(36, "en", None) == {}
+    assert model.boiler_fault_attributes(36, "en", frozenset({"boiler", "solar"})) == {}
+    await _close(hass, entry, patches)
+
+
 async def test_over_ebusd_the_load_is_as_old_as_the_status(hass, fake, entity_registry_enabled_by_default, monkeypatch):
     fake.heard |= {KEY: datetime(2026, 12, 25, 13, 12), "ka/Boiler2Power": datetime(2026, 12, 25, 13, 0)}
     fake.reads["ka/Boiler2Power"] = fake.reads.get("ka/Boiler2Power") or "25;23;100"
@@ -99,3 +128,52 @@ async def test_over_ebusd_the_load_is_as_old_as_the_status(hass, fake, entity_re
     hub._heard_at = None
     await hub._read(load)
     assert hub.reading("ka/Boiler2Power") is None
+
+
+async def _wtc_a(hass, state: dict):
+    entry, bus, patches = await _mqtt(hass, "4.7.1", ["ga315", "broadcast"])
+    bus.emit("weishaupt/ga315/state", state)
+    await hass.async_block_till_done()
+    attributes = state_of(hass, entry, "ga315/Status/operatingphase").attributes
+    await _close(hass, entry, patches)
+    return {k: v for k, v in attributes.items() if k in ("phase_number", "fault_code", "fault")}
+
+
+async def test_a_wtc_a_through_the_bridge(hass, entity_registry_enabled_by_default):
+    status = {"status1": 1, "operatingphase": 33, "flame": "on"}
+    named = await _wtc_a(hass, {"Status": status, "_phase_fault": {"Status": 33}})
+    assert named["phase_number"] == 33 and named["fault_code"] == "W33" and named["fault"].startswith("W33 ")
+
+
+async def test_a_wtc_a_through_an_older_bridge(hass, entity_registry_enabled_by_default):
+    assert await _wtc_a(hass, {"Status": {"status1": 1, "operatingphase": 33}}) == {"phase_number": 33}
+
+
+async def test_only_a_number_of_11_or_more_with_the_bit_is_a_fault(hass, entity_registry_enabled_by_default):
+    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    hub = entry.runtime_data
+    for key, bit_name, on in ((KEY, "error", "on"), ("ga315/Status", "ukn2_8", "1"), ("ga12/Status", "ukn2_8", "1")):
+        message = hub.model.messages[key]
+
+        def values(phase: str, bit: str) -> tuple[str, ...]:
+            given = {"operatingphase": phase, bit_name: bit}
+            return tuple(given.get(f.name, "0") for f in message.fields)
+
+        assert hub.phase_fault(message, values("33", on)) == 33
+        for phase, bit in (("33", "0"), ("19", "off"), ("10", on), ("BurnerOff", on), ("-", on)):
+            assert hub.phase_fault(message, values(phase, bit)) is None
+    await _close(hass, entry, patches)
+
+
+async def test_each_boiler_of_a_mixed_cascade_has_its_own_list(hass, entity_registry_enabled_by_default):
+    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    hub, messages = entry.runtime_data, entry.runtime_data.model.messages
+    devices = hub.model.devices
+    hub.devices = {name: devices[name] for name in ("gas-boiler-a", "boiler2", "oil-boiler-3")}
+    hub.boilers = frozenset({"gas_boiler_a", "boiler", "oil_boiler"})
+    assert [hub.boilers_of(messages[f"ka/Boiler{n}Status"]) for n in (1, 2, 3)] == [
+        {"gas_boiler_a"}, {"boiler"}, {"oil_boiler"}]
+    assert hub.boilers_of(messages["ka/Boiler4Status"]) == hub.boilers  # not identified: all must agree
+    assert hub.boilers_of(messages["broadcast/KaStatus"]) == hub.boilers
+    assert hub.boilers_of(messages["ga315/Status"]) == {"gas_boiler_a"}
+    await _close(hass, entry, patches)

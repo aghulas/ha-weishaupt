@@ -350,6 +350,10 @@ Things to know:
   bridge this needs a bridge that says so (`_silent`, after 0.6.8); with an older one the last value stays. A boiler
   sends its burner load (`Boiler1Power` and so on) only while heat is asked of it: the last one stays in between, as
   long as the status of that boiler comes.
+- A boiler puts the number of a warning or a fault in place of its operating phase. The sensor of the phase is unknown
+  then, and its attribute `phase_number` is the number; `fault_code` and `fault` name it, in the list of the type of that
+  boiler, while the status says it is a fault. Without that it may be a phase without a name: the number alone. For a
+  WTC-A through the bridge this needs a bridge after 0.6.8.
 - A value the device does not have (ebusd answers `-`) is shown as unknown, and so is a temperature whose sensor
   is not fitted (−40 °C on the boilers, −100 °C elsewhere), with the attribute `no_sensor`. The system manager, the
   heating modules and the room units answer `0x8000` for a register they hold no value for: unknown too with

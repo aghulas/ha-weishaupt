@@ -347,6 +347,8 @@ class MqttHub(Hub):
         self._unsubs: list[CALLBACK_TYPE] = []
         # the passive messages the bridge says are no longer received (`_silent`, bridge 0.6.9), and since when
         self._silent: dict[str, float] = {}
+        # the numbers of a fault the boilers send as their phase (`_phase_fault`, bridge 0.6.9)
+        self._phase_faults: dict[str, int] = {}
         self._info_event = asyncio.Event()
         self.bridge_info: dict[str, Any] = {}
         self._bridge_state: str | None = None
@@ -379,6 +381,11 @@ class MqttHub(Hub):
         """The bridge alone knows: it publishes a state when a value changes, so that the time of a state says nothing
         of the age of a value (a quiet circuit sends none for hours). A bridge before 0.6.9 does not say."""
         return key in self._silent and self.model.messages[key].passive
+
+    def phase_fault(self, message: Message, values: tuple[str, ...]) -> int | None:
+        """As the bridge says: it alone sees the bit of a WTC-A. A bridge before 0.6.9: from the published error bit."""
+        said = self._phase_faults.get(message.key)
+        return said if said is not None else super().phase_fault(message, values)
 
     async def async_setup(self, expected: set[str] | None = None) -> None:
         """Subscribe to `weishaupt2mqtt` topics and wait for the retained `bridge/info` message."""
@@ -595,6 +602,8 @@ class MqttHub(Hub):
             return
         said = data.get("_silent")
         silent = {name: _time_of(since) for name, since in said.items()} if isinstance(said, dict) else {}
+        faults = data.get("_phase_fault")
+        faults = faults if isinstance(faults, dict) else {}
         for msg_name, val in data.items():
             if msg_name.startswith("_"):
                 continue
@@ -609,6 +618,10 @@ class MqttHub(Hub):
                 self._silent[key] = silent[msg_name]
             else:
                 self._silent.pop(key, None)
+            if isinstance(fault := faults.get(msg_name), int):
+                self._phase_faults[key] = fault
+            else:
+                self._phase_faults.pop(key, None)
             # a silent message keeps the time of its last telegram, not that of the state that repeats it
             self.store(key, _decode_mqtt_message(message, val), self._silent.get(key))
 

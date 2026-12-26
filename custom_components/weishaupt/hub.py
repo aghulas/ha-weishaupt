@@ -50,7 +50,7 @@ from .ebusd import (
     EbusdOutOfRange,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
-from .model import (CONDITIONAL, Device, Message, Mismatch, Model, in_language, is_module,
+from .model import (BOILER_ADDRESSES, CONDITIONAL, Device, Message, Mismatch, Model, in_language, is_module,
                     label_language_of, loaded_circuits, manager_status_listed, signed_values, status_not_established, superseded)
 
 _LOGGER = logging.getLogger(__name__)
@@ -74,8 +74,11 @@ REPEAT_DURING_FIRST_PASS = 900
 FIRST_READ_FROM_DEVICE = True  # False: the behaviour of 0.3.0rc5 (first pass answered from ebusd's cache), for the bench
 
 
-# `ka/Boiler1Power` and so on
+# `ka/Boiler1Power` and so on, and the addresses the boilers A to D answer at
 _LOAD = re.compile(r"^(Boiler\d+)Power$")
+_BOILER_STATUS = re.compile(r"^ka/Boiler([1-4])Status$")
+_BOILER_ADDRESS = {"1": "08", "2": "18", "3": "38", "4": "78"}
+
 
 @dataclass
 class Reading:
@@ -582,6 +585,31 @@ class Hub:
         times = [self._heard[key][1] for key in ((circuit.lower(), name),
                                                  (circuit.lower(), _LOAD.sub(r"\1Status", name))) if key in self._heard]
         return max(times, default=time.time())
+
+    def phase_fault(self, message: Message, values: tuple[str, ...]) -> int | None:
+        """The number of a warning or a fault a boiler sends in place of its operating phase: 11 or more, while the bit
+        `80` of the byte after the phase is set (`error`, still the hidden `ukn2_8` on the WTC-A, seen for 33 on a
+        03.15). Without the bit such a number is a phase that is not in the list (13, 14, 16 and 19 seen;
+        definitions, `evidence/broadcast-kastatus.md`)."""
+        phase, bit = message.field("operatingphase"), message.field("error") or message.field("ukn2_8")
+        if phase is None or bit is None or not message.passive or values[bit.index] not in ("on", "1"):
+            return None
+        number = values[phase.index]
+        return int(number) if number.isdecimal() and int(number) >= 11 else None
+
+    def boilers_of(self, message: Message) -> frozenset[str] | None:
+        """The type of the boiler that sent `message`: that of its own circuit, or of the boiler at the address
+        `ka/Boiler<n>Status` comes from. When that is not known, and for the status the manager broadcasts, the
+        types of all the boilers present (`boilers`)."""
+        own = self.model.device_of(message)
+        if any(c.address in BOILER_ADDRESSES for c in own.circuits):
+            return frozenset({own.type})
+        if (which := _BOILER_STATUS.match(message.key)) is not None:
+            address = _BOILER_ADDRESS[which[1]]
+            types = {device.type for device in self.devices.values() if any(c.address == address for c in device.circuits)}
+            if len(types) == 1:
+                return frozenset(types)
+        return self.boilers
 
     @staticmethod
     def poll_class(message: Message) -> str | None:

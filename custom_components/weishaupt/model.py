@@ -810,6 +810,19 @@ class Model:
         return {"fault_code": (code := fault_codes(entry, kind)),
                 "fault": f"{code}{NAME_SEPARATOR}{_in(entry.label, language)}"}
 
+    def boiler_fault_attributes(self, value: int, language: str, boilers: frozenset[str] | None) -> dict[str, str]:
+        """`fault_code` and `fault` of a number a boiler itself sends: read in the lists of the types of boiler present
+        only (`boiler_code_lists`, definitions 4.7.1 and later), which must agree; else nothing."""
+        lists = next((fld.boiler_code_lists for m in self.messages.values() for fld in m.fields
+                      if fld.boiler_code_lists), None)
+        if not lists or not boilers:
+            return {}
+        first, *others = [self._code_entry(lists.get(boiler), value) for boiler in sorted(boilers)]
+        if first is None or any(entry != first for entry in others):
+            return {}
+        return {"fault_code": (code := fault_codes(first, None)),
+                "fault": f"{code}{NAME_SEPARATOR}{_in(first.label, language)}"}
+
     def device_of(self, message: Message) -> Device:
         return self.devices[message.device]
 

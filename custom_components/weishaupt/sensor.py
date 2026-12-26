@@ -23,7 +23,7 @@ from . import clock, faults
 from .ebusd import EbusdError
 from .entity import NOT_AVAILABLE, TEXT_TYPES, WeishauptEntity, code_attributes, parse_number
 from .hub import Hub, WeishauptConfigEntry
-from .model import NAME_SEPARATOR, WEEKDAYS, GroupEntity, ValueEntity, in_language, language_of
+from .model import NAME_SEPARATOR, WEEKDAYS, Field, GroupEntity, Message, ValueEntity, in_language, language_of
 
 PARALLEL_UPDATES = 0  # the hub reads, one request at a time
 
@@ -68,6 +68,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry,
     async_add_entities(entities)
 
 
+def phase_number(hub: Hub, message: Message, fld: Field, values: tuple[str, ...]) -> dict[str, Any]:
+    """`phase_number` of an operating phase outside its list, the state being unknown then: a boiler puts the number of a
+    warning or a fault in place of the phase. `fault_code` and `fault` beside it while the boiler says it is one
+    (`Hub.phase_fault`), in the list of the type of that boiler."""
+    if not (message.passive and fld.name == "operatingphase") or values[fld.index] in (fld.values or {}).values():
+        return {}
+    number = parse_number(values[fld.index])
+    if not isinstance(number, int):
+        return {}
+    found: dict[str, Any] = {"phase_number": number}
+    if hub.phase_fault(message, values) == number:
+        found |= hub.model.boiler_fault_attributes(number, hub.hass.config.language.split("-")[0],
+                                                   hub.boilers_of(message))
+    return found
+
+
 class ValueSensor(WeishauptEntity, SensorEntity):
     """One field of one message."""
 
@@ -75,7 +91,7 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         message, fld = description.message, description.field
         super().__init__(hub, hub.model.device_of(message), description.key, description.translation_key,
                          (message.key,), description.name)
-        self._key, self._index = message.key, fld.index
+        self._key, self._index, self._message = message.key, fld.index, message
         self._options = description.options
         self._text = fld.type.startswith(TEXT_TYPES)
         # the value the device sends when this sensor is not fitted, when the metadata marks it (definitions 0.5.12
@@ -147,6 +163,8 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         if self._field.off is not None and (values := self.hub.reading(self._key)) is not None \
                 and self._field.is_off(parse_number(values[self._index])):
             attributes["off"] = True
+        if self._options is not None and (values := self.hub.reading(self._key)) is not None:
+            attributes |= phase_number(self.hub, self._message, self._field, values)
         if self.hub.silent(self._key):
             attributes["last_received"] = datetime.fromtimestamp(self.hub.readings[self._key].when, UTC).isoformat(
                 timespec="seconds")

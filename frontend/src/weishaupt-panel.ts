@@ -2013,6 +2013,47 @@ export class WeishauptPanel extends LitElement {
       : nothing}`;
   }
 
+  /** A program without a day read: one line with its read and its change. Seven empty bars would look like a week
+   * without heating. */
+  private _unreadProgram(program: Program, note: string): TemplateResult {
+    const lang = this._lang;
+    const queued = this._queued[program.key];
+    const result = this._weekResult[program.key];
+    const state = program.edited_on || !program.read ? note
+      : queued !== undefined ? queuedText(queued, lang)
+        : t(lang, program.listened ? "waiting" : "day_unread");
+    const seconds = Math.round(program.to_read * 2.2);
+    return html`<section class="program unread">
+      <div class="program-line">
+        <h3>
+          ${label(program.label, lang)}
+          ${program.stored_only ? html`<span class="badge">${t(lang, "stored_only_badge")}</span>` : nothing}
+        </h3>
+        <span class="secondary" role="status">${state}</span>
+        <span class="program-actions">
+          ${program.read && !program.listened && program.to_read > 0 && queued === undefined
+            ? html`<button class="link" title=${t(lang, "read_cost", { n: program.to_read, s: seconds })}
+                @click=${() => this._readProgram(program.key)}>${t(lang, "read_program", { s: seconds })}</button>`
+            : nothing}
+          ${program.writable && this._tree?.writes
+            ? html`<button class="link" @click=${() => this._startWeek(program)}>${t(lang, "edit_days")}</button>`
+            : nothing}
+          ${program.entity_id
+            ? html`<button class="link" @click=${() => this._open(program.entity_id!)}>${t(lang, "open")}</button>`
+            : nothing}
+          ${this._followCell(program.follow)}
+        </span>
+      </div>
+      ${program.stored_only ? html`<p class="secondary">${t(lang, "stored_only_note")}</p>` : nothing}
+      ${result
+        ? html`<p class=${result.error ? "error" : "secondary"} role="status">
+            ${result.text}
+            <button class="ghost" type="button" aria-label=${t(lang, "dismiss")} @click=${() => this._dismissWeekResult(program.key)}>×</button>
+          </p>`
+        : nothing}
+    </section>`;
+  }
+
   private _programs_view(device: Device): TemplateResult {
     const lang = this._lang;
     const days = WEEKDAYS[lang] ?? WEEKDAYS.en;
@@ -2041,6 +2082,8 @@ export class WeishauptPanel extends LitElement {
             ? t(lang, "editable")
             : t(lang, "not_editable");
       const result = this._weekResult[program.key];
+      const known = Object.values(week ?? {}).some((day) => day !== null && day !== undefined);
+      if (!editing && !known) return this._unreadProgram(program, note);
       return html`<section class="program">
         <h3>
           ${label(program.label, lang)}

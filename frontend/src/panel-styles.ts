@@ -790,6 +790,30 @@ export const PANEL_CSS = `
     .follow-bar .warning {
       padding-left: 8px;
     }
+    .program.unread {
+      border-top: 1px solid var(--divider-color);
+      padding: 10px 0;
+    }
+    .program + .program.unread {
+      margin-top: 12px;
+    }
+    .program.unread + .program.unread {
+      margin-top: 0;
+    }
+    .program.unread p {
+      margin: 4px 0 0;
+    }
+    .program-line,
+    .program-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+    }
+    .program-line h3 {
+      flex: 1 1 200px;
+      margin: 0;
+    }
     table.week th {
       width: 8em;
     }

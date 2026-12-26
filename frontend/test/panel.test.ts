@@ -235,6 +235,26 @@ const devicesOf = (...ids: string[]) => ids.map((id) => ({
 }));
 const MANY = ["boiler1", "boiler2", "boiler3", "manager", "module2", "room1", "room2", "system"];
 
+test("a program without a day read: one line with its read, never empty bars; the week once a day is read", () => {
+  const { p } = panel();
+  p._tree = { devices: [], writes: { switch: true } };
+  const program = { key: "fs1/heating2", label: { en: "Heating program 2" }, listened: false, read: true, to_read: 21, writable: true,
+    edited_on: null, entity_id: null, follow: null };
+  const view = (more: object = {}): string =>
+    markup(p._programs_view({ id: "room1", label: { en: "Room unit 1" }, programs: [{ ...program, ...more }], menus: [], rows: [] }));
+  assert.match(view(), /not read yet[\s\S]*Read \(46 s\)[\s\S]*Edit/);
+  assert.doesNotMatch(view(), /week-grid/);
+  assert.match(view({ listened: true }), /waiting for the first reading/);
+  assert.doesNotMatch(view({ listened: true }), /Read \(/);
+  p._programs = { "fs1/heating2": { 1: null } };
+  assert.doesNotMatch(view(), /week-grid/);
+  p._programs = { "fs1/heating2": { 1: [] } }; // read: a day without a range
+  assert.match(view(), /week-grid/);
+  p._programs = {};
+  p._startWeek(program);
+  assert.match(view(), /Write the changed days/);
+});
+
 test("the menu: folded beyond six devices but for the page shown, whose device does not fold", () => {
   const { p } = panel();
   p._tree = { devices: devicesOf(...MANY) };

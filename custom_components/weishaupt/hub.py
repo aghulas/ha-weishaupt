@@ -719,6 +719,8 @@ class Hub:
         except EbusdNoData:
             self._done(message)
             self._due[key] = now + interval  # passive message not seen yet: nothing wrong
+            if self.silent(key):  # nor since ebusd started again: the value kept from before is too old now
+                self._notify(key)
             return 0.0
         except EbusdNotFound as err:
             self._set_available(True)

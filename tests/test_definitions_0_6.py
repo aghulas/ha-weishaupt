@@ -25,6 +25,7 @@ from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.ebusd import parse_definitions
 from custom_components.weishaupt.model import METADATA_FILE, Model
 from ha_common import make_entry, settled, setup, state_of
+from test_definitions_3_0 import _close, _mqtt
 
 
 def _former(registry, entry, platform: str, key: str, object_id: str) -> str:
@@ -61,6 +62,29 @@ async def test_legionella_start_time_is_shown_as_a_time(hass, fake, entity_regis
     state = state_of(hass, entry, "ka/LegionellaStartTime/value")
     assert state.entity_id == old and state.state == "08:30"
     assert "unit_of_measurement" not in state.attributes and "state_class" not in state.attributes
+
+
+async def test_a_legionella_start_time_at_midnight(hass, fake, entity_registry_enabled_by_default):
+    """ebusd answers the byte 00 of TTQ `-:-`: midnight in this message, in no other one outside the programs."""
+    fake.reads |= {"ka/LegionellaStartTime": "-:-", "fs1/LegionellaStartTime": "-:-"}
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    for circuit in ("ka", "fs1"):
+        assert state_of(hass, entry, f"{circuit}/LegionellaStartTime/value").state == "00:00"
+    hub = entry.runtime_data
+    hub.store("ka/LegionellaStartTime", ("08:30",))
+    hub.store("ka/BlockingTime", ("-:-",))
+    assert hub.reading("ka/LegionellaStartTime") == ("08:30",) and hub.reading("ka/BlockingTime") == ("-:-",)
+
+
+async def test_a_legionella_start_time_at_midnight_from_a_bridge_before_0_6_9(hass, entity_registry_enabled_by_default):
+    entry, bus, patches = await _mqtt(hass, "4.7.1")
+    for published in ("-:-", "00:00"):
+        bus.emit("weishaupt/ka/state", {"LegionellaStartTime": published})
+        await hass.async_block_till_done()
+        assert state_of(hass, entry, "ka/LegionellaStartTime/value").state == "00:00"
+    await _close(hass, entry, patches)
 
 
 async def test_dhw_excess_temperature_follows_its_rename(hass, fake, entity_registry_enabled_by_default):

@@ -52,6 +52,7 @@ from .ebusd import (
 from .endpoints import SWITCH_AFTER_FAILURES
 from .model import (BOILER_ADDRESSES, CONDITIONAL, Device, Message, Mismatch, Model, in_language, is_module,
                     label_language_of, loaded_circuits, manager_status_listed, signed_values, status_not_established, superseded)
+from .programs import slot_time
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -85,6 +86,14 @@ class Reading:
     values: tuple[str, ...]
     when: float  # time.time() the value is from; of a passive message, when it was last received
     read: float  # time.time() it was read, or published by the bridge
+
+
+def shown_values(message: Message, values: tuple[str, ...]) -> tuple[str, ...]:
+    """The values of a reading as kept: signed where the metadata says so (`signed_values`), and the start time of the
+    legionella protection at midnight as 00:00: in quarters of an hour since midnight, it is the byte 00 there. ebusd
+    answers it as in a program slot (`slot_time`). Not for every TTQ: elsewhere the byte 00 may be no value."""
+    values = signed_values(message, values)
+    return tuple(map(slot_time, values)) if message.name == "LegionellaStartTime" else values
 
 
 @dataclass
@@ -513,7 +522,7 @@ class Hub:
         the listeners. `when` it is from, now without it."""
         self.restored.discard(key)
         now = time.time()
-        self.readings[key] = Reading(signed_values(self.model.messages[key], values), when or now, now)
+        self.readings[key] = Reading(shown_values(self.model.messages[key], values), when or now, now)
         self._failures.pop(key, None)
         self._notify(key)
 
@@ -786,7 +795,7 @@ class Hub:
         self._failures.pop(key, None)
         self._forced.discard(key)
         self.restored.discard(key)
-        self.readings[key] = Reading(signed_values(message, values), received, read)
+        self.readings[key] = Reading(shown_values(message, values), received, read)
         self._due[key] = now + interval
         self._notify(key)
         return 0.0
@@ -1013,7 +1022,7 @@ class Hub:
                 continue
             if 0 <= now - reading.when < self.interval(self.model.messages[key]):
                 # kept from before a reload, which may have brought other metadata
-                self.readings[key] = Reading(signed_values(self.model.messages[key], reading.values), reading.when,
+                self.readings[key] = Reading(shown_values(self.model.messages[key], reading.values), reading.when,
                                              reading.read)
                 self.restored.add(key)
 

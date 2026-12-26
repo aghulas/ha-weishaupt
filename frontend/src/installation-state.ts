@@ -26,5 +26,6 @@ export function freshInstallation() {
     _loggerData: undefined,
     _loggerHover: undefined,
     _navOpen: false,
+    _unreadOpen: {},
   };
 }

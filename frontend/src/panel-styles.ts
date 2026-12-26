@@ -726,6 +726,30 @@ export const PANEL_CSS = `
     tbody tr:hover {
       background: var(--secondary-background-color);
     }
+    .fold-row td {
+      padding: 10px 8px;
+    }
+    .fold-row div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+    }
+    .fold-row .read-bar {
+      margin: 0;
+    }
+    button.fold {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px;
+      border: 0;
+      background: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    tr.fold-row,
+    tr.fold-row:hover,
     tr.edit-row,
     tr.edit-row:hover {
       background: var(--secondary-background-color);
@@ -1063,6 +1087,10 @@ export const PANEL_CSS = `
         flex: 0 0 60%;
         padding-inline-end: 8px;
         hyphens: auto;
+      }
+      table.settings .fold-row td {
+        flex: 1 1 100%;
+        padding: 0 8px;
       }
       table.settings td.value {
         flex: 0 0 40%;

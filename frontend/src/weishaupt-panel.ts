@@ -18,6 +18,7 @@ import {
   jobText,
   notReadLines,
   priceText,
+  foldUnread,
   formatAge,
   formatNumber,
   formatRange,
@@ -123,6 +124,13 @@ function descends(menus: { id: string; parent: string }[], menu: string, ancesto
 }
 const PROGRAMS = "programs";
 
+/** The rows a table folds in one line, and what that line offers beside their number. */
+interface Fold {
+  rows: Row[];
+  id: string;
+  tools: TemplateResult | typeof nothing;
+}
+
 export class WeishauptPanel extends LitElement {
   static properties = {
     hass: { attribute: false },
@@ -171,6 +179,7 @@ export class WeishauptPanel extends LitElement {
     _folds: { state: true },
     _navOpen: { state: true },
     _moreOpen: { state: true },
+    _unreadOpen: { state: true },
   };
 
   declare hass: Hass;
@@ -218,6 +227,7 @@ export class WeishauptPanel extends LitElement {
   declare _loggerHover: number | undefined; // the time pointed at in the logger's plot, seconds
   declare _folds: Record<string, boolean>; // device -> unfolded or not in the menu, chosen by hand or by opening a page
   declare _navOpen: boolean; // the menu of a narrow screen, unfolded under its button
+  declare _unreadOpen: Record<string, boolean>; // `${device}|${menu}` -> its rows without a value are unfolded
   declare _moreOpen: boolean; // the actions of the header, unfolded on a narrow screen
   private _glance?: {
     hass: Hass; tree: Tree; readings: Record<string, Reading | null> | null; view: Overview; last: Map<string, string>;
@@ -262,6 +272,7 @@ export class WeishauptPanel extends LitElement {
     this._folds = {};
     this._navOpen = false;
     this._moreOpen = false;
+    this._unreadOpen = {};
   }
 
   private get _lang(): string {
@@ -1887,9 +1898,13 @@ export class WeishauptPanel extends LitElement {
         .map((curve) => this._curveView(curve))}
       ${sections.length ? html`<p class="secondary">${t(lang, "write_hint")}</p>` : nothing}
       ${sections.map(
-        ([m, rows]) => html`${m.id !== this._menu ? html`<h3>${label(m.label, lang)}</h3>` : nothing}
+        ([m, rows]) => {
+          const { shown, folded } = foldUnread(rows, this._readings, (r) => this._editing === r.key
+            || this._rowResult[r.key] !== undefined || (r.follow !== null && this._pending[r.follow.entity_id] !== undefined));
+          const readBar = rows.some((r) => !r.listened && r.read && !r.passive) ? this._readBar(device.id, m.id) : nothing;
+          return html`${m.id !== this._menu ? html`<h3>${label(m.label, lang)}</h3>` : nothing}
           <div class="table-tools">
-            ${rows.some((r) => !r.listened && r.read && !r.passive) ? this._readBar(device.id, m.id) : nothing}
+            ${folded.length ? nothing : readBar}
             ${rows.some((r) => r.follow && !r.follow.blocked)
               ? html`<span>
                   <button class="ghost" @click=${() => (this._pending = choose(this._pending, rows.map((r) => r.follow), true))}>
@@ -1899,8 +1914,20 @@ export class WeishauptPanel extends LitElement {
                 </span>`
               : nothing}
           </div>
-          ${this._table(rows)}`,
+          ${this._table(shown, folded.length ? { rows: folded, id: `${device.id}|${m.id}`, tools: readBar } : undefined)}`;
+        },
       )}`;
+  }
+
+  /** The line that stands for the rows nothing reads: how many, a button that unfolds them, and their read once. */
+  private _foldLine(fold: Fold, open: boolean): TemplateResult {
+    return html`<tr role="row" class="fold-row"><td role="cell" colspan="8"><div>
+      <button type="button" class="fold" data-fold=${fold.id} aria-expanded=${open ? "true" : "false"}
+        @click=${() => (this._unreadOpen = { ...this._unreadOpen, [fold.id]: !open })}>
+        <span class="chevron" aria-hidden="true"></span>${t(this._lang, "rows_unread", { n: fold.rows.length })}
+      </button>
+      ${fold.tools}
+    </div></td></tr>`;
   }
 
   private _codeHeader(): TemplateResult {
@@ -1921,10 +1948,10 @@ export class WeishauptPanel extends LitElement {
     return html`<td role="cell" class="nowrap code" data-label=${t(this._lang, "code")}><abbr title=${title} aria-label=${`${text} (${title})`}>${text}</abbr></td>`;
   }
 
-  private _table(rows: Row[]): TemplateResult {
+  private _table(rows: Row[], fold?: Fold): TemplateResult {
     const lang = this._lang;
     void this._tick;
-    rows = sortByCode(rows, this._codeSort);
+    const open = fold !== undefined && this._unreadOpen[fold.id] === true;
     return html`<div class="scroll">
         <table class="settings" role="table">
           <thead role="rowgroup">
@@ -1940,45 +1967,50 @@ export class WeishauptPanel extends LitElement {
             </tr>
           </thead>
           <tbody role="rowgroup">
-            ${rows.map((row) => {
-              const reading = readingOf(row, this._readings);
-              const value = formatValue(row, reading, lang);
-              const description = redundant(label(row.description, lang), label(row.label, lang))
-                ? ""
-                : label(row.description, lang);
-              const age = reading || row.passive || row.experimental;
-              const range = formatRange(row, lang);
-              return html`<tr role="row">
-                <th scope="row" role="rowheader">
-                  ${label(row.label, lang)}
-                  ${description ? html`<div class="description">${description}</div>` : nothing}
-                </th>
-                ${this._codeCell(row)}
-                <td role="cell" class="nowrap num value">${value ?? html`<span class="secondary">${t(lang, missingReason(row))}</span>`}${this._spark(row)}</td>
-                <td role="cell" class="secondary nowrap" data-label=${age ? t(lang, "age") : nothing}>
-                  ${reading ? this._age(reading) : ""}${reading?.kept
-                    ? html`<div class="kept">${t(lang, "kept")}</div>`
-                    : nothing}${row.passive ? html`<div>${t(lang, "passive")}</div>` : nothing}${row.experimental
-                    ? html`<div class="kept">${row.experimental} — ${t(lang, "experimental")}</div>`
-                    : nothing}${reading?.once && !row.passive
-                    ? html`<div class="kept">${t(lang, "read_once")}</div>`
-                    : nothing}
-                </td>
-                <td role="cell" class="nowrap num" data-label=${range ? t(lang, "range") : nothing}>${range}</td>
-                <td role="cell" class="write">${this._writeCell(row)}</td>
-                <td role="cell">
-                  ${row.entity_id
-                    ? html`<button class="ghost" @click=${() => this._open(row.entity_id!)}>${t(lang, "open")}</button>`
-                    : nothing}
-                </td>
-                <td role="cell" class="follow-cell" data-label=${row.follow ? t(lang, "follow") : nothing}>${this._followCell(row.follow, false, label(row.label, lang))}</td>
-              </tr>${this._editing === row.key
-                ? html`<tr role="row" class="edit-row"><td role="cell" colspan="8">${this._editForm(row)}</td></tr>`
-                : nothing}`;
-            })}
+            ${sortByCode(rows, this._codeSort).map((row) => this._row(row))}
+            ${fold ? this._foldLine(fold, open) : nothing}
+            ${fold && open ? sortByCode(fold.rows, this._codeSort).map((row) => this._row(row)) : nothing}
           </tbody>
         </table>
       </div>`;
+  }
+
+  private _row(row: Row): TemplateResult {
+    const lang = this._lang;
+    const reading = readingOf(row, this._readings);
+    const value = formatValue(row, reading, lang);
+    const description = redundant(label(row.description, lang), label(row.label, lang))
+      ? ""
+      : label(row.description, lang);
+    const age = reading || row.passive || row.experimental;
+    const range = formatRange(row, lang);
+    return html`<tr role="row">
+      <th scope="row" role="rowheader">
+        ${label(row.label, lang)}
+        ${description ? html`<div class="description">${description}</div>` : nothing}
+      </th>
+      ${this._codeCell(row)}
+      <td role="cell" class="nowrap num value">${value ?? html`<span class="secondary">${t(lang, missingReason(row))}</span>`}${this._spark(row)}</td>
+      <td role="cell" class="secondary nowrap" data-label=${age ? t(lang, "age") : nothing}>
+        ${reading ? this._age(reading) : ""}${reading?.kept
+          ? html`<div class="kept">${t(lang, "kept")}</div>`
+          : nothing}${row.passive ? html`<div>${t(lang, "passive")}</div>` : nothing}${row.experimental
+          ? html`<div class="kept">${row.experimental} — ${t(lang, "experimental")}</div>`
+          : nothing}${reading?.once && !row.passive
+          ? html`<div class="kept">${t(lang, "read_once")}</div>`
+          : nothing}
+      </td>
+      <td role="cell" class="nowrap num" data-label=${range ? t(lang, "range") : nothing}>${range}</td>
+      <td role="cell" class="write">${this._writeCell(row)}</td>
+      <td role="cell">
+        ${row.entity_id
+          ? html`<button class="ghost" @click=${() => this._open(row.entity_id!)}>${t(lang, "open")}</button>`
+          : nothing}
+      </td>
+      <td role="cell" class="follow-cell" data-label=${row.follow ? t(lang, "follow") : nothing}>${this._followCell(row.follow, false, label(row.label, lang))}</td>
+    </tr>${this._editing === row.key
+      ? html`<tr role="row" class="edit-row"><td role="cell" colspan="8">${this._editForm(row)}</td></tr>`
+      : nothing}`;
   }
 
   private _programs_view(device: Device): TemplateResult {

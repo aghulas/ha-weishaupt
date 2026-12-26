@@ -313,6 +313,35 @@ test("a setting not offered: its reason when the integration gives one, never th
   assert.match(cell("writes_disabled"), /writes are not enabled/);
 });
 
+test("the rows nothing reads: folded in one line at the end of the table, unfolded by its button", () => {
+  const row = (key: string, more: object = {}): object => ({
+    key, message: key, messages: [key], index: 0, menu: "m", label: { en: key }, description: null, unit: null, values: null,
+    range: null, writable: null, read: true, passive: false, absent: null, edited_on: null, entity_id: null, follow: null,
+    listened: false, ...more,
+  });
+  const { p } = panel();
+  const rows = [row("NoOne"), row("NoTwo"), row("Read"), row("NoThree"), row("Writable", {
+    writable: { risk: "comfort", offered: true, why_not: null, options: null, through: null },
+  })];
+  const device = { id: "d", label: { en: "Device" }, addresses: [], menus: [{ id: "m", parent: "", label: { en: "M" } }], rows, programs: [] };
+  p._menu = "m";
+  p._readings = { Read: { values: ["1"], when: 0 } };
+  const names = (): string[] => [...markup(p._device_view(device)).matchAll(/role="rowheader">\s*(\w+)/g)].map((m) => m[1]);
+  assert.deepEqual(names(), ["Read", "Writable"]); // a setting that can be changed stays, read or not
+  assert.match(markup(p._device_view(device)), /3 values not read/);
+  assert.equal(markup(p._device_view(device)).split("Read this menu once").length, 2); // offered once, on that line
+  p._unreadOpen = { "d|m": true };
+  assert.deepEqual(names(), ["Read", "Writable", "NoOne", "NoTwo", "NoThree"]);
+  p._unreadOpen = {};
+  p._rowResult = { NoOne: { text: "Refused", error: true } };
+  assert.deepEqual(names(), ["NoOne", "NoTwo", "Read", "NoThree", "Writable"]); // two left: nothing to fold
+  p._rowResult = {};
+  p._readings = {};
+  p._tree = undefined;
+  assert.deepEqual(names(), ["Writable"]);
+  assert.deepEqual([...markup(p._device_view({ ...device, rows: rows.slice(0, 2) })).matchAll(/values not read/g)], []);
+});
+
 test("the definitions page: the state of the run-time checksum in the language of the panel", () => {
   const { p } = panel();
   const page = (language: string, capability: string): string => {

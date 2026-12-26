@@ -100,6 +100,22 @@ export function missingReason(row: Row): string {
   return "waiting";
 }
 
+/** From this many rows without a value, a table folds them in one line at its end. */
+export const FOLD_FROM = 3;
+
+/** The rows of a table in two parts: those shown at once, and those nothing reads, folded in one line. A setting
+ * that can be changed here stays in view, read or not, as does a row `keep` holds (one being changed). All are shown
+ * when nothing else would be left, or when folding would gain nothing. */
+export function foldUnread(
+  rows: Row[], readings: Record<string, Reading | null>, keep: (row: Row) => boolean = () => false,
+): { shown: Row[]; folded: Row[] } {
+  const unread = (row: Row): boolean => readingOf(row, readings) === null && missingReason(row) !== "waiting"
+    && !(row.writable?.offered && !row.edited_on) && !keep(row);
+  const folded = rows.filter(unread);
+  if (folded.length < FOLD_FROM || folded.length === rows.length) return { shown: rows, folded: [] };
+  return { shown: rows.filter((row) => !unread(row)), folded };
+}
+
 export function formatAge(seconds: number, language: string): string {
   const s = Math.max(0, Math.round(seconds));
   if (s < 90) return t(language, "seconds_ago", { n: s });

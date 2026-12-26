@@ -1025,12 +1025,17 @@ class Hub:
         unknown, and every message an enabled entity listens to is read again in the first pass, in its usual order
         (live values, settings, program days, the rest). Waiting for the end of their interval would show a value
         changed at the device itself up to a day late (the programs are read once a day). Messages no enabled
-        entity listens to are not read at all, as before."""
+        entity listens to are not read at all, as before.
+
+        Through the bridge no passive value is kept: only its retained states tell which are still received, and they
+        come at the subscription, some before this. A value they gave is not replaced by the one kept."""
         now = time.time()
         for key, reading in readings.items():
-            if key not in self.usable:
+            if key not in self.usable or (key in self.readings and self.readings[key].read >= reading.read):
                 continue
             message = self.model.messages[key]
+            if message.passive and self.reads_listened:
+                continue
             if 0 <= now - reading.when and (message.passive or now - reading.when < self.interval(message)):
                 # a passive value too old to be shown (`silent`) still tells when it was last received
                 # kept from before a reload, which may have brought other metadata

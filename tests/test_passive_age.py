@@ -7,7 +7,7 @@ from datetime import datetime
 
 import pytest
 
-from custom_components.weishaupt.const import PASSIVE_INTERVAL, PASSIVE_MAX_AGE
+from custom_components.weishaupt.const import DOMAIN, PASSIVE_INTERVAL, PASSIVE_MAX_AGE
 from custom_components.weishaupt.ebusd import parse_last_heard
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
@@ -158,6 +158,29 @@ async def test_the_retained_state_of_a_silent_device_is_unknown_from_the_start(h
     entry, _, patches = await _mqtt(hass, "4.8.0")
     assert state_of(hass, entry, f"{KEY}/supplytemp").state == "unknown"
     assert state_of(hass, entry, "ka/OutsideTemp/value").state == "7.0"
+    await _close(hass, entry, patches)
+
+
+@pytest.mark.parametrize(("retained", "shown", "outside"), [
+    ({"Boiler2Status": {**STATUS, "supplytemp": 21.0}, "OutsideTemp": 3.0, "_silent": {}}, "21.0", "3.0"),
+    ({"OutsideTemp": 3.0}, "unknown", "3.0"),  # the bridge started again, and the boiler has not sent since
+])
+@pytest.mark.parametrize("age", [5, 3600])
+async def test_through_the_bridge_set_up_again_the_retained_state_counts(
+        hass, entity_registry_enabled_by_default, retained, shown, outside, age):
+    """The entry turned off, then on: the values kept from before never replace those the bridge gives now."""
+    entry, bus, patches = await _mqtt(hass, "4.8.0")
+    bus.emit("weishaupt/ka/state", {"Boiler2Status": STATUS, "OutsideTemp": 7.0})
+    await hass.async_block_till_done()
+    assert state_of(hass, entry, f"{KEY}/supplytemp").state == "56.0"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    for reading in hass.data[DOMAIN][entry.entry_id]["readings"].values():
+        reading.when, reading.read = reading.when - age, reading.read - age
+    bus.retained["weishaupt/ka/state"] = json.dumps(retained)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert state_of(hass, entry, "ka/OutsideTemp/value").state == outside
+    assert state_of(hass, entry, f"{KEY}/supplytemp").state == shown
     await _close(hass, entry, patches)
 
 

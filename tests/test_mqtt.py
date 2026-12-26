@@ -537,6 +537,40 @@ async def test_a_refusal_of_the_bridge_is_told_with_its_reason(hass: HomeAssista
             assert err.placeholders["reason"] == (detail or "refused")
 
 
+async def test_program_days_written_from_the_panel_through_the_bridge(
+    hass: HomeAssistant, enable_custom_integrations, hass_ws_client
+) -> None:
+    """The bridge counts `slots_written` and `slots_unchanged`: the panel says what was written, day by day, as over
+    ebusd. Up to 2.14.0 it said "not written: unknown error" of a program the bridge had written."""
+    bus = _FakeMqttBus()
+    entry = await _setup_mqtt_entry(hass, bus, writes_enabled=True)
+    writer = entry.runtime_data.writer
+    with patch("custom_components.weishaupt.mqtt_bridge.mqtt.async_publish", side_effect=bus.publish):
+        writer.set_switch(True)
+        await hass.async_block_till_done()
+    bus.emit("weishaupt/fs1/program/heating1", {"circuit": "fs1", "program": "heating1", "days": {
+        "1": ["06:30-18:00"], "2": [], "3": [], "4": [], "5": [], "6": [], "7": []}})
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    ask = {"type": "weishaupt/panel/write_days", "entry_id": entry.entry_id, "program": "fs1/heating1",
+           "days": {"1": "07:00-18:00"}}
+    for number, (answer, written, frames, words) in enumerate((
+        ({"status": "ok", "slots_written": 1, "slots_unchanged": 2}, 1,
+         ["mqtt:weishaupt/fs1/program/heating1/set"], "read back ok"),
+        ({"status": "unchanged", "slots_written": 0, "slots_unchanged": 3}, 0, [], "unchanged, nothing sent"),
+    ), 1):
+        with patch.object(writer, "_publish_and_wait", AsyncMock(return_value=answer)) as sent:
+            await client.send_json({"id": number, **ask})
+            told = await client.receive_json()
+        sent.assert_awaited_once_with("weishaupt/fs1/program/heating1/set", {"days": {"1": ["07:00-18:00"]}})
+        assert told["success"], told
+        result = told["result"]
+        assert (result["status"], result["written"], result["unchanged"]) == ("written", written, 3 - written)
+        day = result["days"]["1"]
+        assert (day["before"], day["after"]) == ("06:30-18:00", "07:00-18:00")
+        assert (day["frames"], day["result_text"]) == (frames, words)
+
+
 async def test_the_panel_is_told_when_the_bridge_goes_and_comes_back(
     hass: HomeAssistant, enable_custom_integrations, hass_ws_client
 ) -> None:

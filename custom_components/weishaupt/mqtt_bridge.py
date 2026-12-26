@@ -1116,15 +1116,21 @@ class MqttWriter(Writer):
 
         now_iso = dt_util.as_local(dt_util.utcnow()).isoformat(timespec="seconds")
         for day, text in days.items():
+            after = format_day(parse_day(text))
             self.last_day_writes[(program_key, day)] = {
                 "time": now_iso,
-                "requested": format_day(parse_day(text)),
+                "before": before_days[day],
+                "after": after,
+                "frames": [f"mqtt:{topic}"] if status == "ok" else [],
+                "requested": after,
                 "result": status,
                 "slots_written": res.get("slots_written", 0),
             }
 
         if status in ("ok", "unchanged"):
-            return res
+            # the counts under the names the writer over ebusd gives them (the panel, the action set_program)
+            return res | {"program": program_key, "written": res.get("slots_written", 0),
+                          "unchanged": res.get("slots_unchanged", 0)}
         if status == "refused":
             raise _refusal(program_key, res)
         raise WriteFailed("write_failed", setting=program_key, reason=res.get("detail") or status)

@@ -330,8 +330,9 @@ system fault log does not store whether a boiler number was a warning or a fault
 both codes (`W15/F15`). 0 (no fault) and numbers the lists do not hold have no such attribute. The system manager
 and the room units store the number of whatever boiler is installed: with definitions 4.7.1 and later it is read in
 the list of that boiler (WTC-GB, WTC-A or WTC-OB). With boilers of several types, only a number all of them mean
-alike has a code; a boiler that is off counts until its device is removed. With a boiler the definitions do not
-cover, only the numbers of the controllers have one; through the bridge this takes version 0.6.5 of it: an older one
+alike has a code; a boiler that is off counts until its device is removed. The WTC-A of software 02.16 (definitions
+4.8.0) has other fault numbers and no list yet: with it the number of a boiler's fault stands alone. With a boiler
+the definitions do not cover, only the numbers of the controllers have one; through the bridge this takes version 0.6.5 of it: an older one
 does not say when ebusd loaded another file for such a boiler, and the numbers are then read in the list of the
 boilers it does announce. Up to definitions 4.7.0 the boiler list is the one of the WTC-GB.
 
@@ -347,7 +348,7 @@ Things to know:
 
 - The devices send some values by themselves (boiler status, heat demand, exchange with the heating modules). One not
   received for more than 15 minutes is shown as unknown, with the attribute `last_received` on a sensor. Through the
-  bridge this needs a bridge that says so (`_silent`, after 0.6.8); with an older one the last value stays. After
+  bridge this needs a bridge that says so (`_silent`, from 0.6.9); with an older one the last value stays. After
   a restart of Home Assistant the 15 minutes start again, and `last_received` is at the earliest the start of the
   integration; through the bridge, both count from the start of the bridge. A reload of the integration changes
   nothing. A boiler sends its burner load (`Boiler1Power` and so on) only while heat is asked of it: the last one stays
@@ -355,16 +356,17 @@ Things to know:
 - A boiler puts the number of a warning or a fault in place of its operating phase. The sensor of the phase is unknown
   then, and its attribute `phase_number` is the number; `fault_code` and `fault` name it, in the list of the type of that
   boiler, while the status says it is a fault. Without that it may be a phase without a name: the number alone. For a
-  WTC-A through the bridge this needs a bridge after 0.6.8.
+  WTC-A through the bridge this needs the bridge 0.6.9.
 - A value the device does not have (ebusd answers `-`) is shown as unknown, and so is a temperature whose sensor
   is not fitted (−40 °C on the boilers, −100 °C elsewhere), with the attribute `no_sensor`. The system manager, the
   heating modules and the room units answer `0x8000` for a register they hold no value for: unknown too with
-  definitions 4.7.1 and later, 32768 or 3276.8 before. A setting that is unknown for this reason is not written.
-- ebusd (or the bridge) and the integration may be on different sides of definitions 4.7.1, which read these
+  definitions 4.7.1 and later (a setting with a range: 4.8.0 and later), 32768 or 3276.8 before. A setting that is
+  unknown for this reason is not written.
+- ebusd (or the bridge) and the integration may be on different sides of definitions 4.7.1 and 4.8.0, which read these
   registers signed. Connected to ebusd, they are read and written all the same. Through a bridge it is the bridge that
   compares its own definitions with those of its ebusd: with the ebusd it brings along they are always of one release;
-  with another ebusd that carries the other release, these registers are read, and the 19 settings among them are read
-  only until both are the same.
+  with another ebusd that carries the other release, these registers are read, and the settings among them (19 with
+  4.7.1, 54 more with 4.8.0) are read only until both are the same.
 - Every memory read of the boilers starts with a byte that is 0 in a valid answer. A reading whose
   first byte is not 0, or that ebusd refuses for it, is dropped whole and the previous value is kept; the boiler is
   asked again once, then at the usual interval.
@@ -1028,7 +1030,8 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler; boilers 3 and 4 from definitions 3.3.0, 5 from 4.7.0) | 08, 18, 38, 78, f8 | live values, statistics and counters, fault memory and fault counters | — |
 | WTC oil boiler WTC-OB (definitions 2.4.0 and later; from 4.7.0 also as boiler 2 to 5) | 08, 18, 38, 78, f8 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
-| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals); from 4.7.1 the total burner starts, burner hours and operating hours of 03.15, its flue gas temperature and ionisation signal | — |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals); from 4.7.1 the total burner starts, burner hours and operating hours of 03.15, its flue gas temperature and ionisation signal; from 4.8.0 its fan speed and pump signal; the user settings of 12.00 and 03.15 | — |
+| Gas boiler WTC-A, automat software 02.16 (definitions 4.8.0 and later); its status is the status broadcast of the *Installation* device | 08 | user settings (summer/winter changeover, room, flow and hot-water setpoints), created disabled | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
@@ -1053,6 +1056,13 @@ register they do not describe is not shown. Limits a second installation should 
   unit 1 (metadata `shared_with`). Its other programs have no write conditions; whether they are shared the same
   way is not established (definitions notice), so they are read only too, with no pointer. A room unit at `75` addressed for heating circuit 2 alone may keep its own: the definitions
   would have to say so.
+- **Heating module at the address of room unit 2 or 3** (`75`, `f5`): it answers the messages of a room unit. The
+  integration reads the software version from the device (*VersionMajor*): with 323 or 372, those of a heating module, no
+  setting and no program is written there: use the module of that circuit (*Heating module 2* or *3*). 196 and 327 are room
+  units; another number is not on record, and changes nothing. While the version has not been read, a write reads it first,
+  and is refused when the device does not answer.
+- **WTC-A of software 03.06 beside a system manager**: its values are not read. ebusd asks them at `f6`, an address the
+  system manager answers at too. A boiler of that software alone is read.
 - **Programs**: only those proven writable on their device can be changed (heating program 1 of room units 1 and 3,
   and the others the metadata marks comfort); the others are shown, read only.
 - **Absent sensors** read −40.0 °C (boiler) or −100.0 °C (system manager, heating module, room unit). The
@@ -1105,6 +1115,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.16 | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.15 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 and 0.6.6 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.14 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.13 | 4.7.0, as the Weishaupt2MQTT bridge 0.6.3 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1129,9 +1140,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.7.1 (`weishaupt-metadata-4.7.1.json`: 3317 messages, 908 of
+The integration ships the metadata file of definitions 4.8.0 (`weishaupt-metadata-4.8.0.json`: 3485 messages, 1054 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT bridge 0.6.5 is made for the same release) and builds everything from it. Its 104
+only; the Weishaupt2MQTT bridge 0.6.9 is made for the same release) and builds everything from it. Its 121
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1141,8 +1152,8 @@ integration compares, message by message, what ebusd loaded with that file:
   names the messages and the release expected. Load a release of the accepted range in ebusd, then reload the
   integration. A list of values that only lacks values a later release added (the operating mode 20 of 3.7.0) is
   the same message: it is read, and a value it lacks is shown as ebusd gives it. A 16-bit register that one release
-  reads unsigned and the other signed (`UIN` and `SIN`, definitions 4.7.1) is the same message too: read and written
-  on a direct connection, read only through a bridge whose ebusd carries the other release;
+  reads unsigned and the other signed (`UIN` and `SIN`, definitions 4.7.1 and 4.8.0) is the same message too: read and
+  written on a direct connection, read only through a bridge whose ebusd carries the other release;
 - `InstallerParameters9` of the gas boilers (P13, P16 and P17, definitions 4.3.0) is the one message ebusd offers by
   condition: only on a boiler without a flue gas damper, and some seconds after its start. Not offered is no fault: no
   repair, and its three disabled entities stay without a value;
@@ -1325,10 +1336,21 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- Next (not released): a slot of a weekly program that ends when it starts (`00:00-00:00`) is shown as unused.
-  Over ebusd, a value a device no longer sends becomes unknown also when ebusd has started again since, and stays so
-  when the integration is reloaded; and a read on demand from the panel counts such a value as read.
-  The start time of the legionella protection at midnight is shown as `00:00`, no longer `-:-`.
+- 2.16.0 (not released): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
+  or ID. ebusd or the bridge can be updated before or after the integration; coming from 2.13.1 or older with the ebusd
+  transport, update the integration first (see 2.14.0). New, created disabled: the user settings of the WTC-A (12.00,
+  03.15 and 02.16), the fan speed and the pump signal of a WTC-A 03.15, and the boiler WTC-A of software 02.16. A setting
+  with a range that holds no value, and a holiday date that is not set, are unknown. Writes: nothing is offered nor sent to
+  room unit 2 or 3 where a heating module answers in its place, told by the version read from the device. *Set the clock*
+  confirmed with too little time before second 00 is sent at the minute after. Read: the WTC-A of software 03.06 is not
+  read beside a system manager, which answers in its place; the status a device no longer sends becomes unknown after 15
+  minutes; the number of a fault a boiler sends as its phase is shown with its meaning; the load of a boiler stays between
+  two heat demands; a program slot starting at midnight is read, one of no length (`00:00-00:00`) is unused, and a
+  legionella protection at midnight is shown as `00:00`. The panel: no table of settings scrolls sideways on a tablet, a
+  fault known only by its number in the phase is counted, a single oil boiler shows its outside temperature, and without a
+  system manager the hot-water programs of a room unit are no longer called stored only. The installation report reads the
+  boilers 3 to 5, the circuits 4 to 8 and the modules at 54 to 57 too; through a bridge, what its own copy of the list
+  holds.
 - 2.15.0: the panel is easier to read; the definitions stay 4.7.1, and the entities and what can be written do not
   change. The overview starts with the figures of the installation, then its boilers and its circuits as tables. In the
   device tables the values nothing reads are folded in one line, and a program not read yet takes one line. Addresses,

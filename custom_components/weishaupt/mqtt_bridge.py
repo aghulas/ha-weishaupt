@@ -501,7 +501,8 @@ class MqttHub(Hub):
             self.usable -= superseded(self.usable)
             # where the bridge says a heating module answers for a room unit (bridge 0.6.2, circuit 4)
             self.module_circuits = set(data.get("module_circuits") or []) & set(MODULE_ANSWERS) & circuits_set
-            self.omitted = self.model.module_left_out(self.module_circuits)
+            self.omitted = self.model.module_left_out(self.module_circuits) \
+                | self.model.not_for_the_boiler(circuits_set, False)  # the bridge names no other device at 15
             self.usable -= self.omitted
             # what ebusd holds only with another automat on the bus (definitions 4.7.0)
             self.usable -= {key for key, address in NEEDS_DEVICE_AT.items() if address not in slaves}

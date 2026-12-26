@@ -358,6 +358,9 @@ class Hub:
         # a heating module at a room unit's address (circuit 4): what only a room unit has is left out as well
         self.module_circuits = {c for c in circuits if is_module(c, [d.name for d in loaded.get(c) or ()])}
         self.omitted |= self.model.module_left_out(self.module_circuits)
+        manager = self.info.addresses.get("15")
+        self.omitted |= self.model.not_for_the_boiler(circuits, manager is not None and (
+            manager.manufacturer or "").lower() == KROMSCHROEDER)
         self.mismatches = [m for m in self.model.compare(circuits, loaded)
                            if m.key not in self.not_established and m.key not in self.omitted]
         bad = {m.key for m in self.mismatches}

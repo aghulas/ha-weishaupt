@@ -506,6 +506,11 @@ MODULE_ANSWERS: dict[str, frozenset[str]] = dict.fromkeys((f"fs{n}" for n in ran
     "RoomNormalTemp", "GradientCurve", "SummerWinterChangeOverTemp", "RoomSetbackTemp", "RoomFrostProtectionTemp"}))
 
 
+# The reads of the WTC-A automat 03.06 go to `f6`, an address the system manager answers at too: with one on the bus the
+# answer would not be the boiler's (companion contract), and none of its messages is read.
+READ_AT_F6 = "ga306"
+
+
 # Circuits a heating module may answer at as well, where ebusd gives it every message and every write of a room unit (up
 # to definitions 4.8.0): only the software version read from the device tells the two apart (companion contract). The
 # software of the scan answer is no proof: ebusd may show that of the module at the address of a real room unit.
@@ -918,6 +923,14 @@ class Model:
         circuits = set(circuits)
         return {key for key, message in self.messages.items()
                 if message.circuit in circuits and message.name not in MODULE_ANSWERS[message.circuit]}
+
+    def not_for_the_boiler(self, circuits: Iterable[str], manager: bool) -> set[str]:
+        """The messages of the automat read at `f6` (`READ_AT_F6`) where a system manager, or another Kromschröder device
+        at its address (`manager`), may answer in its place: not to be read."""
+        circuits = set(circuits)
+        if READ_AT_F6 not in circuits or not (manager or "ka" in circuits):
+            return set()
+        return {key for key, message in self.messages.items() if message.circuit == READ_AT_F6}
 
     def unlisted(self, circuits: set[str], loaded: dict[str, list]) -> set[str]:
         """The messages of `NEEDS_DEVICE_AT` ebusd does not list (`loaded`, as in `compare`): not on this bus."""

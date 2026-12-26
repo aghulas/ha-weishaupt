@@ -258,6 +258,35 @@ test("a program without a day read: one line with its read, never empty bars; th
   assert.match(view(), /Write the changed days/);
 });
 
+test("a program changed and not written: leaving asks first, and stays when refused", () => {
+  const { p } = panel();
+  const program = { key: "fs1/heating1", label: { en: "Heating program 1" }, writable: true };
+  p._tree = { devices: [{ id: "room1", programs: [program] }] };
+  p._programs = { "fs1/heating1": { 1: [["06:00", "22:00"]] } };
+  const asked: string[] = [];
+  let answer = false;
+  Object.assign(globalThis, { confirm: (text: string) => { asked.push(text); return answer; } });
+  const click = (link: object, more: object = {}): string[] => {
+    const done: string[] = [];
+    p._beforeLink({ button: 0, composedPath: () => [{ tagName: "SPAN" }, { tagName: "A", href: "/lovelace", hasAttribute: () => false, ...link }],
+      preventDefault: () => done.push("prevented"), stopImmediatePropagation: () => done.push("stopped"), ...more });
+    return done;
+  };
+  p._startWeek(program);
+  assert.deepEqual(click({}), []); // opened, nothing changed
+  p._setDay("fs1/heating1", "1", "07:00-22:00");
+  assert.deepEqual(click({}), ["prevented", "stopped"]);
+  assert.match(asked[0], /Heating program 1/);
+  assert.deepEqual(click({ target: "_blank" }), []); // another tab: this one stays
+  assert.deepEqual(click({}, { ctrlKey: true }), []);
+  assert.equal(asked.length, 1);
+  answer = true;
+  assert.deepEqual(click({}), []);
+  let kept = false;
+  p._beforeUnload({ preventDefault: () => { kept = true; } });
+  assert.equal(kept, true);
+});
+
 test("the menu: folded beyond six devices but for the page shown, whose device does not fold", () => {
   const { p } = panel();
   p._tree = { devices: devicesOf(...MANY) };

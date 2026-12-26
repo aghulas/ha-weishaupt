@@ -288,6 +288,8 @@ export class WeishauptPanel extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    window.addEventListener("beforeunload", this._beforeUnload);
+    window.addEventListener("click", this._beforeLink, true);
     this._timer = window.setInterval(() => {
       this._tick += 1; // ages move on
       if (this.hass) void this._loadInstallations();
@@ -297,6 +299,8 @@ export class WeishauptPanel extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.removeEventListener("beforeunload", this._beforeUnload);
+    window.removeEventListener("click", this._beforeLink, true);
     window.clearInterval(this._timer);
     this._stopLive();
   }
@@ -868,7 +872,11 @@ export class WeishauptPanel extends LitElement {
     const chooser = this._installations.length > 1
       ? html`<label
           >${t(lang, "installation")}
-          <select @change=${(e: Event) => this._select((e.target as HTMLSelectElement).value)}>
+          <select @change=${(e: Event) => {
+            const select = e.target as HTMLSelectElement;
+            if (this._mayLeave()) void this._select(select.value);
+            else select.value = this._entryId ?? "";
+          }}>
             ${this._installations.map(
               (i) => html`<option value=${i.entry_id} ?selected=${i.entry_id === this._entryId}>${i.title}</option>`,
             )}
@@ -1541,6 +1549,36 @@ export class WeishauptPanel extends LitElement {
       return text !== current;
     });
   }
+
+  /** The programs with a change typed or drawn and not written. */
+  private _unwritten(): Program[] {
+    return (this._tree?.devices ?? []).flatMap((d) => d.programs)
+      .filter((p) => this._weekDraft[p.key] !== undefined && this._changed(p).length > 0);
+  }
+
+  /** Whether the page may be left: asked when a program changed here would be lost. From one page of the panel to
+   * another nothing is lost, so nothing is asked. */
+  private _mayLeave(): boolean {
+    const lost = this._unwritten();
+    if (!lost.length) return true;
+    return window.confirm(t(this._lang, "leave_unwritten", { programs: lost.map((p) => label(p.label, this._lang)).join(", ") }));
+  }
+
+  /** The tab closed or loaded again: the browser asks, in its own words. */
+  private _beforeUnload = (event: BeforeUnloadEvent): void => {
+    if (this._unwritten().length) event.preventDefault();
+  };
+
+  /** A link to another page of Home Assistant (its sidebar, the options): Home Assistant tells of a page change only
+   * once it is done, so the click is caught before it, as its own editors do. */
+  private _beforeLink = (event: MouseEvent): void => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const link = event.composedPath().find((n) => (n as HTMLElement).tagName === "A") as HTMLAnchorElement | undefined;
+    if (!link?.href || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+    if (this._mayLeave()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
 
   private async _writeWeek(program: Program): Promise<void> {
     const draft = this._weekDraft[program.key];

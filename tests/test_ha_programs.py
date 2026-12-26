@@ -1,14 +1,17 @@
 """Weekly programs and the clock inside a Home Assistant test instance, against the simulated ebusd."""
 import asyncio
+import json
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.util import dt as dt_util
 
+import custom_components.weishaupt
 from custom_components.weishaupt import clock
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.guard import WriteRefused
@@ -333,6 +336,7 @@ async def test_set_clock_at_second_00(hass, fake, log):
     assert result["step_id"] == "confirm"
     # the dialog shows the time it would send, computed when it opens
     assert result["description_placeholders"]["send_at"] == "11:45:00"
+    assert result["description_placeholders"]["lead"]
     result = await manager.async_configure(result["flow_id"], {})
     assert result["type"] == "create_entry" and result["description"] == "sent"
     assert result["description_placeholders"]["sent"] == "11:45:00"
@@ -404,9 +408,27 @@ async def test_set_clock_with_a_request_that_waits_long(hass, fake, log, second,
     hub.async_bus_reserved = after_the_request
     with pytest.raises(ConfirmationPending) as asked:
         await writer.async_request_clock(None, inline=True)
-    assert asked.value.placeholders["send_at"] == sent_at
+    assert asked.value.placeholders["send_at"] == sent_at and asked.value.placeholders["lead"] == "11"
     done = await writer.async_set_clock(None)
     assert done["result"] == "sent" and done["requested"] == sent_at and len(fake.writes) == 1
+
+
+@pytest.mark.parametrize(("gap", "lead"), [(1, 11), (2, 12), (10, 20), (30, 40)])
+async def test_the_confirmation_of_the_clock_tells_the_time_it_needs(hass, fake, log, gap, lead):
+    """It follows the gap between requests of the options: what the text says is what is used."""
+    entry, writer = await writing(hass, fake, log)
+    entry.runtime_data.request_gap = gap
+    tz = dt_util.get_default_time_zone()
+    for left, sent_at in ((lead + 1, "11:45:00"), (lead - 1, "11:46:00")):
+        writer._now = Clock(datetime(2026, 11, 18, 11, 45, tzinfo=tz) - timedelta(seconds=left))
+        with pytest.raises(ConfirmationPending) as asked:
+            await writer.async_request_clock(None, inline=True)
+        assert asked.value.placeholders["lead"] == str(lead) and asked.value.placeholders["send_at"] == sent_at
+    for language in ("en", "de", "fr", "nl", "pl", "it"):
+        texts = json.loads((Path(custom_components.weishaupt.__file__).parent / "translations" / f"{language}.json")
+                           .read_text(encoding="utf-8"))
+        text = texts["issues"]["confirm_clock"]["fix_flow"]["step"]["confirm"]["description"]
+        assert "{lead} s" in text and "10 s" not in text
 
 
 async def test_set_clock_needs_its_confirmation_and_the_switch(hass, fake, log):

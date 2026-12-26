@@ -369,6 +369,16 @@ test("a setting not offered: its reason when the integration gives one, never th
   assert.match(cell("writes_disabled"), /writes are not enabled/);
 });
 
+test("the confirmation of the clock: the time it needs, as the integration gives it", () => {
+  const { p } = panel();
+  for (const language of ["en", "fr", "de", "nl"]) {
+    p.hass.language = language;
+    const text = markup(p._confirmDialog({ kind: "clock", placeholders: { send_at: "11:46:00", late: "2", lead: "40" } }));
+    assert.match(text, /40 s/, language);
+    assert.doesNotMatch(text, /10 s/, language);
+  }
+});
+
 test("the rows nothing reads: folded in one line at the end of the table, unfolded by its button", () => {
   const row = (key: string, more: object = {}): object => ({
     key, message: key, messages: [key], index: 0, menu: "m", label: { en: key }, description: null, unit: null, values: null,

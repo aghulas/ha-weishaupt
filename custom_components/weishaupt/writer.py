@@ -843,6 +843,7 @@ class Writer:
             "requested": CLOCK_TIME[language],
             "address": "fe", "register": "07 00", "source": "31",
             "source_text": SOURCE_TEXT[language]["31"], "late": f"{clock.LATE:g}",
+            "lead": str(round(self._clock_lead())),
             "minutes": str(PENDING_TTL // 60)}
         self.pending[pending.id] = pending
         if inline:

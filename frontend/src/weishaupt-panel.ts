@@ -1164,7 +1164,7 @@ export class WeishauptPanel extends LitElement {
         <h2 id="confirm-title">${t(lang, "confirm_title", { setting: p.setting ?? "", device: p.device ?? "" })}</h2>
         ${clock
           ? html`<p>${t(lang, "clock_current", { current: p.current ?? "-" })}</p>
-              <p>${t(lang, "clock_confirm", { send_at: p.send_at ?? "", late: p.late ?? "" })}</p>`
+              <p>${t(lang, "clock_confirm", { send_at: p.send_at ?? "", late: p.late ?? "", lead: p.lead ?? "" })}</p>`
           : html`<dl>
                 <dt>${t(lang, "current")}</dt>
                 <dd>${decimalMarks(p.current ?? "", lang)}</dd>

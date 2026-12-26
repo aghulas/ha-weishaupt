@@ -599,6 +599,24 @@ test("the programs of a heating module in place of a room unit are not copied", 
   assert.match(view(true), /a heating module answers here/);
 });
 
+test("the heating curve: no line for a changeover that is off, and the label of one inside the chart", () => {
+  const { p } = panel();
+  const input = (role: string, off: number | null = null): object => ({ key: role, message: role, messages: [role], index: 0, label: { en: role }, off,
+    values: null, unit: "°C", absent: null });
+  const roles = ["slope", "room", "room_normal", "outside", "computed", "changeover"];
+  p._tree = { devices: [{ id: "room1", rows: roles.map((r) => input(r, r === "changeover" ? -40 : null)) }] };
+  const formula = { id: "x", status: "accepted", a: 0.05, b: 0, c: 0, c0_below: 0, c0_from: 7,
+    established: { x: [0, 30], slope: [10, 15] }, chart: { x: [0, 60], slope: [2.5, 40], flow_max: 90 }, not_established: [] };
+  const lines = (changeover: string): string => {
+    p._readings = Object.fromEntries(Object.entries({ slope: "12", room: "20", room_normal: "20", outside: "5", computed: "40", changeover })
+      .map(([k, v]) => [k, { values: [v], when: 0 }]));
+    return markup(p._curveView({ circuit: "fs1", formula, inputs: Object.fromEntries(roles.map((r) => [r, r])) }));
+  };
+  assert.match(lines("20"), /text-anchor=start>changeover 20/);
+  assert.match(lines("-35"), /text-anchor=end>changeover −35/); // on the right of the chart: written to the left of its line
+  assert.doesNotMatch(lines("-40"), /changeover −40/);
+});
+
 test("a change of a setting: its confirmation and its result with the decimal mark of the language, as its row", () => {
   const { p } = panel();
   p.hass = { ...p.hass, language: "fr" };

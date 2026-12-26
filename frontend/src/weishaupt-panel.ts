@@ -40,6 +40,7 @@ import {
   toCsv,
   formatDay,
   initialDraft,
+  isOff,
   menuTree,
   missingReason,
   parseDay,
@@ -1396,7 +1397,10 @@ export class WeishauptPanel extends LitElement {
     }
     const flowMin = v("flow_min");
     const flowMax = v("flow_max");
-    const changeover = v("changeover");
+    // "off" is a value of the setting (-40), not a temperature: no line for it
+    const changeoverRow = this._rowByKey(curve.inputs.changeover);
+    const changeover = changeoverRow && isOff(changeoverRow, readingOf(changeoverRow, this._readings)?.values[changeoverRow.index] ?? "")
+      ? null : v("changeover");
     const point = outside !== null && published !== null ? [outside, published] : null;
     const xs = ticks([...points.map((p) => p[0]), ...(point ? [point[0]] : [])], 5);
     // a curve not scaled on (frost protection) is cut at the edges of the outside axis
@@ -1429,9 +1433,10 @@ export class WeishauptPanel extends LitElement {
           <text x=${W - R - 2} y=${r(py(value)) - 3} text-anchor="end">${text}</text></g>`;
       }
       if (value > xs.max || value < xs.min) return nothing;
+      const left = px(value) > (L + W - R) / 2; // the label on the side of the line that has the room
       return svg`<g class="reference"><title>${text}</title>
         <line x1=${r(px(value))} x2=${r(px(value))} y1=${T} y2=${H - B}></line>
-        <text x=${r(px(value)) + 3} y=${T + 10}>${text}</text></g>`;
+        <text x=${r(px(value)) + (left ? -3 : 3)} y=${T + 10} text-anchor=${left ? "end" : "start"}>${text}</text></g>`;
     };
     const computed = point && room !== null ? flowAt(f, slope, room, point[0]) : null;
     const difference = computed !== null && published !== null ? gap(computed, published) : null;

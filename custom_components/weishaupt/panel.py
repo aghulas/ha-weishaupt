@@ -21,7 +21,7 @@ from . import endpoints
 from .const import DOMAIN
 from .devices import registered
 from .hub import Hub
-from .model import MODULE_REASON, NEEDS_DEVICE_AT, Field, Message, joined, language_of, superseded
+from .model import NEEDS_DEVICE_AT, Field, Message, joined, language_of, superseded
 from .panel_faults import (
     _fault_entry as _fault_entry,
     fault_tables as fault_tables,
@@ -449,7 +449,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
             "listened": any(key in listened for key in group.members),
             "slots": len(group.members),
             "to_read": len(hub.to_read_once(group.members)),
-            "edited_on": _edited_on(hub, model.shared_group(group)),
+            "edited_on": None if module else _edited_on(hub, model.shared_group(group)),
             "entity_id": links.get(f"{group.circuit}/group/{group.id}", {}).get("sensor"),
             "follow": follow.get(f"{group.circuit}/group/{group.id}"),
         } for group in model.groups.values() if group.family == "program" and group.device == device.id]
@@ -586,7 +586,7 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
         "through": through.circuit if through else None, "key": message.key,
         "offered": spec is not None,
         # a code the panel has words for, else the reason in English
-        "why_not": None if spec is not None else "heating_module" if why_not == MODULE_REASON else why_not,
+        "why_not": None if spec is not None else "heating_module" if hub.heating_module(message.circuit) else why_not,
         "register": f"{spec.register[:2]} {spec.register[2:]}" if spec else None,
         "address": spec.zz if spec else None,
         "minimum": spec.minimum if spec else None, "maximum": spec.maximum if spec else None,
@@ -633,7 +633,9 @@ def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]
         "writable": None if write is None else _writable(hub, writable, write, through, fld),
         "messages": [message.key, *(m.key for m in twins)],  # read by any: the first with a reading is shown
         "read": any(m in hub.usable for m in [message.key, *(t.key for t in twins)]), "passive": message.passive,
-        "edited_on": None if not message.shared_with or message.shared_with not in hub.model.messages else {
+        # what a heating module in place of a room unit holds is not kept by another room unit
+        "edited_on": None if not message.shared_with or message.shared_with not in hub.model.messages
+        or hub.heating_module(message.circuit) else {
             "device": hub.model.devices[hub.model.messages[message.shared_with].device].label,
             "key": message.shared_with},
         "absent": fld.absent if fld.absent is not None else (ABSENT.get(device_type) if fld.unit == "°C" else None),

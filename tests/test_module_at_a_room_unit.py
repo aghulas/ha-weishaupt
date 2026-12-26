@@ -135,6 +135,24 @@ async def test_a_version_too_old_that_is_not_answered_again(hass, fake, log):
     assert refused.value.code == "version_unread" and sent(fake) == []
 
 
+async def test_what_a_module_holds_is_not_said_to_be_kept_by_room_unit_1(hass, fake, log,
+                                                                         entity_registry_enabled_by_default):
+    entry, _ = await writing(hass, fake, log)
+    hub = entry.runtime_data
+    room = lambda: next(d for d in tree(hass, hub)["devices"] if d["id"] == "room2")  # noqa: E731
+    program = lambda: state_of(hass, entry, "fs2/group/heating1").attributes  # noqa: E731
+    kept = {row["message"] for row in room()["rows"] if row["edited_on"]}
+    assert kept and any(p["edited_on"] for p in room()["programs"])
+    hub.store("fs2/VersionMajor", ("323",))
+    assert not any(row["edited_on"] for row in room()["rows"])
+    assert not any(p["edited_on"] for p in room()["programs"])
+    assert {row["writable"]["why_not"] for row in room()["rows"] if row["writable"]} == {"heating_module"}
+    for key in hub.model.groups["fs2/heating1"].members:
+        hub.notify(key)
+    await hass.async_block_till_done()
+    assert "edited_on" not in program()
+
+
 async def test_a_change_waiting_for_its_confirmation_is_withdrawn(hass, fake, log):
     entry, writer = await writing(hass, fake, log)
     with pytest.raises(ConfirmationPending):

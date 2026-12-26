@@ -2040,7 +2040,7 @@ ${sr}${ir}      }
           ${o.stored_only?u`<span class="badge">${a(t,"stored_only_badge")}</span>`:p}
           ${o.entity_id?u`<button class="link" @click=${()=>this._open(o.entity_id)}>${a(t,"open")}</button>`:p}
           ${o.writable&&i&&!d?u`<button class="link" @click=${()=>this._startWeek(o)}>${a(t,"edit_days")}</button>`:p}
-          ${i&&!d&&this._tree&&ct(l,void 0)&&Kt(this._tree,o).length?u`<button class="link" aria-expanded=${this._copy?.from===o.key?"true":"false"}
+          ${i&&!d&&!e.heating_module&&this._tree&&ct(l,void 0)&&Kt(this._tree,o).length?u`<button class="link" aria-expanded=${this._copy?.from===o.key?"true":"false"}
                 @click=${()=>this._copy=this._copy?.from===o.key?void 0:{from:o.key,to:""}}>
                 ${a(t,"copy_program")}</button>`:p}
           ${this._followCell(o.follow)}

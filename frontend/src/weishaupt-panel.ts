@@ -2226,7 +2226,7 @@ export class WeishauptPanel extends LitElement {
           ${program.writable && writes && !editing
             ? html`<button class="link" @click=${() => this._startWeek(program)}>${t(lang, "edit_days")}</button>`
             : nothing}
-          ${writes && !editing && this._tree && copyPlan(week, undefined) && copyTargets(this._tree, program).length
+          ${writes && !editing && !device.heating_module && this._tree && copyPlan(week, undefined) && copyTargets(this._tree, program).length
             ? html`<button class="link" aria-expanded=${this._copy?.from === program.key ? "true" : "false"}
                 @click=${() => (this._copy = this._copy?.from === program.key ? undefined : { from: program.key, to: "" })}>
                 ${t(lang, "copy_program")}</button>`

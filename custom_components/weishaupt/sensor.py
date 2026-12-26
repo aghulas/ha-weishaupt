@@ -270,7 +270,7 @@ class ProgramSensor(GroupSensor):
     def extra_state_attributes(self) -> dict[str, str]:
         days = {name: text for day, name in enumerate(WEEKDAYS, 1) if (text := self._day(day)) is not None}
         other = self.hub.model.shared_group(self._group)
-        if other is not None:
+        if other is not None and not self.hub.heating_module(self._group.circuit):
             # read from another device's store: changed there (the dashboard card and the panel say so)
             label = self.hub.model.devices[other.device].label
             days["edited_on"] = self.hub.label(label)

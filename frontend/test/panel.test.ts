@@ -540,6 +540,20 @@ test("the state of a boiler: its phase, and its flame when the phase has no valu
   assert.equal(state("unknown", "unknown"), "—");
 });
 
+test("the programs of a heating module in place of a room unit are not copied", () => {
+  const { p } = panel();
+  const program = (key: string, writable: boolean) => ({ key, label: { en: key }, listened: true, read: true, to_read: 0, writable,
+    stored_only: false, slots: 21, edited_on: null, entity_id: null, follow: null });
+  const target = { id: "room1", label: { en: "Room unit 1" }, programs: [program("fs1/heating1", true)], menus: [], rows: [] };
+  p._tree = { devices: [target], writes: { switch: true } };
+  p._programs = { "fs2/heating1": Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((d) => [d, []])) };
+  const view = (heating_module: boolean): string => markup(p._programs_view(
+    { id: "room2", label: { en: "Room unit 2" }, programs: [program("fs2/heating1", false)], menus: [], rows: [], heating_module }));
+  assert.match(view(false), /Copy to another program/);
+  assert.doesNotMatch(view(true), /Copy to another program/);
+  assert.match(view(true), /a heating module answers here/);
+});
+
 test("a change of a setting: its confirmation and its result with the decimal mark of the language, as its row", () => {
   const { p } = panel();
   p.hass = { ...p.hass, language: "fr" };

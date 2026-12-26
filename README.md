@@ -327,8 +327,11 @@ fault-log entry of the system manager or a room unit, the number of a boiler's f
 its state; when the definitions' code lists (1.6.0 and later) know the number, the attributes `fault_code`
 (`F36`) and `fault` (`F36 – System water pressure too low`, in the language of Home Assistant) say what it is. A
 system fault log does not store whether a boiler number was a warning or a fault: a number that is both shows
-both codes (`W15/F15`). 0 (no fault) and numbers the lists do not hold have no such attribute. The boiler list
-is the one of the WTC-GB.
+both codes (`W15/F15`). 0 (no fault) and numbers the lists do not hold have no such attribute. The system manager
+and the room units store the number of whatever boiler is installed: with definitions 4.7.1 and later it is read in
+the list of that boiler (WTC-GB, WTC-A or WTC-OB). With boilers of several types, only a number all of them mean
+alike has a code; with a boiler the definitions do not cover, only the numbers of the controllers have one. Up to
+definitions 4.7.0 the boiler list is the one of the WTC-GB.
 
 The heating curve of a room unit is no entity: the panel draws it (see [The Weishaupt panel](#the-weishaupt-panel))
 from the formula of the definitions (3.0.1 and later).
@@ -341,9 +344,14 @@ newly enabled entity first, before the other values.
 Things to know:
 
 - A value the device does not have (ebusd answers `-`) is shown as unknown, and so is a temperature whose sensor
-  is not fitted (−40 °C on the boilers, −100 °C elsewhere), with the attribute `no_sensor`.
+  is not fitted (−40 °C on the boilers, −100 °C elsewhere), with the attribute `no_sensor`. The system manager, the
+  heating modules and the room units answer `0x8000` for a register they hold no value for: unknown too with
+  definitions 4.7.1 and later, 32768 or 3276.8 before. Such a setting is not written.
+- ebusd (or the bridge) and the integration may be on different sides of definitions 4.7.1, which read these
+  registers signed: they are read and written all the same.
 - Every memory read of the boilers starts with a byte that is 0 in a valid answer. A reading whose
-  first byte is not 0 is dropped whole and the previous value is kept.
+  first byte is not 0, or that ebusd refuses for it, is dropped whole and the previous value is kept; the boiler is
+  asked again once, then at the usual interval.
 - A register that two messages of one device read is shown once.
 - States of value lists (operating phases, hot-water loading priority) are translated; in
   automations their values are keys in English (`burner_in_operation`, `priority`).
@@ -490,7 +498,7 @@ ranges and steps, source addresses of the metadata, read-back). *Open* still sho
   and named when the journal is shown.
 - **Settings snapshots**: *Take a snapshot* keeps the settings as the panel has read them, the rows of the report
   and the CSV, with a name, the time, the user and the definitions in use; a setting not read is not in it (read the
-  devices once first for a complete one). *Compare* lists the settings that differ between a snapshot and now, or
+  devices once first for a complete one), nor is one the device holds no value for. *Compare* lists the settings that differ between a snapshot and now, or
   between two snapshots, and those in one only. Up to 20 snapshots per installation, kept by the integration and
   removed with the entry. Nothing is asked from the bus.
 

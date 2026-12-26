@@ -10,7 +10,7 @@ import pytest
 
 from custom_components.weishaupt import faults
 from custom_components.weishaupt.model import METADATA_FILE, CodeEntry, Model, fault_codes
-from defs471 import FAULT_FIELDS, bundled, by_boiler
+from defs471 import FAULT_FIELDS, bundled, by_boiler, not_by_boiler
 
 
 def _data() -> dict:
@@ -182,7 +182,7 @@ def test_a_list_the_metadata_does_not_have_gives_the_number():
 
 
 def test_without_the_key_the_boilers_change_nothing():
-    model = Model.load()
+    model = Model.from_dict(not_by_boiler(bundled()))
     pending = _field(model, "ka/ErrorStatus")
     assert pending.boiler_code_lists is None
     for boilers in (None, frozenset(), frozenset({A}), frozenset({GB, OB})):

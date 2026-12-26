@@ -17,7 +17,7 @@ from custom_components.weishaupt.hub import Reading
 from custom_components.weishaupt.model import Field, Model, signed_text
 from custom_components.weishaupt.panel import _reading
 from custom_components.weishaupt.writes import OTHER_SIGN, write_specs
-from defs471 import bundled, install, load_signed, signed, signed_keys
+from defs471 import VERSION, bundled, install, load, signed, signed_keys, unsigned
 from fake_ebusd import FakeEbusd
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
@@ -55,13 +55,14 @@ def test_the_two_types_of_a_number_compare_as_one(golden):
     def loaded():
         return {circuit: parse_definitions(text) for circuit, text in fake.definitions.items()}
 
-    fake, model = FakeEbusd(golden), Model.load()
+    fake, model = FakeEbusd(golden), Model.from_dict(unsigned(bundled()))
+    load(fake, "UIN")
     present = {circuit for circuit, found in loaded().items() if found}
     newer = Model.from_dict(signed(bundled()))
     changed = [key for key in signed_keys() if key.split("/")[0] in present and not model.messages[key].experimental]
     assert len(changed) > 150
     assert newer.compare(present, loaded()) == []
-    load_signed(fake)
+    load(fake, "SIN")
     assert "SIN" in next(line for line in fake.definitions["em2"].splitlines() if ",GradientCurve," in line)
     assert model.compare(present, loaded()) == [] and newer.compare(present, loaded()) == []
     fake.edit_message(SLOPE, ",SIN,10,", ",SIN,,")
@@ -77,7 +78,7 @@ def _write(name: str, type_: str, identifier: str, divisor: str = "10", unit: st
 @pytest.mark.parametrize("loaded_type", ["UIN", "SIN"])
 @pytest.mark.parametrize("newer", [False, True])
 def test_a_setting_is_written_with_the_same_bytes(newer, loaded_type):
-    model = Model.from_dict(signed(bundled()) if newer else bundled())
+    model = Model.from_dict((signed if newer else unsigned)(bundled()))
     specs, refused, _ = write_specs(model, {"em2": [_write("RoomSetbackTemp", loaded_type, "550800")]})
     spec = specs[SETBACK]
     assert spec.type == ("SIN" if newer else "UIN")
@@ -97,10 +98,9 @@ async def _direct(hass, fake, newer: str, **options):
     """An entry on the simulated ebusd; `newer`: which side is of 4.7.1. Registers without a value answer as ebusd
     prints 0x8000 with the definitions it loaded."""
     absent = {SETBACK: "3276.8", SLOPE: "3276.8", LEVEL: "32768", OUTSIDE: "-"}
-    if newer != "definitions":
-        install(hass, signed(bundled()))
+    install(hass, (unsigned if newer == "definitions" else signed)(bundled()))
+    load(fake, "UIN" if newer == "metadata" else "SIN")
     if newer != "metadata":
-        load_signed(fake)
         absent = dict.fromkeys(absent, "-")
     fake.reads.update(absent)
     entry = make_entry(hass, fake, **options)
@@ -115,7 +115,8 @@ async def test_no_value_with_a_direct_ebusd(hass, fake, newer, entity_registry_e
     the sensor, and none in the panel."""
     entry = await _direct(hass, fake, newer, writes_enabled=True)
     hub = entry.runtime_data
-    assert hub.mismatches == []
+    assert hub.model.version == VERSION and hub.mismatches == []
+    assert hub.model.messages[SETBACK].fields[0].type == ("UIN" if newer == "definitions" else "SIN")
     assert len(signed_keys() & hub.usable) > 150
     assert not [i for i in ir.async_get(hass).issues if "definitions_mismatch" in i[1]]
     assert {SETBACK, SLOPE, LEVEL} <= set(hub.writer.specs)
@@ -176,8 +177,7 @@ async def test_readings_kept_across_a_reload_are_read_as_the_new_metadata_says(h
 @pytest.mark.parametrize("newer", ["definitions", "metadata", "both"])
 async def test_no_value_through_the_bridge(hass, newer, entity_registry_enabled_by_default):
     """A bridge on 4.7.1 publishes null, one on 4.7.0 the number of 0x8000."""
-    if newer != "definitions":
-        install(hass, signed(bundled()))
+    install(hass, (unsigned if newer == "definitions" else signed)(bundled()))
     raw = newer == "metadata"
     entry, bus, patches = await _mqtt(hass, "4.7.0" if raw else "4.7.1", ["bc1", "ka", "em1", "em2", "fs1", "broadcast"])
     try:

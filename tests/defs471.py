@@ -1,19 +1,36 @@
-"""Metadata of definitions 4.7.1 derived from the bundled 4.7.0, for the tests of what 4.7.1 changes: the 16-bit
-registers without a range of the system manager, the heating modules and the room units read signed (such a device
-answers 0x8000 for "no value"), and the fault lists by type of boiler. The definitions of the simulated ebusd are
-changed in the same way, so that either side can be of the release before."""
+"""What definitions 4.7.1 change, applied to the bundled metadata whatever its release: the 16-bit registers without a
+range of the system manager, the heating modules and the room units read signed (such a device answers 0x8000 for "no
+value"), and the fault lists by type of boiler. `signed` and `by_boiler` give the document as from 4.7.1, `unsigned`
+and `not_by_boiler` as up to 4.7.0; `load` sets the definitions of the simulated ebusd in the same way, so that either
+side can be of the release before."""
 from __future__ import annotations
 
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from custom_components.weishaupt.model import METADATA_FILE
 
-VERSION = "4.7.1"
 WCM = ("manager", "module", "room")
-UNSIGNED = ("CurrentStartOptimisation", "ConfigStatus")  # stay unsigned in 4.7.1
+SIGNED = frozenset("""
+    Adaptation BoilerSequence1First BoilerSequence1Fourth BoilerSequence1Second BoilerSequence1Third
+    BoilerSequence2First BoilerSequence2Fourth BoilerSequence2Second BoilerSequence2Third BuildingConstruction
+    ChargingPump CircWithLegionella CirculationPump CirculationReturnSetTemp ControlVariation DHWExcessTemp
+    DHWLegionellaDay DHWLoadingPriority DHWMaxLoad DHWMaxTemp DHWSetbackTemp DHWSetpointEnable ErrorCode ErrorDay
+    ErrorDevice ErrorHour ErrorMinute ErrorMonth ErrorStatus ErrorType ErrorYear FbDHWLegionellaDay FbGradientCurve
+    FbHeatDemandTemp FbRoomSetbackTemp FbSwitchOnAdvance GradientCurve H1Status HeatDemandTemp HeatingCircuitType
+    HistorySelector HolidayTempLevel InputH1Function InputH1State InputN1Current InputN1Signal InputN1Voltage
+    LegionellaCirculationTime LegionellaSetpoint LegionellaSolar MaxDHWChargingTime MixerClosing MixerOpening
+    MixerPump MixerPumpPWM ModulationStatus NormalSupplyTemp OperatingMode OutputMFA1Function OutputMFA1State
+    OutputMFA2Function OutputMFA2State OutputVAFunction OutputVAState Presence PumpControl PumpSpeedMax PumpSpeedMin
+    PumpSpeedVariant ReducedOperation RoomFrostProtectionTemp RoomInfluenceP RoomNormalTemp RoomSensorConfig
+    RoomSetbackTemp ScreedDryingDay ScreedDryingFunction SequenceChange SetbackSupplyTemp SolarSetpointReduction
+    SolarYieldDHW SolarYieldDHWCondition SolarYieldHC SummerTimeEndDay SummerTimeEndMonth SummerTimeStartDay
+    SummerTimeStartMonth SupplyMaxTemp SupplyMinTemp SwitchOnAdvance SystemDay SystemHour SystemMinute SystemMonth
+    SystemSecond SystemWeekday SystemYear VersionMajor VersionMinor VoltageOutputState WTCDelay
+""".split())
 BY_BOILER = {"boiler": "wtc-gb-faults", "gas_boiler_a": "wtc-a-faults", "oil_boiler": "wtc-ob-faults"}
 FAULT_FIELDS = ("em1/ErrorCode", "ka/ErrorStatus",
                 *(f"fs{n}/{name}" for n in (1, 2, 3) for name in ("ErrorCode", "ErrorStatus")))
@@ -23,20 +40,42 @@ def bundled() -> dict:
     return json.loads(METADATA_FILE.read_text(encoding="utf-8"))
 
 
-def signed(data: dict) -> dict:
-    """The document with the registers of 4.7.1 read signed."""
-    data = copy.deepcopy(data)
-    for key in signed_keys():
-        data["messages"][key]["fields"][0]["type"] = "SIN"
-    return data
+def _next_release() -> str:
+    major, minor, patch = bundled()["definitions"]["version"].split("-")[0].split(".")
+    return f"{major}.{minor}.{int(patch) + 1}"
+
+
+VERSION = _next_release()  # of `install`: a file of a later release is taken before the bundled one
 
 
 def signed_keys() -> set[str]:
-    """The messages whose type 4.7.1 changes."""
+    """The messages whose type 4.7.1 changes: those of a range stay unsigned."""
     data = bundled()
     return {key for key, m in data["messages"].items()
-            if data["devices"][m["device"]]["type"] in WCM and m["name"] not in UNSIGNED and m.get("read", True)
-            and len(m["fields"]) == 1 and m["fields"][0]["type"] == "UIN" and m["fields"][0].get("min") is None}
+            if m["name"] in SIGNED and data["devices"][m["device"]]["type"] in WCM
+            and len(m["fields"]) == 1 and m["fields"][0].get("min") is None}
+
+
+def _typed(data: dict, type_: str) -> dict:
+    data = copy.deepcopy(data)
+    for key in signed_keys():
+        data["messages"][key]["fields"][0]["type"] = type_
+    return data
+
+
+def signed(data: dict) -> dict:
+    return _typed(data, "SIN")
+
+
+def unsigned(data: dict) -> dict:
+    return _typed(data, "UIN")
+
+
+def not_by_boiler(data: dict) -> dict:
+    data = copy.deepcopy(data)
+    for key in FAULT_FIELDS:
+        data["messages"][key]["fields"][0].pop("boiler_code_lists", None)
+    return data
 
 
 def by_boiler(data: dict) -> dict:
@@ -55,7 +94,7 @@ def by_boiler(data: dict) -> dict:
 
 
 def install(hass, data: dict) -> None:
-    """Put the document beside the configuration as a metadata file of 4.7.1: the integration takes it."""
+    """Put the document beside the configuration as the metadata file of a later release: the integration takes it."""
     data = copy.deepcopy(data)
     data["definitions"]["version"] = VERSION
     folder = Path(hass.config.path("weishaupt"))
@@ -66,11 +105,11 @@ def install(hass, data: dict) -> None:
     (folder / f"sha256sums-{VERSION}.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  {name}\n")
 
 
-def load_signed(fake, writes: bool = True) -> None:
-    """The simulated ebusd loads the definitions of 4.7.1 (`writes`: the write lines too)."""
+def load(fake, type_: str) -> None:
+    """The simulated ebusd reads and writes the registers of 4.7.1 as `type_`: SIN, or UIN as up to 4.7.0."""
     keys = signed_keys()
-    for table in (fake.definitions, fake.write_definitions) if writes else (fake.definitions,):
+    for table in (fake.definitions, fake.write_definitions):
         for circuit, text in table.items():
             table[circuit] = "\n".join(
-                line.replace(",UIN,", ",SIN,") if f"{circuit}/{(line.split(',') + ['', '', ''])[2]}" in keys else line
-                for line in text.splitlines())
+                re.sub(",(UIN|SIN),", f",{type_},", line)
+                if f"{circuit}/{(line.split(',') + ['', '', ''])[2]}" in keys else line for line in text.splitlines())

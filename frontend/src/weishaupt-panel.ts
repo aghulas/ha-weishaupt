@@ -2031,7 +2031,8 @@ export class WeishauptPanel extends LitElement {
       ${(device.curves ?? [])
         .filter((curve) => sections.some(([, rows]) => rows.some((row) => row.key === curve.inputs.slope)))
         .map((curve) => this._curveView(curve))}
-      ${sections.length ? html`<p class="secondary">${t(lang, "write_hint")}</p>` : nothing}
+      ${sections.some(([, rows]) => rows.some((row) => row.writable?.offered && !row.edited_on))
+        ? html`<p class="secondary">${t(lang, "write_hint")}</p>` : nothing}
       ${sections.map(
         ([m, rows]) => {
           const { shown, folded } = foldUnread(rows, this._readings, (r) => this._editing === r.key

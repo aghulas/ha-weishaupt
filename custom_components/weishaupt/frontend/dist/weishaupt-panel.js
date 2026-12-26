@@ -1961,7 +1961,7 @@ ${sr}${ir}      }
       ${e.rows.some(l=>!l.listened&&l.read&&!l.passive)?this._readBar(e.id):_}
       ${this._menu===_n?this._programs_view(e):_}
       ${(e.curves??[]).filter(l=>o.some(([,u])=>u.some(d=>d.key===l.inputs.slope))).map(l=>this._curveView(l))}
-      ${o.length?c`<p class="secondary">${a(t,"write_hint")}</p>`:_}
+      ${o.some(([,l])=>l.some(u=>u.writable?.offered&&!u.edited_on))?c`<p class="secondary">${a(t,"write_hint")}</p>`:_}
       ${o.map(([l,u])=>{let{shown:d,folded:h}=Fn(u,this._readings,p=>this._editing===p.key||this._rowResult[p.key]!==void 0||p.follow!==null&&this._pending[p.follow.entity_id]!==void 0),g=u.some(p=>!p.listened&&p.read&&!p.passive)?this._readBar(e.id,l.id):_;return c`${l.id!==this._menu?c`<h3>${k(l.label,t)}</h3>`:_}
           <div class="table-tools">
             ${h.length?_:g}

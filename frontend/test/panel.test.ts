@@ -594,6 +594,21 @@ test("a confirmation waiting: nothing is said to be written", async () => {
   assert.deepEqual([p._dialog, p._rowResult], [undefined, {}]);
 });
 
+test("how to change a value is said only where one can be changed", () => {
+  const { p } = panel();
+  p._menu = "info";
+  const page = (writable: object | null): string => {
+    const [device] = devicesOf("room2") as any[];
+    device.rows[0] = { ...device.rows[0], message: "fs2/x", messages: ["fs2/x"], index: 0, label: { en: "x" }, values: null, description: null, writable };
+    device.addresses = [];
+    p._table = () => "";
+    return markup(p._device_view(device));
+  };
+  assert.match(page({ offered: true }), /Change writes a new value/);
+  assert.doesNotMatch(page({ offered: false, why_not: "heating_module" }), /Change writes a new value/);
+  assert.doesNotMatch(page(null), /Change writes a new value/);
+});
+
 test("the programs of a heating module in place of a room unit are not copied", () => {
   const { p } = panel();
   const program = (key: string, writable: boolean) => ({ key, label: { en: key }, listened: true, read: true, to_read: 0, writable,

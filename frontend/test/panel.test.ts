@@ -313,6 +313,21 @@ test("a setting not offered: its reason when the integration gives one, never th
   assert.match(cell("writes_disabled"), /writes are not enabled/);
 });
 
+test("the definitions page: the state of the run-time checksum in the language of the panel", () => {
+  const { p } = panel();
+  const page = (language: string, capability: string): string => {
+    p.hass = { ...p.hass, language };
+    return markup(p._definitions({
+      ebusd: { endpoint: "e", version: "1", own_address: null, capability, mode: "follow", endpoints: [] }, writes: null,
+      definitions: { version: "4", commit: "", source: "bundled", refused: {}, named_from_metadata: [], not_named: [], mismatches: [],
+        messages: 0, usable: 0, not_usable: [] }, unknown_addresses: [],
+    }));
+  };
+  assert.match(page("fr", "present"), /checksum à l'exécution : présent /);
+  assert.match(page("de", "not checked"), /Laufzeit-Prüfsumme: nicht geprüft /);
+  assert.match(page("fr", "something new"), /: something new /);
+});
+
 test("the offline banner names what is missing: ebusd, or the bridge of an installation that goes through it", () => {
   const { p } = panel();
   p._installations = [{ entry_id: "one", title: "A" }];

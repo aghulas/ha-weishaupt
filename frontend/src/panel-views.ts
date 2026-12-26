@@ -1,7 +1,7 @@
 // Standalone Lit view renderers extracted from weishaupt-panel.ts.
 
 import { html, nothing, type TemplateResult } from "lit";
-import { journalLine, localeOf, notUsable, t } from "./format.ts";
+import { journalLine, localeOf, notUsable, STRINGS, t } from "./format.ts";
 import type { JournalEntry, Tree } from "./types.ts";
 
 /** Render the write journal view. */
@@ -59,6 +59,11 @@ export function renderDefinitionsView(tree: Tree, lang: string, switchOn: boolea
     return html`<details><summary>${summary}</summary>${ul}</details>`;
   };
   const writes = tree.writes;
+  // hub.py `capability`: present, absent, unknown or not checked
+  const capability = (value: string): string => {
+    const key = `cap_${value.replace(/ /g, "_")}`;
+    return t(lang, "capability", { value: key in STRINGS.en ? t(lang, key) : value });
+  };
   return html`<h2>${t(lang, "definitions")}</h2>
     <dl>
       <dt>${t(lang, "in_use")}</dt>
@@ -69,14 +74,14 @@ export function renderDefinitionsView(tree: Tree, lang: string, switchOn: boolea
       <dt>${t(lang, "ebusd")}</dt>
       <dd>
         ${tree.ebusd.endpoint ?? "?"} · ${tree.ebusd.version ?? "?"}${tree.ebusd.own_address ? ` (${tree.ebusd.own_address})` : ""} ·
-        ${t(lang, "capability", { value: tree.ebusd.capability })} ·
+        ${capability(tree.ebusd.capability)} ·
         ${t(lang, tree.ebusd.mode === "follow" ? "mode_follow" : "mode_pinned", { n: tree.ebusd.endpoints.length })}
       </dd>
       <dt>${t(lang, "writes")}</dt>
       <dd>
         ${writes
           ? html`${t(lang, switchOn ? "switch_on" : "switch_off")} ·
-            ${t(lang, "capability", { value: writes.capability })} ·
+            ${capability(writes.capability)} ·
             ${t(lang, "per_hour", { n: writes.writes_last_hour, max: writes.max_per_hour })}`
           : t(lang, "writes_off")}
       </dd>

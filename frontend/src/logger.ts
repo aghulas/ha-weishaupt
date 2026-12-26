@@ -146,6 +146,36 @@ export function buildPreset(
   return found ? keys : [];
 }
 
+/** How many values are drawn at first for a device no preset applies to. */
+const OPENING = 4;
+
+/** What the logger draws of a device before anything is chosen: its first preset, else its first temperatures, else
+ * its first numbers; only values that are read. */
+export function openingKeys(
+  tree: Tree, deviceId: string, of: (device: Device) => Channel[], usable: (channel: Channel) => boolean = () => true,
+): string[] {
+  for (const preset of PRESETS) {
+    const keys = buildPreset(preset, tree, deviceId, of, usable);
+    if (keys.length) return keys;
+  }
+  const device = tree.devices.find((d) => d.id === deviceId);
+  const numbers = (device ? of(device) : []).filter((c) => !c.onoff && usable(c));
+  const temperatures = numbers.filter((c) => TEMPERATURE.has(c.unit ?? ""));
+  return (temperatures.length ? temperatures : numbers).slice(0, OPENING).map((c) => c.key);
+}
+
+/** The values for another device: its own opening ones, unless the user has composed a choice, which is kept. */
+export function keysForDevice(
+  choice: LoggerChoice, tree: Tree, deviceId: string, of: (device: Device) => Channel[],
+  usable: (channel: Channel) => boolean = () => true,
+): string[] {
+  const opening = openingKeys(tree, choice.device, of, usable);
+  const composed = choice.keys.length > 0 && !sameKeys(choice.keys, opening);
+  return composed ? choice.keys : openingKeys(tree, deviceId, of, usable);
+}
+
+export const sameKeys = (a: string[], b: string[]): boolean => a.length === b.length && a.every((k) => b.includes(k));
+
 // ---- axes ---------------------------------------------------------------------------------------------------------
 
 const TEMPERATURE = new Set(["°C", "°F", "K"]);

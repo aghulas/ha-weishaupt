@@ -68,7 +68,8 @@ import { showMenuButton } from "./menu-button.ts";
 import { isOpen, loadFolds, navGroups, saveFold } from "./nav-fold.ts";
 import { SPARK_HOURS, historyUrl, series, sparkPath, type HistoryState, type Series } from "./sparkline.ts";
 import {
-  buildPreset, channelName, channels, historyPoints, loadChoice, localStamp, loggerCsv, periodRange, PERIODS, PRESETS, saveChoice,
+  buildPreset, channelName, channels, historyPoints, keysForDevice, loadChoice, openingKeys, sameKeys,
+  localStamp, loggerCsv, periodRange, PERIODS, PRESETS, saveChoice,
   spliceTail, statisticPoints, STATISTICS_FROM, validChoice, valueAt, type Channel, type LoggerChoice, type Period, type Point,
   type StatisticRow,
 } from "./logger.ts";
@@ -2416,7 +2417,11 @@ export class WeishauptPanel extends LitElement {
     const tree = this._tree;
     if (!tree || !this._entryId) return;
     if (!this._logger) {
-      this._logger = validChoice(loadChoice(this._storage(), this._entryId), tree, this._of);
+      const stored = loadChoice(this._storage(), this._entryId);
+      const choice = validChoice(stored, tree, this._of);
+      // nothing chosen yet on this device: its curve at once, not a list of boxes to tick
+      this._logger = stored?.device === choice.device ? choice
+        : { ...choice, keys: openingKeys(tree, choice.device, this._of, this._usable) };
       return; // updated() comes back with the choice
     }
     const choice = this._logger;
@@ -2537,14 +2542,19 @@ export class WeishauptPanel extends LitElement {
     const invalid = choice.period === "custom" && !periodRange("custom", Date.now() / 1000, choice.from, choice.to);
     const controls = html`<div class="logger-controls">
         <label>${t(lang, "logger_device")}
-          <select @change=${(e: Event) => this._setLogger({ device: (e.target as HTMLSelectElement).value })}>
+          <select @change=${(e: Event) => {
+            const id = (e.target as HTMLSelectElement).value;
+            const keys = keysForDevice(choice, tree, id, this._of, this._usable);
+            this._setLogger({ device: id, keys, hidden: choice.hidden.filter((k) => keys.includes(k)) });
+          }}>
             ${devices.map((d) => html`<option value=${d.id} ?selected=${d.id === device.id}>${label(d.label, lang)}</option>`)}
           </select>
         </label>
         ${presets.length
           ? html`<span class="logger-group" role="group" aria-label=${t(lang, "logger_presets")}>
               <span class="secondary">${t(lang, "logger_presets")}</span>
-              ${presets.map(([id, keys]) => html`<button type="button" class="filter-pill"
+              ${presets.map(([id, keys]) => html`<button type="button" class="filter-pill ${sameKeys(keys, choice.keys) ? "active" : ""}"
+                aria-pressed=${sameKeys(keys, choice.keys) ? "true" : "false"}
                 @click=${() => this._setLogger({ keys: [...keys], hidden: [] })}>${t(lang, `preset_${id}`)}</button>`)}
             </span>`
           : nothing}

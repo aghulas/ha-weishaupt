@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  buildPreset, channels, commonGaps, extentOf, gaps, historyPoints, layout, loadChoice, loggerCsv, niceScale, onStretches, periodRange,
+  buildPreset, channels, commonGaps, extentOf, gaps, historyPoints, keysForDevice, layout, loadChoice, loggerCsv, niceScale, onStretches,
+  openingKeys, periodRange,
   placeOf, PRESETS, saveChoice, spliceTail, statisticPoints, stepPath, timeTicks, validChoice, valueAt, type Channel,
 } from "../src/logger.ts";
 import { chart, WIDTH, type ChartSeries } from "../src/logger-chart.ts";
@@ -283,4 +284,18 @@ test("the units of the right axis end at the edge of the drawing: several are lo
   const units = [...flat(drawn.body).matchAll(/<text class="unit" x=(\d+) y=\d+ text-anchor="(\w+)">([^<]*)</g)];
   assert.deepEqual(units.map((m) => [m[3], m[2]]), [["°C", "end"], ["%, µA, 1/s", "end"]]);
   assert.ok(Number(units[1][1]) <= WIDTH);
+});
+
+test("the logger opens on the device's preset; another device brings its own, a choice composed by hand stays", () => {
+  const room = device("room9", "room", [row("fs9/RoomTemp/value", "°C"), row("fs9/Hours/value", "h")]);
+  const all: Tree = { ...tree, devices: [...tree.devices, room] };
+  const opening = openingKeys(all, "boiler1", of);
+  assert.deepEqual(opening, buildPreset(PRESETS[0], all, "boiler1", of));
+  assert.ok(opening.length > 3);
+  assert.deepEqual(openingKeys(all, "room9", of), ["fs9/RoomTemp/value"]); // no preset: its temperatures
+  assert.deepEqual(openingKeys(all, "room9", of, () => false), []); // nothing read: nothing drawn
+  const choice = { device: "boiler1", keys: opening, hidden: [], period: "24h" as const };
+  assert.deepEqual(keysForDevice(choice, all, "room9", of), ["fs9/RoomTemp/value"]);
+  assert.deepEqual(keysForDevice({ ...choice, keys: [] }, all, "room9", of), ["fs9/RoomTemp/value"]);
+  assert.deepEqual(keysForDevice({ ...choice, keys: ["ka/OutsideTemp/value"] }, all, "room9", of), ["ka/OutsideTemp/value"]);
 });

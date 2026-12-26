@@ -438,6 +438,10 @@ class MqttHub(Hub):
                 if c.circuit in circuits_set and c.address != "fe":
                     reads_at.setdefault(c.address.lower(), set()).add(c.circuit)
         present = self.model.present_devices(slaves, reads_at)
+        # an address ebusd loaded no file for yet: the bridge lists the circuits it may be as waiting
+        waiting = set(data.get("circuits_waiting") or [])
+        self.update_boilers(slaves | {c.address.lower() for dev in self.model.devices.values() for c in dev.circuits
+                                      if c.circuit in waiting}, reads_at)
 
         if not self._started_up:
             self.devices = present

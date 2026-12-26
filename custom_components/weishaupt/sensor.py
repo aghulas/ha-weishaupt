@@ -137,7 +137,8 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         attributes: dict[str, Any] = dict(self._codes)
         if self._field.code_lists and (values := self.hub.reading(self._key)) is not None:
             attributes |= self.hub.model.fault_attributes(self._field, parse_number(values[self._index]),
-                                                          self.hub.hass.config.language.split("-")[0])
+                                                          self.hub.hass.config.language.split("-")[0],
+                                                          boilers=self.hub.boilers)
         if self._absent is not None or self._below is not None:
             values = self.hub.reading(self._key)
             value = parse_number(values[self._index]) if values is not None else None

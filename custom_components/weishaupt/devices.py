@@ -73,6 +73,7 @@ class DeviceWatch:
         loaded = loaded_circuits({a.address: a.files for a in info.addresses.values() if a.address in slaves})
         # where `info` names no file, what `find` listed at the start of the entry (Hub.async_setup)
         loaded.update({a: c for a, c in self.hub.loaded_at.items() if a in slaves and a not in loaded})
+        self.hub.update_boilers(slaves, loaded)
         present = self.hub.model.present_devices(slaves, loaded)
         new = sorted(set(present) - set(self.hub.devices))
         if new and not self._reloading:

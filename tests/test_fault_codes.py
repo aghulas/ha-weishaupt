@@ -6,8 +6,11 @@ from __future__ import annotations
 import copy
 import json
 
+import pytest
+
 from custom_components.weishaupt import faults
 from custom_components.weishaupt.model import METADATA_FILE, CodeEntry, Model, fault_codes
+from defs471 import FAULT_FIELDS, bundled, by_boiler
 
 
 def _data() -> dict:
@@ -132,3 +135,64 @@ def test_malformed_lists_and_entries_are_left_out():
     pending = _field(model, "ka/ErrorStatus")
     assert model.fault_code(pending, 140) is None  # "partial" is not one of its lists
     assert model.fault_code(pending, 36) is None  # its lists are gone
+
+
+GB, A, OB = "boiler", "gas_boiler_a", "oil_boiler"
+
+
+@pytest.mark.parametrize(("value", "boilers", "found"), [
+    # a WCM code, whatever boilers there are, or none known
+    (181, {GB}, "wcm-faults"), (181, {A, OB}, "wcm-faults"), (181, set(), "wcm-faults"), (181, None, "wcm-faults"),
+    # one type of boiler: its list and no other
+    (36, {GB}, "wtc-gb-faults"), (15, {GB}, "wtc-gb-faults"), (15, {A}, "wtc-a-faults"), (30, {OB}, "wtc-ob-faults"),
+    (77, {A}, "wtc-a-faults"), (36, {A}, None), (77, {GB}, None),
+    # several types: only what all of them say alike
+    (11, {GB, A}, "wtc-gb-faults"), (15, {GB, A}, None), (36, {GB, A}, None), (77, {GB, A}, None),
+    (30, {GB, OB}, None), (11, {GB, A, "heat_pump"}, None),
+    # none known, or of a type without a list
+    (36, None, None), (36, set(), None), (36, {"heat_pump"}, None), (0, {GB}, None)])
+def test_a_number_is_read_in_the_list_of_the_boiler(value, boilers, found):
+    """The lookup of the companion contract, "The list by type of boiler" (definitions 4.7.1)."""
+    model = Model.from_dict(by_boiler(bundled()))
+    present = None if boilers is None else frozenset(boilers)
+    for key in FAULT_FIELDS:
+        fld = _field(model, key)
+        assert fld.boiler_code_lists and fld.code_lists == ("wtc-gb-faults", "wcm-faults")
+        expected = None if found is None else model.code_lists[found].entries[value]
+        assert model.fault_code(fld, value, present) == expected, key
+    slot = _field(model, "bc1/FaultHistorySlot1", "number")  # the boiler's own memory: its list, as before
+    assert model.fault_code(slot, 36).codes == ("F36",)
+
+
+def test_codes_or_labels_that_differ_between_two_boilers():
+    data = by_boiler(bundled())
+    entry = data["vendor_code_lists"]["wtc-a-faults"]["entries"]["11"]
+    entry["codes"] = ["W11"]
+    model = Model.from_dict(data)
+    assert model.fault_code(_field(model, "ka/ErrorStatus"), 11, frozenset({GB, A})) is None
+    assert model.fault_code(_field(model, "ka/ErrorStatus"), 11, frozenset({A})).codes == ("W11",)
+
+
+def test_a_list_the_metadata_does_not_have_gives_the_number():
+    data = by_boiler(bundled())
+    del data["vendor_code_lists"]["wtc-a-faults"]
+    model = Model.from_dict(data)
+    assert model.fault_code(_field(model, "ka/ErrorStatus"), 11, frozenset({A})) is None
+    assert model.fault_code(_field(model, "ka/ErrorStatus"), 11, frozenset({GB})).codes == ("F11",)
+
+
+def test_without_the_key_the_boilers_change_nothing():
+    model = Model.load()
+    pending = _field(model, "ka/ErrorStatus")
+    assert pending.boiler_code_lists is None
+    for boilers in (None, frozenset(), frozenset({A}), frozenset({GB, OB})):
+        assert model.fault_code(pending, 36, boilers).codes == ("F36",)
+
+
+@pytest.mark.parametrize(("slaves", "loaded", "types"), [
+    ({"08", "15", "50"}, {"08": {"bc1"}, "15": {"ka"}}, {GB}), ({"15", "50"}, {"15": {"ka"}}, set()),
+    ({"08", "18"}, {"08": {"bc1"}, "18": {"ga12_2"}}, {GB, A}), ({"08", "f8"}, {"08": {"ob"}, "f8": {"bc5"}}, {GB, OB}),
+    # a boiler address that answers without a file of the metadata: no file yet, or upstream's Wolf file
+    ({"08", "18"}, {"08": {"bc1"}}, None), ({"08"}, {"08": {"hc"}}, None), ({"08", "38"}, {"38": {"bc3"}}, None)])
+def test_the_types_of_the_boilers_present(slaves, loaded, types):
+    assert Model.load().boiler_types(slaves, loaded) == types

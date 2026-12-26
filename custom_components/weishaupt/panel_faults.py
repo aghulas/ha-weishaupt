@@ -43,7 +43,7 @@ def fault_tables(hub: Hub) -> list[dict[str, Any]]:
         log = None
         for circuit in circuits:
             if faults.log_keys(model, circuit):
-                log = {"entry": faults.log_entry(model, hub.reading, circuit)}
+                log = {"entry": faults.log_entry(model, hub.reading, circuit, hub.boilers)}
                 keys += faults.log_keys(model, circuit)
         keys = [key for key in keys if key in hub.usable]
         if not keys:

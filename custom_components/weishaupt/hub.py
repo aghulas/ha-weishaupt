@@ -176,6 +176,9 @@ class Hub:
         self.unknown_slaves: list[BusAddress] = []
         self.not_scanned: list[str] = []  # addresses of the metadata ebusd has not scanned (`not_scanned`)
         self.loaded_at: dict[str, set[str]] = {}  # address -> the circuits ebusd loaded a file of there
+        # the types of the boilers present, None when one is not known: which list a fault number of the system manager
+        # or of a room unit is read in (`update_boilers`)
+        self.boilers: frozenset[str] | None = None
         self.mismatches: list[Mismatch] = []
         # of a file ebusd loaded that holds part of its circuit (`subset_files`, the WRSol 2.40 at `fc`): the
         # messages it leaves out (not read, not a mismatch, their entities gone) and those it reads but does not write;
@@ -282,6 +285,7 @@ class Hub:
                          ", ".join(sorted({c for c, _ in self.former_names.values()})))
         self.loaded_at = files
         self.devices = self.model.present_devices(slaves, files)
+        self.update_boilers(slaves, files)
         # of a device with two circuits at one address (the gas boiler WTC-A, `ga12` or `ga315`), the one ebusd
         # loaded: the other is not compared (it would be missing) and not waited for
         answering = [c for d in self.devices.values() for c in d.circuits
@@ -332,6 +336,18 @@ class Hub:
         self.usable -= set(self.not_established)
         # what ebusd holds only with another automat on the bus (definitions 4.7.0): nothing to read without it
         self.usable -= self.model.unlisted(circuits, loaded)
+
+    @callback
+    def update_boilers(self, slaves: set[str], loaded: dict[str, set[str]]) -> None:
+        """Which boilers are on the bus (`Model.boiler_types`), at the set-up and each time the devices are looked
+        for: the entities of the fault numbers read in the list of the boiler are written again on a change."""
+        boilers = self.model.boiler_types(slaves, loaded)
+        if boilers == self.boilers:
+            return
+        self.boilers = boilers
+        for key, message in self.model.messages.items():
+            if key in self.readings and any(fld.boiler_code_lists for fld in message.fields):
+                self._notify(key)
 
     def _former_names(self, files: dict[str, set[str]]) -> dict[str, tuple[str, str]]:
         """Where ebusd loaded at an address the file of a circuit a later release renamed (the WRSol's `sol` of

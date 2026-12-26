@@ -8,7 +8,10 @@ import json
 from pathlib import Path
 
 from custom_components.weishaupt.model import METADATA_FILE
+from custom_components.weishaupt.panel import fault_tables
+from defs471 import bundled, by_boiler, install
 from ha_common import make_entry, settled, setup, state_of
+from test_definitions_3_0 import _close, _mqtt
 from test_fault_codes import _without_lists
 
 FAULT = ("fault_code", "fault")
@@ -75,3 +78,83 @@ async def test_without_lists_in_the_metadata_nothing_changes(hass, fake, entity_
     history = state_of(hass, entry, "bc1/group/fault_history")
     assert history.state == "W12" and "fault" not in history.attributes
     assert all("label" not in e for e in history.attributes["entries"])
+
+
+def _shown(hass, entry, key: str) -> str | None:
+    """`fault_code` of the entity of a fault number, None for the number alone."""
+    return state_of(hass, entry, f"{key}/value").attributes.get("fault_code")
+
+
+def _log(hub) -> dict | None:
+    """The fault of the selected log entry in the panel's fault tables."""
+    return next(t["log"]["entry"]["fault"] for t in fault_tables(hub) if t["log"] is not None)
+
+
+async def test_the_codes_follow_the_boilers_ebusd_loaded(hass, fake, entity_registry_enabled_by_default):
+    """Two WTC-GB: their list. A second boiler answering without a file: the numbers alone, but for the WCM codes, and
+    the entities follow without a reload."""
+    install(hass, by_boiler(bundled()))
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    assert hub.boilers == {"boiler"}
+    keys = ("ka/ErrorStatus", "em1/ErrorCode", "fs1/ErrorCode", "fs1/ErrorStatus")
+    for key in keys:
+        hub.store(key, ("36",))
+    await hass.async_block_till_done()
+    assert [_shown(hass, entry, key) for key in keys] == ["F36"] * 4
+    assert _log(hub)["codes"] == "F36"
+    watch = hass.data["weishaupt_device_watch"][entry.entry_id]
+    info = fake.info
+    fake.info = info + '\naddress 38: slave #20, scanned "MF=Kromschroeder;ID=W;SW=9999;HW=0102"'
+    await watch.async_check()
+    await hass.async_block_till_done()
+    assert hub.boilers is None
+    assert [_shown(hass, entry, key) for key in keys] == [None] * 4 and _log(hub) is None
+    assert state_of(hass, entry, "ka/ErrorStatus/value").state == "36"
+    hub.store("ka/ErrorStatus", ("181",))
+    await hass.async_block_till_done()
+    assert _shown(hass, entry, "ka/ErrorStatus") == "181"
+    fake.info = info
+    await watch.async_check()
+    await hass.async_block_till_done()
+    assert hub.boilers == {"boiler"} and _shown(hass, entry, "fs1/ErrorStatus") == "F36"
+
+
+async def test_the_codes_follow_the_boilers_of_the_bridge(hass, entity_registry_enabled_by_default):
+    install(hass, by_boiler(bundled()))
+    for circuits, waiting, shown in (
+            (["bc1", "bc2"], [], {11: "F11", 15: "W15/F15", 36: "F36", 77: None, 181: "181"}),
+            (["ga12"], [], {11: "F11", 15: "W15/F15", 36: None, 77: "F77", 181: "181"}),
+            (["ga12", "bc2"], [], {11: "F11", 15: None, 36: None, 77: None, 181: "181"}),
+            (["bc1"], ["bc2", "ga12_2", "ob_2"], {11: None, 36: None, 181: "181"}),
+            ([], [], {11: None, 36: None, 181: "181"})):
+        entry, bus, patches = await _mqtt(hass, "4.7.1", [*circuits, "ka", "em1", "fs1", "broadcast"],
+                                          {"circuits_waiting": waiting, "manager_status": True})
+        try:
+            for value, code in shown.items():
+                bus.emit("weishaupt/ka/state", {"ErrorStatus": value})
+                bus.emit("weishaupt/fs1/state", {"ErrorCode": value, "ErrorStatus": value})
+                await hass.async_block_till_done()
+                for key in ("ka/ErrorStatus", "fs1/ErrorCode", "fs1/ErrorStatus"):
+                    assert _shown(hass, entry, key) == code, (circuits, key, value)
+        finally:
+            await _close(hass, entry, patches)
+            await hass.config_entries.async_remove(entry.entry_id)
+
+
+async def test_a_bridge_that_finds_the_boiler_it_waited_for(hass, entity_registry_enabled_by_default):
+    install(hass, by_boiler(bundled()))
+    entry, bus, patches = await _mqtt(hass, "4.7.1", ["bc1", "ka", "em1", "broadcast"],
+                                      {"circuits_waiting": ["bc2", "ob_2"]})
+    try:
+        bus.emit("weishaupt/ka/state", {"ErrorStatus": 36})
+        await hass.async_block_till_done()
+        assert _shown(hass, entry, "ka/ErrorStatus") is None
+        info = json.loads(bus.retained["weishaupt/bridge/info"]) | {"circuits_waiting": []}
+        bus.emit("weishaupt/bridge/info", info)
+        await hass.async_block_till_done()
+        assert _shown(hass, entry, "ka/ErrorStatus") == "F36"
+    finally:
+        await _close(hass, entry, patches)

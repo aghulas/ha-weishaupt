@@ -89,6 +89,7 @@ RANGES_SINCE = {"HolidayStartYear": (3, 9), "HolidayEndYear": (3, 9)}
 
 ON_OFF = {"0": "off", "1": "on"}
 NAME_SEPARATOR = " – "
+BOILER_ADDRESSES = frozenset({"08", "18", "38", "78", "f8"})  # of the boilers A to E of a cascade
 NO_VALUE = "-"  # what ebusd prints for the replacement value of a type
 # The languages of the integration's own texts (translations, panel, notifications). A label of the metadata in
 # another language, or missing in one of these (the labels of definitions 3.0.0 are in English and French only),
@@ -221,6 +222,9 @@ class Field:
     # the value the device stores for "off", outside the range of the setting (definitions 3.9.0 and later: the
     # frost protection limit of the room units, 1.0 below the range -20 to 0): read as off, never written
     off: float | None = None
+    # device type of a boiler -> the list its fault numbers are read in, on a field that holds the number of whatever
+    # boiler is installed (definitions 4.7.1 and later); None: `code_lists` alone, as before
+    boiler_code_lists: dict[str, str] | None = None
 
     def is_off(self, value: float | None) -> bool:
         """Whether `value` read from the device is this field's "off"."""
@@ -744,24 +748,52 @@ class Model:
         labels = dict.fromkeys(_in(self.scheme_label(c.scheme), language) for c in codes)
         return {"vendor_code": ", ".join(c.code for c in codes), "vendor_scheme": ", ".join(labels)}
 
-    def fault_code(self, fld: Field, value: Any) -> CodeEntry | None:
+    def fault_code(self, fld: Field, value: Any, boilers: frozenset[str] | None = None) -> CodeEntry | None:
         """What the fault number `value` of a field means: the entry of the first of the field's lists that holds
         it (the lists of one field share no number). None for 0 (no fault), a number in no list, a field without
-        lists or a value that is not a whole number."""
+        lists or a value that is not a whole number.
+
+        A field with `boiler_code_lists` holds the numbers of whatever boiler is installed, and a number means another
+        fault from one type to the next (companion contract, "The list by type of boiler"). The lists that are no
+        boiler's come first; then the list of each type of `boilers`, those present (`boiler_types`), all of which
+        must give the number the same codes and label. None when they do not, when no boiler is known (`boilers` None
+        or empty) or when one is of a type without a list."""
         if isinstance(value, bool) or not isinstance(value, int) or value == 0:
             return None
+        by_boiler = fld.boiler_code_lists
         for name in fld.code_lists:
-            known = self.code_lists.get(name)
-            if known is not None and value in known.entries:
-                return known.entries[value]
-        return None
+            if by_boiler is None or name not in by_boiler.values():
+                if (entry := self._code_entry(name, value)) is not None:
+                    return entry
+        if by_boiler is None or not boilers:
+            return None
+        first, *others = [self._code_entry(by_boiler.get(boiler), value) for boiler in sorted(boilers)]
+        return first if first is not None and all(entry == first for entry in others) else None
 
-    def fault_attributes(self, fld: Field, value: Any, language: str, kind: str | None = None) -> dict[str, str]:
+    def _code_entry(self, name: str | None, value: int) -> CodeEntry | None:
+        known = self.code_lists.get(name) if name is not None else None
+        return None if known is None else known.entries.get(value)
+
+    def boiler_types(self, slave_addresses: set[str], loaded: dict[str, set[str]]) -> frozenset[str] | None:
+        """The device types of the boilers on the bus (`loaded` as for `present_devices`); None when one of them is
+        not known: a boiler address answers and ebusd loaded no file of a circuit of the metadata there. Empty when
+        no boiler answers."""
+        types: set[str] = set()
+        for address in BOILER_ADDRESSES & slave_addresses:
+            found = {device.type for device in self.devices.values() for c in device.circuits
+                     if c.address == address and self.answers(c, slave_addresses, loaded)}
+            if not found:
+                return None
+            types |= found
+        return frozenset(types)
+
+    def fault_attributes(self, fld: Field, value: Any, language: str, kind: str | None = None,
+                         boilers: frozenset[str] | None = None) -> dict[str, str]:
         """`fault_code` (`F36`) and `fault` (`F36 – System water pressure too low`, the label in `language`) of a
         fault number; nothing when it is in no list. `kind` is the letter a boiler's fault memory stores with the
         number (`warning` or `fault`): of a number that is both, the code of that kind; without it, both codes
-        (`W15/F15`), since a WCM fault log does not store the letter."""
-        entry = self.fault_code(fld, value)
+        (`W15/F15`), since a WCM fault log does not store the letter. `boilers`: see `fault_code`."""
+        entry = self.fault_code(fld, value, boilers)
         if entry is None:
             return {}
         return {"fault_code": (code := fault_codes(entry, kind)),
@@ -905,7 +937,8 @@ def _message(key: str, data: dict[str, Any]) -> Message:
               f.get("divisor"), f.get("values"), f.get("value_labels"), bool(f.get("skip")), bool(f.get("guard")),
               f.get("min"), f.get("max"), f.get("step"), f.get("description"), f.get("absent"), f.get("renamed_from"),
               _vendor_codes(f.get("vendor_codes")), _names(f.get("code_lists")),
-              absent_below=_number(f.get("absent_below")), off=_number(f.get("off")))
+              absent_below=_number(f.get("absent_below")), off=_number(f.get("off")),
+              boiler_code_lists=f["boiler_code_lists"] if isinstance(f.get("boiler_code_lists"), dict) else None)
         for index, f in enumerate(data["fields"]))
     write = data.get("write")
     hypothesis = data.get("hypothesis") if isinstance(data.get("hypothesis"), dict) else None

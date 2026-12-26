@@ -129,10 +129,11 @@ def log_keys(model: Model, circuit: str) -> list[str]:
     return [key for name in LOG_FIELDS if (key := f"{circuit}/Error{name}") in model.messages]
 
 
-def log_entry(model: Model, reading: Reading, circuit: str) -> dict[str, Any] | None:
+def log_entry(model: Model, reading: Reading, circuit: str,
+              boilers: frozenset[str] | None = None) -> dict[str, Any] | None:
     """The fault-log entry selected on the system manager: id, code, type, origin, time, and `fault` (its codes,
-    `W15/F15`, and label per language) when a code list knows the code; None while unread or when the definitions
-    have no fault log."""
+    `W15/F15`, and label per language) when a code list knows the code (`boilers`: the types of the boilers present,
+    `Model.fault_code`); None while unread or when the definitions have no fault log."""
     keys = log_keys(model, circuit)
     if not keys:
         return None
@@ -149,7 +150,7 @@ def log_entry(model: Model, reading: Reading, circuit: str) -> dict[str, Any] | 
         when = f"{int(year):04d}-{int(month):02d}-{int(day):02d} {int(hour):02d}:{int(minute):02d}"  # type: ignore[arg-type]
     fault = None
     if (message := model.messages.get(f"{circuit}/ErrorCode")) is not None and message.fields:
-        if (known := model.fault_code(message.fields[0], values.get("code"))) is not None:
+        if (known := model.fault_code(message.fields[0], values.get("code"), boilers)) is not None:
             fault = {"codes": fault_codes(known), "label": known.label}
     return {"id": values.get("id"), "code": values.get("code"), "type": values.get("type"),
             "device": values.get("device"), "time": when, "fault": fault}

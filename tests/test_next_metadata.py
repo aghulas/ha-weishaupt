@@ -1,9 +1,12 @@
 """Hook for a new definitions release: point WEISHAUPT_NEXT_METADATA at its `weishaupt-metadata-<v>.json` (with its
 `sha256sums-<v>.txt` beside it) and run this file. It checks, without a release of the integration, that the file is
 accepted beside the configuration and what it would bring: messages read without an entity name (they wait), types
-the model does not know, writable settings. Skipped when the variable is not set (CI)."""
+the model does not know, writable settings. Skipped when the variable is not set (CI), but for the rule on what a
+release may drop."""
 from __future__ import annotations
 
+import copy
+import json
 import os
 import shutil
 from pathlib import Path
@@ -11,12 +14,37 @@ from pathlib import Path
 import pytest
 
 from custom_components.weishaupt.metadata_file import choose
-from custom_components.weishaupt.model import Model
+from custom_components.weishaupt.model import METADATA_FILE, Model
 
 NEXT = os.environ.get("WEISHAUPT_NEXT_METADATA")
-pytestmark = pytest.mark.skipif(not NEXT, reason="WEISHAUPT_NEXT_METADATA not set")
 
 
+def lost(before: Model, after: Model) -> list[str]:
+    """The messages `after` no longer has although an entity of `before` may rest on them: not those it renames
+    (`renamed_from`), nor those `before` held as hypotheses. A hypothesis is no promise: only the bridge's experimental
+    reads show it, and a release may refute it or make it a second path at the level `service` (4.7.1: three
+    temperatures of ga315)."""
+    renamed = {m.renamed_from for m in after.messages.values() if m.renamed_from}
+    return sorted(set(before.messages) - set(after.messages) - renamed - set(before.hypotheses))
+
+
+def test_only_a_hypothesis_may_go_without_a_word():
+    data = json.loads(METADATA_FILE.read_text(encoding="utf-8"))
+    before = Model.from_dict(data)
+    hypothesis, public = "ga315/AutomatOutputs", "ga315/AutomatIonisation"
+    assert hypothesis in before.hypotheses and public in before.messages and public not in before.hypotheses
+    for key, expected in ((hypothesis, []), (public, [public])):
+        after = copy.deepcopy(data)
+        del after["messages"][key]
+        assert lost(before, Model.from_dict(after)) == expected
+    # renamed: its entities follow
+    after = copy.deepcopy(data)
+    del after["messages"][public]
+    after["messages"][hypothesis]["renamed_from"] = public
+    assert lost(before, Model.from_dict(after)) == []
+
+
+@pytest.mark.skipif(not NEXT, reason="WEISHAUPT_NEXT_METADATA not set")
 def test_the_next_release_is_taken_and_complete(tmp_path):
     source = Path(NEXT)
     version = source.stem.removeprefix("weishaupt-metadata-")
@@ -33,5 +61,5 @@ def test_the_next_release_is_taken_and_complete(tmp_path):
     print(f"\n{version}: {len(model.messages)} messages, {len(added)} added, {len(removed)} removed; "
           f"{len(model.setting_entities)} settings entities; added: {added[:20]}")
     # a message removed or renamed without `renamed_from` would orphan entities: the second number must change
-    renamed = {m.renamed_from for m in model.messages.values() if m.renamed_from}
-    assert not [k for k in removed if k not in renamed] or version.split(".")[1] != bundled.version.split(".")[1]
+    gone = lost(bundled, model)
+    assert not gone or version.split(".")[1] != bundled.version.split(".")[1], gone

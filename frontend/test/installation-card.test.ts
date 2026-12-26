@@ -13,9 +13,10 @@ const markup = (value: any): string => {
 };
 
 /** The card with an outside and a hot water temperature in the given states. */
-function card(outside: string, dhw: string): string {
+function card(outside: string, dhw: string, config: object = {}): string {
   const c = new (customElements.get("weishaupt-installation-card") as unknown as { new (): any })();
   c.scheduleUpdate = () => undefined;
+  c.setConfig({ type: "custom:weishaupt-installation-card", ...config });
   const entity = (id: string, key: string) => ({ entity_id: id, platform: "weishaupt", translation_key: key, device_id: "dm" });
   c.hass = {
     language: "en",
@@ -29,6 +30,9 @@ test("the card says that the installation does not answer when every value is un
   assert.match(card("unavailable", "unavailable"), /does not answer at the moment/);
   assert.doesNotMatch(card("7", "unavailable"), /does not answer/); // one sensor is missing, the installation is there
   assert.doesNotMatch(card("unknown", "unknown"), /does not answer/); // not read yet
+  // limited to a box whose values are unavailable: the rest of the installation answers
+  assert.doesNotMatch(card("7", "unavailable", { sections: ["hot_water"] }), /does not answer/);
+  assert.match(card("unavailable", "unavailable", { sections: ["hot_water"] }), /does not answer/);
 });
 
 test("the card shows the installation chosen; its editor offers the choice only when there are several", async () => {
@@ -53,6 +57,10 @@ test("the card shows the installation chosen; its editor offers the choice only 
   const shown = markup(make("weishaupt-installation-card", { installation: "B" }).render());
   assert.match(shown, /class="value"[^>]*>9</);
   assert.doesNotMatch(shown, /class="value"[^>]*>7</);
+  // one that was removed: said so, not "disabled or not loaded"; an empty line in YAML: every installation
+  assert.match(markup(make("weishaupt-installation-card", { installation: "GONE" }).render()), /no longer exists/);
+  assert.doesNotMatch(markup(make("weishaupt-installation-card", { installation: "B", sections: ["room"] }).render()), /no longer exists/);
+  assert.match(markup(make("weishaupt-installation-card", { installation: null }).render()), /class="value"[^>]*>/);
   const editor = make("weishaupt-installation-card-editor", { installation: "B" });
   editor.willUpdate();
   await new Promise((r) => setTimeout(r, 0));

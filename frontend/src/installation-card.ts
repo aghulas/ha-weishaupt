@@ -14,7 +14,7 @@ import type { Hass } from "./types.ts";
 export interface InstallationCardConfig {
   type: string;
   title?: string;
-  installation?: string; // the config entry shown, every one when absent
+  installation?: string | null; // the config entry shown, every one when absent
   sections?: UnitKind[]; // the boxes shown, all when absent
   faults?: boolean; // the faults pending, shown unless false
 }
@@ -31,7 +31,8 @@ export class WeishauptInstallationCard extends LitElement {
   setConfig(config: InstallationCardConfig): void {
     if (!config || typeof config !== "object") throw new Error("Invalid configuration");
     if (config.sections !== undefined && !Array.isArray(config.sections)) throw new Error("sections: a list");
-    if (config.installation !== undefined && typeof config.installation !== "string") throw new Error("installation: an entry id");
+    // an empty line in YAML is null: every installation
+    if (config.installation != null && typeof config.installation !== "string") throw new Error("installation: an entry id");
     this._config = { ...config };
   }
 
@@ -60,7 +61,9 @@ export class WeishauptInstallationCard extends LitElement {
     const units = view.units.filter((u) => !config.sections || config.sections.includes(u.kind));
     const faults = config.faults === false ? [] : view.faults;
     // ebusd or the bridge away: every entity is unavailable, and dashes alone would not say why
-    const away = units.length > 0 && units.every((u) => u.facts.every((f) => f.state.state === "unavailable"));
+    // (looked at beyond the boxes shown: one boiler off the bus is not the installation away)
+    const away = view.units.length > 0 && view.units.every((u) => u.facts.every((f) => f.state.state === "unavailable"));
+    const gone = Boolean(config.installation) && !installationsOf(this.hass).some((i) => i.entry_id === config.installation);
     const faultName = (entityId: string): string => {
       const state = this.hass.states[entityId];
       const entry = this.hass.entities?.[entityId];
@@ -95,7 +98,7 @@ export class WeishauptInstallationCard extends LitElement {
               </section>`,
             )}
           </div>`
-        : html`<p class="message">${t(lang, "inst_card_empty")}</p>`}
+        : html`<p class="message">${t(lang, gone ? "inst_card_gone" : "inst_card_empty")}</p>`}
     </div>`;
   }
 

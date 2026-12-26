@@ -10,7 +10,7 @@ from .entity import WeishauptEntity, code_attributes
 from .hub import Hub, WeishauptConfigEntry
 from .model import ValueEntity
 
-PARALLEL_UPDATES = 0  # the entities never ask: the hub reads, one request at a time
+PARALLEL_UPDATES = 0  # the hub reads, one request at a time
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry,

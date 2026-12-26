@@ -35,6 +35,9 @@ PROGRAM_INTERVAL = 24 * 3600  # weekly programs
 RETRY_INTERVAL = 60  # after a failed or invalid reading
 NO_SIGNAL_PAUSE = 60  # no request while ebusd reports no signal
 CONNECTION_RETRY = 30
+# Seconds `homeassistant.update_entity` waits for the values it asked for; what is not read by then stays queued. Below
+# the 10 s after which Home Assistant logs an update as slow; about four messages at the default gap.
+REFRESH_WAIT = 9.0
 FAILURES_BEFORE_UNKNOWN = 3  # consecutive failed readings before the value of a message is dropped
 
 MANUFACTURER = "Weishaupt"

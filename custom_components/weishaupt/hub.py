@@ -31,6 +31,7 @@ from .const import (
     PASSIVE_INTERVAL,
     PASSIVE_MAX_AGE,
     PROGRAM_INTERVAL,
+    REFRESH_WAIT,
     RETRY_INTERVAL,
     SETTING_INTERVAL,
 )
@@ -60,6 +61,8 @@ type WeishauptConfigEntry = ConfigEntry[Hub]
 _PRIORITY = {"passive": 0, "cyclic": 1}
 SETTING_PRIORITY = 2
 OTHER_PRIORITY = 3
+REFRESH_PRIORITY = -2  # asked by `homeassistant.update_entity`: the caller waits for the value
+URGENT_PRIORITY = -1  # of an entity just enabled
 ONCE_PRIORITY = 4  # read once for the panel: after everything an entity waits for
 # The first pass after a set-up: every message an enabled entity listens to is read once from the device (`read
 # -m 0`: ebusd, which may have stayed up, would otherwise answer from its own cache, with a value up to a day old for
@@ -222,6 +225,9 @@ class Hub:
         self._force: set[str] = set()
         self._forced: set[str] = set()  # those without a first byte asked so already, until a valid reading
         self._urgent: set[str] = set()  # messages of an entity just enabled: read first
+        # asked by `homeassistant.update_entity` and not sent yet -> done once it was read, or could not be
+        self._refresh: dict[str, asyncio.Future[None]] = {}
+        self._waits: set[asyncio.Future[None]] = set()  # every one not done yet, sent or not
         self._priority: dict[str, int] = {}  # class asked for by a listener
         self.restored: set[str] = set()  # messages shown from before a reload, until read again
         self._asked: set[str] = set()  # messages asked once since the set-up (the first pass)
@@ -558,14 +564,16 @@ class Hub:
         in_first_pass = self.first_pass_done is None and REPEAT_DURING_FIRST_PASS > 0
         wall = time.time()
         for key in [*self._listeners, *(k for k in self._once if k not in self._listeners)]:
-            when = self._due.get(key, 0.0)
+            refresh = key in self._refresh
+            when = 0.0 if refresh else self._due.get(key, 0.0)
             if when <= now:
                 message = self.model.messages[key]
                 poll = self.poll_class(message)
-                priority = ONCE_PRIORITY if key in self._once else -1 if key in self._urgent else min(
-                    _PRIORITY.get(poll, OTHER_PRIORITY), self._priority.get(key, OTHER_PRIORITY))
+                priority = REFRESH_PRIORITY if refresh else ONCE_PRIORITY if key in self._once \
+                    else URGENT_PRIORITY if key in self._urgent else min(
+                        _PRIORITY.get(poll, OTHER_PRIORITY), self._priority.get(key, OTHER_PRIORITY))
                 # during the first pass, what was not asked yet goes before a repeat that is not overdue
-                repeat = in_first_pass and key in self._asked and not message.passive and (
+                repeat = in_first_pass and not refresh and key in self._asked and not message.passive and (
                     (reading := self.readings.get(key)) is None or wall - reading.when < REPEAT_DURING_FIRST_PASS)
                 due.append((repeat, priority, self.interval(message), when, key))
             elif soonest is None or when < soonest:
@@ -597,7 +605,15 @@ class Hub:
                 await asyncio.sleep(pause)
 
     async def _read(self, message: Message) -> float:
-        """Read one message and tell its listeners. Returns the seconds to stay quiet afterwards."""
+        """Read one message, tell its listeners, then who waits for it (`async_refresh`). Returns the seconds to stay
+        quiet afterwards."""
+        wait = self._refresh.pop(message.key, None)
+        try:
+            return await self._request(message, refresh=wait is not None)
+        finally:
+            self._release(wait)
+
+    async def _request(self, message: Message, refresh: bool) -> float:
         key, interval, now = message.key, self.interval(message), time.monotonic()
         self._urgent.discard(key)
         once = key in self._once
@@ -617,8 +633,9 @@ class Hub:
             self.statistics.bus_requests += 1
         forced = key in self._force
         self._force.discard(key)
+        from_bus = forced or refresh  # ebusd's cache may hold the value from before a change at the device
         try:
-            values = await (self.client.read_from_bus(*self.ebusd_name(message)) if forced
+            values = await (self.client.read_from_bus(*self.ebusd_name(message)) if from_bus
                             else self.client.read(*self.ebusd_name(message), max_age))
         except EbusdNoData:
             self._done(message)
@@ -636,6 +653,8 @@ class Hub:
                 self._notify(key)
             return 0.0
         except EbusdConnectionError as err:
+            if from_bus:
+                self._force.add(key)  # not asked: still to be asked of the device
             self.connection_failures += 1
             if self.connection_failures == SWITCH_AFTER_FAILURES and self.on_lost is not None:
                 self.on_lost()
@@ -645,6 +664,8 @@ class Hub:
             self._due[key] = now + CONNECTION_RETRY
             return CONNECTION_RETRY
         except EbusdNoSignal as err:
+            if from_bus:
+                self._force.add(key)
             self.statistics.no_signal += 1
             self.statistics.last_error = str(err)
             self._set_available(False, "ebusd has no signal on the bus")
@@ -664,6 +685,8 @@ class Hub:
         except EbusdError as err:
             self._set_available(True)
             self._failed(message, str(err))
+            if refresh:  # tried again once from the device: ebusd would answer the former value from its cache
+                self._force.add(key)
             return 0.0
         self._set_available(True)
         self._done(message)
@@ -698,6 +721,49 @@ class Hub:
         self._due[key] = time.monotonic() + RETRY_INTERVAL
         if once and key not in self._listeners:  # asked by the panel only: nobody else would ask again
             self._once.add(key)
+
+    # ---- `homeassistant.update_entity` ----------------------------------------------------------------------
+
+    def _refreshable(self, key: str) -> bool:
+        """Whether a message can be asked of its device. A passive one cannot: the devices send it by themselves."""
+        message = self.model.messages.get(key)
+        return message is not None and key in self.usable and bool(message.read) and not message.passive
+
+    async def async_refresh(self, keys: Iterable[str]) -> None:
+        """Read these messages from their device now, whatever ebusd holds in its cache, and wait until each was read
+        or could not be, `REFRESH_WAIT` at most: what is left then is still read, and shown when it comes.
+
+        They go before anything else that is due, at the pace of every other request. A message asked several times
+        before its turn (by the entities that share it, or by repeated calls) is read once; one whose request is
+        already on its way is read again, since that answer may be from before the call."""
+        if not self.available:
+            _LOGGER.debug("refresh not asked: %s", "the bridge is offline" if self.reads_listened
+                          else "ebusd does not answer or has no signal")
+            return
+        waits = []
+        for key in dict.fromkeys(keys):
+            if not self._refreshable(key):
+                _LOGGER.debug("%s: not read on request, its value comes by itself", key)
+                continue
+            wait = self._refresh.get(key)
+            if wait is None or wait.done():
+                wait = self._refresh[key] = asyncio.get_running_loop().create_future()
+                self._waits.add(wait)
+                wait.add_done_callback(self._waits.discard)
+            waits.append(wait)
+        if waits:
+            self._serve_refresh()
+            await asyncio.wait(waits, timeout=REFRESH_WAIT)
+
+    @callback
+    def _serve_refresh(self) -> None:
+        self._wake.set()
+
+    @staticmethod
+    def _release(*waits: asyncio.Future[None] | None) -> None:
+        for wait in waits:
+            if wait is not None and not wait.done():
+                wait.set_result(None)
 
     def _done(self, message: Message) -> None:
         """The gap counts from the end of a bus request: a request that waited for the connection (another command
@@ -739,6 +805,7 @@ class Hub:
 
     @callback
     def async_close(self) -> None:
+        self._release(*self._waits)
         for closing in list(self._closing):
             closing()
         self._closing.clear()
@@ -834,6 +901,7 @@ class Hub:
                 self.on_back()
         else:
             _LOGGER.warning("%s; the values are unavailable until it answers", reason)
+            self._release(*self._waits)  # nobody waits for it; what was asked is read when it answers again
         for update in list(self._availability_listeners):
             update()
 

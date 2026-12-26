@@ -342,6 +342,12 @@
     "out_of_bounds": {
       "message": "{value} is outside the allowed range {minimum} to {maximum}."
     },
+    "heating_module": {
+      "message": "{setting} is not written: a heating module answers at this address, not a room unit. Change it on the heating circuit of the module."
+    },
+    "version_unread": {
+      "message": "Write refused: whether a room unit or a heating module answers is not known, because {version} could not be read. Try again later."
+    },
     "linked_unknown": {
       "message": "{other} could not be read: write refused."
     },

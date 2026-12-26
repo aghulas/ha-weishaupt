@@ -342,6 +342,12 @@
     "out_of_bounds": {
       "message": "{value} liegt außerhalb des zulässigen Bereichs {minimum} bis {maximum}."
     },
+    "heating_module": {
+      "message": "{setting} wird nicht geschrieben: An dieser Adresse antwortet ein Erweiterungsmodul, keine Fernbedienstation. Ändern Sie es am Heizkreis des Moduls."
+    },
+    "version_unread": {
+      "message": "Schreiben abgelehnt: Ob eine Fernbedienstation oder ein Erweiterungsmodul antwortet, ist nicht bekannt, weil {version} nicht gelesen werden konnte. Versuchen Sie es später erneut."
+    },
     "linked_unknown": {
       "message": "{other} konnte nicht gelesen werden: Schreiben abgelehnt."
     },

@@ -526,6 +526,11 @@ class Hub:
         self._failures.pop(key, None)
         self._notify(key)
 
+    def read_before_the_first_pass(self, key: str) -> None:
+        """A message read from its device at the set-up, before the reader starts: due again after its interval."""
+        self._asked.add(key)
+        self._due[key] = time.monotonic() + self.interval(self.model.messages[key])
+
     def address_of(self, device: Device) -> BusAddress | None:
         """Scan result of the first circuit of the device that answers."""
         assert self.info is not None

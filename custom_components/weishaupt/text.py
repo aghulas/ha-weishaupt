@@ -54,6 +54,11 @@ class ProgramDayText(WeishauptEntity, TextEntity):
         self._program, self._day = program, day
         self._attr_entity_registry_enabled_default = program.group == ENABLED_PROGRAM
 
+    @property
+    def available(self) -> bool:
+        """Not once the writer withdrew the program: a heating module answers for the room unit."""
+        return super().available and self._program.key in self.hub.writer.programs
+
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         self.hub.writer.entity_ids[(self._program.key, self._day)] = self.entity_id

@@ -45,7 +45,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from homeassistant.components import persistent_notification
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -66,13 +66,14 @@ from . import clock
 from .ebusd import EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
-from .model import Message, language_of, signed_values, single_setting
+from .model import MODULE_VERSIONS, ROOM_OR_MODULE, Message, language_of, signed_values, single_setting
 from .writes import WriteSpec, capability, linked, write_specs
 
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
 CLOCK_KEY = "broadcast/Datetime"
 CLOCK_REGISTER = "fe:0700"  # key of the rate limit of the clock broadcast
+MODULE_REASON = "a heating module answers at this address, not a room unit"
 
 
 class ConfirmationPending(Exception):
@@ -303,7 +304,8 @@ class Writer:
 
     async def async_setup(self) -> None:
         """Load the write definitions ebusd has, build the specs, probe the run-time checksum. Nothing is sent to
-        the bus: `find` and two probes that ebusd refuses before sending."""
+        the bus (`find` and two probes that ebusd refuses before sending) but one read of the software version of the
+        room units a heating module may answer for (`ROOM_OR_MODULE`)."""
         self.guard.restore(await self._store.async_load())
         self.changes = await async_load_changes(self.hass, self.hub.entry.entry_id)
         loaded = {circuit: await self.hub.client.definitions(circuit, write=True)
@@ -358,10 +360,79 @@ class Writer:
         if not_offered:
             _LOGGER.debug("writes not offered by this version: %s", ", ".join(sorted(not_offered)))
         await self.async_probe()
+        for circuit, version in ROOM_OR_MODULE.items():
+            if self._offers(circuit) and (self.hub.reading(version) is None or version in self.hub.restored):
+                await self._read_version(circuit, starting=True)
+        self._watch_versions()
 
     async def async_probe(self) -> str:
         self.capability, self.probe_answers = await probe_checksum(self.hub.client, self.specs, self.placeholders)
         return self.capability
+
+    # ---- room unit or heating module (`ROOM_OR_MODULE`) -------------------------------------------------------
+
+    def _offers(self, circuit: str) -> bool:
+        return any(spec.circuit == circuit for spec in self.specs.values()) \
+            or any(program.circuit == circuit for program in self.programs.values())
+
+    def heating_module(self, circuit: str) -> bool:
+        """Whether the device answering for this room unit said it is a heating module."""
+        values = self.hub.reading(ROOM_OR_MODULE[circuit]) if circuit in ROOM_OR_MODULE else None
+        return bool(values) and values[0] in MODULE_VERSIONS
+
+    def _watch_versions(self) -> None:
+        """Withdraw the writes of a room unit as soon as its version, read before or later, says it is a module."""
+        for version in ROOM_OR_MODULE.values():
+            self._on_reading(version)
+        self.hub.async_observe(self._on_reading)
+
+    @callback
+    def _on_reading(self, key: str | None) -> None:
+        circuit = next((c for c, version in ROOM_OR_MODULE.items() if version == key), None)
+        if circuit is None or not self._offers(circuit) or not self.heating_module(circuit):
+            return
+        settings = [key for key, spec in self.specs.items() if spec.circuit == circuit]
+        for key in settings:
+            del self.specs[key]
+            self.not_writable[key] = MODULE_REASON
+        programs = [p for p in self.programs.values() if p.circuit == circuit]
+        for program in programs:
+            del self.programs[program.key]
+        for pending in [p for p in self.pending.values() if p.key in settings]:
+            self._drop_pending(pending.id)
+        _LOGGER.warning("%s: %s (%s %s): its settings and programs stay read-only", circuit, MODULE_REASON,
+                        ROOM_OR_MODULE[circuit], self.hub.reading(ROOM_OR_MODULE[circuit])[0])
+        for key in [*settings, *(k for p in programs for day in p.slots.values() for k in day)]:
+            self.hub.notify(key)  # its entities, created before the version was read, are no longer available
+
+    async def _read_version(self, circuit: str, starting: bool = False) -> None:
+        """Ask the device itself for its version; without an answer it stays unknown. `starting`: before the reader's
+        first pass, which does not ask for it again."""
+        message = self.hub.model.messages.get(ROOM_OR_MODULE[circuit])
+        if message is None or message.key not in self.hub.usable:
+            return
+        try:
+            await self.hub.async_bus_slot()
+            name = self.hub.ebusd_name(message)
+            values = await (self.hub.client.read(*name, 0) if starting else self.hub.client.read_from_bus(*name))
+        except EbusdError as err:
+            _LOGGER.info("%s not read (%s): asked again before a write", message.key, err)
+            return
+        self.hub.store(message.key, values)
+        if starting:
+            self.hub.read_before_the_first_pass(message.key)
+
+    async def _check_room_unit(self, circuit: str, setting: str) -> None:
+        """Nothing is written to a room unit before the device said it is one."""
+        if circuit not in ROOM_OR_MODULE:
+            return
+        version = ROOM_OR_MODULE[circuit]
+        if self.hub.reading(version) is None:
+            await self._read_version(circuit)
+        if self.hub.reading(version) is None:
+            raise WriteRefused("version_unread", version=version)
+        if self.heating_module(circuit):
+            raise WriteRefused("heating_module", setting=setting)
 
     # ---- state ----------------------------------------------------------------------------------------------
 
@@ -395,6 +466,8 @@ class Writer:
         """Gates that need no request to the bus."""
         if not self.switch_on:
             raise WriteRefused("switch_off")
+        if spec is None and self.heating_module(key.partition("/")[0]) and self.not_writable.get(key) == MODULE_REASON:
+            raise WriteRefused("heating_module", setting=key)
         if spec is None:
             raise WriteRefused("not_writable", setting=key, reason=self.not_writable.get(key, "no write conditions"))
         if self.capability != "present" and not self._stock_write_allowed(spec):
@@ -420,6 +493,7 @@ class Writer:
         ConfirmationPending raised: a repair (an entity), or `inline`, for the panel's own dialog, in the
         `language` of its user."""
         spec = self._check_static(self.specs.get(key), key, value)
+        await self._check_room_unit(spec.circuit, key)
         if not self.needs_confirmation(spec):
             return await self.async_write(key, value, user_id)
         return self._create_pending(spec, value, user_id, inline, language)
@@ -541,6 +615,7 @@ class Writer:
         spec = self._check_static(self.specs.get(key), key, value)
         if self.needs_confirmation(spec) and not confirmed:
             return self._create_pending(spec, value, user_id)  # raises
+        await self._check_room_unit(spec.circuit, key)
         try:
             _, before = await self._read(spec)
         except EbusdError as err:
@@ -621,6 +696,14 @@ class Writer:
                 ranges.append(found)
         return format_day(sorted(ranges))
 
+    def _program(self, program_key: str) -> Program | None:
+        """The program to write, None when it is not offered; a refusal of its own on a heating module."""
+        program = self.programs.get(program_key)
+        circuit = program_key.partition("/")[0]
+        if program is None and self.heating_module(circuit):
+            raise WriteRefused("heating_module", setting=program_key)
+        return program
+
     async def async_write_day(self, program_key: str, day: int, text: str, user_id: str | None) -> dict[str, Any]:
         """Write one day of a program: its three slots, read back."""
         return await self.async_set_program(program_key, {day: text}, user_id)
@@ -630,7 +713,7 @@ class Writer:
         """Write days of a program (day 1 = Monday -> text). Every text is checked first, then the slots are read
         from the device; only the slots that change are written, three at most a day, 21 for a whole week. When
         they are more than the writes left within the hour, nothing is written. A failure stops the rest."""
-        program = self.programs.get(program_key)
+        program = self._program(program_key)
         if program is None:
             raise WriteRefused("not_writable", setting=program_key,
                                reason="the definitions prove no write of this program on this device")
@@ -643,6 +726,7 @@ class Writer:
                 raise WriteRefused(f"bad_day_{err.code}", day=DAY_NAMES[language][day - 1], part=err.part) from err
         first = self.slot_specs[program.day_keys(1)[0]]
         self._check_static(first, first.key, 0)
+        await self._check_room_unit(program.circuit, program_key)
         changes: list[tuple[SlotSpec, int, int]] = []
         before_days: dict[int, str] = {}
         for day, raws in wanted.items():

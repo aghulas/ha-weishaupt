@@ -342,6 +342,12 @@
     "out_of_bounds": {
       "message": "{value} ligt buiten het toegelaten bereik {minimum} tot {maximum}."
     },
+    "heating_module": {
+      "message": "{setting} wordt niet geschreven: op dit adres antwoordt een uitbreidingsmodule, geen afstandsbedieningseenheid. Wijzig het op de stookkring van de module."
+    },
+    "version_unread": {
+      "message": "Schrijven geweigerd: het is niet bekend of een afstandsbedieningseenheid of een uitbreidingsmodule antwoordt, omdat {version} niet gelezen kon worden. Probeer het later opnieuw."
+    },
     "linked_unknown": {
       "message": "{other} kon niet gelezen worden: schrijven geweigerd."
     },

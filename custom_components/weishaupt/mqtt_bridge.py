@@ -26,8 +26,8 @@ from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
 from .hub import Hub, ReadJob, WeishauptConfigEntry
 from .metadata_file import version_tuple
-from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, NEEDS_DEVICE_AT, NO_VALUE, RANGES_SINCE, VALUES_SINCE_3,
-                    Message, Model, signed_text, single_setting, status_not_established, superseded)
+from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, NEEDS_DEVICE_AT, NO_VALUE, RANGES_SINCE, ROOM_OR_MODULE,
+                    VALUES_SINCE_3, Message, Model, signed_text, single_setting, status_not_established, superseded)
 from .programs import (
     SLOTS,
     DayError,
@@ -952,6 +952,11 @@ class MqttWriter(Writer):
         writes = self._mqtt_hub.bridge_info.get("writes")
         if isinstance(writes, dict) and "max_per_hour" in writes:
             self.follow_bridge_limit(writes["max_per_hour"])
+        self._watch_versions()
+
+    async def _read_version(self, circuit: str) -> None:
+        """Ask the bridge to read the version from the device; without an answer it stays unknown."""
+        await self.hub.async_refresh([ROOM_OR_MODULE[circuit]])
 
     async def async_probe(self) -> str:
         self.capability = self.hub.build_capability
@@ -1042,6 +1047,7 @@ class MqttWriter(Writer):
         spec = self._check_static(self.specs.get(key), key, value)
         if self.needs_confirmation(spec) and not confirmed:
             return self._create_pending(spec, value, user_id)  # raises ConfirmationPending
+        await self._check_room_unit(spec.circuit, key)
 
         # A register the device holds no value for is not written over, nor a bound taken from one, as over ebusd: a
         # bridge on definitions that read it unsigned takes 0x8000 for a number, and would write. A setting not read
@@ -1124,7 +1130,7 @@ class MqttWriter(Writer):
 
     async def async_set_program(self, program_key: str, days: dict[int, str],
                                 user_id: str | None) -> dict[str, Any]:
-        program = self.programs.get(program_key)
+        program = self._program(program_key)
         if program is None:
             raise WriteRefused("not_writable", setting=program_key,
                                reason="the definitions prove no write of this program on this device")
@@ -1141,6 +1147,7 @@ class MqttWriter(Writer):
 
         first = self.slot_specs[program.day_keys(1)[0]]
         self._check_static(first, first.key, 0)
+        await self._check_room_unit(program.circuit, program_key)
 
         before_days = {day: self.program_day(program, day) or "?" for day in days}
         topic = f"{self._mqtt_hub.base_topic}/{program.circuit}/program/{program.group}/set"

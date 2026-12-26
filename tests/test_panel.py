@@ -55,7 +55,7 @@ async def test_tree_shows_devices_menus_rows_and_programs(hass, fake, tmp_path, 
 async def test_subscribe_sends_readings_and_asks_nothing(hass, fake, tmp_path, hass_ws_client):
     entry = await _loaded(hass, fake, tmp_path)
     hub = entry.runtime_data
-    listened, asked = hub.listened(), len(fake.reads_of())
+    listened, asked, observers = hub.listened(), len(fake.reads_of()), list(hub._observers)
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": "weishaupt/panel/subscribe", "entry_id": entry.entry_id})
     assert (await client.receive_json())["success"]
@@ -72,7 +72,7 @@ async def test_subscribe_sends_readings_and_asks_nothing(hass, fake, tmp_path, h
     assert len(fake.reads_of()) - asked <= len(listened)
     await client.send_json({"id": 2, "type": "unsubscribe_events", "subscription": 1})
     assert (await client.receive_json())["success"]
-    assert hub._observers == []
+    assert hub._observers == observers  # the writer watches the versions of the room units
 
 
 async def test_commands_are_for_administrators(hass, fake, tmp_path, hass_ws_client, hass_read_only_access_token):

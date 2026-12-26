@@ -342,6 +342,12 @@
     "out_of_bounds": {
       "message": "{value} est hors de la plage autorisée {minimum} à {maximum}."
     },
+    "heating_module": {
+      "message": "{setting} n'est pas écrit : un module d'extension répond à cette adresse, pas une commande à distance. Modifiez-le sur le circuit de chauffage du module."
+    },
+    "version_unread": {
+      "message": "Écriture refusée : on ne sait pas si une commande à distance ou un module d'extension répond, car {version} n'a pas pu être lu. Réessayez plus tard."
+    },
     "linked_unknown": {
       "message": "{other} n'a pas pu être lu : écriture refusée."
     },

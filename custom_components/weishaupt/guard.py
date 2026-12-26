@@ -54,6 +54,9 @@ REASONS = {
     "log_stale": "the telegram log is not being fed (no recent telegram): write from ff refused",
     "service_tool_active": "the vendor service tool seems to be connected (recent telegram from ff): write from "
                            "ff refused",
+    "heating_module": "{setting}: a heating module answers at this address, not a room unit: nothing is written there",
+    "version_unread": "whether a room unit or a heating module answers is not known, {version} could not be read: write "
+                      "refused",
     "read_failed": "{setting} could not be read before the write ({reason}): write refused",
     "unavailable": "ebusd cannot be reached: write refused",
     "bridge_unavailable": "the Weishaupt2MQTT bridge is offline: write refused",

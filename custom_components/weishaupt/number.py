@@ -67,6 +67,11 @@ class SettingEntity(WeishauptEntity):
     def _name_suffix(self, hub: Hub) -> str:
         return hub.label(SETTING_SUFFIX)
 
+    @property
+    def available(self) -> bool:
+        """Not once the writer withdrew the setting: a heating module answers for the room unit."""
+        return super().available and self._spec.key in self.hub.writer.specs
+
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         self.hub.writer.entity_ids[self._spec.key] = self.entity_id

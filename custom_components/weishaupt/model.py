@@ -506,6 +506,13 @@ MODULE_ANSWERS: dict[str, frozenset[str]] = dict.fromkeys((f"fs{n}" for n in ran
     "RoomNormalTemp", "GradientCurve", "SummerWinterChangeOverTemp", "RoomSetbackTemp", "RoomFrostProtectionTemp"}))
 
 
+# Circuits a heating module may answer at as well, where ebusd gives it every message and every write of a room unit (up
+# to definitions 4.8.0): only the software version read from the device tells the two apart (companion contract). The
+# software of the scan answer is no proof: ebusd may show that of the module at the address of a real room unit.
+ROOM_OR_MODULE = {f"fs{n}": f"fs{n}/VersionMajor" for n in (2, 3)}
+MODULE_VERSIONS = frozenset({"323", "372"})  # software 23.05 and 72.03; 196 and 327 are room units
+
+
 def is_module(circuit: str, listed: Iterable[str]) -> bool:
     """Whether what ebusd lists of `circuit` (message names) is what a module at a room-unit address gives. Nothing
     listed says nothing (a scan not finished)."""

@@ -218,6 +218,7 @@ class Hub:
         self.named_entities: set[str] = set()  # unique ids of the entities named from the metadata
         self._due: dict[str, float] = {}
         self._failures: dict[str, int] = {}
+        self._failed_at: dict[str, float] = {}  # when the last failure counted there was
         self._last_request = 0.0
         self._turn = asyncio.Lock()  # held while waiting for the gap (`_async_gap`)
         self._reserved = asyncio.Lock()  # held while the bus is kept for one request (`async_bus_reserved`)
@@ -663,7 +664,7 @@ class Hub:
         except EbusdNotFound as err:
             self._set_available(True)
             if key not in CONDITIONAL:
-                self._failed(message, str(err))
+                self._failed(message, str(err), refresh)
                 return 0.0
             # ebusd does not offer it on this boiler, or not yet: nothing wrong, no value, nothing sent to the bus
             self._done(message)
@@ -696,14 +697,14 @@ class Hub:
             if message.guard is not None:  # the range of the first answer byte (definitions 4.7.1)
                 self._invalid(message, str(err), forced, once)
                 return 0.0
-            self._failed(message, str(err))
+            self._failed(message, str(err), refresh)
             if not message.passive and key not in self._forced:
                 self._forced.add(key)  # one wrong answer must not stand for the whole interval: asked again, once
                 self._force.add(key)
             return 0.0
         except EbusdError as err:
             self._set_available(True)
-            self._failed(message, str(err))
+            self._failed(message, str(err), refresh)
             if refresh:  # tried again once from the device: ebusd would answer the former value from its cache
                 self._force.add(key)
             return 0.0
@@ -711,7 +712,7 @@ class Hub:
         self._done(message)
         guard = message.guard
         if len(values) != len(message.fields):
-            self._failed(message, f"{len(values)} values for {len(message.fields)} fields")
+            self._failed(message, f"{len(values)} values for {len(message.fields)} fields", refresh)
             return 0.0
         if guard is not None and values[guard.index] != "0":
             self._invalid(message, f"first answer byte {values[guard.index]}", forced, once)
@@ -790,13 +791,16 @@ class Hub:
         if not message.passive:
             self._last_request = time.monotonic()
 
-    def _failed(self, message: Message, reason: str) -> None:
-        key = message.key
+    def _failed(self, message: Message, reason: str, refresh: bool) -> None:
+        key, now = message.key, time.monotonic()
         self.statistics.failed += 1
         self.statistics.last_error = f"{key}: {reason}"
-        self._failures[key] = self._failures.get(key, 0) + 1
         _LOGGER.debug("%s: reading failed (%s)", key, reason)
-        self._due[key] = time.monotonic() + RETRY_INTERVAL
+        self._due[key] = now + RETRY_INTERVAL
+        if refresh and key in self._failures and now - self._failed_at[key] < RETRY_INTERVAL:
+            return  # calls close together during one disturbance do not drop a value the reader would keep
+        self._failures[key] = self._failures.get(key, 0) + 1
+        self._failed_at[key] = now
         if self._failures[key] == FAILURES_BEFORE_UNKNOWN and self.readings.pop(key, None) is not None:
             self._notify(key)
 

@@ -230,6 +230,21 @@ async def test_a_device_that_does_not_answer(hass, fake, running, caplog):
     assert not [r for r in caplog.records if r.levelname in ("WARNING", "ERROR") and "weishaupt" in r.name]
 
 
+async def test_repeated_calls_during_a_disturbance_do_not_drop_the_value(hass, fake, running):
+    """Failures within a minute of each other count as one; a minute apart they count as those of the reader."""
+    hub, entity = running.runtime_data, entity_id(hass, running, f"{SETTING}/value")
+    fake.reads[SETTING] = "ERR: read timeout"
+    before = hass.states.get(entity).state
+    for _ in range(4):
+        await update(hass, entity)
+    assert len(forced(fake)) == 4 and hub._failures[SETTING] == 1 and hass.states.get(entity).state == before
+    for count in (2, 3):
+        hub._failed_at[SETTING] -= RETRY_INTERVAL
+        await update(hass, entity)
+        assert hub._failures[SETTING] == count
+    assert hass.states.get(entity).state == "unknown"
+
+
 async def test_a_message_ebusd_does_not_have(hass, fake, running):
     hub, entity = running.runtime_data, entity_id(hass, running, f"{SETTING}/value")
     fake.remove_message(SETTING)

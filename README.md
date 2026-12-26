@@ -975,7 +975,7 @@ automation:
   more values than that, name a few entities per action, one action after another.
 - The next regular reading counts from this one. When the device does not answer, the value stays, the action does not
   fail, and the device is asked once more a minute later; after three failed readings in a row the value is
-  *unknown*, as with the regular readings.
+  *unknown*, as with the regular readings. Calls that fail within a minute of each other count as one.
 - Values the devices send by themselves (boiler status, date and time) are not requested. While ebusd or the
   bridge does not answer, nothing is asked.
 - With Weishaupt2MQTT the entities named in one call are read by one command of the bridge (five messages each), at

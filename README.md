@@ -1003,7 +1003,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler; boilers 3 and 4 from definitions 3.3.0, 5 from 4.7.0) | 08, 18, 38, 78, f8 | live values, statistics and counters, fault memory and fault counters | — |
 | WTC oil boiler WTC-OB (definitions 2.4.0 and later; from 4.7.0 also as boiler 2 to 5) | 08, 18, 38, 78, f8 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
-| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals) | — |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals); from 4.7.1 the total burner starts, burner hours and operating hours of 03.15, its flue gas temperature and ionisation signal | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
 | WCM-FS room unit (up to three addresses) | 35, 75, f5 | room values, settings, weekly programs, its fault-log entry | settings, programs proven writable |
@@ -1080,6 +1080,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.14 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.13 | 4.7.0, as the Weishaupt2MQTT bridge 0.6.3 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.12 | 4.6.0, as the Weishaupt2MQTT add-on 0.13.0, bridge 0.6.2 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.11 | 4.5.0, as the Weishaupt2MQTT add-on 0.12.0, bridge 0.6.2 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1102,9 +1103,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.7.0 (`weishaupt-metadata-4.7.0.json`: 3320 messages, 938 of
+The integration ships the metadata file of definitions 4.7.1 (`weishaupt-metadata-4.7.1.json`: 3317 messages, 908 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT bridge 0.6.3 is made for the same release) and builds everything from it. Its 101
+only; the Weishaupt2MQTT bridge 0.6.5 is made for the same release) and builds everything from it. Its 104
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1298,6 +1299,17 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.14.0: the definitions shipped are 4.7.1. From this version on the integration reads ebusd or the bridge on 4.7.0 as
+  on 4.7.1, and the order of the updates does not matter. **With the ebusd transport, still update the integration
+  before the files of ebusd**: 2.13.1 drops every message whose type 4.7.1 changes (225 on the test installation),
+  until it is updated. With ebusd still on 4.7.0, only a WTC-A 03.15 has a repair, which names its new values as
+  missing. A register the system manager, a heating module or a room unit holds no value for is unknown, no longer
+  32768 or 3276.8, and is not written. The action `homeassistant.update_entity` reads a value from its device at once
+  ([Reading a value now](#reading-a-value-now)). The fault numbers of the system manager and the room units are read in
+  the list of the boiler installed, with a list of its own for the WTC-A; beside a boiler the definitions do not cover
+  the number stands alone (through the bridge from 0.6.5). A WTC-A 03.15 has the total burner starts, burner hours and
+  operating hours, and, created disabled, the flue gas temperature and the ionisation signal. The clock is sent at
+  second 00 also while reads wait, and a write no longer closer to a read than the gap.
 - 2.13.1: while the bridge or ebusd does not answer, the overview of the panel shows the last values received, as
   its banner says and as the other pages do; it showed dashes. The entities and the dashboard card stay unavailable.
 - 2.13.0: the definitions shipped are 4.7.0. **Update the Weishaupt2MQTT add-on to 0.14.0 (or, with the ebusd

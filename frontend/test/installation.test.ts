@@ -312,3 +312,36 @@ test("a WTC-A of software 02.16 is the first boiler", () => {
   const fault: Fault = { entity_id: "x", device_id: null, device: "boiler1", code: null, text: null };
   assert.equal(faultTarget(fault, [{ id: "gas-boiler-a-early", menus: [{ id: "info" }], rows: [] }], [])?.device, "gas-boiler-a-early");
 });
+
+test("a fault known only by the number sent as the phase is counted, once", () => {
+  const F33 = { phase_number: 33, fault_code: "W33", fault: "W33 – Flue gas" };
+  const told = (items: Parameters<typeof hassWith>[0], devices: Record<string, string> = {}) => {
+    const { faults, faults_known } = overview(cascade(items, devices));
+    assert.equal(faults_known, faults.length > 0);
+    return faults.map((f) => [f.device, f.code, f.text]);
+  };
+  // a WTC-A alone: its status has no fault value of its own
+  assert.deepEqual(told({ "sensor.ga": ["gas_boiler_a_status_operatingphase", "dg", "unknown", F33] }, { dg: "gas-boiler-a" }),
+    [["gas-boiler-a", "W33", "W33 – Flue gas"]]);
+  // a phase that is not in the list, without a fault
+  assert.deepEqual(told({ "sensor.ga": ["gas_boiler_a_status_operatingphase", "dg", "unknown", { phase_number: 13 }] }), []);
+  // the status broadcast of a single boiler, and its fault bit
+  assert.deepEqual(told({ "sensor.k": ["system_kastatus_operatingphase", "ds", "unknown", F33],
+    "binary_sensor.k": ["system_kastatus_error", "ds", "on"] }), [[null, "W33", "W33 – Flue gas"]]);
+  // under a manager: the boiler's phase and bit, the phase and bit the manager repeats, the manager's own code
+  const manager: Parameters<typeof hassWith>[0] = {
+    "sensor.b2": ["manager_boiler2status_operatingphase", "dm", "unknown", F33],
+    "binary_sensor.b2": ["manager_boiler2status_error", "dm", "on"],
+    "sensor.m": ["manager_status_operatingphase", "dm", "unknown", F33],
+    "binary_sensor.m": ["manager_status_error", "dm", "on"] };
+  assert.deepEqual(told(manager), [["boiler2", "W33", "W33 – Flue gas"]]);
+  assert.deepEqual(told({ "sensor.m": manager["sensor.m"], "binary_sensor.m": manager["binary_sensor.m"],
+    "sensor.code": ["manager_errorstatus", "dm", "33", { fault_code: "W33", fault: "W33 – Flue gas" }] }),
+  [["manager", "W33", "W33 – Flue gas"]]);
+  // an oil boiler: its own fault code says it already
+  assert.deepEqual(told({ "sensor.oil": ["oil_boiler_errorstatus", "do", "33"],
+    "sensor.oil_phase": ["oil_boiler_status_operatingphase", "do", "unknown", F33] }, { do: "oil-boiler" }), [["oil-boiler", "33", null]]);
+  // two boilers with the same fault are two faults
+  assert.deepEqual(told({ "sensor.b1": ["manager_boiler1status_operatingphase", "dm", "unknown", F33],
+    "sensor.b2": ["manager_boiler2status_operatingphase", "dm", "unknown", F33] }).map((f) => f[0]), ["boiler1", "boiler2"]);
+});

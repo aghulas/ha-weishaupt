@@ -210,7 +210,9 @@ export function overview(hass: Hass, only?: Set<string>): Overview {
     .map((unit) => ({ ...unit, facts: [...unit.facts].sort((a, b) => slotOrder(unit, a.slot) - slotOrder(unit, b.slot)) }))
     .sort((a, b) => UNIT_KINDS.indexOf(a.kind) - UNIT_KINDS.indexOf(b.kind)
       || natural(name(a), name(b)) || natural(a.id, b.id));
-  return { units: ordered, faults: faults(found, hass), faults_known: found.some(([e, s]) => tellsFault(e) && !OFF.has(s.state)) };
+  const pending = faults(found, hass);
+  return { units: ordered, faults: pending,
+    faults_known: pending.length > 0 || found.some(([e, s]) => tellsFault(e) && !OFF.has(s.state)) };
 }
 
 // the values that are a fault code, and the device of the panel each is about (a room unit: the one of its row)
@@ -219,36 +221,61 @@ const FAULT_CODES: Record<string, string | null> = {
 };
 const FAULT_KEY = /^(manager_errorstatus|oil_boiler_errorstatus|room_errorstatus|manager_boiler\d+status_error|manager_status_error|system_kastatus_error)$/;
 
-/** Whether an entity tells a fault pending, as `faults` reads them. */
+// a boiler puts the number of a fault in place of its operating phase: the state is unknown then, and the attributes
+// `fault_code` and `fault` are there while the boiler says it is one. The phase of the manager and of the status
+// broadcast repeats that of a boiler.
+const PHASE_KEY = /^(?:manager_boiler(\d+)|manager|system_ka|gas_boiler_a|oil_boiler)_?status_operatingphase$/;
+
+/** Whether an entity tells a fault and its absence, as `faults` reads them. A phase tells a fault only. */
 function tellsFault(entry: RegistryEntry): boolean {
   return FAULT_KEY.test(entry.translation_key!);
 }
 
-/** The faults pending: a fault code other than 0, a fault bit on. */
+/** The faults pending: a fault code other than 0, a fault number sent as the operating phase, a fault bit on; one
+ * fault told by several of them is there once. */
 export function faults(found: [RegistryEntry, HassEntityState][], hass?: Hass): Fault[] {
-  const out: Fault[] = [];
+  // `about`: what the fault is of, a boiler by its place; null for a room unit, which has its code only
+  const out: { fault: Fault; about: string | number | null; from: "code" | "phase" | "bit"; echo: boolean }[] = [];
   for (const [entry, state] of found) {
     const key = entry.translation_key!;
     const base = { entity_id: entry.entity_id, device_id: entry.device_id ?? null };
+    const text = (state.attributes.fault as string | undefined) ?? null;
     if (key in FAULT_CODES) {
       if (OFF.has(state.state) || Number(state.state) === 0) continue;
       const code = (state.attributes.fault_code as string | undefined) ?? state.state;
       // several oil boilers in a cascade: the one of the entity
       const own = key === "oil_boiler_errorstatus" && hass ? definedDevice(hass, entry.device_id) : null;
-      out.push({ ...base, device: own ?? FAULT_CODES[key], code,
-        text: (state.attributes.fault as string | undefined) ?? null });
+      const device = own ?? FAULT_CODES[key];
+      out.push({ fault: { ...base, device, code, text }, about: boilerNumber(device) ?? device, from: "code", echo: false });
+      continue;
+    }
+    const phase = PHASE_KEY.exec(key);
+    if (phase) {
+      const code = state.attributes.fault_code as string | undefined;
+      if (!code) continue;
+      const echo = key === "manager_status_operatingphase" || key === "system_kastatus_operatingphase";
+      const device = phase[1] ? `boiler${phase[1]}` : key === "manager_status_operatingphase" ? "manager"
+        : echo ? null : (hass ? definedDevice(hass, entry.device_id) : null)
+          ?? (key.startsWith("oil") ? "oil-boiler" : "gas-boiler-a");
+      out.push({ fault: { ...base, device, code, text }, about: boilerNumber(device) ?? device ?? "broadcast", from: "phase", echo });
       continue;
     }
     const bit = /^manager_boiler(\d+)status_error$/.exec(key);
-    if (bit && state.state === "on") out.push({ ...base, device: `boiler${bit[1]}`, code: null, text: null });
-    else if ((key === "manager_status_error" || key === "system_kastatus_error") && state.state === "on") {
-      out.push({ ...base, device: key === "manager_status_error" ? "manager" : null, code: null, text: null });
+    if (bit && state.state === "on") {
+      out.push({ fault: { ...base, device: `boiler${bit[1]}`, code: null, text: null }, about: Number(bit[1]), from: "bit", echo: false });
+    } else if ((key === "manager_status_error" || key === "system_kastatus_error") && state.state === "on") {
+      const device = key === "manager_status_error" ? "manager" : null;
+      out.push({ fault: { ...base, device, code: null, text: null }, about: device ?? "broadcast", from: "bit", echo: true });
     }
   }
   // a fault code and the bit of the same device say one thing: the code, which says more
-  const said = (f: Fault): string | number | null => boilerNumber(f.device) ?? f.device;
-  const coded = new Set(out.filter((f) => f.code !== null && f.device !== null).map(said));
-  return out.filter((f) => f.code !== null || !coded.has(said(f)));
+  const coded = new Set(out.filter((f) => f.from !== "bit" && f.about !== null).map((f) => f.about));
+  const number = (f: Fault): string | undefined => /\d+/.exec(f.code ?? "")?.[0];
+  return out.filter((f) => f.from === "code" || (f.from === "bit" ? !coded.has(f.about)
+    // the same number told by the device's own code, or by a boiler whose phase this one repeats
+    : !out.some((o) => o !== f && number(o.fault) === number(f.fault)
+      && (o.from === "code" ? f.echo || o.about === f.about : o.from === "phase" && f.echo && !o.echo))))
+    .map((f) => f.fault);
 }
 
 /** A state as shown: Home Assistant's own formatting when it offers it, else the state and its unit. */

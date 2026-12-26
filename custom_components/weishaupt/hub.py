@@ -837,11 +837,14 @@ class Hub:
         """What `async_read_once` would really ask: usable, not read by an enabled entity, not already queued."""
         return [key for key in keys if key in self.usable and key not in self._listeners and key not in self._once]
 
+    def _is_due(self, key: str, now: float) -> bool:
+        return key in self._refresh or self._due.get(key, 0.0) <= now
+
     def queue_state(self) -> dict[str, Any]:
         """What a request asked now waits behind: the messages due now, whether the first pass after a start is
         still running, and the gap between two requests."""
         now = time.monotonic()
-        ahead = sum(1 for key in [*self._listeners, *self._once] if self._due.get(key, 0.0) <= now
+        ahead = sum(1 for key in [*self._listeners, *self._once] if self._is_due(key, now)
                     and not self.model.messages[key].passive)
         return {"ahead": ahead, "first_pass": self.first_pass_done is None, "gap": max(self.request_gap, 1.0)}
 
@@ -959,6 +962,6 @@ class Hub:
             "restored_not_read_again": len(self.restored),
             "first_pass": {"asked": len(self._asked & set(self._listeners)), "listened": len(self._listeners),
                            "done": self.first_pass_done},
-            "due_now": sum(1 for key in self._listeners if self._due.get(key, 0.0) <= now),
+            "due_now": sum(1 for key in self._listeners if self._is_due(key, now)),
             "time": dt_util.utcnow().isoformat(),
         }

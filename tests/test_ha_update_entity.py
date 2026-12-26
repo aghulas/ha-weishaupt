@@ -245,6 +245,17 @@ async def test_repeated_calls_during_a_disturbance_do_not_drop_the_value(hass, f
     assert hass.states.get(entity).state == "unknown"
 
 
+async def test_what_waits_is_counted(hass, fake, running, monkeypatch):
+    """The wait the panel announces and the diagnostics hold the messages asked by the action."""
+    monkeypatch.setattr(hub_module, "REFRESH_WAIT", 0.05)
+    hub = running.runtime_data
+    hub.request_gap = 30
+    hub._last_request = time.monotonic()
+    ahead, due = hub.queue_state()["ahead"], hub.snapshot()["due_now"]
+    await hub.async_refresh((SETTING, "em2/RoomNormalTemp"))
+    assert hub.queue_state()["ahead"] == ahead + 2 and hub.snapshot()["due_now"] == due + 2
+
+
 async def test_a_message_ebusd_does_not_have(hass, fake, running):
     hub, entity = running.runtime_data, entity_id(hass, running, f"{SETTING}/value")
     fake.remove_message(SETTING)

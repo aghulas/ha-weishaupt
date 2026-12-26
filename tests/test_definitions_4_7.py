@@ -40,7 +40,7 @@ def _ids(hass, entry, circuit: str = "") -> set[str]:
 
 def test_the_new_circuits_are_read_only():
     model = Model.load()
-    assert release_of(model.version) == "4.7.0"
+    assert release_of(model.version) == "4.7.1"
     assert NEW_CIRCUITS <= {m.circuit for m in model.messages.values()}
     assert not [key for key, m in model.messages.items() if m.circuit in NEW_CIRCUITS and m.writable]
     assert set(CONDITIONAL) | set(NEEDS_DEVICE_AT) <= set(model.messages)

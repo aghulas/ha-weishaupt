@@ -243,11 +243,14 @@ def main() -> None:
             if len(row) > 8:
                 lines.setdefault(f"{circuit}/{row[2]}", row)
     # One telegram per message, from the fixtures of the release: bus captures, each with the text ebusd is
-    # known to answer for it. A reading that is an example of an invalid answer is not the one replayed.
+    # known to answer for it. A reading that is an example of an invalid answer is not the one replayed, nor that of a
+    # device without a value (`-`, definitions 4.7.1: another installation's room unit) where one with a value exists.
     chosen: dict[str, dict] = {}
-    for reading in json.loads(args.fixtures.read_text())["readings"]:
+    for reading in sorted(json.loads(args.fixtures.read_text())["readings"],
+                          key=lambda r: r.get("case") == "not-available"):
         key = f"{reading['circuit']}/{reading['message']}"
-        if reading["type"] == "write" or reading.get("case") == "first-byte-not-zero" or key not in lines:
+        if (reading["type"] == "write" or reading.get("case") in ("first-byte-not-zero", "refused")
+                or key not in lines):
             continue
         chosen.setdefault(key, reading)
     # the status broadcast a device's own file decodes (definitions 3.0.0: `ka/Status` with the manager's file):

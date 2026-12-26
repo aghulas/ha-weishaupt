@@ -39,30 +39,30 @@ def test_without_a_folder_the_bundled_copy(tmp_path):
 
 def test_a_newer_verified_file_is_used(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "4.7.1")
+    release(folder, "4.7.2")
     choice = choose(folder)
-    assert (choice.source, choice.model.version, choice.refused) == ("weishaupt-metadata-4.7.1.json", "4.7.1", {})
+    assert (choice.source, choice.model.version, choice.refused) == ("weishaupt-metadata-4.7.2.json", "4.7.2", {})
 
 
 def test_a_bad_checksum_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "4.7.1", sums="0" * 64)
+    release(folder, "4.7.2", sums="0" * 64)
     choice = choose(folder)
-    assert choice.source == "bundled" and "sha256" in choice.refused["weishaupt-metadata-4.7.1.json"]
+    assert choice.source == "bundled" and "sha256" in choice.refused["weishaupt-metadata-4.7.2.json"]
 
 
 def test_no_sums_file_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "4.7.1")
-    (folder / "sha256sums-4.7.1.txt").unlink()
-    assert "sha256sums-4.7.1.txt" in choose(folder).refused["weishaupt-metadata-4.7.1.json"]
+    release(folder, "4.7.2")
+    (folder / "sha256sums-4.7.2.txt").unlink()
+    assert "sha256sums-4.7.2.txt" in choose(folder).refused["weishaupt-metadata-4.7.2.json"]
 
 
 def test_a_newer_schema_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "4.7.1", schema=2)
+    release(folder, "4.7.2", schema=2)
     choice = choose(folder)
-    assert choice.source == "bundled" and "schema 2" in choice.refused["weishaupt-metadata-4.7.1.json"]
+    assert choice.source == "bundled" and "schema 2" in choice.refused["weishaupt-metadata-4.7.2.json"]
 
 
 @pytest.mark.parametrize("version,why", [("5.0.0", "outside the range"), ("0.5.15", "outside the range"),
@@ -76,24 +76,24 @@ def test_a_version_out_of_range_or_not_newer_is_refused(tmp_path, version, why):
 
 def test_a_file_whose_name_and_content_disagree_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "4.7.1", change=lambda d: d["definitions"].update(version="0.5.10"))
-    assert "it says definitions 0.5.10" in choose(folder).refused["weishaupt-metadata-4.7.1.json"]
+    release(folder, "4.7.2", change=lambda d: d["definitions"].update(version="0.5.10"))
+    assert "it says definitions 0.5.10" in choose(folder).refused["weishaupt-metadata-4.7.2.json"]
 
 
 def test_a_content_that_builds_no_model_is_refused(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "4.7.1", change=lambda d: d.pop("devices"))
-    assert "does not build a model" in choose(folder).refused["weishaupt-metadata-4.7.1.json"]
+    release(folder, "4.7.2", change=lambda d: d.pop("devices"))
+    assert "does not build a model" in choose(folder).refused["weishaupt-metadata-4.7.2.json"]
 
 
 def test_the_newest_valid_file_wins(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "4.7.1")
-    release(folder, "4.7.2", sums="1" * 64)
-    release(folder, "4.7.3", schema=3)
+    release(folder, "4.7.2")
+    release(folder, "4.7.3", sums="1" * 64)
+    release(folder, "4.7.4", schema=3)
     choice = choose(folder)
-    assert choice.model.version == "4.7.1"
-    assert set(choice.refused) == {"weishaupt-metadata-4.7.2.json", "weishaupt-metadata-4.7.3.json"}
+    assert choice.model.version == "4.7.2"
+    assert set(choice.refused) == {"weishaupt-metadata-4.7.3.json", "weishaupt-metadata-4.7.4.json"}
 
 
 def test_accepted():
@@ -116,12 +116,12 @@ def test_pre_releases():
 
 def test_a_pre_release_file_is_used_and_its_release_wins(tmp_path):
     folder = tmp_path / "weishaupt"
-    release(folder, "4.7.1-rc.1")
+    release(folder, "4.7.2-rc.1")
     choice = choose(folder)
-    assert (choice.source, choice.model.version) == ("weishaupt-metadata-4.7.1-rc.1.json", "4.7.1-rc.1")
-    release(folder, "4.7.1-rc.2")
-    release(folder, "4.7.1")
-    assert choose(folder).model.version == "4.7.1"
+    assert (choice.source, choice.model.version) == ("weishaupt-metadata-4.7.2-rc.1.json", "4.7.2-rc.1")
+    release(folder, "4.7.2-rc.2")
+    release(folder, "4.7.2")
+    assert choose(folder).model.version == "4.7.2"
 
 
 def test_a_pre_release_of_the_bundled_version_is_not_newer(tmp_path):

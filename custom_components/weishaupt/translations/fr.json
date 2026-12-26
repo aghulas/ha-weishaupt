@@ -2293,6 +2293,21 @@
       "clock_offset": {
         "name": "Écart de l'horloge de l'installation"
       },
+      "gas_boiler_a_automatdhwtemp": {
+        "name": "Température d'eau chaude (automate)"
+      },
+      "gas_boiler_a_automatfluegastemp": {
+        "name": "Température des fumées (automate)"
+      },
+      "gas_boiler_a_automationisation": {
+        "name": "Signal d'ionisation (automate)"
+      },
+      "gas_boiler_a_automatoutsidetemp": {
+        "name": "Température extérieure (automate)"
+      },
+      "gas_boiler_a_automatsupplytemp": {
+        "name": "Température de départ (automate)"
+      },
       "gas_boiler_a_counters_burnerhours": {
         "name": "Heures brûleur depuis la remise à zéro (I41)"
       },
@@ -5964,6 +5979,15 @@
       "gas_boiler_a_totalburnerstarts": {
         "name": "Démarrages cumulés du brûleur (I42)"
       },
+      "gas_boiler_a_totalcounters_burnerhours": {
+        "name": "Heures brûleur"
+      },
+      "gas_boiler_a_totalcounters_burnerstarts": {
+        "name": "Démarrages du brûleur"
+      },
+      "gas_boiler_a_totalcounters_operatinghours": {
+        "name": "Heures de fonctionnement"
+      },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Heures de fonctionnement cumulées"
       },
@@ -8222,7 +8246,7 @@
         }
       },
       "room_legionellacirculationtime": {
-        "name": "Temps de circulation anti-légionelle (mémorisé)",
+        "name": "Durée de circulation ECS, anti-légionelle et charge rapide (mémorisée)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"

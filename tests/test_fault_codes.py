@@ -10,7 +10,7 @@ import pytest
 
 from custom_components.weishaupt import faults
 from custom_components.weishaupt.model import METADATA_FILE, CodeEntry, Model, fault_codes
-from defs471 import FAULT_FIELDS, bundled, by_boiler, not_by_boiler
+from defs471 import BY_BOILER, FAULT_FIELDS, bundled, by_boiler, not_by_boiler
 
 
 def _data() -> dict:
@@ -32,26 +32,34 @@ def _field(model: Model, key: str, name: str = "value"):
 
 def test_lists_of_the_release():
     model = Model.load()
-    assert sorted(model.code_lists) == ["wcm-faults", "wtc-gb-faults", "wtc-ob-faults"]  # the oil list from 3.8.0
+    assert sorted(model.code_lists) == [
+        "wcm-faults", "wtc-a-faults", "wtc-gb-faults", "wtc-ob-faults"]  # the oil list from 3.8.0, wtc-a from 4.7.1
     boiler, wcm = model.code_lists["wtc-gb-faults"], model.code_lists["wcm-faults"]
     assert (boiler.scheme, len(boiler.entries), min(boiler.entries), max(boiler.entries)) == ("wtc-gb", 44, 11, 89)
     assert (wcm.scheme, len(wcm.entries), min(wcm.entries), max(wcm.entries)) == ("wcm", 36, 130, 202)
     assert not set(boiler.entries) & set(wcm.entries)  # the lists of one field share no number
+    gas_a = model.code_lists["wtc-a-faults"]
+    assert (gas_a.scheme, len(gas_a.entries), min(gas_a.entries), max(gas_a.entries)) == ("wtc-a", 45, 11, 88)
+    assert not set(gas_a.entries) & set(wcm.entries)
     entry = boiler.entries[15]
     assert CodeEntry(entry.codes, {k: entry.label[k] for k in ("en", "fr")}) == CodeEntry(
         ("W15", "F15"), {"en": "Flow/return difference too large", "fr": "Écart départ/retour trop élevé"})
     # the fields that read a fault number name their lists, in order
     fields = {f"{m.key}/{f.name}": f.code_lists for m in model.messages.values() for f in m.fields if f.code_lists}
-    assert len(fields) == 118  # 4.7.0: six of bc5, sixteen of each of ob_2 to ob_5; 3.3.0: bc3 and bc4, six slots each; 3.8.0: the sixteen of ob; 4.2.0: ErrorStatus of fs1-3
+    assert len(fields) == 188  # 4.7.1: seven hypotheses of ga12 and ga315 at five addresses; 4.7.0: six of bc5, sixteen of each of ob_2 to ob_5; 3.3.0: bc3 and bc4, six slots each; 3.8.0: the sixteen of ob; 4.2.0: ErrorStatus of fs1-3
     assert fields["bc1/FaultHistorySlot1/number"] == fields["bc2/FaultHistorySlot6/number"] == ("wtc-gb-faults",)
     assert fields["bc3/FaultHistorySlot1/number"] == fields["bc4/FaultHistorySlot6/number"] == ("wtc-gb-faults",)
     for key in ("em1/ErrorCode", "fs1/ErrorCode", "fs2/ErrorCode", "fs3/ErrorCode", "ka/ErrorStatus"):
         assert fields[f"{key}/value"] == ("wtc-gb-faults", "wcm-faults")
+    of_a = {key: lists for key, lists in fields.items() if key.startswith("ga")}
+    assert len(of_a) == 70 and set(of_a.values()) == {("wtc-a-faults",)}
+    assert {key.rsplit("/", 1)[0] for key in of_a} <= set(model.hypotheses)
     assert fields["ob/FaultHistoryEntry1/number"] == fields["ob/FaultHistoryEntry16/number"] == ("wtc-ob-faults",)
 
 
 def test_a_number_is_looked_up_in_each_list_of_its_field():
-    model = Model.load()
+    """Without `boiler_code_lists` (up to 4.7.0): the lists of the field in order, whatever the boilers."""
+    model = Model.from_dict(not_by_boiler(bundled()))
     pending = _field(model, "ka/ErrorStatus")
     assert model.fault_code(pending, 36).codes == ("F36",)  # boiler list
     assert model.fault_code(pending, 181).label["en"]  # WCM list
@@ -162,6 +170,23 @@ def test_a_number_is_read_in_the_list_of_the_boiler(value, boilers, found):
         assert model.fault_code(fld, value, present) == expected, key
     slot = _field(model, "bc1/FaultHistorySlot1", "number")  # the boiler's own memory: its list, as before
     assert model.fault_code(slot, 36).codes == ("F36",)
+
+
+def test_the_lists_by_boiler_of_the_release():
+    """The bundled metadata (4.7.1) names a list per type of boiler on the fault fields of the manager and the room
+    units, and the number alone is left where the boilers are not known or do not say the same."""
+    model = Model.load()
+    assert {m.key for m in model.messages.values() for f in m.fields if f.boiler_code_lists} == set(FAULT_FIELDS)
+    for key in FAULT_FIELDS:
+        fld = _field(model, key)
+        assert fld.boiler_code_lists == BY_BOILER and fld.code_lists == ("wtc-gb-faults", "wcm-faults")
+        shown = {name: model.fault_attributes(fld, 37, "en", boilers=frozenset({name})).get("fault") for name in BY_BOILER}
+        assert shown[GB] == "F37 – Return sensor fault" and shown[A] == "W37 – Hot-water flow meter fault"
+        assert model.fault_code(fld, 36, frozenset({GB})).codes == ("F36",)
+        assert model.fault_code(fld, 36, frozenset({A})).codes == ("W36",)
+        for boilers in (None, frozenset(), frozenset({GB, A})):
+            assert model.fault_code(fld, 37, boilers) is None and model.fault_code(fld, 181, boilers).codes
+        assert model.fault_code(fld, 22, frozenset({GB, A})).codes == ("W22",)  # the same on both
 
 
 def test_codes_or_labels_that_differ_between_two_boilers():

@@ -2293,6 +2293,21 @@
       "clock_offset": {
         "name": "Clock offset of the installation"
       },
+      "gas_boiler_a_automatdhwtemp": {
+        "name": "Hot-water temperature (automat)"
+      },
+      "gas_boiler_a_automatfluegastemp": {
+        "name": "Flue gas temperature (automat)"
+      },
+      "gas_boiler_a_automationisation": {
+        "name": "Ionisation signal (automat)"
+      },
+      "gas_boiler_a_automatoutsidetemp": {
+        "name": "Outside temperature (automat)"
+      },
+      "gas_boiler_a_automatsupplytemp": {
+        "name": "Flow temperature (automat)"
+      },
       "gas_boiler_a_counters_burnerhours": {
         "name": "Burner hours since reset (I41)"
       },
@@ -5964,6 +5979,15 @@
       "gas_boiler_a_totalburnerstarts": {
         "name": "Total burner starts (I42)"
       },
+      "gas_boiler_a_totalcounters_burnerhours": {
+        "name": "Burner hours"
+      },
+      "gas_boiler_a_totalcounters_burnerstarts": {
+        "name": "Burner starts"
+      },
+      "gas_boiler_a_totalcounters_operatinghours": {
+        "name": "Operating hours"
+      },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Total operating hours"
       },
@@ -8222,7 +8246,7 @@
         }
       },
       "room_legionellacirculationtime": {
-        "name": "Circulation time with legionella (stored)",
+        "name": "Circulation run time, legionella protection and hot-water push (stored)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"

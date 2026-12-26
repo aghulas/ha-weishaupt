@@ -34,7 +34,7 @@ BOILER_5 = "bc5/InstallerParameters9"  # definitions 4.7.0
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.7.0" and ADDED <= set(model.messages) and set(CONDITIONAL) - {BOILER_5} <= ADDED
+    assert release_of(model.version) == "4.7.1" and ADDED <= set(model.messages) and set(CONDITIONAL) - {BOILER_5} <= ADDED
     entities = [e for e in model.value_entities if e.message.key in ADDED]
     assert {e.message.key for e in entities} == ADDED and len(entities) == 4 * 14
     assert not any(e.enabled_default for e in entities)

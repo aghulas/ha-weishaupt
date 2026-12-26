@@ -28,7 +28,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.7.0"
+    assert release_of(model.version) == "4.7.1"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -44,7 +44,8 @@ def test_model_of_the_release(model):
     # 4.3.0: InstallerParameters6 to 9 of the four gas boilers; 4.4.0: fs1/RoomSensorCorrection, 2 hypotheses (wrsol)
     # 4.5.0: 173 of fs4 (5 of them hypotheses), one WRSol hypothesis public
     # 4.7.0: heating circuits 5 to 8, boiler 5, the automats of the WTC-A and the WTC-OB at the places 2 to 5
-    assert len(model.messages) == 3320 and len(model.hypotheses) == 938
+    # 4.7.1: 27 hypotheses of the automat 03.15 are public, 3 more are alternates (not messages)
+    assert len(model.messages) == 3317 and len(model.hypotheses) == 908
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
                                      *(f"gas-boiler-a-{n}" for n in range(2, 6)), "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
@@ -145,7 +146,8 @@ def test_entities(model):
     # 4.6.0: the burner hours at the last service of the four WTC-GB, the three totals of the automat 03.06
     # 4.7.0: 210 of the new circuits, 44 of the boilers 3 and 4 as the manager reports them, 3 of the power demand of
     # each automat of the WTC-A and WTC-OB (9), the mixer of em2 and em3
-    assert len(enabled) == 707
+    # 4.7.1: the three total counters of the automat 03.15, at its five addresses
+    assert len(enabled) == 722
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
     assert len([e for e in enabled if e.key.startswith("ob/")]) == 45  # 4.7.0: ob/PowerDemand
@@ -260,13 +262,17 @@ def test_fixtures_of_the_release(model, golden):
     fixtures = json.loads((DATA / "fixtures.json").read_text())
     assert fixtures["schema"] == 2 and fixtures["definitions"]["version"] == model.version
     # 4.1.0: the fixtures also hold readings of the alternates (the level `service`, not in `messages`, ignored by
-    # the integration): 62 of 57 alternates, checked against the alternates' own fields below
+    # the integration): 66 of 60 alternates (4.7.1: 4 of the 3 of ga315), checked against the alternates' own fields below
     metadata = json.loads((ROOT / "custom_components" / "weishaupt" / "metadata.json").read_text(encoding="utf-8"))
     alternates = {key: _message(key, a) for key, a in metadata["alternates"].items()}
     of_alternates = [r for r in fixtures["readings"] if f"{r['circuit']}/{r['message']}" in alternates]
-    assert len(of_alternates) == 62 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
+    assert len(of_alternates) == 66 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
         key for key in alternates if not key.startswith("ob_")}  # 4.7.0: no oil boiler 2 to 5 was read
-    readings = [r for r in fixtures["readings"] if r not in of_alternates]
+    # 4.7.1: a wrong answer of the total counters, which ebusd refuses: no text, no value
+    refused = [r for r in fixtures["readings"] if "error" in r]
+    assert [(r["circuit"], r["message"], r["case"]) for r in refused] == [("ga315", "TotalCounters", "refused")]
+    answered = [r for r in fixtures["readings"] if r not in refused]
+    readings = [r for r in answered if r not in of_alternates]
     # the date and time broadcast has no read; the hypotheses of 4.0.0 are what the experimental reads are for
     read = {k for k, m in model.messages.items() if (m.read or m.passive) and not m.experimental}
     captured = {f"{r['circuit']}/{r['message']}" for r in readings}
@@ -290,7 +296,9 @@ def test_fixtures_of_the_release(model, golden):
     # 4.5.0: 16 more, of which 11 of fs4: what a heating module at 1c answers
     # 4.6.0: 23 more, the 16 new messages below among them
     # 4.7.0: 13 more, P34 of bc1 and bc2, three messages of the automat 03.06, the summer/winter changeover set to off
-    assert len(readings) == 1322 and len(captured) == 814
+    # 4.7.1: 15 more: 6 of three messages of ga315 it makes public (TotalCounters, AutomatFlueGasTemp, AutomatIonisation),
+    # 5 of the room units 96.22 (three of them without a value, `-`), one of a heating module 23.05, 3 heat demands
+    assert len(readings) == 1337 and len(captured) == 819
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
@@ -299,7 +307,8 @@ def test_fixtures_of_the_release(model, golden):
     # of bc3, bc4 and em4 to em8, an installation of that size not read yet, the files of bc1, bc2 and em2 or em3)
     # 4.7.0: the circuits of a larger installation, and what ebusd holds in a cascade only
     uncaptured = {key for key in uncaptured if key.split("/")[0] not in NEW_CIRCUITS_4_7}
-    assert ADDED_4_7 & uncaptured == ADDED_4_7 - {"bc1/ShortCycleLock", "bc2/ShortCycleLock"}
+    assert ADDED_4_7 & uncaptured == ADDED_4_7 - {
+        "bc1/ShortCycleLock", "bc2/ShortCycleLock", "fs1/LegionellaSolar", "fs1/CircWithLegionella"}  # 4.7.1: the last two
     uncaptured -= ADDED_4_7
     new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8", "fs4"}  # 4.5.0: fs4, read on a module only
     assert len([key for key in uncaptured if key.split("/")[0] in new]) == 169 + 157 + 2  # 4.6.0: 8, 6 of them hypotheses again in 4.7.0; 4.2.0: em4/SupplyHCTemp; 4.3.0: 8; 4.5.0: 157 of fs4
@@ -330,7 +339,7 @@ def test_fixtures_of_the_release(model, golden):
         "ga12/InstallerParameters", "ga12/InstallerParameters2", "ga12/InstallerParameters3"}
     assert {key for key in uncaptured if key.startswith("bc2/")} == {"bc2/Inputs"}
     texts: dict[str, set[str]] = {}
-    for reading in fixtures["readings"]:
+    for reading in answered:
         key = f"{reading['circuit']}/{reading['message']}"
         message = model.messages.get(key) or alternates[key]
         values = reading["text"].split(";")

@@ -2293,6 +2293,21 @@
       "clock_offset": {
         "name": "Klokafwijking van de installatie"
       },
+      "gas_boiler_a_automatdhwtemp": {
+        "name": "Warmwatertemperatuur (automaat)"
+      },
+      "gas_boiler_a_automatfluegastemp": {
+        "name": "Rookgastemperatuur (automaat)"
+      },
+      "gas_boiler_a_automationisation": {
+        "name": "Ionisatiesignaal (automaat)"
+      },
+      "gas_boiler_a_automatoutsidetemp": {
+        "name": "Buitentemperatuur (automaat)"
+      },
+      "gas_boiler_a_automatsupplytemp": {
+        "name": "Vertrektemperatuur (automaat)"
+      },
       "gas_boiler_a_counters_burnerhours": {
         "name": "Branderuren sinds reset (I41)"
       },
@@ -5964,6 +5979,15 @@
       "gas_boiler_a_totalburnerstarts": {
         "name": "Totaal aantal branderstarts (I42)"
       },
+      "gas_boiler_a_totalcounters_burnerhours": {
+        "name": "Branderuren"
+      },
+      "gas_boiler_a_totalcounters_burnerstarts": {
+        "name": "Branderstarts"
+      },
+      "gas_boiler_a_totalcounters_operatinghours": {
+        "name": "Werkingsuren"
+      },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Totaal aantal werkingsuren"
       },
@@ -8222,7 +8246,7 @@
         }
       },
       "room_legionellacirculationtime": {
-        "name": "Looptijd circulatie legionellenbescherming (opgeslagen)",
+        "name": "Looptijd circulatie, legionellenbescherming en warmwater-push (opgeslagen)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"

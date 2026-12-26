@@ -2293,6 +2293,21 @@
       "clock_offset": {
         "name": "Clock offset of the installation"
       },
+      "gas_boiler_a_automatdhwtemp": {
+        "name": "Temperatura acqua calda (centralina)"
+      },
+      "gas_boiler_a_automatfluegastemp": {
+        "name": "Temperatura fumi (centralina)"
+      },
+      "gas_boiler_a_automationisation": {
+        "name": "Segnale di ionizzazione (centralina)"
+      },
+      "gas_boiler_a_automatoutsidetemp": {
+        "name": "Temperatura esterna (centralina)"
+      },
+      "gas_boiler_a_automatsupplytemp": {
+        "name": "Temperatura di mandata (centralina)"
+      },
       "gas_boiler_a_counters_burnerhours": {
         "name": "Ore bruciatore dall'azzeramento (I41)"
       },
@@ -5964,6 +5979,15 @@
       "gas_boiler_a_totalburnerstarts": {
         "name": "Avviamenti totali del bruciatore (I42)"
       },
+      "gas_boiler_a_totalcounters_burnerhours": {
+        "name": "Ore bruciatore"
+      },
+      "gas_boiler_a_totalcounters_burnerstarts": {
+        "name": "Avviamenti bruciatore"
+      },
+      "gas_boiler_a_totalcounters_operatinghours": {
+        "name": "Ore di funzionamento"
+      },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Ore di funzionamento totali"
       },
@@ -8222,7 +8246,7 @@
         }
       },
       "room_legionellacirculationtime": {
-        "name": "Tempo di ricircolo con antilegionella (memorizzato)",
+        "name": "Tempo di ricircolo, antilegionella e carica rapida ACS (memorizzato)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"

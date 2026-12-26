@@ -67,7 +67,7 @@ def _assert_moved(hass, entry, entity_ids: dict[str, str]) -> None:
 
 def test_the_metadata_names_the_renames():
     model = Model.load()
-    assert model.version == VERSION and release_of(VERSION) == "4.7.0"
+    assert model.version == VERSION and release_of(VERSION) == "4.7.1"
     assert model.messages["ob/WaterPressureMin"].renamed_from == "ob/SystemPressureMin"
     assert "ob/SystemPressureMin" not in model.messages
     assert {(d.platform, d.former_key, d.key) for d in model.value_entities if d.message.circuit == "ob"

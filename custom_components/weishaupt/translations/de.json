@@ -2293,6 +2293,21 @@
       "clock_offset": {
         "name": "Uhrzeitabweichung der Anlage"
       },
+      "gas_boiler_a_automatdhwtemp": {
+        "name": "Warmwassertemperatur (Automat)"
+      },
+      "gas_boiler_a_automatfluegastemp": {
+        "name": "Abgastemperatur (Automat)"
+      },
+      "gas_boiler_a_automationisation": {
+        "name": "Ionisationssignal (Automat)"
+      },
+      "gas_boiler_a_automatoutsidetemp": {
+        "name": "Außentemperatur (Automat)"
+      },
+      "gas_boiler_a_automatsupplytemp": {
+        "name": "Vorlauftemperatur (Automat)"
+      },
       "gas_boiler_a_counters_burnerhours": {
         "name": "Brennerstunden seit Rücksetzung (I41)"
       },
@@ -5964,6 +5979,15 @@
       "gas_boiler_a_totalburnerstarts": {
         "name": "Brennerstarts gesamt (I42)"
       },
+      "gas_boiler_a_totalcounters_burnerhours": {
+        "name": "Brennerstunden"
+      },
+      "gas_boiler_a_totalcounters_burnerstarts": {
+        "name": "Brennerstarts"
+      },
+      "gas_boiler_a_totalcounters_operatinghours": {
+        "name": "Betriebsstunden"
+      },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Betriebsstunden gesamt"
       },
@@ -8222,7 +8246,7 @@
         }
       },
       "room_legionellacirculationtime": {
-        "name": "Laufzeit Zirkulation Legionellenschutz (gespeichert)",
+        "name": "Laufzeit Zirkulation, Legionellenschutz und Warmwasser-Push (gespeichert)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"

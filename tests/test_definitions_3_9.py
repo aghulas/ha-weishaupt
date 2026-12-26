@@ -33,7 +33,7 @@ HISTORY = [f"{c}/HistorySelector" for c in ("em1", *ROOMS)]
 
 def test_bundled_release():
     model = Model.load()
-    assert release_of(model.version) == "4.7.0" and len(model.messages) == 3320  # 938 of them hypotheses
+    assert release_of(model.version) == "4.7.1" and len(model.messages) == 3317  # 908 of them hypotheses
     assert not [k for k in model.messages if k.endswith("/ErrorId")]
     for key in HISTORY:
         message = model.messages[key]

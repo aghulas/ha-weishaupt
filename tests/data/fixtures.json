@@ -1,8 +1,8 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.7.0",
-  "commit": "8714ee8",
+  "version": "4.7.1",
+  "commit": "5344541",
   "messages": 3421
  },
  "verified": {
@@ -12,8 +12,8 @@
  },
  "coverage": {
   "messages": 3421,
-  "covered": 871,
-  "readings": 1392,
+  "covered": 879,
+  "readings": 1412,
   "by_kind": {
    "live": {
     "messages": 239,
@@ -21,18 +21,18 @@
    },
    "counter": {
     "messages": 299,
-    "covered": 43
+    "covered": 44
    },
    "setting": {
     "messages": 774,
-    "covered": 220
+    "covered": 222
    },
    "diagnostic": {
-    "messages": 880,
-    "covered": 106
+    "messages": 888,
+    "covered": 111
    },
    "state": {
-    "messages": 95,
+    "messages": 87,
     "covered": 19
    },
    "program_slot": {
@@ -47,7 +47,7 @@
    },
    "gas-boiler-a": {
     "messages": 120,
-    "covered": 20
+    "covered": 26
    },
    "oil-boiler": {
     "messages": 113,
@@ -79,7 +79,7 @@
    },
    "room1": {
     "messages": 304,
-    "covered": 168
+    "covered": 170
    },
    "boiler3": {
     "messages": 51,
@@ -248,15 +248,10 @@
    "ga315/AutomatOutputs",
    "ga315/AutomatIgnition",
    "ga315/AutomatSeparatorByte",
-   "ga315/AutomatOutsideTemp",
-   "ga315/AutomatFlueGasTemp",
    "ga315/AutomatSupplyTempB12",
    "ga315/AutomatBufferTemp",
-   "ga315/AutomatSupplyTemp",
-   "ga315/AutomatIonisation",
    "ga315/AutomatGasSignal",
    "ga315/AutomatFaultCode",
-   "ga315/AutomatDHWTemp",
    "ga315/AutomatSetpoints",
    "ga315/AutomatFanSpeed",
    "ga315/AutomatFanPWM",
@@ -269,7 +264,6 @@
    "ga315/FaultCounters7",
    "ga315/AutomatServiceHours",
    "ga315/AutomatEventCounters",
-   "ga315/TotalCounters",
    "ga315/UserSettings",
    "ga315/FaultHistoryPointer",
    "ga315/FaultHistoryEntry1",
@@ -451,6 +445,9 @@
    "ga315_2/InstallerParameters16",
    "ga315_2/SupplyMinTemp",
    "ga315_2/OutsideTempCorrection",
+   "ga315_2/AutomatFlueGasTemp",
+   "ga315_2/AutomatIonisation",
+   "ga315_2/TotalCounters",
    "ga315_2/AutomatStandby",
    "ga315_2/AutomatDemandBits",
    "ga315_2/AutomatReleaseBits",
@@ -459,15 +456,10 @@
    "ga315_2/AutomatOutputs",
    "ga315_2/AutomatIgnition",
    "ga315_2/AutomatSeparatorByte",
-   "ga315_2/AutomatOutsideTemp",
-   "ga315_2/AutomatFlueGasTemp",
    "ga315_2/AutomatSupplyTempB12",
    "ga315_2/AutomatBufferTemp",
-   "ga315_2/AutomatSupplyTemp",
-   "ga315_2/AutomatIonisation",
    "ga315_2/AutomatGasSignal",
    "ga315_2/AutomatFaultCode",
-   "ga315_2/AutomatDHWTemp",
    "ga315_2/AutomatSetpoints",
    "ga315_2/AutomatFanSpeed",
    "ga315_2/AutomatFanPWM",
@@ -480,7 +472,6 @@
    "ga315_2/FaultCounters7",
    "ga315_2/AutomatServiceHours",
    "ga315_2/AutomatEventCounters",
-   "ga315_2/TotalCounters",
    "ga315_2/UserSettings",
    "ga315_2/FaultHistoryPointer",
    "ga315_2/FaultHistoryEntry1",
@@ -496,6 +487,9 @@
    "ga315_2/AutomatPumpSignal",
    "ga315_2/AutomatLoad",
    "ga315_2/AutomatPumpSignalRange",
+   "ga315_2/AutomatOutsideTemp",
+   "ga315_2/AutomatSupplyTemp",
+   "ga315_2/AutomatDHWTemp",
    "ob_2/PowerDemand",
    "ob_2/OperatingPhaseRegister",
    "ob_2/FlameSignal",
@@ -952,8 +946,6 @@
    "fs8/CircProgramSun3",
    "fs8/RoomSensorConfig",
    "fs1/SwitchOnAdvance",
-   "fs1/LegionellaSolar",
-   "fs1/CircWithLegionella",
    "fs1/DHWSwitchDiff",
    "fs1/LegionellaStartTime",
    "fs1/SolarYieldDHW",
@@ -1202,6 +1194,9 @@
    "ga315_3/InstallerParameters16",
    "ga315_3/SupplyMinTemp",
    "ga315_3/OutsideTempCorrection",
+   "ga315_3/AutomatFlueGasTemp",
+   "ga315_3/AutomatIonisation",
+   "ga315_3/TotalCounters",
    "ga315_3/AutomatStandby",
    "ga315_3/AutomatDemandBits",
    "ga315_3/AutomatReleaseBits",
@@ -1210,15 +1205,10 @@
    "ga315_3/AutomatOutputs",
    "ga315_3/AutomatIgnition",
    "ga315_3/AutomatSeparatorByte",
-   "ga315_3/AutomatOutsideTemp",
-   "ga315_3/AutomatFlueGasTemp",
    "ga315_3/AutomatSupplyTempB12",
    "ga315_3/AutomatBufferTemp",
-   "ga315_3/AutomatSupplyTemp",
-   "ga315_3/AutomatIonisation",
    "ga315_3/AutomatGasSignal",
    "ga315_3/AutomatFaultCode",
-   "ga315_3/AutomatDHWTemp",
    "ga315_3/AutomatSetpoints",
    "ga315_3/AutomatFanSpeed",
    "ga315_3/AutomatFanPWM",
@@ -1231,7 +1221,6 @@
    "ga315_3/FaultCounters7",
    "ga315_3/AutomatServiceHours",
    "ga315_3/AutomatEventCounters",
-   "ga315_3/TotalCounters",
    "ga315_3/UserSettings",
    "ga315_3/FaultHistoryPointer",
    "ga315_3/FaultHistoryEntry1",
@@ -1247,6 +1236,9 @@
    "ga315_3/AutomatPumpSignal",
    "ga315_3/AutomatLoad",
    "ga315_3/AutomatPumpSignalRange",
+   "ga315_3/AutomatOutsideTemp",
+   "ga315_3/AutomatSupplyTemp",
+   "ga315_3/AutomatDHWTemp",
    "ob_3/PowerDemand",
    "ob_3/OperatingPhaseRegister",
    "ob_3/FlameSignal",
@@ -1930,6 +1922,9 @@
    "ga315_4/InstallerParameters16",
    "ga315_4/SupplyMinTemp",
    "ga315_4/OutsideTempCorrection",
+   "ga315_4/AutomatFlueGasTemp",
+   "ga315_4/AutomatIonisation",
+   "ga315_4/TotalCounters",
    "ga315_4/AutomatStandby",
    "ga315_4/AutomatDemandBits",
    "ga315_4/AutomatReleaseBits",
@@ -1938,15 +1933,10 @@
    "ga315_4/AutomatOutputs",
    "ga315_4/AutomatIgnition",
    "ga315_4/AutomatSeparatorByte",
-   "ga315_4/AutomatOutsideTemp",
-   "ga315_4/AutomatFlueGasTemp",
    "ga315_4/AutomatSupplyTempB12",
    "ga315_4/AutomatBufferTemp",
-   "ga315_4/AutomatSupplyTemp",
-   "ga315_4/AutomatIonisation",
    "ga315_4/AutomatGasSignal",
    "ga315_4/AutomatFaultCode",
-   "ga315_4/AutomatDHWTemp",
    "ga315_4/AutomatSetpoints",
    "ga315_4/AutomatFanSpeed",
    "ga315_4/AutomatFanPWM",
@@ -1959,7 +1949,6 @@
    "ga315_4/FaultCounters7",
    "ga315_4/AutomatServiceHours",
    "ga315_4/AutomatEventCounters",
-   "ga315_4/TotalCounters",
    "ga315_4/UserSettings",
    "ga315_4/FaultHistoryPointer",
    "ga315_4/FaultHistoryEntry1",
@@ -1975,6 +1964,9 @@
    "ga315_4/AutomatPumpSignal",
    "ga315_4/AutomatLoad",
    "ga315_4/AutomatPumpSignalRange",
+   "ga315_4/AutomatOutsideTemp",
+   "ga315_4/AutomatSupplyTemp",
+   "ga315_4/AutomatDHWTemp",
    "ob_4/PowerDemand",
    "ob_4/OperatingPhaseRegister",
    "ob_4/FlameSignal",
@@ -2390,6 +2382,9 @@
    "ga315_5/InstallerParameters16",
    "ga315_5/SupplyMinTemp",
    "ga315_5/OutsideTempCorrection",
+   "ga315_5/AutomatFlueGasTemp",
+   "ga315_5/AutomatIonisation",
+   "ga315_5/TotalCounters",
    "ga315_5/AutomatStandby",
    "ga315_5/AutomatDemandBits",
    "ga315_5/AutomatReleaseBits",
@@ -2398,15 +2393,10 @@
    "ga315_5/AutomatOutputs",
    "ga315_5/AutomatIgnition",
    "ga315_5/AutomatSeparatorByte",
-   "ga315_5/AutomatOutsideTemp",
-   "ga315_5/AutomatFlueGasTemp",
    "ga315_5/AutomatSupplyTempB12",
    "ga315_5/AutomatBufferTemp",
-   "ga315_5/AutomatSupplyTemp",
-   "ga315_5/AutomatIonisation",
    "ga315_5/AutomatGasSignal",
    "ga315_5/AutomatFaultCode",
-   "ga315_5/AutomatDHWTemp",
    "ga315_5/AutomatSetpoints",
    "ga315_5/AutomatFanSpeed",
    "ga315_5/AutomatFanPWM",
@@ -2419,7 +2409,6 @@
    "ga315_5/FaultCounters7",
    "ga315_5/AutomatServiceHours",
    "ga315_5/AutomatEventCounters",
-   "ga315_5/TotalCounters",
    "ga315_5/UserSettings",
    "ga315_5/FaultHistoryPointer",
    "ga315_5/FaultHistoryEntry1",
@@ -2435,6 +2424,9 @@
    "ga315_5/AutomatPumpSignal",
    "ga315_5/AutomatLoad",
    "ga315_5/AutomatPumpSignalRange",
+   "ga315_5/AutomatOutsideTemp",
+   "ga315_5/AutomatSupplyTemp",
+   "ga315_5/AutomatDHWTemp",
    "ob_5/OperatingPhaseRegister",
    "ob_5/FlameSignal",
    "ob_5/SupplyTemp",
@@ -2897,6 +2889,141 @@
    "date": "2026-12-18",
    "case": "no-sensor",
    "note": "last byte 40: the hot-water setpoint in force, 32.0"
+  },
+  {
+   "circuit": "fs1",
+   "message": "LegionellaSolar",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "4b f1 13",
+   "slave": "00 80",
+   "telegram": "31355022034bf113/020080",
+   "device": "room1",
+   "expect": {
+    "value": null
+   },
+   "decoded": {
+    "value": null
+   },
+   "text": "-",
+   "evidence": "no-value-registers",
+   "date": "2026-12-25",
+   "case": "not-available",
+   "note": "unit 96.22, value not held"
+  },
+  {
+   "circuit": "fs1",
+   "message": "CircWithLegionella",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "f3 f3 13",
+   "slave": "00 80",
+   "telegram": "3135502203f3f313/020080",
+   "device": "room1",
+   "expect": {
+    "value": null
+   },
+   "decoded": {
+    "value": null
+   },
+   "text": "-",
+   "evidence": "no-value-registers",
+   "date": "2026-12-25",
+   "case": "not-available",
+   "note": "unit 96.22, value not held"
+  },
+  {
+   "circuit": "fs1",
+   "message": "LegionellaSetpoint",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "3d 87 05",
+   "slave": "00 80",
+   "telegram": "31355022033d8705/020080",
+   "device": "room1",
+   "expect": {
+    "value": null
+   },
+   "decoded": {
+    "value": null
+   },
+   "text": "-",
+   "evidence": "no-value-registers",
+   "date": "2026-12-25",
+   "case": "not-available",
+   "note": "unit 96.22, value not held"
+  },
+  {
+   "circuit": "fs1",
+   "message": "VersionMajor",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "45 99 01",
+   "slave": "c4 00",
+   "telegram": "3135502203459901/02c400",
+   "device": "room1",
+   "expect": {
+    "value": 196
+   },
+   "decoded": {
+    "value": 196
+   },
+   "text": "196",
+   "evidence": "room-unit-or-module",
+   "date": "2026-12-25",
+   "note": "room units WCM-FS 96.22 and 96.33"
+  },
+  {
+   "circuit": "fs2",
+   "message": "VersionMajor",
+   "type": "read",
+   "qq": "31",
+   "zz": "75",
+   "pbsb": "5022",
+   "master": "45 99 01",
+   "slave": "c4 00",
+   "telegram": "3175502203459901/02c400",
+   "device": "room2",
+   "expect": {
+    "value": 196
+   },
+   "decoded": {
+    "value": 196
+   },
+   "text": "196",
+   "evidence": "room-unit-or-module",
+   "date": "2026-12-25",
+   "note": "room unit WCM-FS 96.33"
+  },
+  {
+   "circuit": "em2",
+   "message": "VersionMajor",
+   "type": "read",
+   "qq": "31",
+   "zz": "51",
+   "pbsb": "5022",
+   "master": "45 99 01",
+   "slave": "43 01",
+   "telegram": "3151502203459901/024301",
+   "device": "module2",
+   "expect": {
+    "value": 323
+   },
+   "decoded": {
+    "value": 323
+   },
+   "text": "323",
+   "evidence": "room-unit-or-module",
+   "date": "2026-12-25",
+   "note": "heating module 23.05"
   },
   {
    "circuit": "ga12",
@@ -34494,6 +34621,270 @@
   },
   {
    "circuit": "ga315",
+   "message": "AutomatSupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "34 01 68",
+   "slave": "00 2c",
+   "telegram": "3108500003340168/02002c",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "supplytemp": 44
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplytemp": 44
+   },
+   "text": "0;44",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "note": "I30 44, burner in operation"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatSupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "34 01 68",
+   "slave": "00 42",
+   "telegram": "3108500003340168/020042",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "supplytemp": 66
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplytemp": 66
+   },
+   "text": "0;66",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "note": "I30 66, burner off"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatFlueGasTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "3c 01 60",
+   "slave": "00 26",
+   "telegram": "31085000033c0160/020026",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "fluegastemp": 38
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "fluegastemp": 38
+   },
+   "text": "0;38",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "note": "I31 38, burner in operation"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatFlueGasTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "3c 01 60",
+   "slave": "00 3a",
+   "telegram": "31085000033c0160/02003a",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "fluegastemp": 58
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "fluegastemp": 58
+   },
+   "text": "0;58",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "note": "I31 58, burner off"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatIonisation",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "3d 01 61",
+   "slave": "00 3d",
+   "telegram": "31085000033d0161/02003d",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "ionisation": 61
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "ionisation": 61
+   },
+   "text": "0;61",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "note": "I32 61, burner in operation"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatIonisation",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "3d 01 61",
+   "slave": "00 03",
+   "telegram": "31085000033d0161/020003",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "ionisation": 3
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "ionisation": 3
+   },
+   "text": "0;3",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "note": "I32 3, burner off"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatOutsideTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "03 01 5f",
+   "slave": "00 09",
+   "telegram": "310850000303015f/020009",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "outsidetemp": 9
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "outsidetemp": 9
+   },
+   "text": "0;9",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "note": "I33 9"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatDHWTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "36 01 6a",
+   "slave": "00 40",
+   "telegram": "310850000336016a/020040",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "dhwtemp": 64
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "dhwtemp": 64
+   },
+   "text": "0;64",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "note": "I34 64"
+  },
+  {
+   "circuit": "ga315",
+   "message": "TotalCounters",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "a7 72 eb",
+   "slave": "05 fb 77 02 06 7f 42 20 5a",
+   "telegram": "3108500003a772eb/0905fb7702067f42205a",
+   "device": "gas-boiler-a",
+   "error": "ERR: argument value out of valid range",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "case": "refused",
+   "note": "a wrong answer of the automat, refused on purpose: first byte 5, the last five bytes are those of its status broadcast"
+  },
+  {
+   "circuit": "ga315",
+   "message": "TotalCounters",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "a7 72 eb",
+   "slave": "00 fb 77 02 c3 8e 22 91 08",
+   "telegram": "3108500003a772eb/0900fb7702c38e229108",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "operatinghours": 161787,
+    "burnerhours": 36547,
+    "burnerstarts": 561442
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "operatinghours": 161787,
+    "burnerhours": 36547,
+    "burnerstarts": 561442
+   },
+   "text": "0;161787;36547;561442",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25"
+  },
+  {
+   "circuit": "ga315",
+   "message": "TotalCounters",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "a7 72 eb",
+   "slave": "00 fa 77 02 c3 8e 21 91 08",
+   "telegram": "3108500003a772eb/0900fa7702c38e219108",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "operatinghours": 161786,
+    "burnerhours": 36547,
+    "burnerstarts": 561441
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "operatinghours": 161786,
+    "burnerhours": 36547,
+    "burnerstarts": 561441
+   },
+   "text": "0;161786;36547;561441",
+   "evidence": "wtc25a-sw0315-live-values",
+   "date": "2026-12-25",
+   "note": "I43 365, I42 548"
+  },
+  {
+   "circuit": "ga315",
    "message": "InstallerParameters0",
    "type": "read",
    "qq": "31",
@@ -39362,6 +39753,104 @@
    "text": "0",
    "evidence": "heating-run-readings-2026-12-25",
    "date": "2026-11-19"
+  },
+  {
+   "circuit": "fs1",
+   "message": "PowerDemand",
+   "type": "passive",
+   "qq": "30",
+   "zz": "f1",
+   "pbsb": "0507",
+   "master": "bb 03 1b 03 00 80 ff 50 ff",
+   "telegram": "30f1050709bb031b030080ff50ff/",
+   "device": "room1",
+   "expect": {
+    "status": 187,
+    "ukn2": 3,
+    "heatdemandtemp": 49.69,
+    "modulation": null,
+    "dhwsettemp": 40.0
+   },
+   "decoded": {
+    "status": 187,
+    "ukn2": 3,
+    "heatdemandtemp": 49.69,
+    "ukn5": "00 80",
+    "modulation": null,
+    "dhwsettemp": 40.0,
+    "ukn9": null
+   },
+   "text": "187;3;49.69;00 80;-;40.0;-",
+   "evidence": "ww-push-room-unit",
+   "date": "2026-12-26",
+   "case": "not-available",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "fs1",
+   "message": "PowerDemand",
+   "type": "passive",
+   "qq": "30",
+   "zz": "f1",
+   "pbsb": "0507",
+   "master": "bb 04 1b 03 00 80 ff 64 ff",
+   "telegram": "30f1050709bb041b030080ff64ff/",
+   "device": "room1",
+   "expect": {
+    "status": 187,
+    "ukn2": 4,
+    "heatdemandtemp": 49.69,
+    "dhwsettemp": 50.0
+   },
+   "decoded": {
+    "status": 187,
+    "ukn2": 4,
+    "heatdemandtemp": 49.69,
+    "ukn5": "00 80",
+    "modulation": null,
+    "dhwsettemp": 50.0,
+    "ukn9": null
+   },
+   "text": "187;4;49.69;00 80;-;50.0;-",
+   "evidence": "ww-push-room-unit",
+   "date": "2026-12-26",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "fs1",
+   "message": "PowerDemand",
+   "type": "passive",
+   "qq": "30",
+   "zz": "f1",
+   "pbsb": "0507",
+   "master": "bb 03 1b 03 00 80 ff 64 ff",
+   "telegram": "30f1050709bb031b030080ff64ff/",
+   "device": "room1",
+   "expect": {
+    "status": 187,
+    "ukn2": 3,
+    "heatdemandtemp": 49.69,
+    "dhwsettemp": 50.0
+   },
+   "decoded": {
+    "status": 187,
+    "ukn2": 3,
+    "heatdemandtemp": 49.69,
+    "ukn5": "00 80",
+    "modulation": null,
+    "dhwsettemp": 50.0,
+    "ukn9": null
+   },
+   "text": "187;3;49.69;00 80;-;50.0;-",
+   "evidence": "ww-push-room-unit",
+   "date": "2026-12-26",
+   "without": [
+    "ka"
+   ]
   }
  ]
 }

@@ -2293,6 +2293,21 @@
       "clock_offset": {
         "name": "Clock offset of the installation"
       },
+      "gas_boiler_a_automatdhwtemp": {
+        "name": "Temperatura CWU (automat)"
+      },
+      "gas_boiler_a_automatfluegastemp": {
+        "name": "Temperatura spalin (automat)"
+      },
+      "gas_boiler_a_automationisation": {
+        "name": "Sygnał jonizacji (automat)"
+      },
+      "gas_boiler_a_automatoutsidetemp": {
+        "name": "Temperatura zewnętrzna (automat)"
+      },
+      "gas_boiler_a_automatsupplytemp": {
+        "name": "Temperatura zasilania (automat)"
+      },
       "gas_boiler_a_counters_burnerhours": {
         "name": "Godziny pracy palnika od resetu (I41)"
       },
@@ -5964,6 +5979,15 @@
       "gas_boiler_a_totalburnerstarts": {
         "name": "Łączna liczba startów palnika (I42)"
       },
+      "gas_boiler_a_totalcounters_burnerhours": {
+        "name": "Godziny pracy palnika"
+      },
+      "gas_boiler_a_totalcounters_burnerstarts": {
+        "name": "Starty palnika"
+      },
+      "gas_boiler_a_totalcounters_operatinghours": {
+        "name": "Godziny pracy"
+      },
       "gas_boiler_a_totaloperatinghours": {
         "name": "Łączne godziny pracy"
       },
@@ -8222,7 +8246,7 @@
         }
       },
       "room_legionellacirculationtime": {
-        "name": "Czas cyrkulacji przy ochronie przed legionellą (zapisany)",
+        "name": "Czas cyrkulacji, ochrona przed legionellą i szybkie ładowanie CWU (zapisany)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"

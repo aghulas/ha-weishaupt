@@ -97,6 +97,27 @@ async def test_entities_when_writes_are_enabled(hass, fake, log):
         10.0, 21.5, "metadata") and "83277702" in setback.attributes["range_source"]
 
 
+async def test_a_write_and_the_reader_keep_the_gap(hass, fake, log):
+    """The steps of a write and the reads that are due take turns: no two requests closer than the gap, and neither
+    waits for the other to have finished."""
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    fake.commands.clear()
+    hub.request_gap = 0.1
+    waiting = [key for key in hub.listened() if not hub.model.messages[key].passive][:12]
+    for key in waiting:
+        hub._due[key] = 0.0
+    hub._wake.set()
+    await hass.services.async_call("number", "set_value", {
+        "entity_id": number_id(hass, entry, "em2/RoomNormalTemp"), "value": 22}, blocking=True)
+    assert len(fake.writes) == 1
+    steps = [(when, text) for when, text in fake.commands if "Status" not in text and not text.startswith("find")]
+    assert min(b[0] - a[0] for a, b in zip(steps, steps[1:])) >= 0.09
+    asked = sum(text.startswith("read -m") for _, text in steps)
+    assert 2 <= asked <= 5  # the reader went on meanwhile, at most one read before each step of the write
+
+
 async def test_switch_off_refuses(hass, fake, log):
     entry, writer = await writing(hass, fake, log, switch=False)
     with pytest.raises(ServiceValidationError) as err:

@@ -215,6 +215,7 @@ class Hub:
         self._due: dict[str, float] = {}
         self._failures: dict[str, int] = {}
         self._last_request = 0.0
+        self._turn = asyncio.Lock()  # held while waiting for the gap (`_async_gap`)
         self._wake = asyncio.Event()
         # messages whose last answer ebusd refused, or whose first byte was not 0: ebusd holds that answer in its cache,
         # so the next read is a `read -f`, once (`_invalid`)
@@ -458,11 +459,16 @@ class Hub:
     async def async_bus_slot(self) -> None:
         """Wait until a request may go to the bus without breaking the gap, and take that slot. The reader and the
         writer share it."""
-        wait = self._last_request + self.request_gap - time.monotonic()
-        if wait > 0:
-            await asyncio.sleep(wait)
-        self._last_request = time.monotonic()
+        await self._async_gap()
         self.statistics.bus_requests += 1
+
+    async def _async_gap(self) -> None:
+        """In turn: the reader and the writer waiting for the same end of the gap would send together, and one of them
+        checking again after each request of the other could wait for as long as it has any."""
+        async with self._turn:
+            while (wait := self._last_request + self.request_gap - time.monotonic()) > 0:
+                await asyncio.sleep(wait)
+            self._last_request = time.monotonic()
 
     def store(self, key: str, values: tuple[str, ...]) -> None:
         """A reading obtained outside the reader (the read-back of a write, a state of the bridge): keep it and tell
@@ -581,9 +587,7 @@ class Hub:
                 continue
             message = self.model.messages[key]
             if not message.passive:
-                wait = self._last_request + self.request_gap - time.monotonic()
-                if wait > 0:
-                    await asyncio.sleep(wait)
+                await self._async_gap()
             in_job = key in self._job_of
             pause = await self._read(message)
             if in_job:  # a read the panel follows was asked, whatever came of it: its progress moves on

@@ -53,7 +53,9 @@ ISSUE_FIELD_PROBLEM = "problem"
 HYPOTHESES_PROBLEM = "Experimental reads report"
 URL_LIMIT = 6000  # characters of the link to the new issue; browsers and GitHub take about 8 000
 COOLDOWN = 600  # seconds after a report before another one may be read from the bus
-BRIDGE_TIMEOUT = 900.0  # seconds the bridge has to read its list (up to 8 minutes) and answer
+# seconds the bridge has to read its list and answer: up to 8 minutes, and with its experimental reads on a very large
+# installation about 550 requests, 18 minutes
+BRIDGE_TIMEOUT = 1500.0
 LINK_VALID = timedelta(hours=1)
 DOWNLOAD_URL = "/api/weishaupt/report/{entry_id}"
 FILE_NAME = "weishaupt-installation-report.json"
@@ -207,7 +209,7 @@ def summary(version: str, diagnostics: dict[str, Any], raw: dict[str, Any]) -> d
         "metadata_source": definitions["metadata_source"],
         "transport": diagnostics["transport"],
         "ebusd": ebusd["version"] or bridge.get("ebusd_version"),
-        "bridge": bridge.get("version"),
+        "bridge": bridge.get("bridge_version"),
         "bridge_definitions": bridge.get("definitions_version"),
         # `preview`: the add-on runs its bundled pre-release of the definitions (its option definitions_preview)
         "bridge_definitions_set": bridge.get("definitions_set"),

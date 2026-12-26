@@ -1286,7 +1286,8 @@ list of read requests, each with the raw bytes the device answered next to the v
   reads its own copy of the list (Weishaupt2MQTT 0.3.0 and later; its option `report_raw_reads` allows the `hex`
   part).
 - **Load.** Run once, when you press the button: one request every *gap between requests* (2 s at least), 225 at
-  most: two to four minutes on most installations, up to eight on the largest. Not again within ten minutes. The
+  most: two to four minutes on most installations, up to eight on the largest. With the bridge's experimental reads
+  it takes longer, up to about 20 minutes on a very large installation. Not again within ten minutes. The
   largest installation the list is meant for (five boilers, a WRSol, eight room units, eight mixer modules) plans 201. Should one plan more,
   the device with the longest list gives up its last requests first, and the issue's summary names what was left
   out.

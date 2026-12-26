@@ -152,6 +152,11 @@ async def test_button_action_and_download(hass, fake, hass_client):
                                        blocking=True, return_response=True)
 
 
+def test_a_bridge_with_experimental_reads_has_the_time_to_answer():
+    """22 devices with every experimental read of the definitions: 549 requests, 2 s from one to the next."""
+    assert report_module.BRIDGE_TIMEOUT > 549 * report_core.DEFAULT_GAP * 1.2
+
+
 async def test_report_through_the_bridge(hass):
     """MQTT mode: the integration sends `{"report": true}` and nothing else; the bridge's answer is the raw part. A
     bridge that ignores the key (before 0.3.0) gives a report without raw reads."""
@@ -182,6 +187,7 @@ async def test_report_through_the_bridge(hass):
         report = await async_prepare_report(hass, entry, notify=False)
         assert report["raw"] == bridge_raw and report["summary"]["raw_reads"] == "enabled"
         assert report["summary"]["transport"] == "mqtt"
+        assert "- Bridge: 0.1.2, definitions 1.3.1" in report_module.summary_text(report["summary"])
         assert report["summary"]["list_differs"]  # a bridge on list 1: said in the issue's text
         assert "not the integration's" in report_module.summary_text(report["summary"])
         entry.runtime_data.report_done = None

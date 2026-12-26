@@ -367,6 +367,7 @@ class MqttHub(Hub):
         # each message's `mqtt_level`: user, installer or readonly), by the key of this metadata
         self.bridge_levels: dict[str, str] = {}
         self._refreshes: dict[str, asyncio.Future[dict[str, Any]]] = {}  # correlation id -> its `bridge/result`
+        self.device_read: dict[str, float] = {}  # messages of an entity's refresh, and when the bridge said it read them
         self._refresh_lock = asyncio.Lock()  # one chunk at a time on the bridge, writes in between
         self._refresh_task: asyncio.Task[None] | None = None  # sends what `homeassistant.update_entity` asks
         self._answered = 0.0  # time.time() of the last result of a `refresh`
@@ -893,6 +894,7 @@ class MqttHub(Hub):
                 for item in job.not_read or ():
                     _LOGGER.debug("%s: not read by the bridge (%s)", item["key"], item["detail"] or item["reason"])
                 for key in job.read:
+                    self.device_read[key] = self._answered
                     # any `<circuit>/state` holds the key: only one that came after the result has the value read
                     if (reading := self.readings.get(key)) is None or reading.when < self._answered:
                         self._unpublished.setdefault(key, []).append(asked.pop(key))
@@ -1002,9 +1004,16 @@ class MqttWriter(Writer):
             self.follow_bridge_limit(writes["max_per_hour"])
         self._watch_versions()
 
-    async def _read_version(self, circuit: str) -> None:
-        """Ask the bridge to read the version from the device; without an answer it stays unknown."""
-        await self.hub.async_refresh([ROOM_OR_MODULE[circuit]])
+    async def _read_version(self, circuit: str, starting: bool = False) -> None:
+        """Ask the bridge to read the version from the device, twice when it is busy, as long as a write would wait for
+        it. Every state of the circuit repeats the version: only the result of the `refresh` says it was read."""
+        version, asked = ROOM_OR_MODULE[circuit], time.time()
+        for _ in range(2):
+            await self.hub.async_refresh([version])
+            read, held = self._mqtt_hub.device_read.get(version, 0.0), self.hub.readings.get(version)
+            if read >= asked and held is not None and held.when >= read:
+                self._version_read[circuit] = time.monotonic()
+                return
 
     async def async_probe(self) -> str:
         self.capability = self.hub.build_capability

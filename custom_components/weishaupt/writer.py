@@ -72,6 +72,7 @@ from .writes import WriteSpec, capability, linked, write_specs
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
 CLOCK_KEY = "broadcast/Datetime"
+VERSION_MAX_AGE = 300.0  # seconds the version of a room unit, read from the device, counts for the writes to it
 CLOCK_REGISTER = "fe:0700"  # key of the rate limit of the clock broadcast
 
 
@@ -279,6 +280,8 @@ class Writer:
         self.specs: dict[str, WriteSpec] = {}
         self.not_writable: dict[str, str] = {}
         self.placeholders: dict[str, str] = {}
+        # circuit of `ROOM_OR_MODULE` -> time.monotonic() of the last version this writer had read from the device
+        self._version_read: dict[str, float] = {}
         self.capability = "not checked"
         self.probe_answers: list[str] = []
         self.journal: deque[dict[str, Any]] = deque(maxlen=JOURNAL_SIZE)
@@ -417,17 +420,25 @@ class Writer:
             _LOGGER.info("%s not read (%s): asked again before a write", message.key, err)
             return
         self.hub.store(message.key, values)
+        self._version_read[circuit] = time.monotonic()
         if starting:
             self.hub.read_before_the_first_pass(message.key)
 
     async def _check_room_unit(self, circuit: str, setting: str) -> None:
-        """Nothing is written to a room unit before the device said it is one."""
+        """Nothing is written to a room unit before the device said it is one, a few minutes ago at most: a heating
+        module may have taken its place while everything runs. A version from ebusd's cache, or repeated by the bridge,
+        says nothing of that: only one this writer asked of the device counts."""
         if circuit not in ROOM_OR_MODULE:
             return
         version = ROOM_OR_MODULE[circuit]
-        if self.hub.reading(version) is None:
+
+        def recent() -> bool:
+            read = self._version_read.get(circuit)
+            return read is not None and time.monotonic() - read < VERSION_MAX_AGE and self.hub.reading(version) is not None
+
+        if not self.heating_module(circuit) and not recent():
             await self._read_version(circuit)
-        if self.hub.reading(version) is None:
+        if not self.heating_module(circuit) and not recent():
             raise WriteRefused("version_unread", version=version)
         if self.heating_module(circuit):
             raise WriteRefused("heating_module", setting=setting)

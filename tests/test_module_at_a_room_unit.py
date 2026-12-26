@@ -14,8 +14,8 @@ from homeassistant.helpers import entity_registry as er
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.panel import tree
-from custom_components.weishaupt.writer import MODULE_REASON, ConfirmationPending
-from ha_common import make_entry, setup
+from custom_components.weishaupt.writer import MODULE_REASON, VERSION_MAX_AGE, ConfirmationPending
+from ha_common import make_entry, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
 from test_ha_writes import log, number_id, sent, writing  # noqa: F401 (the fixture)
 
@@ -112,6 +112,29 @@ async def test_a_version_not_read_is_read_before_the_write(hass, fake, log):
     assert fake.writes == [] and sent(fake) == []
 
 
+async def test_a_module_that_took_the_place_while_everything_runs(hass, fake, log):
+    entry, writer = await writing(hass, fake, log)
+    assert (await writer.async_write(SETTING, 21.0, None, confirmed=True))["result"] == "ok"
+    asked, written = len(_asked(fake, "fs3")), len(sent(fake))
+    fake.reads[VERSION] = "372"
+    writer._version_read["fs3"] -= VERSION_MAX_AGE
+    for ask in (writer.async_write(SETTING, 22.0, None, confirmed=True),
+                writer.async_set_program("fs3/heating1", {1: "06:00-22:00"}, None)):
+        with pytest.raises(WriteRefused) as refused:
+            await ask
+        assert refused.value.code == "heating_module"
+    assert len(_asked(fake, "fs3")) == asked + 1 and len(sent(fake)) == written
+
+
+async def test_a_version_too_old_that_is_not_answered_again(hass, fake, log):
+    entry, writer = await writing(hass, fake, log)
+    fake.reads[VERSION] = "ERR: read timeout"
+    writer._version_read["fs3"] -= VERSION_MAX_AGE
+    with pytest.raises(WriteRefused) as refused:
+        await writer.async_write(SETTING, 21.0, None, confirmed=True)
+    assert refused.value.code == "version_unread" and sent(fake) == []
+
+
 async def test_a_change_waiting_for_its_confirmation_is_withdrawn(hass, fake, log):
     entry, writer = await writing(hass, fake, log)
     with pytest.raises(ConfirmationPending):
@@ -142,11 +165,16 @@ async def test_over_the_bridge(hass, entity_registry_enabled_by_default):
         await _close(hass, entry, patches)
 
 
-@pytest.mark.parametrize("answer", [327, None])
-async def test_over_the_bridge_the_version_is_asked_before_the_write(hass, answer, entity_registry_enabled_by_default):
+@pytest.mark.parametrize("answer", [327, 372, None])
+@pytest.mark.parametrize("held", [None, 196])
+async def test_over_the_bridge_the_version_is_asked_before_the_write(hass, answer, held,
+                                                                     entity_registry_enabled_by_default):
+    """Also when one is held: every state of the circuit repeats it, however long ago the device gave it."""
     entry, bus, patches = await _mqtt(hass, "4.8.0", CIRCUITS)
     try:
         hub = entry.runtime_data
+        if held is not None:
+            bus.emit("weishaupt/fs3/state", {"VersionMajor": held, "RoomNormalTemp": 20.0})
         hub.writer.set_switch(True)
 
         async def answering() -> None:
@@ -171,10 +199,10 @@ async def test_over_the_bridge_the_version_is_asked_before_the_write(hass, answe
 
         task = asyncio.create_task(answering())
         try:
-            if answer is None:
+            if answer != 327:
                 with pytest.raises(WriteRefused) as refused:
                     await hub.writer.async_write(SETTING, 21.0, None, confirmed=True)
-                assert refused.value.code == "version_unread"
+                assert refused.value.code == ("version_unread" if answer is None else "heating_module")
                 assert not [t for t, *_ in bus.published if t.startswith("weishaupt/fs3/")]
             else:
                 assert (await hub.writer.async_write(SETTING, 21.0, None, confirmed=True))["result"] == "ok"

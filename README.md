@@ -1059,8 +1059,8 @@ register they do not describe is not shown. Limits a second installation should 
 - **Heating module at the address of room unit 2 or 3** (`75`, `f5`): it answers the messages of a room unit. The
   integration reads the software version from the device (*VersionMajor*): with 323 or 372, those of a heating module, no
   setting and no program is written there: use the module of that circuit (*Heating module 2* or *3*). 196 and 327 are room
-  units; another number is not on record, and changes nothing. While the version has not been read, a write reads it first,
-  and is refused when the device does not answer. Once the version is read, the panel says at the top of the page of that
+  units; another number is not on record, and changes nothing. A write reads the version again when it was read more than
+  5 minutes ago, or not yet, and is refused when the device does not answer. Once the version is read, the panel says at the top of the page of that
   device that a heating module answers there.
 - **WTC-A of software 03.06 beside a system manager**: its values are not read. ebusd asks them at `f6`, an address the
   system manager answers at too. A boiler of that software alone is read.

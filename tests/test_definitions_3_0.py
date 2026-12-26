@@ -190,11 +190,11 @@ async def test_an_ebusd_still_on_2_4_keeps_the_broadcast(hass, fake_2_4, entity_
 # ---- with the bridge Weishaupt2MQTT ---------------------------------------------------------------------------------
 
 async def _mqtt(hass, version: str, circuits: list[str] | None = None, info_extra: dict | None = None,
-                levels: dict[str, str] | None = None):
+                levels: dict[str, str] | None = None, state: str = "online"):
     """An entry on a fake bridge running definitions `version`; `levels`: the `mqtt_level` of messages in the
     bridge's retained `bridge/metadata` (none published without it)."""
     bus = _FakeMqttBus()
-    bus.retained["weishaupt/bridge/state"] = "online"
+    bus.retained["weishaupt/bridge/state"] = state
     info = _bridge_info(circuits or ["bc1", "ka", "em2", "fs1", "broadcast"])
     info["definitions_version"] = version
     info.update(info_extra or {})

@@ -14,7 +14,7 @@ from custom_components.weishaupt.ebusd import parse_last_heard
 from custom_components.weishaupt.panel import _reading as reading_of
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
-from test_mqtt import _FakeMqttBus
+from test_mqtt import _FakeMqttBus, _FakeMsg
 
 KEY = "ka/Boiler2Status"
 STATUS = {"status1": 1, "operatingphase": "BurnerOff", "flame": "off", "error": "off", "supplytemp": 56.0}
@@ -243,22 +243,70 @@ async def test_through_the_bridge_started_again_a_silent_device_expires(hass, en
 
 
 @pytest.mark.parametrize("version", ["0.6.9", "0.6.8"])
-async def test_a_circuit_the_bridge_started_again_gives_no_state_of(hass, version, entity_registry_enabled_by_default):
-    """A WTC-A alone, switched off: nothing of it is read any more, and its state is never published again."""
+@pytest.mark.parametrize(("then", "expected"), [
+    # ebusd or the bus signal was lost: the bridge gives the state again, equal, and is online
+    (("offline", "state", "online"), "56.0"),
+    (("offline", "state", "online", "offline", "state", "online"), "56.0"),
+    # started again: online first, then what it has read
+    (("offline", "online", "state"), "56.0"),
+    # started again, and nothing of the boiler came since: its state is never published again
+    (("offline", "online"), "unknown"),
+    (("offline", "online", "offline", "online"), "unknown"),
+    # Home Assistant connected to the broker again meanwhile: what the broker kept says nothing new
+    (("offline", "retained", "online"), "unknown"),
+    (("offline", "retained", "state", "online"), "56.0"),
+    (("offline", "15 minutes", "retained", "online"), "unknown"),
+    (("offline", "15 minutes", "retained", "state", "online"), "56.0"),
+    (("offline", "state", "online", "retained"), "56.0"),
+])
+async def test_a_wtc_a_alone_after_the_bridge_was_offline(hass, version, then, expected,
+                                                          entity_registry_enabled_by_default):
+    """The only device of its circuit, sending equal values or switched off."""
     entry, bus, patches = await _mqtt(hass, "4.8.0", ["ga315", "broadcast"])
     status = {"status1": 1, "operatingphase": "BurnerOff", "supplytemp": 56.0}
     state = {"Status": status} | ({"_silent": {}} if version == "0.6.9" else {})
-    bus.emit("weishaupt/ga315/state", state)
     shown = lambda: state_of(hass, entry, "ga315/Status/supplytemp").state  # noqa: E731
-    for back in (True, False):
-        bus.emit("weishaupt/bridge/state", "offline")
-        bus.emit("weishaupt/bridge/state", "online")
-        if back:
+    bus.emit("weishaupt/ga315/state", state)
+    for step in then:
+        if step == "state":
             bus.emit("weishaupt/ga315/state", state)
-        _pass(hass, PASSIVE_MAX_AGE + 1)
-        await hass.async_block_till_done()
-        # a bridge before 0.6.9 does not give a state again when only its connection was lost: nothing is concluded
-        assert shown() == ("56.0" if back or version == "0.6.8" else "unknown")
+        elif step == "retained":
+            entry.runtime_data._on_circuit_state(_FakeMsg("weishaupt/ga315/state", json.dumps(state), retain=True))
+        elif step == "15 minutes":
+            _pass(hass, PASSIVE_MAX_AGE + 1)
+        else:
+            bus.emit("weishaupt/bridge/state", step)
+    await hass.async_block_till_done()
+    late = "15 minutes" in then and expected == "unknown" and version == "0.6.9"
+    assert shown() == ("unknown" if late else "56.0")  # else not too old yet
+    _pass(hass, PASSIVE_MAX_AGE + 1)
+    await hass.async_block_till_done()
+    # a bridge before 0.6.9 does not give a state again after a loss of ebusd or of the signal: nothing is concluded
+    assert shown() == (expected if version == "0.6.9" else "56.0")
+    await _close(hass, entry, patches)
+
+
+@pytest.mark.parametrize("back", [True, False])
+async def test_home_assistant_started_while_the_bridge_is_away(hass, monkeypatch, back, entity_registry_enabled_by_default):
+    """Only the state the broker kept is there: it stays 15 minutes, unless the bridge gives it again."""
+    state = {"Boiler2Status": STATUS, "OutsideTemp": 7.0, "_silent": {}}
+
+    def bus_with_state():
+        bus = _FakeMqttBus()
+        bus.retained["weishaupt/ka/state"] = json.dumps(state)
+        return bus
+
+    monkeypatch.setattr("test_definitions_3_0._FakeMqttBus", bus_with_state)
+    entry, bus, patches = await _mqtt(hass, "4.8.0", state="offline")
+    if back:
+        bus.emit("weishaupt/ka/state", state)
+    bus.emit("weishaupt/bridge/state", "online")
+    await hass.async_block_till_done()
+    assert state_of(hass, entry, f"{KEY}/supplytemp").state == "56.0"
+    _pass(hass, PASSIVE_MAX_AGE + 1)
+    await hass.async_block_till_done()
+    assert state_of(hass, entry, f"{KEY}/supplytemp").state == ("56.0" if back else "unknown")
+    assert state_of(hass, entry, "ka/OutsideTemp/value").state == "7.0"  # asked for by the bridge: not concerned
     await _close(hass, entry, patches)
 
 

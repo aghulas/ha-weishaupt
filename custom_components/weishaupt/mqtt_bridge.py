@@ -549,8 +549,9 @@ class MqttHub(Hub):
             self.available = avail
             if not avail:
                 self._release(*self._waits)
-                # the state of a circuit whose devices all stopped does not come again: what it held ages from here
-                # (a bridge that says `_silent` gives every state it has again when it is back)
+                # `offline` does not say whether the bridge lost ebusd or the signal, or stopped and forgot: what it held
+                # ages from here. One that says `_silent` gives every state it still has again, before it is `online`
+                # when it did not stop; the state of a circuit whose devices all stopped does not come again
                 for key in self.readings:
                     if self.model.messages[key].passive and key.split("/", 1)[0] in self._tells_silent:
                         self._now_missing(key)
@@ -638,6 +639,8 @@ class MqttHub(Hub):
         faults = faults if isinstance(faults, dict) else {}
         if "_silent" in data:
             self._tells_silent.add(circuit)
+        # what the broker kept, while the bridge is away, is from before: it does not say that the bridge still has it
+        before = msg.retain and self._bridge_state == "offline" and "_silent" in data
         given: set[str] = set()
         for msg_name, val in data.items():
             if msg_name.startswith("_"):
@@ -650,7 +653,10 @@ class MqttHub(Hub):
             if message is None:
                 continue
             given.add(key)
-            self._not_missing(key)
+            if not before:
+                self._not_missing(key)
+            elif key in self._silent and message.passive:  # already too old
+                continue
             if message.passive and msg_name in silent:
                 self._silent[key] = silent[msg_name]
             else:
@@ -661,6 +667,8 @@ class MqttHub(Hub):
                 self._phase_faults.pop(key, None)
             # a silent message keeps the time of its last telegram, not that of the state that repeats it
             self.store(key, _decode_mqtt_message(message, val), self._silent.get(key))
+            if before and message.passive:
+                self._now_missing(key)
         for key in self.readings:
             name = key.removeprefix(f"{circuit}/")
             if name == key or key in given or not self.model.messages[key].passive:

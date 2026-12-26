@@ -30,6 +30,7 @@ from custom_components.weishaupt.writer import ConfirmationPending
 class _FakeMsg:
     topic: str
     payload: str
+    retain: bool = False  # delivered at the subscription, from what the broker kept
 
 
 class _FakeMqttBus:
@@ -59,7 +60,7 @@ class _FakeMqttBus:
         # Deliver any matching retained messages immediately
         for r_topic, r_payload in list(self.retained.items()):
             if self._matches(topic, r_topic):
-                callback_fn(_FakeMsg(r_topic, r_payload))
+                callback_fn(_FakeMsg(r_topic, r_payload, retain=True))
 
         def unsub() -> None:
             if entry in self.subs:

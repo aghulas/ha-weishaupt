@@ -980,6 +980,7 @@ class MqttWriter(Writer):
 
         res = await self._publish_and_wait(topic, payload)
         status = res.get("status", "error")
+        res = res | {"read_back": res.get("read_back", res.get("after"))}  # the bridge names it `after`
         if spec.values is not None:  # a bridge on 3.x gives a value list's before and read-back by name
             res = res | {k: _raw_of_name(spec, res[k]) for k in ("before", "read_back") if k in res}
         # a bridge on definitions that read the register unsigned gives "no value" as a number (`signed_text`)
@@ -1008,11 +1009,12 @@ class MqttWriter(Writer):
         if status in ("refused", "confirmation_required"):
             raise _refusal(key, res)
         if status == "not_taken":
+            back = res["read_back"]
             raise WriteFailed(
                 "not_taken",
                 setting=key,
                 requested=_text(spec, value, self._language()),
-                read_back=str(res.get("read_back")),
+                read_back=str(back) if isinstance(back, str) else _text(spec, back, self._language()),
             )
         raise WriteFailed("write_failed", setting=key, reason=res.get("detail") or status)
 

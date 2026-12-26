@@ -17,6 +17,7 @@ from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.hub import Reading
 from custom_components.weishaupt.model import Field, Model, signed_text
 from custom_components.weishaupt.panel import _reading
+from custom_components.weishaupt.writer import WriteFailed
 from custom_components.weishaupt.writes import OTHER_SIGN, write_specs
 from defs471 import VERSION, bundled, install, load, signed, signed_keys, unsigned
 from fake_ebusd import FakeEbusd
@@ -243,14 +244,37 @@ async def test_a_result_of_the_bridge_without_a_value(hass, key, value, before, 
                     if "correlation_id" in data:
                         bus.emit(f"weishaupt/{circuit}/result", {
                             "status": "ok", "correlation_id": data["correlation_id"], "target": name,
-                            "before": before, "read_back": data[name]})
+                            "before": before, "after": data[name]})
                         return
 
         task = asyncio.create_task(reply())
         done = await writer.async_write(key, value, None, confirmed=True)
         await task
         assert (done["before"], done["read_back"], done["result"]) == (None, value, "ok")
-        assert writer.changes[-1]["before"] == "-"
+        assert writer.changes[-1]["before"] == "-" and writer.changes[-1]["read_back"] not in (None, "-")
+    finally:
+        await _close(hass, entry, patches)
+
+
+@pytest.mark.parametrize(("key", "value", "after", "read_back", "told"), [
+    (SETBACK, 17.5, 18.0, 18.0, "18.0 °C"), (SETBACK, 17.5, 3276.8, None, "-"), (SETBACK, 17.5, None, None, "-"),
+    (LEVEL, 1, 32768, None, "-")])
+async def test_a_setting_the_bridge_says_is_not_taken(hass, key, value, after, read_back, told,
+                                                      entity_registry_enabled_by_default):
+    """The bridge gives the value it read back as `after`: the error and the journal say it."""
+    install(hass, signed(bundled()))
+    entry, bus, patches = await _mqtt(hass, "4.7.0", ["bc1", "ka", "em1", "em2", "fs1", "broadcast"])
+    try:
+        writer = entry.runtime_data.writer
+        writer.set_switch(True)
+        await hass.async_block_till_done()
+        result = {"status": "not_taken", "before": after, "after": after}
+        with patch.object(writer, "_publish_and_wait", AsyncMock(return_value=result)):
+            with pytest.raises(WriteFailed) as failed:
+                await writer.async_write(key, value, None, confirmed=True)
+        assert failed.value.placeholders["read_back"] == told
+        assert writer.journal[-1]["read_back"] == read_back and writer.journal[-1]["result"] == "not_taken"
+        assert writer.changes[-1]["read_back"] == (None if read_back is None else told)
     finally:
         await _close(hass, entry, patches)
 

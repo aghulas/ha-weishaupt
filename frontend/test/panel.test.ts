@@ -300,6 +300,19 @@ test("a line per setting on a phone: each value under the head it has in the tab
   assert.doesNotMatch(bare, /data-label=(Read|Follow|Range)/);
 });
 
+test("a setting not offered: its reason when the integration gives one, never the code of none", () => {
+  const { p } = panel();
+  const cell = (why_not: string | null): string => markup(p._writeCell({
+    key: "em1/X/value", edited_on: null, writable: { risk: "comfort", through: null, offered: false, why_not },
+  }));
+  assert.match(cell("no range"), /not offered on this installation: no range/);
+  for (const none of ["not_offered", null]) {
+    assert.match(cell(none), /not offered on this installation/);
+    assert.doesNotMatch(cell(none), /not_offered|installation:/);
+  }
+  assert.match(cell("writes_disabled"), /writes are not enabled/);
+});
+
 test("the offline banner names what is missing: ebusd, or the bridge of an installation that goes through it", () => {
   const { p } = panel();
   p._installations = [{ entry_id: "one", title: "A" }];

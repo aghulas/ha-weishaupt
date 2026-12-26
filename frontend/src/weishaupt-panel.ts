@@ -1127,7 +1127,9 @@ export class WeishauptPanel extends LitElement {
       action = html`<div class="secondary">
         ${writable.why_not === "writes_disabled"
           ? t(lang, "not_offered_writes_disabled")
-          : t(lang, "not_offered", { reason: writable.why_not ?? "" })}
+          : writable.why_not && writable.why_not !== "not_offered"
+            ? t(lang, "not_offered", { reason: writable.why_not })
+            : t(lang, "not_offered_here")}
       </div>`;
     } else if (this._editing === row.key) {
       action = nothing; // the form is on its own line below the row

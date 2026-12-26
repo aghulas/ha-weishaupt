@@ -55,6 +55,8 @@ export class WeishauptInstallationCard extends LitElement {
     const view = overview(this.hass);
     const units = view.units.filter((u) => !config.sections || config.sections.includes(u.kind));
     const faults = config.faults === false ? [] : view.faults;
+    // ebusd or the bridge away: every entity is unavailable, and dashes alone would not say why
+    const away = units.length > 0 && units.every((u) => u.facts.every((f) => f.state.state === "unavailable"));
     const faultName = (entityId: string): string => {
       const state = this.hass.states[entityId];
       const entry = this.hass.entities?.[entityId];
@@ -72,6 +74,7 @@ export class WeishauptInstallationCard extends LitElement {
             )}
           </div>`
         : nothing}
+      ${away ? html`<p class="message away" role="status">${t(lang, "inst_card_unavailable")}</p>` : nothing}
       ${units.length
         ? html`<div class="units">
             ${units.map(
@@ -115,6 +118,12 @@ export class WeishauptInstallationCard extends LitElement {
     .message {
       color: var(--secondary-text-color);
       margin: 0;
+    }
+    .message.away {
+      border-left: 4px solid var(--warning-color);
+      padding-left: 8px;
+      margin-bottom: 10px;
+      color: var(--primary-text-color);
     }
     .faults {
       display: grid;

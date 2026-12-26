@@ -7,3 +7,8 @@ test("no text in the warning colour: about 2:1 on white in Home Assistant's defa
   assert.match(PANEL_CSS, /var\(--warning-color/); // still used, for borders
   assert.doesNotMatch(PANEL_CSS, /[{;\s]color:\s*var\(--warning-color/);
 });
+
+test("a folded line: its button on the ground of the card; a missing value: its reason may take two lines", () => {
+  assert.match(PANEL_CSS, /\.fold-row button\.link \{\s*background: var\(--card-background-color\)/);
+  assert.match(PANEL_CSS, /td\.value \.reason \{[^}]*white-space: normal/);
+});

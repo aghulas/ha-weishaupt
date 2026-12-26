@@ -789,6 +789,14 @@ export const PANEL_CSS = `
     .fold-row .read-bar {
       margin: 0;
     }
+    .fold-row button.link {
+      background: var(--card-background-color); /* on the grey of the row its text would lose contrast */
+    }
+    td.value .reason {
+      display: inline-block; /* why there is no value: on two lines rather than a wider table */
+      min-width: 14ch;
+      white-space: normal;
+    }
     button.fold {
       display: inline-flex;
       align-items: center;

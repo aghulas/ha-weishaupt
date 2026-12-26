@@ -2119,7 +2119,7 @@ export class WeishauptPanel extends LitElement {
         ${description ? html`<div class="description">${description}</div>` : nothing}
       </th>
       ${this._codeCell(row)}
-      <td role="cell" class="nowrap num value">${value ?? html`<span class="secondary">${t(lang, missingReason(row))}</span>`}${this._spark(row)}</td>
+      <td role="cell" class="nowrap num value">${value ?? html`<span class="secondary ${missingReason(row) === "not_listened" ? "" : "reason"}">${t(lang, missingReason(row))}</span>`}${this._spark(row)}</td>
       <td role="cell" class="secondary nowrap" data-label=${age ? t(lang, "age") : nothing}>
         ${reading ? this._age(reading) : ""}${reading?.kept
           ? html`<div class="kept">${t(lang, "kept")}</div>`

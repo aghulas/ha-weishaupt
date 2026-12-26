@@ -271,7 +271,10 @@ export function faults(found: [RegistryEntry, HassEntityState][], hass?: Hass): 
   // a fault code and the bit of the same device say one thing: the code, which says more
   const coded = new Set(out.filter((f) => f.from !== "bit" && f.about !== null).map((f) => f.about));
   const number = (f: Fault): string | undefined => /\d+/.exec(f.code ?? "")?.[0];
-  return out.filter((f) => f.from === "code" || (f.from === "bit" ? !coded.has(f.about)
+  // the manager and the room units give the number of a boiler's fault too: the line of the boiler, which says which
+  const boilers = new Set(out.filter((f) => typeof f.about === "number").map((f) => number(f.fault)).filter(Boolean));
+  const repeated = (f: (typeof out)[number]): boolean => typeof f.about !== "number" && boilers.has(number(f.fault));
+  return out.filter((f) => f.from === "code" ? !repeated(f) : (f.from === "bit" ? !coded.has(f.about)
     // the same number told by the device's own code, or by a boiler whose phase this one repeats
     : !out.some((o) => o !== f && number(o.fault) === number(f.fault)
       && (o.from === "code" ? f.echo || o.about === f.about : o.from === "phase" && f.echo && !o.echo))))

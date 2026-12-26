@@ -341,6 +341,18 @@ test("a fault known only by the number sent as the phase is counted, once", () =
   // an oil boiler: its own fault code says it already
   assert.deepEqual(told({ "sensor.oil": ["oil_boiler_errorstatus", "do", "33"],
     "sensor.oil_phase": ["oil_boiler_status_operatingphase", "do", "unknown", F33] }, { do: "oil-boiler" }), [["oil-boiler", "33", null]]);
+  // the manager's own code beside the boiler's phase, and a room unit's: the number of the boiler, whose line stays
+  const code: Parameters<typeof hassWith>[0] = {
+    "sensor.code": ["manager_errorstatus", "dm", "33", { fault_code: "W33", fault: "W33 – Flue gas" }] };
+  assert.deepEqual(told({ ...manager, ...code }), [["boiler2", "W33", "W33 – Flue gas"]]);
+  assert.deepEqual(told({ "sensor.ga": ["gas_boiler_a_status_operatingphase", "dg", "unknown", F33],
+    "sensor.r1": ["room_errorstatus", "dr", "33"] }, { dg: "gas-boiler-a" }), [["gas-boiler-a", "W33", "W33 – Flue gas"]]);
+  assert.deepEqual(told({ "sensor.oil": ["oil_boiler_errorstatus", "do", "33"], ...code }, { do: "oil-boiler" }),
+    [["oil-boiler", "33", null]]);
+  // another number is another fault, and a fault bit has no number to compare
+  assert.deepEqual(told({ ...manager, "sensor.code": ["manager_errorstatus", "dm", "36"] }).map((f) => f.slice(0, 2)),
+    [["boiler2", "W33"], ["manager", "36"]]);
+  assert.deepEqual(told({ "binary_sensor.b2": manager["binary_sensor.b2"], ...code }).map((f) => f[0]), ["boiler2", "manager"]);
   // two boilers with the same fault are two faults
   assert.deepEqual(told({ "sensor.b1": ["manager_boiler1status_operatingphase", "dm", "unknown", F33],
     "sensor.b2": ["manager_boiler2status_operatingphase", "dm", "unknown", F33] }).map((f) => f[0]), ["boiler1", "boiler2"]);

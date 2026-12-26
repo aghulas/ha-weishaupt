@@ -261,7 +261,7 @@ test("a program without a day read: one line with its read, never empty bars; th
 test("a program changed and not written: leaving asks first, and stays when refused", () => {
   const { p } = panel();
   const program = { key: "fs1/heating1", label: { en: "Heating program 1" }, writable: true };
-  p._tree = { devices: [{ id: "room1", programs: [program] }] };
+  p._tree = { devices: [{ id: "room1", label: { en: "Room unit 1" }, programs: [program] }] };
   p._programs = { "fs1/heating1": { 1: [["06:00", "22:00"]] } };
   const asked: string[] = [];
   let answer = false;
@@ -276,7 +276,7 @@ test("a program changed and not written: leaving asks first, and stays when refu
   assert.deepEqual(click({}), []); // opened, nothing changed
   p._setDay("fs1/heating1", "1", "07:00-22:00");
   assert.deepEqual(click({}), ["prevented", "stopped"]);
-  assert.match(asked[0], /Heating program 1/);
+  assert.match(asked[0], /Room unit 1 — Heating program 1/); // the room units name their programs alike
   assert.deepEqual(click({ target: "_blank" }), []); // another tab: this one stays
   assert.deepEqual(click({}, { ctrlKey: true }), []);
   assert.equal(asked.length, 1);

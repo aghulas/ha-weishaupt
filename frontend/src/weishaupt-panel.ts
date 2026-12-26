@@ -1552,9 +1552,9 @@ export class WeishauptPanel extends LitElement {
   }
 
   /** The programs with a change typed or drawn and not written. */
-  private _unwritten(): Program[] {
-    return (this._tree?.devices ?? []).flatMap((d) => d.programs)
-      .filter((p) => this._weekDraft[p.key] !== undefined && this._changed(p).length > 0);
+  private _unwritten(): { device: Device; program: Program }[] {
+    return (this._tree?.devices ?? []).flatMap((device) => device.programs.map((program) => ({ device, program })))
+      .filter(({ program }) => this._weekDraft[program.key] !== undefined && this._changed(program).length > 0);
   }
 
   /** Whether the page may be left: asked when a program changed here would be lost. From one page of the panel to
@@ -1562,7 +1562,9 @@ export class WeishauptPanel extends LitElement {
   private _mayLeave(): boolean {
     const lost = this._unwritten();
     if (!lost.length) return true;
-    return window.confirm(t(this._lang, "leave_unwritten", { programs: lost.map((p) => label(p.label, this._lang)).join(", ") }));
+    // the room units name their programs alike: the device says which one
+    const programs = lost.map((l) => `${label(l.device.label, this._lang)} — ${label(l.program.label, this._lang)}`).join(", ");
+    return window.confirm(t(this._lang, "leave_unwritten", { programs }));
   }
 
   /** The tab closed or loaded again: the browser asks, in its own words. */

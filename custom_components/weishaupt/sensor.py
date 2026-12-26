@@ -24,7 +24,7 @@ from .ebusd import EbusdError
 from .entity import NOT_AVAILABLE, TEXT_TYPES, WeishauptEntity, code_attributes, parse_number
 from .hub import Hub, WeishauptConfigEntry
 from .model import NAME_SEPARATOR, WEEKDAYS, Field, GroupEntity, Message, ValueEntity, in_language, language_of
-from .programs import slot_time
+from .programs import range_of_fields
 
 PARALLEL_UPDATES = 0  # the hub reads, one request at a time
 
@@ -258,8 +258,8 @@ class ProgramSensor(GroupSensor):
             fields = self._fields(key)
             if fields is None:
                 return None
-            if fields.get("fromenabled") == "Enabled" and fields.get("toenabled") == "Enabled":
-                slots.append((message.position["slot"], f"{slot_time(fields['fromtime'])}-{slot_time(fields['totime'])}"))
+            if (found := range_of_fields(fields)) is not None:
+                slots.append((message.position["slot"], "-".join(found)))
         return ", ".join(text for _, text in sorted(slots)) or "-"
 
     @property

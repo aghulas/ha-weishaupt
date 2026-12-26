@@ -11,8 +11,9 @@ from homeassistant.util import dt as dt_util
 from custom_components.weishaupt import clock
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.guard import WriteRefused
+from custom_components.weishaupt.panel import program_days
 from custom_components.weishaupt.writer import ConfirmationPending, WriteFailed
-from ha_common import make_entry, settled, setup, wait_until
+from ha_common import make_entry, settled, setup, state_of, wait_until
 from test_ha_writes import sent, switch_id, telegram_log
 
 
@@ -89,6 +90,26 @@ async def test_a_day_starting_at_midnight(hass, fake, log):
     assert fake.reads["fs1/HCProgram1Tue1"] == "06:30;Enabled;-:-;Enabled"
     assert hass.states.get(entity_id).state == "00:00-06:30"
     assert not [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN]
+
+
+async def test_a_slot_of_no_length_is_unused(hass, fake, log, entity_registry_enabled_by_default):
+    """`00 00` is no range, in the text, the sensor and the panel alike; 22:00 to the byte 00 stays visible, and is
+    refused when sent back."""
+    fake.reads |= {"fs1/HCProgram1Tue1": "-:-;Enabled;-:-;Enabled", "fs1/HCProgram1Tue2": "18:00;Enabled;06:30;Enabled",
+                   "fs1/HCProgram1Wed1": "-:-;Enabled;22:00;Enabled"}
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    tuesday, wednesday = (text_id(hass, entry, "fs1/heating1", day) for day in ("tuesday", "wednesday"))
+    assert hass.states.get(tuesday).state == "06:30-18:00"
+    assert hass.states.get(wednesday).state == "22:00-00:00"
+    days = state_of(hass, entry, "fs1/group/heating1").attributes
+    assert (days["tuesday"], days["wednesday"]) == ("06:30-18:00", "22:00-00:00")
+    shown = program_days(entry.runtime_data, "fs1/heating1")
+    assert (shown["2"], shown["3"]) == ([["06:30", "18:00"]], [["22:00", "00:00"]])
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call("text", "set_value", {"entity_id": wednesday, "value": "22:00-00:00"},
+                                       blocking=True)
+    assert err.value.translation_key == "bad_day_order" and fake.writes == []
 
 
 async def test_a_day_written_on_a_stock_ebusd_with_opt_in(hass, fake, log):

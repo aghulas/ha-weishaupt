@@ -798,7 +798,9 @@ not a valid day (`2h-3h`, `25:00-26:00`, start after end, overlap, more than thr
 refused with a translated message that says why and shows the format: the text entity has no
 pattern, since Home Assistant would refuse a text that does not match it with the raw regular
 expression as its message. A slot with
-only one of its two times enabled is shown as unused and is rewritten unused.
+only one of its two times enabled, or that ends when it starts, is shown as unused and is rewritten unused. One that
+ends before it starts (`22:00-00:00`) is shown as the device holds it, and refused when it is written back: midnight at
+the end of a day is `24:00`.
 
 The action **`weishaupt.set_program`** (device, program, and the days to change) writes several
 days at once, for an automation or to copy a week. A whole week costs 21 writes at most (3 a day),
@@ -1320,6 +1322,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- Next (not released): a slot of a weekly program that ends when it starts (`00:00-00:00`) is shown as unused.
 - 2.15.0: the panel is easier to read; the definitions stay 4.7.1, and the entities and what can be written do not
   change. The overview starts with the figures of the installation, then its boilers and its circuits as tables. In the
   device tables the values nothing reads are folded in one line, and a program not read yet takes one line. Addresses,

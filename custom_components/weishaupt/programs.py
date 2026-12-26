@@ -7,8 +7,8 @@ checksum). Its two bytes, low first, are the end and the start of the slot: each
 (`evidence/room-units-programs.md` and `evidence/choice-date-program-writes.md` of the definitions).
 
 The text of a day is what the program sensors already show: `06:30-18:00, 19:00-21:00`, up to three ranges in
-quarters of an hour, `-` for none. A slot with only one of its two flags enabled is shown as unused, and is
-rewritten unused when its day is written.
+quarters of an hour, `-` for none. A slot with only one of its two flags enabled, or of no length (`00 00`), is shown
+as unused, and is rewritten unused when its day is written. A slot that ends before it starts is shown as it is.
 """
 from __future__ import annotations
 
@@ -94,9 +94,9 @@ def raws_of_day(ranges: list[tuple[int, int]]) -> list[int]:
 
 
 def range_of_raw(raw: int) -> tuple[int, int] | None:
-    """A slot as a range, None when unused (either flag disabled)."""
+    """A slot as a range, None when unused (either flag disabled) or of no length, which no program can be given."""
     end, start = raw & 0xFF, raw >> 8
-    if end & 0x80 or start & 0x80:
+    if end & 0x80 or start & 0x80 or end == start:
         return None
     return (start, end)
 
@@ -105,6 +105,14 @@ def slot_time(text: str) -> str:
     """A time of a slot as ebusd answers it. TTQ keeps the byte 00 for "no value" and answers `-:-`; in a slot it
     is an enabled midnight (a disabled one is 80)."""
     return "00:00" if text == "-:-" else text
+
+
+def range_of_fields(fields: dict[str, str]) -> tuple[str, str] | None:
+    """The start and the end of a slot from its fields by name, as texts; None when unused, as `range_of_raw`."""
+    if fields.get("fromenabled") != "Enabled" or fields.get("toenabled") != "Enabled":
+        return None
+    start, end = slot_time(fields["fromtime"]), slot_time(fields["totime"])
+    return None if start == end else (start, end)
 
 
 def raw_of_fields(values: tuple[str, ...]) -> int | None:

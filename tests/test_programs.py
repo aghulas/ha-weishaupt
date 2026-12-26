@@ -62,6 +62,9 @@ def test_slots_of_a_day():
     assert raw_of_fields(("00:00", "Disabled", "00:00", "Disabled")) == UNUSED
     assert raw_of_fields(("18:00", "Enabled")) is None
     assert raw_of_fields(("06:30", "Enabled", "-:-", "Enabled")) == 0x001A  # byte 00: an enabled midnight
+    assert range_of_raw(0x0000) is None and range_of_raw(0x1A1A) is None  # no length: no range
+    assert range_of_raw(0x5800) == (88, 0) and format_day([(88, 0)]) == "22:00-00:00"  # inverted: shown as it is
+    assert range_of_raw(0x5860) == (88, 96)  # 24:00 is the byte 60
 
 
 def test_the_programs_the_definitions_prove(programs):

@@ -35,7 +35,7 @@ from .panel_snapshots import (
     ws_snapshot_save,
     ws_snapshots,
 )
-from .programs import slot_time
+from .programs import range_of_fields
 
 PANEL_URL = DOMAIN  # /weishaupt
 PANEL_ELEMENT = "weishaupt-panel"
@@ -392,7 +392,7 @@ def _reading(hub: Hub, key: str) -> dict[str, Any] | None:
 
 def program_days(hub: Hub, group_key: str) -> dict[str, list[list[str]] | None]:
     """Day (1 Monday … 7 Sunday) -> its enabled ranges [from, to] in slot order; None while a slot of the day is
-    unread. A slot is shown only when both of its times are enabled, as the program sensor does."""
+    unread. A slot is shown only when both of its times are enabled and differ, as the program sensor does."""
     group = hub.model.groups[group_key]
     days: dict[str, list[list[str]] | None] = {}
     for day in DAYS:
@@ -408,8 +408,8 @@ def program_days(hub: Hub, group_key: str) -> dict[str, list[list[str]] | None]:
                 complete = False
                 break
             fields = {fld.name: reading.values[fld.index] for fld in message.fields if fld.index < len(reading.values)}
-            if fields.get("fromenabled") == "Enabled" and fields.get("toenabled") == "Enabled":
-                slots.append((position.get("slot", 0), [slot_time(fields["fromtime"]), slot_time(fields["totime"])]))
+            if (found := range_of_fields(fields)) is not None:
+                slots.append((position.get("slot", 0), list(found)))
         days[str(day)] = [r for _, r in sorted(slots)] if complete else None
     return days
 

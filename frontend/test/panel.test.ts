@@ -484,6 +484,7 @@ test("the header on a narrow screen: its actions behind a button, the state of t
   assert.doesNotMatch(markup(p._content(false)), /type="search"/);
   void p._toggleSearch(true);
   assert.match(markup(p._content(false)), /type="search"/);
+  assert.match(bar(), /class="icon more" .*aria-expanded=false/); // the actions fold: one or the other above the page
   p._searchOpen = false;
   p._query = "flow";
   assert.match(markup(p._content(false)), /type="search"/);

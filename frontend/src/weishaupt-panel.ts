@@ -980,6 +980,7 @@ export class WeishauptPanel extends LitElement {
       this._clearSearch();
       return;
     }
+    this._moreOpen = false; // one or the other above the page
     await this.updateComplete;
     window.scrollTo?.({ top: 0 });
     this.renderRoot?.querySelector<HTMLElement>('input[type="search"]')?.focus();

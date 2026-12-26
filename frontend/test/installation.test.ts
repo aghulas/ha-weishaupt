@@ -1,7 +1,9 @@
 // The installation overview: only states and registry display entries, as the card sees them.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { atAGlance, factName, faultTarget, overview, stateText, unitTitle, type Fault } from "../src/installation.ts";
+import {
+  atAGlance, entitiesOf, factName, faultTarget, installationsOf, overview, stateText, unitTitle, type Fault,
+} from "../src/installation.ts";
 import { STRINGS } from "../src/strings.ts";
 import type { Hass } from "../src/types.ts";
 
@@ -257,4 +259,22 @@ test("the panel's overview of a single boiler: its flow temperature is the insta
   const glance = atAGlance(hass, overview(hass).units);
   assert.equal(glance.supply?.entity_id, "sensor.supply");
   assert.deepEqual(glance.boilers.map((b) => b.running), [null]);
+});
+
+test("two installations: each has its own entities, and is named by its connection", () => {
+  const hass = hassWith({
+    "sensor.a_out": ["manager_outsidetemp", "a1", "7"],
+    "sensor.b_out": ["manager_outsidetemp", "b1", "9"],
+  });
+  hass.devices = {
+    a: { name: "ebusd", identifiers: [["weishaupt", "ENTRYA"]] },
+    a1: { name: "System manager", identifiers: [["weishaupt", "ENTRYA_manager"]] },
+    b: { name: "Weishaupt2MQTT", name_by_user: "Annex", identifiers: [["weishaupt", "ENTRYB"]] },
+    b1: { name: "System manager", identifiers: [["weishaupt", "ENTRYB_manager"]] },
+    c: { name: "Other", identifiers: [["other", "ENTRYC"]] },
+  };
+  assert.deepEqual(installationsOf(hass), [{ entry_id: "ENTRYB", name: "Annex" }, { entry_id: "ENTRYA", name: "ebusd" }]);
+  assert.deepEqual([...entitiesOf(hass, "ENTRYB")], ["sensor.b_out"]);
+  const outside = (entry: string) => overview(hass, entitiesOf(hass, entry)).units.map((u) => u.facts[0].entity_id);
+  assert.deepEqual([outside("ENTRYA"), outside("ENTRYB"), outside("GONE")], [["sensor.a_out"], ["sensor.b_out"], []]);
 });

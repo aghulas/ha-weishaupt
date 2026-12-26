@@ -30,3 +30,34 @@ test("the card says that the installation does not answer when every value is un
   assert.doesNotMatch(card("7", "unavailable"), /does not answer/); // one sensor is missing, the installation is there
   assert.doesNotMatch(card("unknown", "unknown"), /does not answer/); // not read yet
 });
+
+test("the card shows the installation chosen; its editor offers the choice only when there are several", async () => {
+  const entity = (id: string, device: string) => ({ entity_id: id, platform: "weishaupt", translation_key: "manager_outsidetemp", device_id: device });
+  const hass: any = {
+    language: "en",
+    states: { "sensor.a": { state: "7", attributes: {} }, "sensor.b": { state: "9", attributes: {} } },
+    entities: { "sensor.a": entity("sensor.a", "a1"), "sensor.b": entity("sensor.b", "b1") },
+    devices: {
+      a: { name: "ebusd", identifiers: [["weishaupt", "A"]] }, a1: { name: "Manager", identifiers: [["weishaupt", "A_manager"]] },
+      b: { name: "ebusd", identifiers: [["weishaupt", "B"]] }, b1: { name: "Manager", identifiers: [["weishaupt", "B_manager"]] },
+    },
+    callWS: async () => [{ entry_id: "A", title: "House" }, { entry_id: "B", title: "Annex" }],
+  };
+  const make = (tag: string, config: object): any => {
+    const c = new (customElements.get(tag) as unknown as { new (): any })();
+    c.scheduleUpdate = () => undefined;
+    c.setConfig({ type: "custom:weishaupt-installation-card", ...config });
+    c.hass = hass;
+    return c;
+  };
+  const shown = markup(make("weishaupt-installation-card", { installation: "B" }).render());
+  assert.match(shown, /class="value"[^>]*>9</);
+  assert.doesNotMatch(shown, /class="value"[^>]*>7</);
+  const editor = make("weishaupt-installation-card-editor", { installation: "B" });
+  editor.willUpdate();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.match(markup(editor.render()), /All installations[\s\S]*House[\s\S]*Annex/);
+  editor.hass = { ...hass, devices: { a: hass.devices.a, a1: hass.devices.a1 } };
+  editor.setConfig({ type: "x" });
+  assert.doesNotMatch(markup(editor.render()), /All installations/);
+});

@@ -109,6 +109,32 @@ function definedDevice(hass: Hass, deviceId: string | null | undefined): string 
   return found ? found[1].slice(found[1].indexOf("_") + 1) : null;
 }
 
+/** The installation (config entry) of a device, from its identifier: `<entry>` for the connection, `<entry>_boiler1`. */
+function entryOf(hass: Hass, deviceId: string | null | undefined): string | null {
+  const found = deviceId ? hass.devices?.[deviceId]?.identifiers?.find(([domain]) => domain === "weishaupt") : undefined;
+  return found ? found[1].split("_")[0] : null;
+}
+
+/** The installations this Home Assistant has, as the device registry shows them to every user: the entry and the name
+ * of its connection. Without the entry's title, which only administrators may ask. */
+export function installationsOf(hass: Hass): { entry_id: string; name: string }[] {
+  const found = new Map<string, string>();
+  for (const [id, device] of Object.entries(hass.devices ?? {})) {
+    const entry = entryOf(hass, id);
+    if (!entry) continue;
+    const own = device.identifiers?.some(([domain, value]) => domain === "weishaupt" && value === entry);
+    if (own || !found.has(entry)) found.set(entry, own ? device.name_by_user ?? device.name ?? entry : entry);
+  }
+  return [...found].map(([entry_id, name]) => ({ entry_id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.entry_id.localeCompare(b.entry_id));
+}
+
+/** The entities of one installation. */
+export function entitiesOf(hass: Hass, entryId: string): Set<string> {
+  return new Set(Object.values(hass.entities ?? {})
+    .filter((e) => e.platform === "weishaupt" && entryOf(hass, e.device_id) === entryId).map((e) => e.entity_id));
+}
+
 /** The entities of the integration: registry display entries of the platform, enabled (a state exists). */
 function entities(hass: Hass, only?: Set<string>): [RegistryEntry, HassEntityState][] {
   return Object.values(hass.entities ?? {})

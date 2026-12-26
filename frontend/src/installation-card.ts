@@ -6,12 +6,15 @@
 import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { FACT_LIST_CSS } from "./fact-list.ts";
 import { languageOf, t } from "./format.ts";
-import { factName, overview, stateText, unitTitle, UNIT_KINDS, type UnitKind } from "./installation.ts";
+import {
+  entitiesOf, factName, installationsOf, overview, stateText, unitTitle, UNIT_KINDS, type UnitKind,
+} from "./installation.ts";
 import type { Hass } from "./types.ts";
 
 export interface InstallationCardConfig {
   type: string;
   title?: string;
+  installation?: string; // the config entry shown, every one when absent
   sections?: UnitKind[]; // the boxes shown, all when absent
   faults?: boolean; // the faults pending, shown unless false
 }
@@ -28,6 +31,7 @@ export class WeishauptInstallationCard extends LitElement {
   setConfig(config: InstallationCardConfig): void {
     if (!config || typeof config !== "object") throw new Error("Invalid configuration");
     if (config.sections !== undefined && !Array.isArray(config.sections)) throw new Error("sections: a list");
+    if (config.installation !== undefined && typeof config.installation !== "string") throw new Error("installation: an entry id");
     this._config = { ...config };
   }
 
@@ -52,7 +56,7 @@ export class WeishauptInstallationCard extends LitElement {
     const config = this._config ?? { type: CARD };
     const title = config.title || t(lang, "inst_card_name");
     if (!this.hass) return html`<div class="card"><h2>${title}</h2></div>`;
-    const view = overview(this.hass);
+    const view = overview(this.hass, config.installation ? entitiesOf(this.hass, config.installation) : undefined);
     const units = view.units.filter((u) => !config.sections || config.sections.includes(u.kind));
     const faults = config.faults === false ? [] : view.faults;
     // ebusd or the bridge away: every entity is unavailable, and dashes alone would not say why
@@ -158,13 +162,24 @@ export class WeishauptInstallationCard extends LitElement {
 
 /** The card's visual editor: native elements only (no internal element of Home Assistant). */
 export class WeishauptInstallationCardEditor extends LitElement {
-  static properties = { hass: { attribute: false }, _config: { state: true } };
+  static properties = { hass: { attribute: false }, _config: { state: true }, _titles: { state: true } };
+
+  declare _titles: Record<string, string> | undefined; // entry -> its title, for an administrator
 
   declare hass: Hass;
   declare _config: InstallationCardConfig;
 
   setConfig(config: InstallationCardConfig): void {
     this._config = config;
+  }
+
+  /** The titles given to the installations: two connections may bear the same name. */
+  protected willUpdate(): void {
+    if (this._titles || !this.hass || installationsOf(this.hass).length < 2) return;
+    this._titles = {};
+    this.hass.callWS<{ entry_id: string; title: string }[]>({ type: "config_entries/get", domain: "weishaupt" })
+      .then((entries) => { this._titles = Object.fromEntries(entries.map((e) => [e.entry_id, e.title])); })
+      .catch(() => undefined); // not an administrator: the names of the connections
   }
 
   private _change(changes: Partial<InstallationCardConfig>): void {
@@ -179,12 +194,26 @@ export class WeishauptInstallationCardEditor extends LitElement {
     const shown = config.sections ?? UNIT_KINDS;
     const toggle = (kind: UnitKind, on: boolean): void =>
       this._change({ sections: UNIT_KINDS.filter((k) => (k === kind ? on : shown.includes(k))) });
+    const installations = installationsOf(this.hass ?? { devices: {} } as Hass);
     return html`<div class="editor">
       <label
         >${t(lang, "card_editor_title")}
         <input type="text" .value=${config.title ?? ""}
           @input=${(e: Event) => this._change({ title: (e.target as HTMLInputElement).value || undefined })} />
       </label>
+      ${installations.length > 1 || config.installation
+        ? html`<label
+            >${t(lang, "installation")}
+            <select @change=${(e: Event) => this._change({ installation: (e.target as HTMLSelectElement).value || undefined })}>
+              <option value="" ?selected=${!config.installation}>${t(lang, "inst_card_every")}</option>
+              ${installations.map((i) => html`<option value=${i.entry_id} ?selected=${i.entry_id === config.installation}>
+                ${this._titles?.[i.entry_id] ?? i.name}</option>`)}
+              ${config.installation && !installations.some((i) => i.entry_id === config.installation)
+                ? html`<option value=${config.installation} selected>${config.installation}</option>`
+                : nothing}
+            </select></label
+          >`
+        : nothing}
       <fieldset>
         <legend>${t(lang, "inst_card_sections")}</legend>
         ${UNIT_KINDS.map(
@@ -224,6 +253,7 @@ export class WeishauptInstallationCardEditor extends LitElement {
       display: grid;
       gap: 4px;
     }
+    select,
     input[type="text"] {
       font: inherit;
       padding: 6px;

@@ -83,7 +83,8 @@ _BOILER_ADDRESS = {"1": "08", "2": "18", "3": "38", "4": "78"}
 @dataclass
 class Reading:
     values: tuple[str, ...]
-    when: float  # time.time()
+    when: float  # time.time() the value is from; of a passive message, when it was last received
+    read: float  # time.time() it was read, or published by the bridge
 
 
 @dataclass
@@ -511,7 +512,8 @@ class Hub:
         """A reading obtained outside the reader (the read-back of a write, a state of the bridge): keep it and tell
         the listeners. `when` it is from, now without it."""
         self.restored.discard(key)
-        self.readings[key] = Reading(signed_values(self.model.messages[key], values), when or time.time())
+        now = time.time()
+        self.readings[key] = Reading(signed_values(self.model.messages[key], values), when or now, now)
         self._failures.pop(key, None)
         self._notify(key)
 
@@ -779,11 +781,12 @@ class Hub:
         if guard is not None and values[guard.index] != "0":
             self._invalid(message, f"first answer byte {values[guard.index]}", forced, once)
             return 0.0
-        received = await self._received(message) if message.passive else time.time()
+        read = time.time()
+        received = await self._received(message) if message.passive else read
         self._failures.pop(key, None)
         self._forced.discard(key)
         self.restored.discard(key)
-        self.readings[key] = Reading(signed_values(message, values), received)
+        self.readings[key] = Reading(signed_values(message, values), received, read)
         self._due[key] = now + interval
         self._notify(key)
         return 0.0
@@ -939,9 +942,10 @@ class Hub:
         return job
 
     def job_progress(self, job: ReadJob) -> dict[str, Any]:
-        """How far a job is: asked (done), with a value read since it started (read), stopped, ended."""
+        """How far a job is: asked (done), with a value read since it started (read), stopped, ended. A passive value
+        counts when it was read since, however long before it was received."""
         left = sum(1 for key in job.keys if self._job_of.get(key) == job.id)
-        read = sum(1 for key in job.keys if (r := self.readings.get(key)) is not None and r.when >= job.started)
+        read = sum(1 for key in job.keys if (r := self.readings.get(key)) is not None and r.read >= job.started)
         if left == 0 and job.ended is None:
             job.ended = time.time()
         return {"id": job.id, "total": len(job.keys), "done": len(job.keys) - left - job.stopped, "read": read,
@@ -1009,7 +1013,8 @@ class Hub:
                 continue
             if 0 <= now - reading.when < self.interval(self.model.messages[key]):
                 # kept from before a reload, which may have brought other metadata
-                self.readings[key] = Reading(signed_values(self.model.messages[key], reading.values), reading.when)
+                self.readings[key] = Reading(signed_values(self.model.messages[key], reading.values), reading.when,
+                                             reading.read)
                 self.restored.add(key)
 
     def snapshot(self) -> dict[str, object]:

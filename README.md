@@ -1326,7 +1326,7 @@ The release notes on GitHub give each version in full; here only what changed wh
 
 - Next (not released): a slot of a weekly program that ends when it starts (`00:00-00:00`) is shown as unused.
   Over ebusd, a value a device no longer sends becomes unknown also when ebusd has started again since, and stays so
-  when the integration is reloaded.
+  when the integration is reloaded; and a read on demand from the panel counts such a value as read.
 - 2.15.0: the panel is easier to read; the definitions stay 4.7.1, and the entities and what can be written do not
   change. The overview starts with the figures of the installation, then its boilers and its circuits as tables. In the
   device tables the values nothing reads are folded in one line, and a program not read yet takes one line. Addresses,

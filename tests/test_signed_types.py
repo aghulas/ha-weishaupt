@@ -171,9 +171,9 @@ async def test_readings_kept_across_a_reload_are_read_as_the_new_metadata_says(h
     await setup(hass, entry)
     hub = entry.runtime_data
     when = time.time()
-    hub.restore({SETBACK: Reading(("3276.8",), when), SLOPE: Reading(("12.5",), when)})
+    hub.restore({SETBACK: Reading(("3276.8",), when, when + 1), SLOPE: Reading(("12.5",), when, when)})
     assert hub.reading(SETBACK) == ("-",) and hub.reading(SLOPE) == ("12.5",)
-    assert hub.readings[SETBACK].when == when
+    assert (hub.readings[SETBACK].when, hub.readings[SETBACK].read) == (when, when + 1)
 
 
 @pytest.mark.parametrize("newer", ["definitions", "metadata", "both"])

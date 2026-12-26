@@ -4,6 +4,7 @@ only; nothing written to the bus."""
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 
 from homeassistant.helpers import entity_registry as er
 
@@ -98,6 +99,26 @@ async def test_a_stop_withdraws_only_its_own_reads(hass, fake):
     assert not set(job.keys) & set(program)
     hub.async_stop_job(job.id)
     assert set(program) <= hub._once  # the program's reads stay queued
+
+
+async def test_a_passive_value_counts_as_read_when_it_is_read(hass, fake):
+    """No entity listens to it, and its device sent it last before the job was asked for."""
+    key = "ka/Boiler2Status"
+    fake.heard[key] = datetime(2026, 12, 25, 13, 12)
+    entry = await _loaded(hass, fake)
+    registry = er.async_get(hass)
+    for item in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if item.unique_id.startswith(f"{entry.entry_id}_{key}/") and not item.disabled_by:
+            registry.async_update_entity(item.entity_id, disabled_by=er.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+    hub = entry.runtime_data
+    assert key not in hub.listened()
+    await asyncio.sleep(0.01)
+    job = hub.async_read_job([key])
+    await wait_until(lambda: hub.job_progress(job)["ended"])
+    await wait_until(lambda: hub.readings[key].read >= job.started, 2)
+    assert hub.readings[key].when < job.started
+    assert hub.job_progress(job)["read"] == hub.job_progress(job)["total"] == 1
 
 
 async def test_scope_and_errors(hass, fake, hass_ws_client):

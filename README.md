@@ -826,7 +826,7 @@ With writes enabled, a button **Set the clock from Home Assistant** (same device
 class: pressing it opens a confirmation in *Repairs* with the current offset. Confirmed, the
 integration keeps the bus quiet before second 00 of the next minute (10 s, the time an answer may
 take, and the gap: reads and writes wait; confirmed with less time left, it takes the minute after, and
-the confirmation shows the minute aimed at) and broadcasts Home Assistant's
+the confirmation shows the minute aimed at and the time needed) and broadcasts Home Assistant's
 time **at second 00 exactly**, from ebusd's own address; every controller takes it over, seconds
 included. If the connection to ebusd is not free within 2 s of second 00, **nothing is sent**: a
 time sent late would set the whole installation late. There is no action: no automation sets the
@@ -1030,7 +1030,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler; boilers 3 and 4 from definitions 3.3.0, 5 from 4.7.0) | 08, 18, 38, 78, f8 | live values, statistics and counters, fault memory and fault counters | — |
 | WTC oil boiler WTC-OB (definitions 2.4.0 and later; from 4.7.0 also as boiler 2 to 5) | 08, 18, 38, 78, f8 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
-| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals); from 4.7.1 the total burner starts, burner hours and operating hours of 03.15, its flue gas temperature and ionisation signal; from 4.8.0 its fan speed and pump signal; the user settings of 12.00 and 03.15 | — |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals); from 4.7.1 the total burner starts, burner hours and operating hours of 03.15, its flue gas temperature and ionisation signal; from 4.8.0 its fan speed and pump signal and, as boiler 2 to 5, its burner load; the user settings of 12.00 and 03.15 at `08` | — |
 | Gas boiler WTC-A, automat software 02.16 (definitions 4.8.0 and later); its status is the status broadcast of the *Installation* device | 08 | user settings (summer/winter changeover, room, flow and hot-water setpoints), created disabled | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
@@ -1060,7 +1060,8 @@ register they do not describe is not shown. Limits a second installation should 
   integration reads the software version from the device (*VersionMajor*): with 323 or 372, those of a heating module, no
   setting and no program is written there: use the module of that circuit (*Heating module 2* or *3*). 196 and 327 are room
   units; another number is not on record, and changes nothing. While the version has not been read, a write reads it first,
-  and is refused when the device does not answer.
+  and is refused when the device does not answer. Once the version is read, the panel says at the top of the page of that
+  device that a heating module answers there.
 - **WTC-A of software 03.06 beside a system manager**: its values are not read. ebusd asks them at `f6`, an address the
   system manager answers at too. A boiler of that software alone is read.
 - **Programs**: only those proven writable on their device can be changed (heating program 1 of room units 1 and 3,
@@ -1337,17 +1338,25 @@ under the same name. After the update:
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
 - 2.16.0 (not released): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
-  or ID. ebusd or the bridge can be updated before or after the integration; coming from 2.13.1 or older with the ebusd
-  transport, update the integration first (see 2.14.0). New, created disabled: the user settings of the WTC-A (12.00,
-  03.15 and 02.16), the fan speed and the pump signal of a WTC-A 03.15, and the boiler WTC-A of software 02.16. A setting
+  or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
+  integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the
+  files of ebusd still on 4.7.1, a WTC-A 03.15 or 12.00 has a repair, which names its new values as missing. New, created
+  disabled: the user settings of a WTC-A at `08` (12.00, 03.15 and 02.16), the fan speed and the pump signal of a WTC-A
+  03.15 and, as boiler 2 to 5, its burner load, and the boiler WTC-A of software 02.16. **With the bridge's experimental
+  reads on**, the sensors of the WTC-A that are now established lose *experimental_unverified* in their entity ID if you
+  left them disabled (one you enabled keeps its ID), and those 4.8.0 no longer has are removed: the set fan speed of a
+  03.15, its burner load at `08` (the status gives it), and, of the user settings, the flow setpoints of a 03.15, the
+  hot-water setpoint of a 12.00 and the summer/winter flag of both. One you renamed stays, named in a repair. A setting
   with a range that holds no value, and a holiday date that is not set, are unknown. Writes: nothing is offered nor sent to
-  room unit 2 or 3 where a heating module answers in its place, told by the version read from the device. *Set the clock*
-  confirmed with too little time before second 00 is sent at the minute after. Read: the WTC-A of software 03.06 is not
-  read beside a system manager, which answers in its place; the status a device no longer sends becomes unknown after 15
-  minutes; the number of a fault a boiler sends as its phase is shown with its meaning; the load of a boiler stays between
-  two heat demands; a program slot starting at midnight is read, one of no length (`00:00-00:00`) is unused, and a
-  legionella protection at midnight is shown as `00:00`. The panel: no table of settings scrolls sideways on a tablet, a
-  fault known only by its number in the phase is counted, a single oil boiler shows its outside temperature, and without a
+  room unit 2 or 3 where a heating module answers in its place, told by the version read from the device; the panel says
+  so on the page of that device. *Set the clock* confirmed with too little time before second 00 is sent at the minute
+  after. Read: the WTC-A of software 03.06 is not read beside a system manager, which answers in its place; the status a
+  device no longer sends becomes unknown after 15 minutes (through a bridge, from version 0.6.9); the number of a fault a
+  boiler sends as its phase is shown with its meaning (for a WTC-A through a bridge, from version 0.6.9); the load of a
+  boiler stays between two heat demands; a program slot starting at midnight is read, one of no length (`00:00-00:00`) is
+  unused, and a legionella protection at midnight is shown as `00:00`. The panel: no table of settings scrolls sideways on
+  a tablet, a fault known only by its number in the phase is counted, a fault number of the system manager or a room unit
+  that a boiler gives too is counted for the boiler only, a single oil boiler shows its outside temperature, and without a
   system manager the hot-water programs of a room unit are no longer called stored only. The installation report reads the
   boilers 3 to 5, the circuits 4 to 8 and the modules at 54 to 57 too; through a bridge, what its own copy of the list
   holds.

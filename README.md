@@ -912,7 +912,7 @@ what it does:
   message already read is asked again only when its value is older than 15 minutes, so that live
   values do not hold the pass up;
 - counters and fault memory at start and then **every hour** (option, 10 minutes to 1 hour), settings every 6
-  hours, weekly programs once a day;
+  hours, weekly programs once a day ([one at once](#reading-a-value-now) with `homeassistant.update_entity`);
 - states the devices send by themselves (boiler status, room unit exchanges) are read from the
   cache of ebusd every 30 s and cost the bus nothing;
 - a message is requested only while an **enabled** entity shows it: disabling entities lowers the
@@ -938,6 +938,51 @@ the default 2 s; every 10 minutes that is about a ninth of the bus time the inte
 gain, since counters change slowly. Above an hour, Home Assistant's long-term statistics, which are hourly, would get
 empty hours followed by jumps. In the MQTT mode the option changes nothing: the bridge reads counters every hour by
 itself.
+
+### Reading a value now
+
+A setting changed on a room unit or on the system manager itself shows in Home Assistant at its next reading, up to
+6 hours later (a program day: up to a day). To read it now, call the action `homeassistant.update_entity` (*Developer
+tools → Actions*, a script, an automation) on any entity of the integration that shows a value of a device:
+
+```yaml
+automation:
+  - alias: "Follow the room temperature set on the room unit"
+    triggers:
+      - trigger: time_pattern
+        minutes: "/30"
+    actions:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: number.room_unit_normal_room_temperature_setting
+      - if:
+          - condition: numeric_state
+            entity_id: number.room_unit_normal_room_temperature_setting
+            above: 21
+        then:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.heat_pump
+```
+
+- The device is asked, not the cache of ebusd, before anything else that is due and at the usual pace (one request at
+  a time, never closer than the gap). It is a read: nothing is written, and *Writes* may be off.
+- Entities of the same message (the sensor and the number of a setting) cost one request, a program day 3, a whole
+  program 21, a fault memory all its entries. Calls made while a request waits for its turn add none.
+- The action returns once the values are read, or could not be, **after 9 s at most**: about four messages at the
+  default gap of 2 s. What is not read by then still is, and shows when it comes. For the next step to use
+  more values than that, name a few entities per action, one action after another.
+- The next regular reading counts from this one. When the device does not answer, the value stays, the action does not
+  fail, and the device is asked once more a minute later; after three failed readings in a row the value is
+  *unknown*, as with the regular readings.
+- Values the devices send by themselves (boiler status, date and time) are not requested. While ebusd or the
+  bridge does not answer, nothing is asked.
+- With Weishaupt2MQTT the entities named in one call are read by one command of the bridge (five messages each), at
+  the bridge's own pace. Weekly programs and the entries of the fault memories cannot be asked there: they come at the
+  bridge's pace.
+
+**The bus is slow.** These requests go before the live values: a loop over 100 settings takes over three minutes at
+the default gap, during which the rest waits. Name the few settings you need, not every entity, and not every minute.
 
 If ebusd itself is configured to poll (`--pollinterval`, poll priorities in the CSV), both loads
 add up; the definitions release sets no poll priority.

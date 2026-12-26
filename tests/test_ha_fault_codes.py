@@ -7,8 +7,12 @@ import hashlib
 import json
 from pathlib import Path
 
+from homeassistant.helpers import device_registry as dr
+
+from custom_components.weishaupt.devices import registered
 from custom_components.weishaupt.model import METADATA_FILE
 from custom_components.weishaupt.panel import fault_tables
+from defs31 import gas_boiler_a_at_08
 from defs471 import bundled, by_boiler, install
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
@@ -120,6 +124,46 @@ async def test_the_codes_follow_the_boilers_ebusd_loaded(hass, fake, entity_regi
     await watch.async_check()
     await hass.async_block_till_done()
     assert hub.boilers == {"boiler"} and _shown(hass, entry, "fs1/ErrorStatus") == "F36"
+
+
+async def test_a_boiler_missing_for_a_while_keeps_its_type(hass, fake, entity_registry_enabled_by_default):
+    """A WTC-A beside a WTC-GB: 36 has no code. The WTC-A off, the number it may have caused does not get the
+    meaning of the WTC-GB, until its device is removed."""
+    install(hass, by_boiler(bundled()))
+    gas_boiler_a_at_08(fake, "ga12")
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    assert hub.boilers == {"boiler", "gas_boiler_a"}
+    hub.store("ka/ErrorStatus", ("36",))
+    await hass.async_block_till_done()
+    assert _shown(hass, entry, "ka/ErrorStatus") is None
+    fake.info = "\n".join(line for line in fake.info.splitlines() if not line.startswith("address 08:"))
+    watch = hass.data["weishaupt_device_watch"][entry.entry_id]
+    await watch.async_check()
+    await hass.async_block_till_done()
+    assert hub.boilers == {"boiler", "gas_boiler_a"} and _shown(hass, entry, "ka/ErrorStatus") is None
+    device = next(device for device_id, device in registered(hass, entry).items()
+                  if device_id in hub.model.devices and hub.model.devices[device_id].type == "gas_boiler_a")
+    dr.async_get(hass).async_remove_device(device.id)
+    await watch.async_check()
+    await hass.async_block_till_done()
+    assert hub.boilers == {"boiler"} and _shown(hass, entry, "ka/ErrorStatus") == "F36"
+
+
+async def test_a_boiler_the_restarted_bridge_does_not_list_yet_keeps_its_type(hass, entity_registry_enabled_by_default):
+    install(hass, by_boiler(bundled()))
+    entry, bus, patches = await _mqtt(hass, "4.7.1", ["ga12", "bc2", "ka", "em1", "broadcast"])
+    try:
+        bus.emit("weishaupt/ka/state", {"ErrorStatus": 36})
+        info = json.loads(bus.retained["weishaupt/bridge/info"])
+        bus.emit("weishaupt/bridge/info", info | {"circuits": ["bc2", "ka", "em1", "broadcast"]})
+        await hass.async_block_till_done()
+        assert entry.runtime_data.boilers == {"boiler", "gas_boiler_a"}
+        assert _shown(hass, entry, "ka/ErrorStatus") is None
+    finally:
+        await _close(hass, entry, patches)
 
 
 async def test_the_codes_follow_the_boilers_of_the_bridge(hass, entity_registry_enabled_by_default):

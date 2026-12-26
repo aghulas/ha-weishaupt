@@ -774,10 +774,16 @@ class Model:
         known = self.code_lists.get(name) if name is not None else None
         return None if known is None else known.entries.get(value)
 
-    def boiler_types(self, slave_addresses: set[str], loaded: dict[str, set[str]]) -> frozenset[str] | None:
+    def boiler_types(self, slave_addresses: set[str], loaded: dict[str, set[str]],
+                     known: Iterable[str] = ()) -> frozenset[str] | None:
         """The device types of the boilers on the bus (`loaded` as for `present_devices`); None when one of them is
         not known: a boiler address answers and ebusd loaded no file of a circuit of the metadata there. Empty when
-        no boiler answers."""
+        no boiler answers.
+
+        Beside a boiler that answers, one of `known` (the ids of the devices of the installation) whose address does
+        not answer counts too: switched off, or not scanned yet after a restart of ebusd, it may have caused a fault
+        number stored before, which must not get the meaning of the boiler left. A boiler that answers at the address
+        takes its place."""
         types: set[str] = set()
         for address in BOILER_ADDRESSES & slave_addresses:
             found = {device.type for device in self.devices.values() for c in device.circuits
@@ -785,6 +791,11 @@ class Model:
             if not found:
                 return None
             types |= found
+        if types:
+            for device in (self.devices[device_id] for device_id in known if device_id in self.devices):
+                addresses = BOILER_ADDRESSES & {c.address for c in device.circuits}
+                if addresses and not addresses & slave_addresses:
+                    types.add(device.type)
         return frozenset(types)
 
     def fault_attributes(self, fld: Field, value: Any, language: str, kind: str | None = None,

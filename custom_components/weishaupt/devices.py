@@ -73,7 +73,8 @@ class DeviceWatch:
         loaded = loaded_circuits({a.address: a.files for a in info.addresses.values() if a.address in slaves})
         # where `info` names no file, what `find` listed at the start of the entry (Hub.async_setup)
         loaded.update({a: c for a, c in self.hub.loaded_at.items() if a in slaves and a not in loaded})
-        self.hub.update_boilers(slaves, loaded)
+        known = registered(self.hass, self.entry)
+        self.hub.update_boilers(slaves, loaded, known)
         present = self.hub.model.present_devices(slaves, loaded)
         new = sorted(set(present) - set(self.hub.devices))
         if new and not self._reloading:
@@ -81,7 +82,6 @@ class DeviceWatch:
             _LOGGER.info("device(s) %s now on the bus: reloading the entry to add them", ", ".join(new))
             self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
         now = self._now()
-        known = registered(self.hass, self.entry)
         changed = False
         for device_id in known:
             if device_id not in self.hub.model.devices:

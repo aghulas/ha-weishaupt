@@ -18,6 +18,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.util import dt as dt_util
 
 from .const import DEFAULT_BASE_TOPIC
+from .devices import registered
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
 from .hub import Hub, ReadJob, WeishauptConfigEntry
@@ -441,7 +442,7 @@ class MqttHub(Hub):
         # an address ebusd loaded no file for yet: the bridge lists the circuits it may be as waiting
         waiting = set(data.get("circuits_waiting") or [])
         self.update_boilers(slaves | {c.address.lower() for dev in self.model.devices.values() for c in dev.circuits
-                                      if c.circuit in waiting}, reads_at)
+                                      if c.circuit in waiting}, reads_at, registered(self.hass, self.entry))
 
         if not self._started_up:
             self.devices = present

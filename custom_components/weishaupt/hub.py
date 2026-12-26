@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -290,7 +290,7 @@ class Hub:
                          ", ".join(sorted({c for c, _ in self.former_names.values()})))
         self.loaded_at = files
         self.devices = self.model.present_devices(slaves, files)
-        self.update_boilers(slaves, files)
+        self.update_boilers(slaves, files, expected or ())
         # of a device with two circuits at one address (the gas boiler WTC-A, `ga12` or `ga315`), the one ebusd
         # loaded: the other is not compared (it would be missing) and not waited for
         answering = [c for d in self.devices.values() for c in d.circuits
@@ -343,10 +343,11 @@ class Hub:
         self.usable -= self.model.unlisted(circuits, loaded)
 
     @callback
-    def update_boilers(self, slaves: set[str], loaded: dict[str, set[str]]) -> None:
+    def update_boilers(self, slaves: set[str], loaded: dict[str, set[str]], known: Iterable[str]) -> None:
         """Which boilers are on the bus (`Model.boiler_types`), at the set-up and each time the devices are looked
-        for: the entities of the fault numbers read in the list of the boiler are written again on a change."""
-        boilers = self.model.boiler_types(slaves, loaded)
+        for: the entities of the fault numbers read in the list of the boiler are written again on a change. `known`:
+        the devices registered for the entry; a boiler that is missing counts until its device is removed."""
+        boilers = self.model.boiler_types(slaves, loaded, known)
         if boilers == self.boilers:
             return
         self.boilers = boilers

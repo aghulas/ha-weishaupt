@@ -196,3 +196,14 @@ def test_without_the_key_the_boilers_change_nothing():
     ({"08", "18"}, {"08": {"bc1"}}, None), ({"08"}, {"08": {"hc"}}, None), ({"08", "38"}, {"38": {"bc3"}}, None)])
 def test_the_types_of_the_boilers_present(slaves, loaded, types):
     assert Model.load().boiler_types(slaves, loaded) == types
+
+
+@pytest.mark.parametrize(("slaves", "loaded", "known", "types"), [
+    # the WTC-A at 08 does not answer, beside a WTC-GB that does; another boiler in its place; no boiler at all
+    ({"18"}, {"18": {"bc2"}}, "ga12", {GB, A}), ({"08", "18"}, {"08": {"bc1"}, "18": {"bc2"}}, "ga12", {GB}),
+    ({"15"}, {"15": {"ka"}}, "ga12", set()), ({"08", "18"}, {"18": {"bc2"}}, "ga12", None),
+    ({"18"}, {"18": {"bc2"}}, "ka", {GB})])
+def test_a_known_boiler_that_does_not_answer_counts(slaves, loaded, known, types):
+    model = Model.load()
+    ids = {d.id for d in model.devices.values() if any(c.circuit == known for c in d.circuits)} | {"no-such-device"}
+    assert model.boiler_types(slaves, loaded, ids) == types

@@ -330,8 +330,9 @@ system fault log does not store whether a boiler number was a warning or a fault
 both codes (`W15/F15`). 0 (no fault) and numbers the lists do not hold have no such attribute. The system manager
 and the room units store the number of whatever boiler is installed: with definitions 4.7.1 and later it is read in
 the list of that boiler (WTC-GB, WTC-A or WTC-OB). With boilers of several types, only a number all of them mean
-alike has a code; with a boiler the definitions do not cover, only the numbers of the controllers have one. Up to
-definitions 4.7.0 the boiler list is the one of the WTC-GB.
+alike has a code; a boiler that is off counts until its device is removed. With a boiler the definitions do not
+cover, only the numbers of the controllers have one. Up to definitions 4.7.0 the boiler list is the one of the
+WTC-GB.
 
 The heating curve of a room unit is no entity: the panel draws it (see [The Weishaupt panel](#the-weishaupt-panel))
 from the formula of the definitions (3.0.1 and later).

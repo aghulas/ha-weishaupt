@@ -140,14 +140,14 @@ async def test_clock_set_from_the_panel_after_its_confirmation(hass, fake, log, 
     client = await hass_ws_client(hass)
     answer = (await _ask(client, type="weishaupt/panel/clock", entry_id=entry.entry_id))["result"]
     assert answer["status"] == "confirm" and answer["kind"] == "clock"
-    assert answer["placeholders"]["send_at"] == "11:45:00" and answer["placeholders"]["source"] == "31"
+    assert answer["placeholders"]["send_at"] == "11:46:00" and answer["placeholders"]["source"] == "31"
     assert fake.writes == [] and not [i for i in ir.async_get(hass).issues.values()
                                       if i.translation_key == "confirm_clock"]
     result = (await _ask(client, type="weishaupt/panel/confirm", entry_id=entry.entry_id,
                          pending_id=answer["pending_id"]))["result"]
     assert result["status"] == "written" and result["result"] == "sent" and result["result_text"] == "sent"
-    assert result["frame"] == "31fe070009000c00451118110326"
-    assert fake.writes == [(None, "Broadcast", "fe070009000c00451118110326")]
+    assert result["frame"] == "31fe070009000c00461118110326"  # half a second is too short for 11:45:00
+    assert fake.writes == [(None, "Broadcast", "fe070009000c00461118110326")]
 
 
 async def test_writes_are_for_administrators_and_need_writes_enabled(hass, fake, log, hass_ws_client,

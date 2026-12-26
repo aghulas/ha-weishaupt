@@ -15,7 +15,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import entity_registry as er
 
-from . import clock
 from .guard import WriteRefused
 from .writer import CLOCK_KEY, WriteFailed, _text
 
@@ -154,8 +153,8 @@ class ConfirmWriteFlow(RepairsFlow):
             return self.async_abort(reason="expired")
         if user_input is None:
             shown = dict(pending.placeholders)
-            if pending.key == CLOCK_KEY:  # the time it would send if confirmed now: second 00 of the next minute
-                shown["send_at"] = clock.next_minute(writer._now()).strftime("%H:%M:%S")
+            if pending.key == CLOCK_KEY:  # the time it would send if confirmed now
+                shown["send_at"] = writer.clock_target().strftime("%H:%M:%S")
             return self.async_show_form(step_id="confirm", data_schema=vol.Schema({}),
                                         description_placeholders=shown)
         placeholders = dict(pending.placeholders)

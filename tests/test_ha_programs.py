@@ -1,6 +1,7 @@
 """Weekly programs and the clock inside a Home Assistant test instance, against the simulated ebusd."""
 import asyncio
 import time
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 
 import pytest
@@ -312,13 +313,13 @@ async def test_clock_offset_unknown_when_ebusd_host_disagrees(hass, fake):
 
 
 async def test_set_clock_at_second_00(hass, fake, log):
-    """The button asks for a confirmation; confirmed at 11:44:59.5, the broadcast goes out at 11:45:00 exactly:
+    """The button asks for a confirmation; confirmed at 11:44:40, the broadcast goes out at 11:45:00 exactly:
     the telegram of the evidence record (`fe 07 00` `00 0c 00 45 11 18 11 03 26`), from ebusd's own address."""
     from homeassistant.components.repairs import repairs_flow_manager
     from homeassistant.setup import async_setup_component
     entry, writer = await writing(hass, fake, log)
     tz = dt_util.get_default_time_zone()
-    fake_clock = Clock(datetime(2026, 11, 18, 11, 44, 59, 500000, tzinfo=tz))
+    fake_clock = Clock(datetime(2026, 11, 18, 11, 44, 40, tzinfo=tz))
     writer._now, writer._sleep = fake_clock, fake_clock.sleep
     fake.clock_raw = master_broadcast(datetime(2026, 11, 18, 11, 44, 4))  # 12.0 °C outside, as the master sent
     button = er.async_get(hass).async_get_entity_id("button", DOMAIN, f"{entry.entry_id}_broadcast/Datetime/set")
@@ -345,7 +346,7 @@ async def test_set_clock_gives_up_rather_than_send_late(hass, fake, log):
     """The connection is not free within 2 s of second 00 (here the wait overran by 2.5 s): nothing is sent."""
     entry, writer = await writing(hass, fake, log)
     tz = dt_util.get_default_time_zone()
-    fake_clock = Clock(datetime(2026, 11, 18, 11, 44, 59, tzinfo=tz), overshoot=2.5)
+    fake_clock = Clock(datetime(2026, 11, 18, 11, 44, 45, tzinfo=tz), overshoot=2.5)
     writer._now, writer._sleep = fake_clock, fake_clock.sleep
     with pytest.raises(WriteFailed) as err:
         await writer.async_set_clock(None)
@@ -353,7 +354,7 @@ async def test_set_clock_gives_up_rather_than_send_late(hass, fake, log):
     assert writer.journal[-1]["result"] == "given up"
 
 
-@pytest.mark.parametrize("before,phase", [(2.5, 0.0), (1.2, 0.3), (1.0, 0.5), (0.8, 0.02)])
+@pytest.mark.parametrize("before,phase", [(2.5, 0.0), (2.0, 0.3), (1.8, 0.5), (1.75, 0.02)])
 async def test_set_clock_while_reads_are_due(hass, fake, log, before, phase):
     """Confirmed `before` seconds ahead of second 00, long before or just in time, `phase` seconds after a request of the
     reader, which always waits for its next turn: the bus is kept, the broadcast leaves at second 00, with the gap on
@@ -379,6 +380,33 @@ async def test_set_clock_while_reads_are_due(hass, fake, log, before, phase):
            if text.startswith(("read", "write")) and "Status" not in text]
     at = [verb for _, verb in bus].index("write")
     assert at > 0 and min(b[0] - a[0] for a, b in zip(bus, bus[1:])) >= gap - 0.02
+
+
+@pytest.mark.parametrize(("second", "sent_at"), [(49.0, "11:45:00"), (49.5, "11:46:00"), (59.9, "11:46:00")])
+async def test_set_clock_with_a_request_that_waits_long(hass, fake, log, second, sent_at):
+    """A request that began just before the confirmation may wait 10 s for its answer. Confirmed with less than that, and
+    the gap, before second 00, the clock is sent at the minute after, not given up; the dialog shows that minute."""
+    entry, writer = await writing(hass, fake, log)
+    hub = entry.runtime_data
+    hub.request_gap = 0.5
+    tz = dt_util.get_default_time_zone()
+    fake_clock = Clock(datetime(2026, 11, 18, 11, 44, tzinfo=tz) + timedelta(seconds=second))
+    writer._now, writer._sleep = fake_clock, fake_clock.sleep
+    ends = fake_clock.now + timedelta(seconds=hub.client.timeout)
+    reserved = hub.async_bus_reserved
+
+    @asynccontextmanager
+    async def after_the_request():
+        async with reserved():
+            fake_clock.now = max(fake_clock.now, ends + timedelta(seconds=hub.request_gap))
+            yield
+
+    hub.async_bus_reserved = after_the_request
+    with pytest.raises(ConfirmationPending) as asked:
+        await writer.async_request_clock(None, inline=True)
+    assert asked.value.placeholders["send_at"] == sent_at
+    done = await writer.async_set_clock(None)
+    assert done["result"] == "sent" and done["requested"] == sent_at and len(fake.writes) == 1
 
 
 async def test_set_clock_needs_its_confirmation_and_the_switch(hass, fake, log):

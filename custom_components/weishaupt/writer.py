@@ -38,7 +38,7 @@ import asyncio
 import logging
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 import uuid
 from collections import defaultdict, deque
 from dataclasses import asdict, dataclass, field
@@ -810,6 +810,17 @@ class Writer:
         if self.hub.own_address != "31":
             raise WriteRefused("source_not_own", setting=CLOCK_KEY, own=self.hub.own_address or "-")
 
+    def _clock_lead(self) -> float:
+        """Seconds before second 00 from which the bus is kept quiet: the time an answer may still take, and the gap."""
+        return self.hub.client.timeout + self.hub.request_gap + 0.1
+
+    def clock_target(self) -> datetime:
+        """The minute the clock is sent at: the next one, or the one after when a request already waiting for its answer
+        could last beyond second 00, and the broadcast be given up as late."""
+        now = self._now()
+        target = clock.next_minute(now)
+        return target if (target - now).total_seconds() >= self._clock_lead() else target + timedelta(minutes=1)
+
     async def async_request_clock(self, user_id: str | None, inline: bool = False,
                                   language: str | None = None) -> None:
         """The set-clock button: a regulation write, so a confirmation first. Raises ConfirmationPending: a repair,
@@ -835,7 +846,7 @@ class Writer:
             "minutes": str(PENDING_TTL // 60)}
         self.pending[pending.id] = pending
         if inline:
-            pending.placeholders["send_at"] = clock.next_minute(self._now()).strftime("%H:%M:%S")
+            pending.placeholders["send_at"] = self.clock_target().strftime("%H:%M:%S")
             raise ConfirmationPending("", pending.placeholders, pending.id)
         issue_id = self.issue_id(pending.id)
         ir.async_create_issue(
@@ -848,11 +859,11 @@ class Writer:
         raise ConfirmationPending(issue_id, pending.placeholders, pending.id)
 
     async def async_set_clock(self, user_id: str | None) -> dict[str, Any]:
-        """Send Home Assistant's time at second 00 of the next minute, or nothing: if the connection to ebusd is
+        """Send Home Assistant's time at second 00 of `clock_target`, or nothing: if the connection to ebusd is
         not free within `clock.LATE` seconds of second 00, the broadcast is given up rather than sent late."""
         self._check_clock()
         self.guard.check(CLOCK_REGISTER, 0, 0, 0, None)
-        target = clock.next_minute(self._now())
+        target = self.clock_target()
         outside = self.last_clock.outside if self.last_clock else 0.0
         telegram = clock.telegram(target, outside)
         entry: dict[str, Any] = {
@@ -860,7 +871,7 @@ class Writer:
             "confirmed": True, "user_id": user_id, "before": None, "requested": target.strftime("%H:%M:%S"),
             "telegram": telegram, "read_back": None, "result": None, "frame": f"31{telegram}"}
         # keep the bus quiet before second 00: for a request still waiting for its answer then, and the gap after it
-        lead = (target - self._now()).total_seconds() - self.hub.client.timeout - self.hub.request_gap - 0.1
+        lead = (target - self._now()).total_seconds() - self._clock_lead()
         if lead > 0:
             await self._sleep(lead)
         deadline = target.timestamp() + clock.LATE

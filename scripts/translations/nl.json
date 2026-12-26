@@ -217,7 +217,7 @@
         "step": {
           "confirm": {
             "title": "De klok instellen — {device}",
-            "description": "- Klokmaster nu: {current} ten opzichte van de klok van de host van ebusd\n- Zal **{send_at}** versturen om precies {send_at} ({requested}, op seconde 00 van de volgende minuut). Als u bevestigt nadat die minuut begonnen is, wordt de volgende minuut gebruikt\n- Verzonden naar busadres `{address}`, commando `{register}`, vanaf bronadres `{source}` ({source_text})\n\nElke regelaar neemt de tijd over, seconden inbegrepen. Als de bus niet binnen {late} s na seconde 00 vrij is, wordt er niets verstuurd.",
+            "description": "- Klokmaster nu: {current} ten opzichte van de klok van de host van ebusd\n- Zal **{send_at}** versturen om precies {send_at} ({requested}, op seconde 00 van de minuut). Als er bij het bevestigen minder dan ongeveer 10 s over is, wordt de minuut erna gebruikt\n- Verzonden naar busadres `{address}`, commando `{register}`, vanaf bronadres `{source}` ({source_text})\n\nElke regelaar neemt de tijd over, seconden inbegrepen. Als de bus niet binnen {late} s na seconde 00 vrij is, wordt er niets verstuurd.",
             "submit": "De tijd versturen"
           }
         },

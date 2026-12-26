@@ -217,7 +217,7 @@
         "step": {
           "confirm": {
             "title": "Uhr stellen — {device}",
-            "description": "- Uhrzeit-Master jetzt: {current} gegenüber der Uhr des ebusd-Hosts\n- Sendet **{send_at}** genau um {send_at} ({requested}, bei Sekunde 00 der nächsten Minute). Wenn Sie nach Beginn dieser Minute bestätigen, wird die nächste Minute verwendet\n- Broadcast an Busadresse `{address}`, Befehl `{register}`, von Quelladresse `{source}` ({source_text})\n\nJeder Regler übernimmt die Uhrzeit einschließlich der Sekunden. Ist der Bus nicht innerhalb von {late} s nach Sekunde 00 frei, wird nichts gesendet.",
+            "description": "- Uhrzeit-Master jetzt: {current} gegenüber der Uhr des ebusd-Hosts\n- Sendet **{send_at}** genau um {send_at} ({requested}, bei Sekunde 00 der Minute). Bleiben bei der Bestätigung weniger als etwa 10 s, wird die folgende Minute verwendet\n- Broadcast an Busadresse `{address}`, Befehl `{register}`, von Quelladresse `{source}` ({source_text})\n\nJeder Regler übernimmt die Uhrzeit einschließlich der Sekunden. Ist der Bus nicht innerhalb von {late} s nach Sekunde 00 frei, wird nichts gesendet.",
             "submit": "Uhrzeit senden"
           }
         },

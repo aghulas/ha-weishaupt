@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -40,6 +41,23 @@ async def settled(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     hub = entry.runtime_data
     await wait_until(lambda: hub.snapshot()["due_now"] == 0)
     await hass.async_block_till_done()
+
+
+def slots_of(hub) -> list[float]:
+    """The times at which the requests to the bus take their slot, from now on. Those at which the simulated ebusd
+    receives them carry the jitter of the socket, more than 10 ms on a busy machine."""
+    taken, slot = [], hub._async_gap
+
+    async def recorded() -> None:
+        await slot()
+        taken.append(time.monotonic())
+
+    hub._async_gap = recorded
+    return taken
+
+
+def paced(taken: list[float], gap: float) -> bool:
+    return min(b - a for a, b in zip(taken, taken[1:])) >= gap - 1e-3
 
 
 def state_of(hass: HomeAssistant, entry: MockConfigEntry, key: str, platform: str = "sensor"):

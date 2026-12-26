@@ -11,7 +11,7 @@ from pytest_homeassistant_custom_component.common import async_capture_events
 from custom_components.weishaupt.const import DOMAIN, EVENT_CHANGE, EVENT_WRITE
 from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.writer import ConfirmationPending, WriteFailed
-from ha_common import make_entry, settled, setup, state_of
+from ha_common import make_entry, paced, settled, setup, slots_of, state_of
 
 
 def telegram_log(path, ff_age: float | None = None, newest_age: float = 1.0) -> str:
@@ -105,6 +105,7 @@ async def test_a_write_and_the_reader_keep_the_gap(hass, fake, log):
     hub = entry.runtime_data
     fake.commands.clear()
     hub.request_gap = 0.1
+    taken = slots_of(hub)
     waiting = [key for key in hub.listened() if not hub.model.messages[key].passive][:12]
     for key in waiting:
         hub._due[key] = 0.0
@@ -112,9 +113,9 @@ async def test_a_write_and_the_reader_keep_the_gap(hass, fake, log):
     await hass.services.async_call("number", "set_value", {
         "entity_id": number_id(hass, entry, "em2/RoomNormalTemp"), "value": 22}, blocking=True)
     assert len(fake.writes) == 1
-    steps = [(when, text) for when, text in fake.commands if "Status" not in text and not text.startswith("find")]
-    assert min(b[0] - a[0] for a, b in zip(steps, steps[1:])) >= 0.09
-    asked = sum(text.startswith("read -m") for _, text in steps)
+    steps = [text for _, text in fake.commands if "Status" not in text and not text.startswith("find")]
+    assert len(taken) >= len(steps) and paced(taken, 0.1)
+    asked = sum(text.startswith("read -m") for text in steps)
     assert 2 <= asked <= 5  # the reader went on meanwhile, at most one read before each step of the write
 
 

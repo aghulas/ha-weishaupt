@@ -11,7 +11,7 @@ from homeassistant.helpers import entity as ha_entity, entity_registry as er
 
 from custom_components.weishaupt import hub as hub_module
 from custom_components.weishaupt.const import DOMAIN, REFRESH_WAIT, RETRY_INTERVAL, SETTING_INTERVAL
-from ha_common import make_entry, settled, setup, wait_until
+from ha_common import make_entry, paced, settled, setup, slots_of, wait_until
 from test_ha_writes import log  # noqa: F401 (fixture)
 
 SETTING = "fs1/RoomNormalTemp"
@@ -124,6 +124,7 @@ async def test_repeated_calls_do_not_pile_up(hass, fake, running):
 async def test_before_what_is_due_and_at_the_usual_gap(hass, fake, running):
     hub = running.runtime_data
     hub.request_gap = 0.15
+    taken = slots_of(hub)
     others = ["bc1/Temperatures", "bc2/Temperatures", "ka/BlockingTime"]
     for key in others:
         hub._due[key] = 0.0
@@ -134,9 +135,9 @@ async def test_before_what_is_due_and_at_the_usual_gap(hass, fake, running):
     order = [text for text in reads(fake) if "Status" not in text]
     assert sum("-m" in text for text in order[:4]) <= 1
     await wait_until(lambda: all(due_in(hub, key) > 0 for key in others))
-    bus = [when for when, text in fake.reads_of()
+    bus = [text for text in reads(fake)
            if not hub.model.messages["/".join(text.split(" -c ")[1].split())].passive]
-    assert min(b - a for a, b in zip(bus, bus[1:])) >= 0.14
+    assert len(taken) >= len(bus) and paced(taken, 0.15)
 
 
 async def test_during_the_first_pass(hass, fake, log, entity_registry_enabled_by_default):  # noqa: F811
@@ -305,6 +306,7 @@ async def test_a_write_meanwhile(hass, fake, running):
     steps: the write is taken, the value shown is the one written, and no two requests are closer than the gap."""
     hub = running.runtime_data
     hub.request_gap = 0.1
+    taken = slots_of(hub)
     entity = entity_id(hass, running, f"{SETTING}/value", "number")
     others = [entity_id(hass, running, f"{key}/value", "number")
               for key in ("em2/RoomNormalTemp", "em3/RoomNormalTemp", "em2/RoomSetbackTemp")]
@@ -318,8 +320,8 @@ async def test_a_write_meanwhile(hass, fake, running):
     await asyncio.gather(*calls)
     assert len(fake.writes) == 1 and hub.writer.journal[-1]["result"] == "ok"
     assert hass.states.get(entity).state == "21.5" and hub.reading(SETTING) == ("21.5",)
-    bus = [when for when, text in fake.commands if text.startswith("read -f") or text.startswith("write")]
-    assert min(b - a for a, b in zip(bus, bus[1:])) >= 0.09
+    bus = [text for _, text in fake.commands if text.startswith("read -f") or text.startswith("write")]
+    assert len(taken) >= len(bus) and paced(taken, 0.1)
 
 
 async def test_a_write_does_not_wait_for_the_reads_asked_before(hass, fake, running):

@@ -109,6 +109,9 @@ test("offline: the overview keeps the last values received, not the faults; back
   assert.equal(p._glance.last.get("sensor.outside"), "9.0 °C");
   assert.equal(p._glance.last.has("sensor.dhw"), false); // no sensor: a dash, not -100
   assert.deepEqual(view.units.map((u: { kind: string }) => u.kind).includes("system"), true);
+  const page = markup(p._overview(p._tree));
+  assert.match(page, /Outside<\/dt>[\s\S]*9\.0 °C/);
+  assert.match(page, /Faults<\/dt><dd>unknown/);
   assert.deepEqual([view.faults, view.faults_known], [[], false]); // a fault of before is not said to be pending
   assert.equal(p.hass.states["sensor.outside"].state, "unavailable"); // Home Assistant's state is left alone
   subs[0].emit({ now: 1, available: true });

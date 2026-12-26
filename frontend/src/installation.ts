@@ -278,3 +278,58 @@ export function unitTitle(hass: Hass, unit: Unit, language: string): string {
   }
   return t(language, `ov_${unit.kind}`);
 }
+
+// ---- the panel's overview: the figures of the installation, then its boilers and its circuits as tables --------------
+
+export interface BoilerLine {
+  unit: Unit;
+  running: boolean | null; // null when no value read tells it
+}
+
+export interface Glance {
+  boilers: BoilerLine[];
+  circuits: Unit[]; // the heating modules and room units, circuit 1 to 8
+  outside: Fact | null;
+  supply: Fact | null;
+  dhw: Fact | null;
+  dhw_set: Fact | null;
+  rest: Fact[]; // what the system says beside these
+}
+
+const factOf = (unit: Unit | undefined, slot: string): Fact | null => unit?.facts.find((f) => f.slot === slot) ?? null;
+
+/** Whether a boiler runs: by its flame, else by its load; null when neither is read. */
+export function running(unit: Unit): boolean | null {
+  const flame = factOf(unit, "flame")?.state.state;
+  if (flame !== undefined && !OFF.has(flame)) return flame === "on" || flame === "1";
+  const load = factOf(unit, "load")?.state.state;
+  if (load === undefined || OFF.has(load) || !Number.isFinite(Number(load))) return null;
+  return Number(load) > 0;
+}
+
+/** The units of the overview by their place in the installation: the boilers in the order of the cascade, the
+ * circuits by the number of their device in the definitions, whatever its name; a room unit before the module of the
+ * same number. */
+export function atAGlance(hass: Hass, units: Unit[]): Glance {
+  const place = (unit: Unit): number => {
+    const match = /^(module|room)(\d+)$/.exec(definedDevice(hass, unit.device_id) ?? "");
+    return match ? Number(match[2]) * 2 + (match[1] === "module" ? 1 : 0) : Infinity;
+  };
+  const by = (a: number, b: number): number => (a === b ? 0 : a - b); // Infinity - Infinity is no order
+  const system = units.find((u) => u.kind === "system");
+  const water = units.find((u) => u.kind === "hot_water");
+  const boilers = units.filter((u) => u.kind === "boiler" || u.kind === "oil_boiler")
+    .sort((a, b) => by(Number(a.n ?? 1), Number(b.n ?? 1)))
+    .map((unit) => ({ unit, running: running(unit) }));
+  // alone, a boiler gives the flow temperature of the installation
+  const supply = factOf(system, "supply") ?? (boilers.length === 1 ? factOf(boilers[0].unit, "supply") : null);
+  return {
+    boilers,
+    circuits: units.filter((u) => u.kind === "circuit" || u.kind === "room").sort((a, b) => by(place(a), place(b))),
+    outside: factOf(system, "outside"),
+    supply,
+    dhw: factOf(water, "dhw"),
+    dhw_set: factOf(water, "dhw_set"),
+    rest: (system?.facts ?? []).filter((f) => f.slot !== "outside" && f.slot !== "supply"),
+  };
+}

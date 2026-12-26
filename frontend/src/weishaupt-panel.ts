@@ -53,7 +53,10 @@ import {
   type RowFilter,
 } from "./format.ts";
 import { freshInstallation } from "./installation-state.ts";
-import { factName, faultTarget, overview, stateText, unitTitle, withLastValues, type Fault, type Overview } from "./installation.ts";
+import {
+  atAGlance, factName, faultTarget, overview, stateText, unitTitle, withLastValues, type Fact, type Fault, type Glance, type Overview,
+  type Unit,
+} from "./installation.ts";
 import { copyPlan, copyTargets, fitsHour } from "./program-copy.ts";
 import { compare, snapshotRows, type Snapshot, type SnapshotSummary } from "./snapshots.ts";
 import {
@@ -2871,21 +2874,77 @@ export class WeishauptPanel extends LitElement {
     </div>`;
   }
 
+  /** A value of the overview, that opens its entity. */
+  private _factButton(fact: Fact): TemplateResult {
+    return html`<button class="fact-value" title=${factName(this.hass, fact)} @click=${() => this._open(fact.entity_id)}>${this._factText(fact)}</button>`;
+  }
+
+  private _factText(fact: Fact): string {
+    return this._glance?.last.get(fact.entity_id) ?? stateText(this.hass, fact.state);
+  }
+
+  /** The figures of the installation in a row: faults, boilers running, outside, flow, hot water. */
+  private _tiles(view: Overview, glance: Glance): TemplateResult {
+    const lang = this._lang;
+    const known = glance.boilers.filter((b) => b.running !== null);
+    const on = known.filter((b) => b.running).length;
+    const boilers = !known.length ? "—"
+      : glance.boilers.length === 1 ? t(lang, on ? "ov_running" : "ov_stopped")
+        : t(lang, "ov_running_of", { n: on, total: glance.boilers.length });
+    const silent = glance.boilers.length - known.length;
+    const tile = (name: string, value: unknown, more: unknown = nothing, kind = ""): TemplateResult =>
+      html`<div class="tile ${kind}"><dt>${name}</dt><dd>${value}${more}</dd></div>`;
+    return html`<dl class="tiles">
+      ${tile(t(lang, "faults"), view.faults.length || t(lang, view.faults_known ? "none" : "cap_unknown"), nothing,
+        view.faults.length ? "fault" : "")}
+      ${glance.boilers.length
+        ? tile(t(lang, glance.boilers.length === 1 ? "ov_boiler" : "nav_boilers", { n: "" }).trim(), boilers,
+            known.length && silent ? html` <small>${t(lang, "ov_silent", { n: silent })}</small>` : nothing)
+        : nothing}
+      ${glance.outside ? tile(t(lang, "ov_outside"), this._factButton(glance.outside)) : nothing}
+      ${glance.supply ? tile(t(lang, "ov_flow"), this._factButton(glance.supply)) : nothing}
+      ${glance.dhw || glance.dhw_set
+        ? tile(t(lang, "ov_hot_water"), glance.dhw ? this._factButton(glance.dhw) : "—",
+            glance.dhw_set ? html` <small>${t(lang, "ov_set", { value: this._factText(glance.dhw_set) })}</small>` : nothing)
+        : nothing}
+    </dl>`;
+  }
+
+  /** The units of one kind as a table, a line each; a column no unit has a value for is left out. */
+  private _unitTable(title: string, units: Unit[], columns: [slots: string[], name: string][], isOn: (unit: Unit) => boolean): TemplateResult {
+    const lang = this._lang;
+    const factIn = (unit: Unit, slots: string[]): Fact | undefined =>
+      slots.map((slot) => unit.facts.find((f) => f.slot === slot)).find((f) => f !== undefined);
+    const used = columns.filter(([slots]) => units.some((unit) => factIn(unit, slots)));
+    return html`<h3>${title}</h3>
+      <div class="scroll"><table class="units" role="table">
+        <thead role="rowgroup"><tr role="row">
+          <th scope="col" role="columnheader">${t(lang, "name")}</th>
+          ${used.map(([, name]) => html`<th scope="col" role="columnheader">${t(lang, name)}</th>`)}
+        </tr></thead>
+        <tbody role="rowgroup">
+          ${units.map((unit) => html`<tr role="row">
+            <th scope="row" role="rowheader">${unitTitle(this.hass, unit, lang)}</th>
+            ${used.map(([slots, name], i) => {
+              const fact = factIn(unit, slots);
+              const lit = i === 0 && isOn(unit);
+              return html`<td role="cell" class="num ${fact ? "" : "empty"} ${lit ? "on" : ""}" data-label=${t(lang, name)}>${fact ? this._factButton(fact) : "—"}</td>`;
+            })}
+          </tr>`)}
+        </tbody>
+      </table></div>`;
+  }
+
   /** The installation at a glance, from the states of its entities: nothing is asked from the bus. */
   private _overview(tree: Tree): TemplateResult {
     const lang = this._lang;
     const view = this._view(tree);
-    const writes = tree.writes;
+    const glance = atAGlance(this.hass, view.units);
+    const lit = new Set(glance.boilers.filter((b) => b.running).map((b) => b.unit));
     return html`<h2>${t(lang, "ov_title")}</h2>
-      <p class="secondary">
-        ${t(lang, "ov_hint")} · ${t(lang, "ov_definitions", { version: tree.definitions.version })}${writes
-          ? html` · ${t(lang, "writes")}: ${t(lang, this._switchOn() ? "switch_on" : "switch_off")},
-              ${t(lang, "per_hour", { n: writes.writes_last_hour, max: writes.max_per_hour })}`
-          : nothing}
-      </p>
-      <h3>${t(lang, "ov_faults")}</h3>
+      ${view.units.length || view.faults_known || view.faults.length ? this._tiles(view, glance) : nothing}
       ${view.faults.length
-        ? html`<ul class="ov-faults">
+        ? html`<h3>${t(lang, "ov_faults")}</h3><ul class="ov-faults">
             ${view.faults.map(
               (f) => html`<li>
                 <strong>${this._faultDevice(tree, f)}</strong>
@@ -2893,24 +2952,28 @@ export class WeishauptPanel extends LitElement {
               </li>`,
             )}
           </ul>`
-        : html`<p class="secondary">${t(lang, view.faults_known ? "ov_no_fault" : "ov_fault_unknown")}</p>`}
-      ${view.units.length
-        ? html`<div class="overview">
-            ${view.units.map(
-              (unit) => html`<section class="ov-unit">
-                <h3>${unitTitle(this.hass, unit, lang)}</h3>
-                <dl class="facts">
-                  ${unit.facts.map(
-                    (fact) => html`<div class="fact">
-                      <dt>${factName(this.hass, fact)}</dt>
-                      <dd><button class="link" @click=${() => this._open(fact.entity_id)}>${this._glance?.last.get(fact.entity_id) ?? stateText(this.hass, fact.state)}</button></dd>
-                    </div>`,
-                  )}
-                </dl>
-              </section>`,
-            )}
+        : view.faults_known ? nothing : html`<p class="secondary">${t(lang, "ov_fault_unknown")}</p>`}
+      ${view.units.length ? nothing : html`<p class="secondary">${t(lang, "ov_empty")}</p>`}
+      ${glance.boilers.length
+        ? this._unitTable(t(lang, "nav_boilers"), glance.boilers.map((b) => b.unit),
+            [[["phase", "flame"], "ov_state"], [["load"], "ov_output"], [["supply"], "ov_flow"]], (unit) => lit.has(unit))
+        : nothing}
+      ${glance.circuits.length
+        ? this._unitTable(t(lang, "nav_circuits"), glance.circuits,
+            [[["room"], "ov_room_temp"], [["supply"], "ov_flow"], [["supply_set"], "ov_flow_set"], [["pump"], "ov_pump"]], () => false)
+        : nothing}
+      ${glance.rest.length
+        ? html`<h3>${t(lang, "ov_system")}</h3><div class="overview">
+            <dl class="facts">
+              ${glance.rest.map(
+                (fact) => html`<div class="fact">
+                  <dt>${factName(this.hass, fact)}</dt>
+                  <dd><button class="link" @click=${() => this._open(fact.entity_id)}>${this._glance?.last.get(fact.entity_id) ?? stateText(this.hass, fact.state)}</button></dd>
+                </div>`,
+              )}
+            </dl>
           </div>`
-        : html`<p class="secondary">${t(lang, "ov_empty")}</p>`}`;
+        : nothing}`;
   }
 
   private _definitions(tree: Tree): TemplateResult {
@@ -2920,7 +2983,7 @@ export class WeishauptPanel extends LitElement {
   static styles = [unsafeCSS(FACT_LIST_CSS), css`
     .overview {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
       gap: 12px;
     }
   `, unsafeCSS(PANEL_CSS)];

@@ -63,6 +63,9 @@ export const PANEL_CSS = `
       align-items: center;
       gap: 8px;
     }
+    .table-tools > span:last-child {
+      margin-inline-start: auto;
+    }
     .follow {
       white-space: nowrap;
       font-weight: normal;
@@ -106,14 +109,54 @@ export const PANEL_CSS = `
     .writes-pill.off {
       color: var(--secondary-text-color);
     }
-    .ov-unit {
+    dl.tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: 10px;
+      margin: 0 0 12px;
+    }
+    .tile {
+      min-width: 0;
       border: 1px solid var(--divider-color);
       border-radius: 8px;
       padding: 8px 12px;
     }
-    .ov-unit h3 {
-      margin: 0 0 6px;
-      overflow-wrap: break-word; /* a long device name */
+    .tile dt {
+      font-size: 0.9em;
+    }
+    .tile dd {
+      margin-top: 2px;
+      font-size: 1.3em;
+      overflow-wrap: break-word;
+    }
+    .tile small {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 0.7em;
+      color: var(--secondary-text-color);
+    }
+    .tile.fault {
+      border-color: var(--error-color);
+    }
+    .tile.fault dd {
+      color: var(--error-color);
+    }
+    button.fact-value {
+      padding: 0;
+      border: 0;
+      background: none;
+      text-align: start;
+      cursor: pointer;
+    }
+    button.fact-value:hover {
+      text-decoration: underline;
+    }
+    table.units td.on {
+      font-weight: 500;
+      color: var(--primary-color);
+    }
+    table.units td.on::after {
+      content: " \\25cf";
     }
     .fault-banner {
       display: grid;
@@ -810,6 +853,9 @@ export const PANEL_CSS = `
       align-items: center;
       gap: 6px 12px;
     }
+    .program-line .badge {
+      font-size: 0.8em;
+    }
     .program-line h3 {
       flex: 1 1 200px;
       margin: 0;
@@ -1158,6 +1204,39 @@ export const PANEL_CSS = `
       }
       table.stack td {
         margin-top: 3px;
+      }
+      dl.tiles {
+        grid-template-columns: 1fr 1fr;
+      }
+      table.units,
+      table.units tbody {
+        display: block;
+      }
+      table.units thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      table.units tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--divider-color);
+      }
+      table.units tbody th,
+      table.units td {
+        padding: 0;
+        border: 0;
+      }
+      table.units tbody th {
+        flex: 1 1 100%;
+      }
+      table.units td.empty {
+        display: none;
       }
       table.week,
       table.week thead,

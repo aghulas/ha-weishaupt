@@ -1,7 +1,7 @@
 // The installation overview: only states and registry display entries, as the card sees them.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { factName, faultTarget, overview, stateText, unitTitle, type Fault } from "../src/installation.ts";
+import { atAGlance, factName, faultTarget, overview, stateText, unitTitle, type Fault } from "../src/installation.ts";
 import { STRINGS } from "../src/strings.ts";
 import type { Hass } from "../src/types.ts";
 
@@ -226,4 +226,35 @@ test("a cascade of several automats: a fault code names its boiler, once, and le
   assert.deepEqual(new Set(faults.map((f) => `${f.device} ${f.code}`)), new Set(["oil-boiler-2 57", "boiler3 null"]));
   const devices = [{ id: "oil-boiler-3", menus: [{ id: "info" }], rows: [] }] as unknown as Parameters<typeof faultTarget>[1];
   assert.equal(faultTarget(faults.find((f) => f.device === "boiler3")!, devices, [])?.device, "oil-boiler-3");
+});
+
+test("the panel's overview: boilers and circuits in the order of the installation, those running counted", () => {
+  const hass = cascade({
+    "binary_sensor.b1_flame": ["manager_boiler1status_flame", "dm", "on"],
+    "binary_sensor.b2_flame": ["manager_boiler2status_flame", "dm", "off"],
+    "sensor.b2_load": ["manager_boiler2power_currentload", "dm", "33"], // the flame is off, whatever the load says
+    "sensor.b5_load": ["boiler_operation_load", "b5", "40"],
+    "sensor.b4_supply": ["manager_boiler4status_supplytemp", "dm", "50"],
+    "sensor.outside": ["manager_outsidetemp", "dm", "7.5"],
+    "sensor.flow": ["manager_decoupletemp", "dm", "59.6"],
+    "sensor.load": ["manager_status_load", "dm", "54"],
+    "sensor.dhw": ["manager_dhwtemp", "dm", "48"],
+    "sensor.r4": ["room_roomtemp", "r4", "20"],
+    "sensor.r2": ["room_roomtemp", "r2", "20"],
+    "sensor.m2": ["module_supplyhctemp", "m2", "35"],
+    "sensor.r1": ["room_roomtemp", "r1", "20"],
+  }, { b5: "boiler5", r4: "room4", r2: "room2", m2: "module2", r1: "room1" });
+  const glance = atAGlance(hass, overview(hass).units);
+  assert.deepEqual(glance.boilers.map((b) => [b.unit.n, b.running]), [["1", true], ["2", false], ["4", null], ["5", true]]);
+  assert.deepEqual(glance.circuits.map((u) => u.device_id), ["r1", "r2", "m2", "r4"]);
+  assert.equal(glance.supply?.entity_id, "sensor.flow");
+  assert.deepEqual([glance.outside?.entity_id, glance.dhw?.entity_id, glance.dhw_set], ["sensor.outside", "sensor.dhw", null]);
+  assert.deepEqual(glance.rest.map((f) => f.slot), ["load"]);
+});
+
+test("the panel's overview of a single boiler: its flow temperature is the installation's", () => {
+  const hass = hassWith({ "sensor.supply": ["gas_boiler_a_status_supplytemp", "dg", "61"] });
+  const glance = atAGlance(hass, overview(hass).units);
+  assert.equal(glance.supply?.entity_id, "sensor.supply");
+  assert.deepEqual(glance.boilers.map((b) => b.running), [null]);
 });

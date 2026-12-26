@@ -242,6 +242,7 @@ export class WeishauptPanel extends LitElement {
   private _loggerRequest = 0;
   private _loggerChart?: { key: unknown[]; result: ReturnType<typeof chart> };
   private _snapshotCache: Record<string, Snapshot> = {};
+  private _weekBase: Record<string, Days> = {}; // program being changed -> its week as last read, to compare with
   // the copy of a weekly program being prepared: its source, the target chosen, the result of the write
   declare _copy: { from: string; to: string; result?: { text: string; error: boolean } } | undefined;
   private _faultTimer?: number;
@@ -640,7 +641,10 @@ export class WeishauptPanel extends LitElement {
       const keys = new Set((this._faults ?? []).flatMap((f) => f.keys));
       if (Object.keys(event.readings).some((k) => keys.has(k))) this._loadFaults(1000);
     }
-    if (event.programs) this._programs = { ...this._programs, ...event.programs };
+    if (event.programs) {
+      for (const [key, week] of Object.entries(event.programs)) this._weekReceived(key, week);
+      this._programs = { ...this._programs, ...event.programs };
+    }
     if (event.jobs) {
       const jobs = event.jobs;
       this._reads = Object.fromEntries(Object.entries(this._reads).map(([scope, read]) => [
@@ -1526,7 +1530,25 @@ export class WeishauptPanel extends LitElement {
     // a day not read yet starts empty and is written only if something is typed or drawn in it
     for (let day = 1; day <= 7; day++) draft[String(day)] = this._dayText(week, String(day)) ?? "";
     this._weekDraft = { ...this._weekDraft, [program.key]: draft };
+    this._weekBase = { ...this._weekBase, [program.key]: { ...week } };
     this._weekResult = { ...this._weekResult, [program.key]: undefined as never };
+  }
+
+  /** The days of a program being changed, received: a day not read when its change started and still empty takes what
+   * was read. Left empty, it would count as a change that clears it. */
+  private _weekReceived(program: string, week: Days): void {
+    const draft = this._weekDraft[program];
+    if (!draft) return;
+    const base = { ...this._weekBase[program] };
+    const next = { ...draft };
+    for (const day of Object.keys(draft)) {
+      const text = this._dayText(week, day);
+      if (text === null) continue; // not read yet, or not again since a reload: what was known stays
+      if (this._dayText(base, day) === null && draft[day].trim() === "") next[day] = text;
+      base[day] = week[day];
+    }
+    this._weekBase = { ...this._weekBase, [program]: base };
+    this._weekDraft = { ...this._weekDraft, [program]: next };
   }
 
   private _setDay(program: string, day: string, text: string): void {
@@ -1543,7 +1565,8 @@ export class WeishauptPanel extends LitElement {
     const draft = this._weekDraft[program.key] ?? {};
     const week = this._programs[program.key];
     return Object.keys(draft).filter((day) => {
-      const current = this._dayText(week, day);
+      // while the integration loads again nothing is known of the week: compared with what was known before
+      const current = this._dayText(week, day) ?? this._dayText(this._weekBase[program.key], day);
       if (current === null && draft[day].trim() === "") return false;
       const parsed = parseDay(draft[day]);
       const text = "ranges" in parsed ? formatDay(parsed.ranges) : draft[day];

@@ -512,3 +512,35 @@ test("a change of a setting: its confirmation and its result with the decimal ma
   for (const value of ["21,5 °C", "22,5 °C", "15,0 à 35,0 °C, pas de 0,5"]) assert.ok(text.includes(value), value);
   assert.match(p._resultText({ status: "written", result: "ok", before: "21.5 °C", after: "22.0 °C" }).text, /21,5 °C → 22,0 °C/);
 });
+
+test("a program opened and not changed: no change while the integration loads again, nor once it is read", async () => {
+  const { p, subs } = panel();
+  const program = { key: "fs1/heating1", label: { en: "Heating program 1" }, writable: true };
+  p._tree = { devices: [{ id: "room1", label: { en: "Room unit 1" }, programs: [program] }] };
+  const read = { "fs1/heating1": { 1: [["06:00", "22:00"]], 2: [], 3: null } };
+  const none = { "fs1/heating1": { 1: null, 2: null, 3: null } };
+  p._programs = read;
+  p._startWeek(program);
+  for (const missing of [{}, none]) { // what a reload leaves, then the first answer of the integration
+    p._programs = missing;
+    assert.deepEqual([p._changed(program), p._unwritten()], [[], []]);
+  }
+  p._setDay("fs1/heating1", "1", "07:00-22:00");
+  assert.deepEqual(p._changed(program), ["1"]); // a change stays one, read or not
+  // not read when its change started: the days read meanwhile are shown, not cleared by the write
+  p._programs = {};
+  p._entryId = "one";
+  void p._subscribe("one");
+  await settle();
+  subs.forEach(opened);
+  await settle();
+  p._startWeek(program);
+  p._setDay("fs1/heating1", "2", "08:00-09:00");
+  subs[0].emit({ now: 0, programs: none });
+  subs[0].emit({ now: 0, programs: read });
+  assert.deepEqual([p._weekDraft["fs1/heating1"]["1"], p._weekDraft["fs1/heating1"]["2"]], ["06:00-22:00", "08:00-09:00"]);
+  assert.deepEqual(p._changed(program), ["2"]);
+  p._setDay("fs1/heating1", "1", ""); // cleared by hand: a change, and the next reading does not undo it
+  subs[0].emit({ now: 0, programs: read });
+  assert.deepEqual(p._changed(program), ["1", "2"]);
+});

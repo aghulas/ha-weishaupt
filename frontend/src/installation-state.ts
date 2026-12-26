@@ -16,6 +16,7 @@ export function freshInstallation() {
     _draft: "",
     _rowResult: {},
     _weekDraft: {},
+    _weekBase: {},
     _weekResult: {},
     _reads: {},
     _pending: {},

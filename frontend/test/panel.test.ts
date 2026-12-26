@@ -256,6 +256,10 @@ test("a program without a day read: one line with its read, never empty bars; th
   p._programs = {};
   p._startWeek(program);
   assert.match(view(), /Write the changed days/);
+  assert.match(view(), /<p class="secondary">not read yet<\/p>/); // seven empty days: not what was read
+  assert.doesNotMatch(view(), /read once: follow it/);
+  p._programs = { "fs1/heating2": { 1: [] } };
+  assert.match(view(), /read once: follow it to keep it up to date/);
 });
 
 test("a program changed and not written: leaving asks first, and stays when refused", () => {

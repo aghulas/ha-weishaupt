@@ -2198,6 +2198,7 @@ export class WeishauptPanel extends LitElement {
           }))
         : {};
       const invalid = Object.values(errors).some(Boolean);
+      const known = Object.values(week ?? {}).some((day) => day !== null && day !== undefined);
       const note = program.edited_on
         ? t(lang, "edited_on_program", {
             program: label(program.edited_on.label, lang), device: label(program.edited_on.device, lang),
@@ -2205,12 +2206,11 @@ export class WeishauptPanel extends LitElement {
         : !program.read
         ? t(lang, "not_read_program")
         : !program.listened
-          ? t(lang, "program_not_listened")
+          ? t(lang, known ? "program_not_listened" : "day_unread")
           : program.writable
             ? t(lang, "editable")
             : t(lang, "not_editable");
       const result = this._weekResult[program.key];
-      const known = Object.values(week ?? {}).some((day) => day !== null && day !== undefined);
       if (!editing && !known) return this._unreadProgram(program, note);
       return html`<section class="program">
         <h3>

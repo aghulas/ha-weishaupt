@@ -451,8 +451,13 @@ class MqttHub(Hub):
         present = self.model.present_devices(slaves, reads_at)
         # an address ebusd loaded no file for yet: the bridge lists the circuits it may be as waiting
         waiting = set(data.get("circuits_waiting") or [])
-        self.update_boilers(slaves | {c.address.lower() for dev in self.model.devices.values() for c in dev.circuits
-                                      if c.circuit in waiting}, reads_at, registered(self.hass, self.entry))
+        # the boilers ebusd has no definitions for (bridge 0.6.5; not known before): they answer without a file of the
+        # metadata, whatever circuit the bridge still lists there from before
+        foreign = data.get("boilers_without_definitions")
+        foreign = {a.lower() for a in foreign if isinstance(a, str)} if isinstance(foreign, list) else set()
+        self.update_boilers(slaves | foreign | {c.address.lower() for dev in self.model.devices.values()
+                                                for c in dev.circuits if c.circuit in waiting},
+                            {a: c for a, c in reads_at.items() if a not in foreign}, registered(self.hass, self.entry))
 
         if not self._started_up:
             self.devices = present

@@ -202,3 +202,38 @@ async def test_a_bridge_that_finds_the_boiler_it_waited_for(hass, entity_registr
         assert _shown(hass, entry, "ka/ErrorStatus") == "F36"
     finally:
         await _close(hass, entry, patches)
+
+
+async def test_a_boiler_the_bridge_has_no_definitions_for(hass, entity_registry_enabled_by_default):
+    """`boilers_without_definitions` of `bridge/info` (bridge 0.6.5): the number alone, as over ebusd, and the entities
+    follow it without a reload. Missing (an older bridge) or malformed, it changes nothing."""
+    install(hass, by_boiler(bundled()))
+    entry, bus, patches = await _mqtt(hass, "4.7.1", ["bc1", "ka", "em1", "fs1", "broadcast"],
+                                      {"boilers_without_definitions": ["18"]})
+    keys = ("ka/ErrorStatus", "fs1/ErrorCode", "fs1/ErrorStatus")
+    try:
+        hub = entry.runtime_data
+        assert hub.boilers is None
+        bus.emit("weishaupt/ka/state", {"ErrorStatus": 36})
+        bus.emit("weishaupt/fs1/state", {"ErrorCode": 36, "ErrorStatus": 36})
+        await hass.async_block_till_done()
+        assert [_shown(hass, entry, key) for key in keys] == [None] * 3
+        assert state_of(hass, entry, "ka/ErrorStatus/value").state == "36"
+        info = json.loads(bus.retained["weishaupt/bridge/info"])
+        del info["boilers_without_definitions"]
+        for named, code in (([], "F36"), (["F8"], None), (None, "F36"), (["18", 7, None], None), ("18", "F36"),
+                            ({"18": 1}, "F36"), (["76"], "F36"),
+                            (["08"], None)):  # another boiler in the place of `bc1`, which the bridge still lists
+            bus.emit("weishaupt/bridge/info", info | {"boilers_without_definitions": named})
+            await hass.async_block_till_done()
+            assert [_shown(hass, entry, key) for key in keys] == [code] * 3, named
+        bus.emit("weishaupt/ka/state", {"ErrorStatus": 181})  # a WCM code, whatever the boiler
+        await hass.async_block_till_done()
+        assert _shown(hass, entry, "ka/ErrorStatus") == "181"
+        bus.emit("weishaupt/bridge/info", info)
+        bus.emit("weishaupt/ka/state", {"ErrorStatus": 36})
+        await hass.async_block_till_done()
+        assert hub.boilers == {"boiler"} and _shown(hass, entry, "ka/ErrorStatus") == "F36"
+        assert entry.runtime_data is hub  # not reloaded
+    finally:
+        await _close(hass, entry, patches)

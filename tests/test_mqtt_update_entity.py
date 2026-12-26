@@ -18,7 +18,7 @@ from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.mqtt_bridge import REFRESH_CHUNK
 
 from test_mqtt import _mqtt, _setup_mqtt_entry
-from test_mqtt_refresh import _Bridge, _ended, _sent
+from test_mqtt_refresh import _Bridge, _ended
 
 SETTING = "fs1/RoomNormalTemp"
 
@@ -163,8 +163,7 @@ async def test_a_bridge_that_does_not_answer_or_is_offline(hass: HomeAssistant, 
 
 
 async def test_what_refresh_does_not_publish_is_not_asked(hass: HomeAssistant, core) -> None:
-    """A weekly program and the broadcast of the date come at the bridge's pace; of a fault memory only the pointer is
-    asked."""
+    """A weekly program, a fault memory and the broadcast of the date come at the bridge's pace."""
     bus = _Bridge()
     with _mqtt(bus):
         entry = await _setup_mqtt_entry(hass, bus)
@@ -176,8 +175,17 @@ async def test_what_refresh_does_not_publish_is_not_asked(hass: HomeAssistant, c
         await update(hass, entity_id(hass, entry, groups["program"].key), entity_id(hass, entry, passive.key),
                      entity_id(hass, entry, "broadcast/Datetime/offset"))
         assert bus.published == []
-        await update(hass, entity_id(hass, entry, groups["fault_history"].key))
-        assert _sent(bus) == ["bc1/FaultHistoryPointer"]
+        # nor the pointer alone, by the fault memory, its own sensor or the panel: applied to entries from before a
+        # fault it would show the oldest one as the most recent
+        memory = entity_id(hass, entry, groups["fault_history"].key)
+        history = [{"slot": slot, "number": 10 + slot, "code": f"F{10 + slot}", "kind": "fault"} for slot in range(1, 7)]
+        bus.emit("weishaupt/bc1/faults", {"history": history, "counters": []})
+        bus.emit("weishaupt/bc1/state", {"FaultHistoryPointer": 513 + 8 * 3})
+        await hass.async_block_till_done()
+        shown = hass.states.get(memory)
+        await update(hass, memory, entity_id(hass, entry, "bc1/FaultHistoryPointer/value"))
+        assert hub.to_read_once(["bc1/FaultHistoryPointer"]) == []
+        assert bus.published == [] and hass.states.get(memory).state == shown.state == "F13"
         assert await hass.config_entries.async_unload(entry.entry_id)
 
 

@@ -979,8 +979,8 @@ automation:
 - Values the devices send by themselves (boiler status, date and time) are not requested. While ebusd or the
   bridge does not answer, nothing is asked.
 - With Weishaupt2MQTT the entities named in one call are read by one command of the bridge (five messages each), at
-  the bridge's own pace. Weekly programs and the entries of the fault memories cannot be asked there: they come at the
-  bridge's pace.
+  the bridge's own pace. Weekly programs and the fault memories (entries and pointer) cannot be asked there: they come
+  at the bridge's pace.
 
 **The bus is slow.** These requests go before the live values: a loop over 100 settings takes over three minutes at
 the default gap, during which the rest waits. Name the few settings you need, not every entity, and not every minute.

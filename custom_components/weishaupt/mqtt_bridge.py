@@ -359,6 +359,10 @@ class MqttHub(Hub):
         # `refresh` does not publish again: a refresh of them would land in `<circuit>/state`
         self._own_topics = {key for group in model.groups.values() if group.family in ("program", "fault_history")
                             for key in model.group_keys(group)}
+        # the pointer that orders the entries of a fault memory comes in `<circuit>/state`; asked without them, it would
+        # name an entry from before the last fault as the most recent one
+        self._pointers = {f"{g.circuit}/{g.pointer.message if g.pointer else 'FaultHistoryPointer'}"
+                          for g in model.groups.values() if g.family == "fault_history"}
 
     async def async_setup(self, expected: set[str] | None = None) -> None:
         """Subscribe to `weishaupt2mqtt` topics and wait for the retained `bridge/info` message."""
@@ -668,8 +672,9 @@ class MqttHub(Hub):
     # ---- reads on demand: `refresh` of the bridge -------------------------------------------------------------------
 
     def _refreshable(self, key: str) -> bool:
-        """Whether `refresh` can read this message: one the bridge reads, published in `<circuit>/state`."""
-        return super()._refreshable(key) and key not in self._own_topics
+        """Whether `refresh` can read this message: one the bridge reads, published in `<circuit>/state`, and that
+        means something without the messages it cannot read."""
+        return super()._refreshable(key) and key not in self._own_topics and key not in self._pointers
 
     def to_read_once(self, keys: tuple[str, ...] | list[str]) -> list[str]:
         """What a read on demand asks the bridge: what it can refresh, not in a read on demand running already."""

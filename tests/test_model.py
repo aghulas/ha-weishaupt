@@ -135,7 +135,7 @@ def test_entities(model):
     assert not groups["fs1/group/heating1"].enabled_default and groups["bc1/group/fault_history"].enabled_default
     assert not by_key["ka/BlockingTime/value"].enabled_default and by_key["bc1/Counters/burnerstarts"].enabled_default
     enabled = [e for e in list(model.value_entities) + list(model.group_entities) if e.enabled_default]
-    # of 722 (715 before 3.1.1): live values, states, operating counters, fault histories. 3.1.0: 12 of the status
+    # of 720 (715 before 3.1.1): live values, states, operating counters, fault histories. 3.1.0: 12 of the status
     # of each gas boiler WTC-A (24), and the 5 flue gas sensors of the status, now the storage tank temperature,
     # created disabled. 3.1.1: the 6 values of the oil boiler's ob/SensorValues; 3.1.2: its ob/PumpLoad. 3.3.0: 128
     # of the boilers C and D and the heating modules 4 to 8, as those of bc1, bc2 and em3. 3.4.0: the 7 values of the
@@ -149,7 +149,9 @@ def test_entities(model):
     # 4.7.0: 210 of the new circuits, 44 of the boilers 3 and 4 as the manager reports them, 3 of the power demand of
     # each automat of the WTC-A and WTC-OB (9), the mixer of em2 and em3
     # 4.7.1: the three total counters of the automat 03.15, at its five addresses
-    assert len(enabled) == 722
+    # 2.16.0: byte 6 of the boilers 3 and 4 as the manager reports them is created disabled, as for the boilers 1 and 2
+    assert len(enabled) == 720
+    assert not [e.key for e in enabled if e.key.endswith("Status/storagetemp")]
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
     assert len([e for e in enabled if e.key.startswith("ob/")]) == 45  # 4.7.0: ob/PowerDemand

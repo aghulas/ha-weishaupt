@@ -41,7 +41,8 @@ def test_byte_6_of_the_status_in_3_1():
     # the flue gas of the boilers is still there, under its own name
     assert "fluegastemp" in [f["name"] for f in derived["messages"]["bc1/Temperatures"]["fields"]]
     assert "bc1/FlueGasTemp" in derived["messages"] and "bc2/FlueGasTemp" in derived["messages"]
-    assert DISABLED_WHEN_CREATED == {f"{key}/storagetemp" for key in (*STATUS, *GAS_A_STATUS)}
+    others = ("ka/Boiler3Status", "ka/Boiler4Status")  # definitions 4.7.0
+    assert DISABLED_WHEN_CREATED == {f"{key}/storagetemp" for key in (*STATUS, *GAS_A_STATUS, *others)}
 
 
 async def test_flue_gas_of_the_status_retired_storage_tank_created_disabled(hass, fake):

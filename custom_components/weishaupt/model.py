@@ -77,8 +77,8 @@ MOVES_FROM = {"ka/Status": ("broadcast/KaStatus", KA_STATUS_FIELDS),
 # old field are retired as stale and these are new ones). Most boilers send no value there (0xff, unknown): these
 # entities are created disabled, a live value as they are; the user enables one where the boiler sends a value.
 DISABLED_WHEN_CREATED = frozenset(f"{message}/storagetemp" for message in (
-    "broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status", "ka/Status", "ob/Status", "ga12/Status",
-    "ga315/Status"))
+    "broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status", "ka/Boiler3Status", "ka/Boiler4Status", "ka/Status",
+    "ob/Status", "ga12/Status", "ga315/Status"))
 # What a `weishaupt2mqtt` bridge on definitions before 3.0 does not have: it never publishes the messages added in
 # 3.0 (`SUPERSEDES`), and it reads and writes ControlVariation as a bare number, not as a name of its value list.
 MESSAGES_SINCE_3 = frozenset(SUPERSEDES)

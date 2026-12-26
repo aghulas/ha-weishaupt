@@ -18,13 +18,14 @@ from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
-from .const import DEFAULT_BASE_TOPIC
+from .const import DEFAULT_BASE_TOPIC, PASSIVE_MAX_AGE
 from .devices import registered
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
-from .hub import Hub, ReadJob, WeishauptConfigEntry
+from .hub import _LOAD, Hub, ReadJob, WeishauptConfigEntry
 from .metadata_file import version_tuple
 from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, NEEDS_DEVICE_AT, NO_VALUE, RANGES_SINCE, ROOM_OR_MODULE,
                     VALUES_SINCE_3, Message, Model, signed_text, single_setting, status_not_established, superseded)
@@ -347,6 +348,9 @@ class MqttHub(Hub):
         self._unsubs: list[CALLBACK_TYPE] = []
         # the passive messages the bridge says are no longer received (`_silent`, bridge 0.6.9), and since when
         self._silent: dict[str, float] = {}
+        # those the bridge does not give any more, started again since: silent when it has not after `PASSIVE_MAX_AGE`
+        self._missing: dict[str, CALLBACK_TYPE] = {}
+        self._tells_silent: set[str] = set()  # the circuits whose state had `_silent`
         # the numbers of a fault the boilers send as their phase (`_phase_fault`, bridge 0.6.9)
         self._phase_faults: dict[str, int] = {}
         self._info_event = asyncio.Event()
@@ -544,10 +548,36 @@ class MqttHub(Hub):
             self.available = avail
             if not avail:
                 self._release(*self._waits)
+                # the state of a circuit whose devices all stopped does not come again: what it held ages from here
+                # (a bridge that says `_silent` gives every state it has again when it is back)
+                for key in self.readings:
+                    if self.model.messages[key].passive and key.split("/", 1)[0] in self._tells_silent:
+                        self._now_missing(key)
             for update in list(self._availability_listeners):
                 update()
             for observer in list(self._observers):  # the panel
                 observer(None)
+
+    @callback
+    def _now_missing(self, key: str) -> None:
+        """The bridge, stopped or started again, holds no value of this passive message: the device may have gone silent
+        before it could say so. The value received before stays `PASSIVE_MAX_AGE`, unless the bridge gives one."""
+        if key in self._missing or key in self._silent:
+            return
+
+        @callback
+        def too_old(_now: datetime) -> None:
+            del self._missing[key]
+            if (reading := self.readings.get(key)) is not None:
+                self._silent[key] = reading.when
+                self._notify(key)
+
+        self._missing[key] = async_call_later(self.hass, PASSIVE_MAX_AGE, too_old)
+
+    @callback
+    def _not_missing(self, key: str) -> None:
+        if (cancel := self._missing.pop(key, None)) is not None:
+            cancel()
 
     @callback
     def _on_bridge_info(self, msg: mqtt.ReceiveMessage) -> None:
@@ -605,6 +635,9 @@ class MqttHub(Hub):
         silent = {name: _time_of(since) for name, since in said.items()} if isinstance(said, dict) else {}
         faults = data.get("_phase_fault")
         faults = faults if isinstance(faults, dict) else {}
+        if "_silent" in data:
+            self._tells_silent.add(circuit)
+        given: set[str] = set()
         for msg_name, val in data.items():
             if msg_name.startswith("_"):
                 continue
@@ -615,6 +648,8 @@ class MqttHub(Hub):
                 message = self.model.messages.get(key)
             if message is None:
                 continue
+            given.add(key)
+            self._not_missing(key)
             if message.passive and msg_name in silent:
                 self._silent[key] = silent[msg_name]
             else:
@@ -625,6 +660,15 @@ class MqttHub(Hub):
                 self._phase_faults.pop(key, None)
             # a silent message keeps the time of its last telegram, not that of the state that repeats it
             self.store(key, _decode_mqtt_message(message, val), self._silent.get(key))
+        for key in self.readings:
+            name = key.removeprefix(f"{circuit}/")
+            if name == key or key in given or not self.model.messages[key].passive:
+                continue
+            # a boiler sends its load only while heat is asked of it: missing beside its status, it is not silent
+            if (status := _LOAD.sub(r"\1Status", name)) != name and f"{circuit}/{status}" in given:
+                self._not_missing(key)
+            else:
+                self._now_missing(key)
 
     @callback
     def _on_program(self, msg: mqtt.ReceiveMessage) -> None:
@@ -923,6 +967,9 @@ class MqttHub(Hub):
     @callback
     def async_close(self) -> None:
         self._stop_event.set()
+        for cancel in self._missing.values():
+            cancel()
+        self._missing.clear()
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()

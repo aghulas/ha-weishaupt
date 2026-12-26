@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.weishaupt.const import DOMAIN, PASSIVE_INTERVAL, PASSIVE_MAX_AGE
 from custom_components.weishaupt.ebusd import parse_last_heard
@@ -198,6 +200,64 @@ async def test_through_the_bridge_a_silent_device_is_unknown(hass, entity_regist
     await hass.async_block_till_done()
     state = state_of(hass, entry, f"{KEY}/supplytemp")
     assert state.state == "56.0" and "last_received" not in state.attributes
+    await _close(hass, entry, patches)
+
+
+def _pass(hass, seconds: float) -> None:
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=seconds), fire_all=True)
+
+
+async def test_through_the_bridge_started_again_a_silent_device_expires(hass, entity_registry_enabled_by_default):
+    """The boiler stopped, then ebusd and the bridge started again before they could say so: they never heard it, and
+    `_silent` does not name it."""
+    entry, bus, patches = await _mqtt(hass, "4.8.0")
+    load = "ka/Boiler2Power"
+    field = entry.runtime_data.model.messages[load].fields[0].name
+    demand = {f.name: 25 for f in entry.runtime_data.model.messages[load].fields if f.shown}
+    shown = lambda key: state_of(hass, entry, key).state  # noqa: E731
+    first = {"Boiler2Status": STATUS, "Boiler2Power": demand, "OutsideTemp": 7.0, "_silent": {}}
+    bus.emit("weishaupt/ka/state", first)
+    bus.emit("weishaupt/ka/state", {"OutsideTemp": 7.5})
+    await hass.async_block_till_done()
+    assert shown(f"{KEY}/supplytemp") == "56.0" and shown(f"{load}/{field}") != "unknown"  # not too old yet
+    bus.emit("weishaupt/ka/state", first)  # it was only starting: the boiler goes on
+    _pass(hass, PASSIVE_MAX_AGE + 1)
+    await hass.async_block_till_done()
+    assert shown(f"{KEY}/supplytemp") == "56.0"
+    bus.emit("weishaupt/ka/state", {"Boiler2Status": STATUS, "OutsideTemp": 7.5, "_silent": {}})
+    _pass(hass, PASSIVE_MAX_AGE + 1)
+    await hass.async_block_till_done()
+    assert shown(f"{load}/{field}") != "unknown"  # no heat asked: the load is as old as the status, which comes
+    bus.emit("weishaupt/ka/state", {"OutsideTemp": 7.5})
+    _pass(hass, PASSIVE_MAX_AGE + 1)
+    await hass.async_block_till_done()
+    state = state_of(hass, entry, f"{KEY}/supplytemp")
+    assert state.state == "unknown" and "last_received" in state.attributes
+    assert shown(f"{load}/{field}") == "unknown" and shown("ka/OutsideTemp/value") == "7.5"
+    bus.emit("weishaupt/ka/state", first)
+    await hass.async_block_till_done()
+    assert shown(f"{KEY}/supplytemp") == "56.0" and shown(f"{load}/{field}") != "unknown"
+    bus.emit("weishaupt/ka/state", {"OutsideTemp": 7.5})  # waiting: nothing is left behind when the entry unloads
+    await _close(hass, entry, patches)
+
+
+@pytest.mark.parametrize("version", ["0.6.9", "0.6.8"])
+async def test_a_circuit_the_bridge_started_again_gives_no_state_of(hass, version, entity_registry_enabled_by_default):
+    """A WTC-A alone, switched off: nothing of it is read any more, and its state is never published again."""
+    entry, bus, patches = await _mqtt(hass, "4.8.0", ["ga315", "broadcast"])
+    status = {"status1": 1, "operatingphase": "BurnerOff", "supplytemp": 56.0}
+    state = {"Status": status} | ({"_silent": {}} if version == "0.6.9" else {})
+    bus.emit("weishaupt/ga315/state", state)
+    shown = lambda: state_of(hass, entry, "ga315/Status/supplytemp").state  # noqa: E731
+    for back in (True, False):
+        bus.emit("weishaupt/bridge/state", "offline")
+        bus.emit("weishaupt/bridge/state", "online")
+        if back:
+            bus.emit("weishaupt/ga315/state", state)
+        _pass(hass, PASSIVE_MAX_AGE + 1)
+        await hass.async_block_till_done()
+        # a bridge before 0.6.9 does not give a state again when only its connection was lost: nothing is concluded
+        assert shown() == ("56.0" if back or version == "0.6.8" else "unknown")
     await _close(hass, entry, patches)
 
 

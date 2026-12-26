@@ -61,6 +61,7 @@ def test_slots_of_a_day():
     assert raw_of_fields(("18:00", "Enabled", "06:30", "Enabled")) == 0x1A48
     assert raw_of_fields(("00:00", "Disabled", "00:00", "Disabled")) == UNUSED
     assert raw_of_fields(("18:00", "Enabled")) is None
+    assert raw_of_fields(("06:30", "Enabled", "-:-", "Enabled")) == 0x001A  # byte 00: an enabled midnight
 
 
 def test_the_programs_the_definitions_prove(programs):

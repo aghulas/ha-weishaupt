@@ -276,7 +276,8 @@ class FakeEbusd:
         if key not in self.not_taken and row[10] == "TTQ":  # a program slot: end, its flag, start, its flag
             def part(byte: int) -> str:
                 quarter = byte & 0x7F
-                return f"{quarter // 4:02d}:{quarter % 4 * 15:02d};{'Disabled' if byte & 0x80 else 'Enabled'}"
+                time = f"{quarter // 4:02d}:{quarter % 4 * 15:02d}" if byte else "-:-"  # 00: TTQ has no value
+                return f"{time};{'Disabled' if byte & 0x80 else 'Enabled'}"
             self.reads[key] = f"{part(master[-2])};{part(master[-1])}"
         elif key not in self.not_taken:
             raw = int.from_bytes(master[-2:], "little", signed=row[10] == "SIN")

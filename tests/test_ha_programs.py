@@ -79,6 +79,18 @@ async def test_a_day_written_and_read_back(hass, fake, log):
     assert not [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN]
 
 
+async def test_a_day_starting_at_midnight(hass, fake, log):
+    """ebusd answers the byte 00 of an enabled time `-:-`: the day reads back 00:00 and the write is verified."""
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    entity_id = text_id(hass, entry, "fs1/heating1", "tuesday")
+    await hass.services.async_call("text", "set_value", {"entity_id": entity_id, "value": "00:00-06:30"},
+                                   blocking=True)
+    assert fake.reads["fs1/HCProgram1Tue1"] == "06:30;Enabled;-:-;Enabled"
+    assert hass.states.get(entity_id).state == "00:00-06:30"
+    assert not [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN]
+
+
 async def test_a_day_written_on_a_stock_ebusd_with_opt_in(hass, fake, log):
     """A program day on a stock ebusd (allow_stock_writes on): the slots are written with the checksum byte of
     their definition (the placeholder), as settings are, and read back."""

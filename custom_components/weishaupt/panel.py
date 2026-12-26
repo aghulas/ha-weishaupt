@@ -35,6 +35,7 @@ from .panel_snapshots import (
     ws_snapshot_save,
     ws_snapshots,
 )
+from .programs import slot_time
 
 PANEL_URL = DOMAIN  # /weishaupt
 PANEL_ELEMENT = "weishaupt-panel"
@@ -408,7 +409,7 @@ def program_days(hub: Hub, group_key: str) -> dict[str, list[list[str]] | None]:
                 break
             fields = {fld.name: reading.values[fld.index] for fld in message.fields if fld.index < len(reading.values)}
             if fields.get("fromenabled") == "Enabled" and fields.get("toenabled") == "Enabled":
-                slots.append((position.get("slot", 0), [fields["fromtime"], fields["totime"]]))
+                slots.append((position.get("slot", 0), [slot_time(fields["fromtime"]), slot_time(fields["totime"])]))
         days[str(day)] = [r for _, r in sorted(slots)] if complete else None
     return days
 

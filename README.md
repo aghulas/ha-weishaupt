@@ -350,7 +350,10 @@ Things to know:
   heating modules and the room units answer `0x8000` for a register they hold no value for: unknown too with
   definitions 4.7.1 and later, 32768 or 3276.8 before. A setting that is unknown for this reason is not written.
 - ebusd (or the bridge) and the integration may be on different sides of definitions 4.7.1, which read these
-  registers signed: they are read and written all the same.
+  registers signed. Connected to ebusd, they are read and written all the same. Through a bridge it is the bridge that
+  compares its own definitions with those of its ebusd: with the ebusd it brings along they are always of one release;
+  with another ebusd that carries the other release, these registers are read, and the 19 settings among them are read
+  only until both are the same.
 - Every memory read of the boilers starts with a byte that is 0 in a valid answer. A reading whose
   first byte is not 0, or that ebusd refuses for it, is dropped whole and the previous value is kept; the boiler is
   asked again once, then at the usual interval.
@@ -1110,7 +1113,9 @@ integration compares, message by message, what ebusd loaded with that file:
 - a message that ebusd did not load, or loaded with other fields, types or units, gets **no entity**, and one repair
   names the messages and the release expected. Load a release of the accepted range in ebusd, then reload the
   integration. A list of values that only lacks values a later release added (the operating mode 20 of 3.7.0) is
-  the same message: it is read, and a value it lacks is shown as ebusd gives it;
+  the same message: it is read, and a value it lacks is shown as ebusd gives it. A 16-bit register that one release
+  reads unsigned and the other signed (`UIN` and `SIN`, definitions 4.7.1) is the same message too: read and written
+  on a direct connection, read only through a bridge whose ebusd carries the other release;
 - `InstallerParameters9` of the gas boilers (P13, P16 and P17, definitions 4.3.0) is the one message ebusd offers by
   condition: only on a boiler without a flue gas damper, and some seconds after its start. Not offered is no fault: no
   repair, and its three disabled entities stay without a value;

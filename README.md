@@ -1308,8 +1308,10 @@ The release notes on GitHub give each version in full; here only what changed wh
   ([Reading a value now](#reading-a-value-now)). The fault numbers of the system manager and the room units are read in
   the list of the boiler installed, with a list of its own for the WTC-A; beside a boiler the definitions do not cover
   the number stands alone (through the bridge from 0.6.5). A WTC-A 03.15 has the total burner starts, burner hours and
-  operating hours, and, created disabled, the flue gas temperature and the ionisation signal. The clock is sent at
-  second 00 also while reads wait, and a write no longer closer to a read than the gap.
+  operating hours, and, created disabled, the flue gas temperature and the ionisation signal. The sensor *Circulation
+  time with legionella (stored)* (P609) of the room units is now named *Circulation run time, legionella protection
+  and hot-water push (stored)*; its entity ID and history stay. The clock is sent at second 00 also while reads wait,
+  and a write no longer closer to a read than the gap.
 - 2.13.1: while the bridge or ebusd does not answer, the overview of the panel shows the last values received, as
   its banner says and as the other pages do; it showed dashes. The entities and the dashboard card stay unavailable.
 - 2.13.0: the definitions shipped are 4.7.0. **Update the Weishaupt2MQTT add-on to 0.14.0 (or, with the ebusd

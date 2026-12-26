@@ -65,6 +65,28 @@ async def test_over_ebusd_started_again_a_silent_device_expires(hass, fake, enti
     assert state_of(hass, entry, f"{KEY}/flame", "binary_sensor").state == "unknown"
 
 
+async def test_over_ebusd_a_reload_does_not_bring_a_silent_device_back(hass, fake, entity_registry_enabled_by_default,
+                                                                      monkeypatch):
+    fake.heard[KEY] = datetime(2026, 12, 25, 13, 12)
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    first, real = entry.runtime_data.readings[KEY].when, time.time
+    ahead = PASSIVE_MAX_AGE + PASSIVE_INTERVAL
+    monkeypatch.setattr("custom_components.weishaupt.hub.time.time", lambda: real() + ahead)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    state = state_of(hass, entry, f"{KEY}/supplytemp")
+    assert state.state == "unknown" and hub.readings[KEY].when == first
+    assert datetime.fromisoformat(state.attributes["last_received"]).timestamp() == int(first)
+    fake.heard[KEY] = datetime(2026, 12, 25, 13, 40)
+    hub._heard_at = None
+    await hub._read(hub.model.messages[KEY])
+    await hass.async_block_till_done()
+    assert state_of(hass, entry, f"{KEY}/supplytemp").state != "unknown"
+
+
 async def test_through_the_bridge_a_quiet_circuit_does_not_expire(hass, monkeypatch, entity_registry_enabled_by_default):
     entry, bus, patches = await _mqtt(hass, "4.7.1")
     hub, real = entry.runtime_data, time.time

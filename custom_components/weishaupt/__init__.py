@@ -133,6 +133,7 @@ def _restore_kept_state(hass: HomeAssistant, entry: WeishauptConfigEntry, hub: H
     kept = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     if kept is not None:  # a reload: what was read and listened to before
         hub.previously_listened = kept["listened"]
+        hub.heard = kept["heard"]
         hub.restore(kept["readings"])
     hub.urgent_at_start = hass.data.get(f"{DOMAIN}_enabled_by_migration", {}).pop(entry.entry_id, set())
 
@@ -490,7 +491,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) -
     hub = entry.runtime_data
     hub.async_close()  # the panel looks for the hub of the reloaded entry
     hass.data.get(f"{DOMAIN}_device_watch", {}).pop(entry.entry_id, None)
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {"listened": hub.listened(), "readings": dict(hub.readings)}
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {"listened": hub.listened(), "readings": dict(hub.readings),
+                                                          "heard": dict(hub.heard)}
     if entry.runtime_data.writer is not None:
         entry.runtime_data.writer.drop_all_pending()
         await entry.runtime_data.writer.async_save_journal()

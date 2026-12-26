@@ -205,8 +205,9 @@ class Hub:
         # entities exist only then; never with a direct ebusd
         self.experimental_reads = False
         self.readings: dict[str, Reading] = {}
-        # when ebusd last received each passive message, as it writes it, and when that was seen to change (time.time())
-        self._heard: dict[tuple[str, str], tuple[str, float]] = {}
+        # when ebusd last received each passive message, as it writes it, and when that was seen to change (time.time());
+        # kept by __init__.py across a reload
+        self.heard: dict[tuple[str, str], tuple[str, float]] = {}
         self._heard_at: float | None = None  # when it was last asked (monotonic)
         self.statistics = Statistics()
         self.available = True
@@ -567,8 +568,8 @@ class Hub:
     async def _received(self, message: Message) -> float:
         """When a passive message was last received (time.time()). ebusd answers its value however old it is. The time
         ebusd gives is only compared with the one before, never with this clock (its host may run another time zone): a
-        message already silent at the start counts from the start. Asked once for all of them, from ebusd's memory;
-        now, when ebusd does not say."""
+        message already silent when Home Assistant starts counts from then, not again from a reload. Asked once for all of
+        them, from ebusd's memory; now, when ebusd does not say."""
         if self._heard_at is None or time.monotonic() - self._heard_at >= PASSIVE_INTERVAL / 2:
             self._heard_at = time.monotonic()
             try:
@@ -578,12 +579,12 @@ class Hub:
             else:
                 now = time.time()
                 for name, when in heard.items():
-                    if name not in self._heard or self._heard[name][0] != when:
-                        self._heard[name] = (when, now)
+                    if name not in self.heard or self.heard[name][0] != when:
+                        self.heard[name] = (when, now)
         circuit, name = self.ebusd_name(message)
         # a boiler sends its load only while heat is asked of it: it is as old as the status of that boiler, if newer
-        times = [self._heard[key][1] for key in ((circuit.lower(), name),
-                                                 (circuit.lower(), _LOAD.sub(r"\1Status", name))) if key in self._heard]
+        times = [self.heard[key][1] for key in ((circuit.lower(), name),
+                                                (circuit.lower(), _LOAD.sub(r"\1Status", name))) if key in self.heard]
         return max(times, default=time.time())
 
     def phase_fault(self, message: Message, values: tuple[str, ...]) -> int | None:

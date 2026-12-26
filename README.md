@@ -347,9 +347,11 @@ Things to know:
 
 - The devices send some values by themselves (boiler status, heat demand, exchange with the heating modules). One not
   received for more than 15 minutes is shown as unknown, with the attribute `last_received` on a sensor. Through the
-  bridge this needs a bridge that says so (`_silent`, after 0.6.8); with an older one the last value stays. A boiler
-  sends its burner load (`Boiler1Power` and so on) only while heat is asked of it: the last one stays in between, as
-  long as the status of that boiler comes.
+  bridge this needs a bridge that says so (`_silent`, after 0.6.8); with an older one the last value stays. After
+  a restart of Home Assistant the 15 minutes start again, and `last_received` is at the earliest the start of the
+  integration; through the bridge, both count from the start of the bridge. A reload of the integration changes
+  nothing. A boiler sends its burner load (`Boiler1Power` and so on) only while heat is asked of it: the last one stays
+  in between, as long as the status of that boiler comes.
 - A boiler puts the number of a warning or a fault in place of its operating phase. The sensor of the phase is unknown
   then, and its attribute `phase_number` is the number; `fault_code` and `fault` name it, in the list of the type of that
   boiler, while the status says it is a fault. Without that it may be a phase without a name: the number alone. For a
@@ -1323,6 +1325,8 @@ under the same name. After the update:
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
 - Next (not released): a slot of a weekly program that ends when it starts (`00:00-00:00`) is shown as unused.
+  Over ebusd, a value a device no longer sends becomes unknown also when ebusd has started again since, and stays so
+  when the integration is reloaded.
 - 2.15.0: the panel is easier to read; the definitions stay 4.7.1, and the entities and what can be written do not
   change. The overview starts with the figures of the installation, then its boilers and its circuits as tables. In the
   device tables the values nothing reads are folded in one line, and a program not read yet takes one line. Addresses,

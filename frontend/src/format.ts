@@ -40,7 +40,9 @@ export function formatValue(row: Row, reading: Reading | null | undefined, langu
     const entry = row.values[raw];
     return entry ? label(entry, language) : raw;
   }
-  return row.unit ? `${raw} ${row.unit}` : raw;
+  // the digits the device gave (`21.0` keeps its zero), with the decimal mark of the language
+  const text = /^-?\d+\.\d+$/.test(raw) && language !== "en" ? raw.replace(".", ",") : raw;
+  return row.unit ? `${text} ${row.unit}` : text;
 }
 
 /** A description that only repeats the name ("température de départ (valeur d'information i35)" under

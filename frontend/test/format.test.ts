@@ -34,6 +34,15 @@ test("values: unit, value-list label, not available, unread", () => {
   assert.equal(formatValue(row(), undefined, "en"), null);
 });
 
+test("values: the decimal mark of the language, the digits as the device gave them", () => {
+  for (const language of ["fr", "de", "nl", "pl", "it"]) {
+    assert.equal(formatValue(row(), { values: ["21.0"], when: 0 }, language), "21,0 °C", language);
+    assert.equal(formatValue(row({ unit: null }), { values: ["-2.5"], when: 0 }, language), "-2,5", language);
+  }
+  assert.equal(formatValue(row(), { values: ["21"], when: 0 }, "fr"), "21 °C");
+  assert.equal(formatValue(row({ unit: null }), { values: ["1.2.3"], when: 0 }, "fr"), "1.2.3"); // not a number
+});
+
 test("a description that repeats the name is not shown", () => {
   assert.ok(redundant("température de départ (valeur d'information i35)", "Température de départ (i35)"));
   assert.ok(!redundant("consigne de température ambiante normale", "Température ambiante normale"));

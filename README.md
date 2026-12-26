@@ -955,16 +955,20 @@ automation:
     actions:
       - action: homeassistant.update_entity
         target:
-          entity_id: number.room_unit_normal_room_temperature_setting
+          entity_id: number.room_unit_heating_circuit_1_normal_room_temperature_setting
       - if:
           - condition: numeric_state
-            entity_id: number.room_unit_normal_room_temperature_setting
+            entity_id: number.room_unit_heating_circuit_1_normal_room_temperature_setting
             above: 21
         then:
           - action: switch.turn_on
             target:
               entity_id: switch.heat_pump
 ```
+
+Replace the entity ids by yours: Home Assistant only logs a warning for one that does not exist. The `number` of a
+setting exists when writes are enabled; its sensor (`sensor.room_unit_heating_circuit_1_normal_room_temperature`)
+serves as well.
 
 - The device is asked, not the cache of ebusd, before anything else that is due and at the usual pace (one request at
   a time, never closer than the gap). It is a read: nothing is written, and *Writes* may be off.

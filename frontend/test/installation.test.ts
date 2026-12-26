@@ -292,6 +292,18 @@ test("the panel's overview: the flow of a single boiler stands in for one the sy
   assert.equal(flow("unknown", "55", { "sensor.b2": ["manager_boiler2status_supplytemp", "dm", "60"] }), "sensor.system");
 });
 
+test("the outside temperature of a single oil boiler, passed over without a sensor or with a manager's", () => {
+  const outside = (items: Parameters<typeof hassWith>[0]): string[] => overview(hassWith(items)).units
+    .filter((u) => u.id === "system").flatMap((u) => u.facts.map((f) => f.entity_id));
+  const own = (value: string, status: string): Parameters<typeof hassWith>[0] => ({
+    "sensor.ob_out": ["oil_boiler_outsidetemp", "do", value], "sensor.ob_status": ["oil_boiler_status_outsidetemp", "do", status] });
+  assert.deepEqual(outside(own("4.5", "4.0")), ["sensor.ob_out"]);
+  assert.deepEqual(outside(own("unknown", "4.0")), ["sensor.ob_status"]);
+  assert.deepEqual(outside(own("unknown", "unknown")), []); // no sensor fitted: no box with a dash
+  assert.deepEqual(outside(own("unavailable", "unavailable")), ["sensor.ob_out"]); // ebusd does not answer
+  assert.deepEqual(outside({ ...own("4.5", "4.0"), "sensor.out": ["manager_outsidetemp", "dm", "7.5"] }), ["sensor.out"]);
+});
+
 test("a WTC-A of software 02.16 is the first boiler", () => {
   assert.equal(boilerNumber("gas-boiler-a-early"), 1);
   assert.equal(boilerNumber("gas-boiler-a-2"), 2);

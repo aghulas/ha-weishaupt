@@ -42,6 +42,7 @@ interface Rule {
   slot: string;
   key: RegExp; // the translation key; group 1, if any, is the number of the boiler
   per: "device" | "number" | "place" | "one"; // `place`: the number of the device in the cascade
+  fitted?: boolean; // a sensor many installations do not have: left out while unknown
 }
 
 // In order of preference within a slot: the message of definitions 3.0.0 first (`ka/Status`, `ob/Status`), then
@@ -72,6 +73,8 @@ const RULES: Rule[] = [
   { kind: "system", slot: "outside", key: /^manager_status_outsidetemp$/, per: "one" },
   { kind: "system", slot: "outside", key: /^system_kastatus_outsidetemp$/, per: "one" },
   { kind: "system", slot: "outside", key: /^gas_boiler_a_status_outsidetemp$/, per: "one" },
+  { kind: "system", slot: "outside", key: /^oil_boiler_outsidetemp$/, per: "one", fitted: true },
+  { kind: "system", slot: "outside", key: /^oil_boiler_status_outsidetemp$/, per: "one", fitted: true },
   { kind: "system", slot: "phase", key: /^manager_status_operatingphase$/, per: "one" },
   { kind: "system", slot: "phase", key: /^system_kastatus_operatingphase$/, per: "one" },
   { kind: "system", slot: "demand", key: /^manager_status_boilerdemand$/, per: "one" },
@@ -173,7 +176,7 @@ export function overview(hass: Hass, only?: Set<string>): Overview {
   for (const [entry, state] of found) {
     RULES.forEach((rule, rank) => {
       const match = rule.key.exec(entry.translation_key!);
-      if (!match) return;
+      if (!match || rule.fitted && state.state === "unknown") return;
       // an oil boiler or a WTC-A at a further place of a cascade is that boiler, whose status the manager gives too
       const place = rule.kind === "oil_boiler" || rule.kind === "boiler" && rule.per !== "number"
         ? boilerNumber(definedDevice(hass, entry.device_id)) : null;

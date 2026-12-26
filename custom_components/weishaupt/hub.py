@@ -44,6 +44,7 @@ from .ebusd import (
     EbusdNoData,
     EbusdNoSignal,
     EbusdNotFound,
+    EbusdOutOfRange,
 )
 from .endpoints import SWITCH_AFTER_FAILURES
 from .model import (CONDITIONAL, Device, Message, Mismatch, Model, in_language, is_module, label_language_of,
@@ -215,6 +216,10 @@ class Hub:
         self._failures: dict[str, int] = {}
         self._last_request = 0.0
         self._wake = asyncio.Event()
+        # messages whose last answer ebusd refused, or whose first byte was not 0: ebusd holds that answer in its cache,
+        # so the next read is a `read -f`, once (`_invalid`)
+        self._force: set[str] = set()
+        self._forced: set[str] = set()  # those without a first byte asked so already, until a valid reading
         self._urgent: set[str] = set()  # messages of an entity just enabled: read first
         self._priority: dict[str, int] = {}  # class asked for by a listener
         self.restored: set[str] = set()  # messages shown from before a reload, until read again
@@ -590,6 +595,7 @@ class Hub:
         """Read one message and tell its listeners. Returns the seconds to stay quiet afterwards."""
         key, interval, now = message.key, self.interval(message), time.monotonic()
         self._urgent.discard(key)
+        once = key in self._once
         self._once.discard(key)  # asked once for the panel: not again, even when it fails
         self._job_of.pop(key, None)
         first = key not in self._asked
@@ -604,8 +610,11 @@ class Hub:
         else:
             self._last_request = now
             self.statistics.bus_requests += 1
+        forced = key in self._force
+        self._force.discard(key)
         try:
-            values = await self.client.read(*self.ebusd_name(message), max_age)
+            values = await (self.client.read_from_bus(*self.ebusd_name(message)) if forced
+                            else self.client.read(*self.ebusd_name(message), max_age))
         except EbusdNoData:
             self._done(message)
             self._due[key] = now + interval  # passive message not seen yet: nothing wrong
@@ -636,6 +645,17 @@ class Hub:
             self._set_available(False, "ebusd has no signal on the bus")
             self._due[key] = now + NO_SIGNAL_PAUSE
             return NO_SIGNAL_PAUSE
+        except EbusdOutOfRange as err:
+            self._set_available(True)
+            self._done(message)
+            if message.guard is not None:  # the range of the first answer byte (definitions 4.7.1)
+                self._invalid(message, str(err), forced, once)
+                return 0.0
+            self._failed(message, str(err))
+            if not message.passive and key not in self._forced:
+                self._forced.add(key)  # one wrong answer must not stand for the whole interval: asked again, once
+                self._force.add(key)
+            return 0.0
         except EbusdError as err:
             self._set_available(True)
             self._failed(message, str(err))
@@ -647,18 +667,32 @@ class Hub:
             self._failed(message, f"{len(values)} values for {len(message.fields)} fields")
             return 0.0
         if guard is not None and values[guard.index] != "0":
-            # first answer byte not 0: no value of this reading is valid (notice of the definitions release)
-            self.statistics.invalid_first_byte += 1
-            self.statistics.invalid_by_message[key] = self.statistics.invalid_by_message.get(key, 0) + 1
-            _LOGGER.debug("%s: reading dropped, first answer byte %s", key, values[guard.index])
-            self._due[key] = now + RETRY_INTERVAL
+            self._invalid(message, f"first answer byte {values[guard.index]}", forced, once)
             return 0.0
         self._failures.pop(key, None)
+        self._forced.discard(key)
         self.restored.discard(key)
         self.readings[key] = Reading(signed_values(message, values), time.time())
         self._due[key] = now + interval
         self._notify(key)
         return 0.0
+
+    def _invalid(self, message: Message, reason: str, forced: bool, once: bool) -> None:
+        """An answer whose first byte is not 0, as read or as ebusd refuses it: no value of it is valid (notice of the
+        definitions release). The last reading stays and no failure is counted: the device answers. ebusd holds this
+        answer in its cache, so the device is asked again with `read -f`: once, and when that answer is no better,
+        not before the interval of the message."""
+        key = message.key
+        self.statistics.invalid_first_byte += 1
+        self.statistics.invalid_by_message[key] = self.statistics.invalid_by_message.get(key, 0) + 1
+        _LOGGER.debug("%s: reading dropped, %s", key, reason)
+        if forced or message.passive:
+            self._due[key] = time.monotonic() + self.interval(message)
+            return
+        self._force.add(key)
+        self._due[key] = time.monotonic() + RETRY_INTERVAL
+        if once and key not in self._listeners:  # asked by the panel only: nobody else would ask again
+            self._once.add(key)
 
     def _done(self, message: Message) -> None:
         """The gap counts from the end of a bus request: a request that waited for the connection (another command

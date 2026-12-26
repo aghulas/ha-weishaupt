@@ -69,6 +69,11 @@ class EbusdNotFound(EbusdError):
     """ebusd has no message of that circuit and name."""
 
 
+class EbusdOutOfRange(EbusdError):
+    """The device answered, with a value outside the range of the definition. ebusd keeps this error in its cache as it
+    does a value: `read -m` repeats it until it is older than the age asked, only `read -f` asks the device again."""
+
+
 class EbusdInvalidArgument(EbusdError):
     """ebusd refused the arguments (for `write -h`: a definition matched, of another circuit)."""
 
@@ -227,7 +232,8 @@ def _raise_for(answer: str, command: str) -> None:
         return
     reason = answer.partition(":")[2].strip() or answer
     for text, error in (("no signal", EbusdNoSignal), ("no data stored", EbusdNoData),
-                        ("element not found", EbusdNotFound), ("invalid argument", EbusdInvalidArgument)):
+                        ("element not found", EbusdNotFound), ("invalid argument", EbusdInvalidArgument),
+                        ("out of valid range", EbusdOutOfRange)):
         if text in reason:
             raise error(reason)
     raise EbusdError(f"{command}: {reason}")

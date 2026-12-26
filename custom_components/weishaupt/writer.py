@@ -66,7 +66,7 @@ from . import clock
 from .ebusd import EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
-from .model import Message, language_of, single_setting
+from .model import Message, language_of, signed_values, single_setting
 from .writes import WriteSpec, capability, linked, write_specs
 
 _LOGGER = logging.getLogger(__name__)
@@ -527,8 +527,9 @@ class Writer:
 
     async def _read(self, spec: WriteSpec) -> tuple[tuple[str, ...], int]:
         await self.hub.async_bus_slot()
-        values = await self.hub.client.read_from_bus(spec.circuit, spec.name)
-        raw = spec.raw_of_values(values)
+        values = signed_values(self.hub.model.messages[spec.key],
+                               await self.hub.client.read_from_bus(spec.circuit, spec.name))
+        raw = spec.raw_of_values(values)  # None for a register without value: nothing is written over it
         if raw is None:
             raise EbusdError(f"answer {';'.join(values)!r}")
         return values, raw

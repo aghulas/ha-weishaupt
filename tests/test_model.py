@@ -70,7 +70,7 @@ def test_real_ebusd_loaded_what_the_metadata_describes(model, loaded):
 
 def test_missing_and_different_definitions_are_found(model, fake):
     fake.remove_message("ka/BlockingTime")
-    fake.edit_message("bc1/SupplyTemp", ",SIN,10,", ",UIN,10,")
+    fake.edit_message("bc1/SupplyTemp", ",SIN,10,", ",UCH,10,")
     fake.edit_message("bc1/ReturnTemp", ",SIN,10,", ",SIN,,")
     fake.edit_message("bc1/Counters", "burnerstarts", "starts")
     fake.edit_message("fs1/RoomTemp", "°C", "K")
@@ -80,7 +80,7 @@ def test_missing_and_different_definitions_are_found(model, fake):
     assert sorted(found) == ["bc1/Counters", "bc1/ReturnTemp", "bc1/SupplyTemp", "fs1/RoomTemp",
                              "ka/BlockingTime", "ka/DHWLoadingPriority"]
     assert found["ka/BlockingTime"] == ("missing", "")
-    assert found["bc1/SupplyTemp"] == ("differs", "value: type UIN, expected SIN")
+    assert found["bc1/SupplyTemp"] == ("differs", "value: type UCH, expected SIN")
     assert "divisor" in found["bc1/ReturnTemp"][1] and "unit" in found["fs1/RoomTemp"][1]
 
 

@@ -195,7 +195,7 @@ async def test_french_server(hass, fake):
 
 async def test_definitions_mismatch_raises_a_repair_issue(hass, fake):
     fake.remove_message("ka/BlockingTime")
-    fake.edit_message("bc1/SupplyTemp", ",SIN,10,", ",UIN,10,")
+    fake.edit_message("bc1/SupplyTemp", ",SIN,10,", ",UCH,10,")
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     hub = entry.runtime_data

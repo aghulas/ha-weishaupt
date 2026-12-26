@@ -133,7 +133,8 @@ async def test_a_room_unit_or_a_module_at_circuit_5(hass, fake, entity_registry_
 
 async def test_the_changeover_with_an_ebusd_still_on_4_6(hass, fake, entity_registry_enabled_by_default):
     """4.7.0 reads the summer/winter changeover signed, for its "off" (-40.0). An ebusd on 4.6.0 reads it unsigned: the
-    same value, so the entity stays and no repair comes. It is not written until ebusd loads 4.7.0."""
+    same value, so the entity stays and no repair comes. Its range, 8 to 30, is coded alike by both types: it is
+    written as well, by the definition ebusd loaded."""
     key = "em2/SummerWinterChangeOverTemp"
     lines = fake.definitions["em2"].splitlines()
     fake.definitions["em2"] = "\n".join(
@@ -148,7 +149,7 @@ async def test_the_changeover_with_an_ebusd_still_on_4_6(hass, fake, entity_regi
     hub = entry.runtime_data
     assert key in hub.usable and hub.mismatches == [] and not ir.async_get(hass).issues
     assert float(state_of(hass, entry, f"{key}/value").state) == 19.5
-    assert key not in hub.writer.specs and "em2/SupplyMaxTemp" in hub.writer.specs
+    assert {key, "em2/SupplyMaxTemp"} <= set(hub.writer.specs)
 
 
 async def test_the_changeover_set_to_off(hass, fake, entity_registry_enabled_by_default):

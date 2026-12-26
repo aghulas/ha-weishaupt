@@ -47,7 +47,7 @@ from .ebusd import (
 )
 from .endpoints import SWITCH_AFTER_FAILURES
 from .model import (CONDITIONAL, Device, Message, Mismatch, Model, in_language, is_module, label_language_of,
-                    loaded_circuits, manager_status_listed, status_not_established, superseded)
+                    loaded_circuits, manager_status_listed, signed_values, status_not_established, superseded)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -443,9 +443,10 @@ class Hub:
         self.statistics.bus_requests += 1
 
     def store(self, key: str, values: tuple[str, ...]) -> None:
-        """A reading obtained outside the reader (the read-back of a write): keep it and tell the listeners."""
+        """A reading obtained outside the reader (the read-back of a write, a state of the bridge): keep it and tell
+        the listeners."""
         self.restored.discard(key)
-        self.readings[key] = Reading(values, time.time())
+        self.readings[key] = Reading(signed_values(self.model.messages[key], values), time.time())
         self._failures.pop(key, None)
         self._notify(key)
 
@@ -638,7 +639,7 @@ class Hub:
             return 0.0
         self._failures.pop(key, None)
         self.restored.discard(key)
-        self.readings[key] = Reading(values, time.time())
+        self.readings[key] = Reading(signed_values(message, values), time.time())
         self._due[key] = now + interval
         self._notify(key)
         return 0.0
@@ -795,7 +796,8 @@ class Hub:
             if key not in self.usable:
                 continue
             if 0 <= now - reading.when < self.interval(self.model.messages[key]):
-                self.readings[key] = reading
+                # kept from before a reload, which may have brought other metadata
+                self.readings[key] = Reading(signed_values(self.model.messages[key], reading.values), reading.when)
                 self.restored.add(key)
 
     def snapshot(self) -> dict[str, object]:

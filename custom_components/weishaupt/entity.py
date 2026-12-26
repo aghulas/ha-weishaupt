@@ -6,10 +6,10 @@ from homeassistant.helpers.entity import Entity
 
 from .const import DOMAIN, MANUFACTURER, MODELS
 from .hub import Hub
-from .model import Device, Field, Message
+from .model import NO_VALUE, Device, Field, Message
 
 TEXT_TYPES = ("HEX", "STR", "NTS", "TTM", "TTH", "TTQ", "BTI", "HTI", "VTI", "BTM", "HTM", "VTM", "BDA", "HDA", "BDZ")
-NOT_AVAILABLE = "-"  # what ebusd answers for the replacement value of a type
+NOT_AVAILABLE = NO_VALUE  # what ebusd answers for the replacement value of a type
 
 
 

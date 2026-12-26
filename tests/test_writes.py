@@ -185,7 +185,7 @@ def _definition(**changes) -> Definition:
 
 @pytest.mark.parametrize("changes", [
     {"comment": "no marker"}, {"pbsb": "5022"}, {"zz": "35"}, {"id": "4c25"},
-    {"fields": (FieldDefinition("value", "m", "SIN", "", "min"),)},
+    {"fields": (FieldDefinition("value", "m", "UCH", "", "min"),)},
     {"fields": (FieldDefinition("value", "m", "UIN", "10", "min"),)}, {"direction": "r"}])
 def test_a_write_definition_that_differs_leaves_the_setting_read_only(model, changes):
     specs, refused, _ = write_specs(model, {"ka": [_definition(**changes)]})

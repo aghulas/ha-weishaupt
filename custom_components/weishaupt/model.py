@@ -89,6 +89,7 @@ RANGES_SINCE = {"HolidayStartYear": (3, 9), "HolidayEndYear": (3, 9)}
 
 ON_OFF = {"0": "off", "1": "on"}
 NAME_SEPARATOR = " – "
+NO_VALUE = "-"  # what ebusd prints for the replacement value of a type
 # The languages of the integration's own texts (translations, panel, notifications). A label of the metadata in
 # another language, or missing in one of these (the labels of definitions 3.0.0 are in English and French only),
 # is shown in English.
@@ -1020,7 +1021,7 @@ def _difference(message: Message, definition) -> str:
             name not in (ours.name, ours.renamed_from) for name, ours in zip(names, message.fields)):
         return f"fields {','.join(f.name for f in loaded)}"
     for ours, theirs in zip(message.fields, loaded):
-        if _base_type(theirs.type) != _base_type(ours.type) and not _signed_for_off(theirs.type, ours):
+        if not same_number(_base_type(theirs.type), _base_type(ours.type)):
             return f"{ours.name}: type {theirs.type}, expected {ours.type}"
         if ours.values is not None:
             expected = ";".join(f"{raw}={name}" for raw, name in sorted(ours.values.items(), key=lambda i: int(i[0])))
@@ -1033,11 +1034,42 @@ def _difference(message: Message, definition) -> str:
     return ""
 
 
-def _signed_for_off(loaded: str, ours: Field) -> bool:
-    """Whether ebusd reads a setting unsigned that the metadata reads signed for its negative "off" (the summer/winter
-    changeover, -40.0, definitions 4.7.0): the definitions of an earlier release, whose range leaves "off" out. A value
-    of the range is decoded alike, and "off" has no value until ebusd loads the release."""
-    return ours.off is not None and ours.off < 0 and (_base_type(loaded), _base_type(ours.type)) == ("UIN", "SIN")
+def same_number(loaded: str, ours: str) -> bool:
+    """Whether ebusd reads a field with the type of the metadata, or with the other of the two types of a 16-bit
+    number: releases of the definitions change registers from UIN to SIN (the summer/winter changeover for its "off",
+    -40.0, in 4.7.0; in 4.7.1 those a device answers 0x8000 for when it has no value), and ebusd may run the release
+    before or after the metadata's. Both decode 0 to 0x7fff alike; `signed_text` settles the rest."""
+    return loaded == ours or {loaded, ours} == {"UIN", "SIN"}
+
+
+def signed_text(fld: Field, text: str) -> str:
+    """What ebusd answers for a field the metadata reads signed, as the definitions of the metadata give it: ebusd on
+    a release that reads the field unsigned prints 0x8000, "no value", as 32768 (3276.8 with divisor 10), here `-`,
+    and a negative value as one above it (6513.6), here -40.0. SIN itself never gives such a number. Any other text,
+    and every text of a field the metadata does not read signed, is returned as it is."""
+    if _base_type(fld.type) != "SIN":
+        return text
+    divisor = 1 if fld.values else fld.divisor or 1  # a number a value list does not hold is printed bare
+    try:
+        number = float(text)
+    except ValueError:
+        return text
+    scaled = number * divisor if divisor > 0 else number / -divisor
+    if not 0x8000 <= scaled + 0.5 < 0x10000:
+        return text
+    raw = round(scaled)
+    if raw == 0x8000:
+        return NO_VALUE
+    if fld.values:
+        return text
+    signed = raw - 0x10000
+    return str(signed * -divisor if divisor < 0 else signed if divisor == 1 else signed / divisor)
+
+
+def signed_values(message: Message, values: tuple[str, ...]) -> tuple[str, ...]:
+    """The values of a reading of `message`, each as `signed_text` gives it."""
+    return tuple(signed_text(message.fields[index], text) if index < len(message.fields) else text
+                 for index, text in enumerate(values))
 
 
 def _fewer_values(loaded: str, ours: dict[str, str] | None) -> bool:

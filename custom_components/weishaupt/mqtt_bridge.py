@@ -22,8 +22,8 @@ from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
 from .hub import Hub, ReadJob, WeishauptConfigEntry
 from .metadata_file import version_tuple
-from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, NEEDS_DEVICE_AT, RANGES_SINCE, VALUES_SINCE_3, Message,
-                    Model, single_setting, status_not_established, superseded)
+from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, NEEDS_DEVICE_AT, NO_VALUE, RANGES_SINCE, VALUES_SINCE_3,
+                    Message, Model, signed_text, single_setting, status_not_established, superseded)
 from .programs import (
     SLOTS,
     DayError,
@@ -295,12 +295,14 @@ def _refusal(setting: str, result: dict[str, Any]) -> WriteRefused | WriteFailed
 
 
 def _raw_of_name(spec: WriteSpec, value: Any) -> Any:
-    """The raw number of a value-list entry the bridge gives by name (`Outside` -> 1); a number, or a name the list
-    does not have, as it came."""
+    """The raw number of a value-list entry the bridge gives by name (`Outside` -> 1), None for no value; a number, or
+    a name the list does not have, as it came."""
     if isinstance(value, str):
         for raw, name in spec.values.items():
             if name == value:
                 return raw
+        if value == NO_VALUE:
+            return None
         try:
             return int(value)
         except ValueError:
@@ -969,6 +971,10 @@ class MqttWriter(Writer):
         status = res.get("status", "error")
         if spec.values is not None:  # a bridge on 3.x gives a value list's before and read-back by name
             res = res | {k: _raw_of_name(spec, res[k]) for k in ("before", "read_back") if k in res}
+        # a bridge on definitions that read the register unsigned gives "no value" as a number (`signed_text`)
+        fld = self.hub.model.messages[key].fields[0]
+        res = res | {k: None for k in ("before", "read_back")
+                     if res.get(k) is not None and signed_text(fld, str(res[k])) == NO_VALUE}
         entry: dict[str, Any] = {
             "time": time.time(),
             "key": key,

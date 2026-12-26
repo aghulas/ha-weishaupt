@@ -16,7 +16,7 @@ import math
 from dataclasses import dataclass
 
 from .ebusd import Definition
-from .model import INSTALL_LEVEL, Message, Model, single_setting
+from .model import INSTALL_LEVEL, Message, Model, same_number, single_setting
 
 PBSB = "5023"
 WCRC_MARKER = "[WCRC]"
@@ -30,6 +30,7 @@ LINKED: tuple[tuple[str, str], ...] = (
     ("SupplyMinTemp", "SupplyMaxTemp"),
 )
 TYPES = {"UIN": (0, 0xFFFE), "SIN": (-0x7FFF, 0x7FFF)}  # 0xffff and 0x8000 are the replacement values
+OTHER_SIGN = "ebusd loaded a write definition of the other sign, and the range is not coded alike by both"
 RISKS = ("comfort", "regulation")  # structural settings are never in the metadata's write conditions
 
 
@@ -217,12 +218,14 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
         expected = "" if divisor == 1 else str(divisor)
     if (definition.pbsb.lower() != PBSB or definition.zz.lower() != message.address.lower()
             or len(definition.id) != 6 or WCRC_MARKER not in definition.comment
-            or len(loaded_fields) != 1 or loaded_fields[0].type != fld.type
+            or len(loaded_fields) != 1 or not same_number(loaded_fields[0].type, fld.type)
             or loaded_fields[0].divisor_or_values != expected):
         return None, "ebusd loaded another write definition", ""
     if fld.values:  # a choice: its value list is its range
         values = {int(raw): name for raw, name in fld.values.items()}
         labels = {int(raw): label for raw, label in (fld.value_labels or {}).items()}
+        if loaded_fields[0].type != fld.type and not _coded_alike(min(values), max(values)):
+            return None, OTHER_SIGN, ""
         spec = WriteSpec(message.key, message.circuit, message.name, message.address.lower(),
                          definition.id[2:].lower(), fld.type, 1, float(min(values)), float(max(values)), 1.0, None,
                          conditions.source, conditions.risk, conditions.proof, tuple(conditions.open), "definitions",
@@ -242,7 +245,19 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
                      conditions.risk, conditions.proof, tuple(conditions.open), bounds_from,
                      conditions.range_source if bounds_from == "metadata" else None,
                      below=conditions.below, above=conditions.above)
+    if loaded_fields[0].type != fld.type:
+        try:
+            alike = _coded_alike(spec.raw(spec.minimum), spec.raw(spec.maximum))
+        except ValueError:  # an end of the range that is no register value
+            alike = False
+        if not alike:
+            return None, OTHER_SIGN, ""
     return spec, "", definition.id[:2].lower()
+
+
+def _coded_alike(low: int, high: int) -> bool:
+    """Whether every register value from `low` to `high` is the same number signed and unsigned (`same_number`)."""
+    return 0 <= low <= high <= 0x7FFF
 
 
 def linked(spec: WriteSpec, specs: dict[str, WriteSpec]) -> tuple[WriteSpec | None, WriteSpec | None]:

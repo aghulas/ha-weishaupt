@@ -939,6 +939,12 @@ class MqttWriter(Writer):
         if self.needs_confirmation(spec) and not confirmed:
             return self._create_pending(spec, value, user_id)  # raises ConfirmationPending
 
+        # A register the device holds no value for is not written over, nor a bound taken from one, as over ebusd: a
+        # bridge on definitions that read it unsigned takes 0x8000 for a number, and would write. A setting not read
+        # yet is left to the bridge, which reads it before it writes.
+        before_vals = self.hub.reading(key)
+        if before_vals and before_vals[0] == NO_VALUE:
+            raise WriteRefused("read_failed", setting=key, reason="the device holds no value for it")
         # Linked bounds check against latest known readings
         low, high = spec.minimum, spec.maximum
         below, above = linked(spec, self.specs)
@@ -946,6 +952,8 @@ class MqttWriter(Writer):
             if other is None:
                 continue
             vals = self.hub.reading(other.key)
+            if vals and vals[0] == NO_VALUE:
+                raise WriteRefused("linked_unknown", other=other.key)
             raw = other.raw_of_values(vals) if vals else None
             if raw is not None:
                 bound = other.value_of(raw)
@@ -964,7 +972,6 @@ class MqttWriter(Writer):
             topic = f"{self._mqtt_hub.base_topic}/{spec.circuit}/installer/set"
             payload = {spec.name: send_val, "confirm": True}
 
-        before_vals = self.hub.reading(key)
         before_raw = spec.raw_of_values(before_vals) if before_vals else None
         before_val = spec.value_of(before_raw) if before_raw is not None else None
 

@@ -346,7 +346,7 @@ Things to know:
 - A value the device does not have (ebusd answers `-`) is shown as unknown, and so is a temperature whose sensor
   is not fitted (−40 °C on the boilers, −100 °C elsewhere), with the attribute `no_sensor`. The system manager, the
   heating modules and the room units answer `0x8000` for a register they hold no value for: unknown too with
-  definitions 4.7.1 and later, 32768 or 3276.8 before. Such a setting is not written.
+  definitions 4.7.1 and later, 32768 or 3276.8 before. A setting that is unknown for this reason is not written.
 - ebusd (or the bridge) and the integration may be on different sides of definitions 4.7.1, which read these
   registers signed: they are read and written all the same.
 - Every memory read of the boilers starts with a byte that is 0 in a valid answer. A reading whose

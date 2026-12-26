@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.helpers import issue_registry as ir
@@ -190,6 +191,34 @@ async def test_no_value_through_the_bridge(hass, newer, entity_registry_enabled_
             assert key in hub.writer.specs and hub.reading(key) == ("-",)
             assert state_of(hass, entry, f"{key}/value", platform=platform).state == "unknown"
         assert float(state_of(hass, entry, "em2/RoomNormalTemp/value", platform="number").state) == 21.5
+    finally:
+        await _close(hass, entry, patches)
+
+
+@WAYS
+async def test_a_setting_without_a_value_is_not_sent_to_the_bridge(hass, newer, entity_registry_enabled_by_default):
+    """As over ebusd, and nothing counts in the hourly limit: a bridge on 4.7.0 would take 3276.8 for a value and write.
+    A setting not read yet is left to the bridge."""
+    install(hass, (unsigned if newer == "definitions" else signed)(bundled()))
+    raw = newer == "metadata"
+    entry, bus, patches = await _mqtt(hass, "4.7.0" if raw else "4.7.1", ["bc1", "ka", "em1", "em2", "fs1", "broadcast"])
+    try:
+        writer = entry.runtime_data.writer
+        writer.set_switch(True)
+        bus.emit("weishaupt/em2/state", {"RoomSetbackTemp": 3276.8 if raw else None, "RoomNormalTemp": 21.5})
+        await hass.async_block_till_done()
+        with pytest.raises(WriteRefused) as refused:
+            await writer.async_write(SETBACK, 17.5, None)
+        assert refused.value.code == "read_failed"
+        with pytest.raises(WriteRefused) as refused:  # its upper neighbour
+            await writer.async_write("em2/RoomNormalTemp", 22.0, None)
+        assert refused.value.code == "linked_unknown"
+        assert not [topic for topic, _, _, _ in bus.published if topic.startswith("weishaupt/em2/")]
+        assert writer.guard.writes_last_hour() == 0
+        assert entry.runtime_data.reading("fs1/RoomNormalTemp") is None
+        with patch.object(writer, "_publish_and_wait", AsyncMock(return_value={"status": "ok"})) as asked:
+            assert (await writer.async_write("fs1/RoomNormalTemp", 22.0, None))["result"] == "ok"
+        asked.assert_awaited_once()
     finally:
         await _close(hass, entry, patches)
 

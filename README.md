@@ -882,8 +882,8 @@ bounds); the metadata gives theirs in the write conditions, with its source (10.
 2.5–40.0, step 0.5, from the room unit's manual): attributes `bounds_from: metadata` and
 `range_source`. A setting with no range anywhere is not writable: it is listed in the diagnostics and
 on the panel's definitions page, and logged at debug level only. The linked bounds (setback at or
-below normal, minimum at or below maximum flow) are not in the metadata yet: the integration holds
-them until the definitions carry them.
+below normal, minimum at or below maximum flow) are those of the metadata; for definitions before
+0.8.0, which give none, the integration holds these two itself.
 
 **Risk classes** (from the metadata):
 
@@ -918,7 +918,8 @@ programs).
    reachable; for the settings proven written from ebusd's own address `31` (the flow limits of the
    heating modules), ebusd's address is `31`; the value in the range and on a step;
 2. the setting read from the device, and the setting it is linked to: setback room temperature at
-   or below the normal one, minimum flow temperature at or below the maximum;
+   or below the normal one, minimum flow temperature at or below the maximum. The linked setting
+   counts although it cannot be written here; without a value from it, nothing is written;
 3. for a write from `ff`, the telegram log: no telegram from `ff` that is not ours in the last 10
    minutes, a telegram of any source in the last 2 minutes; then at most one write per register
    every 10 s and 30 writes an hour (option *Maximum writes per hour*, 1 to 200: keep 30 in
@@ -1382,6 +1383,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   *Boiler standby*) and a time of day (the start of the legionella protection, a time entity in steps of 15 minutes) can
   be written, from an entity or the panel, with the same confirmation and limits as the other settings. With the
   definitions 4.8.0 no entity changes. Through the bridge, a setting it calls read only is refused before it is sent.
+  A setting is held to the settings linked to it also when those can only be read here (an ebusd not granted the level
+  `install`; the setback temperature of room unit 2, which room unit 1 keeps): that bound was not applied before.
 - 2.16.0 (2026-12-26): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
   or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
   integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the

@@ -1351,16 +1351,15 @@ class MqttWriter(Writer):
             raise WriteRefused("read_failed", setting=key, reason="the device holds no value for it")
         # Linked bounds check against latest known readings
         low, high = spec.minimum, spec.maximum
-        below, above = linked(spec, self.specs)
+        below, above = linked(spec, self.hub.model)
         for other, is_floor in ((below, True), (above, False)):
             if other is None:
                 continue
             vals = self.hub.reading(other.key)
-            if vals and vals[0] == NO_VALUE:
+            if other.message is None or (vals and vals[0] == NO_VALUE):
                 raise WriteRefused("linked_unknown", other=other.key)
-            raw = other.raw_of_values(vals) if vals else None
-            if raw is not None:
-                bound = other.value_of(raw)
+            bound = other.value(vals) if vals else None
+            if bound is not None:  # else the bridge reads it, and decides
                 low, high = (max(low, bound), high) if is_floor else (low, min(high, bound))
 
         self.guard.check(spec.register_id, value, low, high, None, None)

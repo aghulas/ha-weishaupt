@@ -2,6 +2,7 @@
 answers a real ebusd gave (fork build with the run-time checksum, and a stock build) to the same commands."""
 import json
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -168,13 +169,19 @@ def test_steps(specs):
     assert specs["em2/RoomNormalTemp"].on_step(21.5) and not specs["em2/RoomNormalTemp"].on_step(21.3)
 
 
-def test_linked_settings(specs):
-    assert linked(specs["em2/RoomNormalTemp"], specs) == (specs["em2/RoomSetbackTemp"], None)
-    assert linked(specs["em2/RoomSetbackTemp"], specs) == (None, specs["em2/RoomNormalTemp"])
-    assert linked(specs["em2/SupplyMinTemp"], specs) == (None, specs["em2/SupplyMaxTemp"])
-    assert linked(specs["ka/ModulationMax"], specs) == (specs["ka/ModulationMin"], None)
-    assert linked(specs["ka/ModulationMin"], specs) == (None, specs["ka/ModulationMax"])
-    assert linked(specs["ka/BlockingTime"], specs) == (None, None)
+def test_linked_settings(specs, model):
+    def keys(spec):
+        return tuple(other and other.key for other in linked(spec, model))
+
+    expected = {"em2/RoomNormalTemp": ("em2/RoomSetbackTemp", None), "em2/RoomSetbackTemp": (None, "em2/RoomNormalTemp"),
+                "em2/SupplyMinTemp": (None, "em2/SupplyMaxTemp"), "ka/ModulationMax": ("ka/ModulationMin", None),
+                "ka/ModulationMin": (None, "ka/ModulationMax"), "ka/BlockingTime": (None, None),
+                "fs2/RoomNormalTemp": ("fs2/RoomSetbackTemp", None)}  # kept by fs1: only read here
+    assert {key: keys(specs[key]) for key in expected} == expected
+    # definitions before 0.8.0 give no link: the two pairs held here, for the settings they have
+    assert keys(replace(specs["em2/RoomNormalTemp"], above=None)) == ("em2/RoomSetbackTemp", None)
+    assert keys(replace(specs["em2/SupplyMinTemp"], below=None)) == (None, "em2/SupplyMaxTemp")
+    assert "ka/SupplyMinTemp" not in model.messages and keys(specs["ka/SupplyMaxTemp"]) == (None, None)
 
 
 def _definition(**changes) -> Definition:

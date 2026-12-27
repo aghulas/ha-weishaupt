@@ -67,7 +67,7 @@ from .ebusd import NOT_SENT, EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
 from .model import MODULE_REASON, ROOM_OR_MODULE, Message, language_of, signed_values, single_setting
-from .writes import TimeSpec, WriteSpec, capability, linked, write_specs
+from .writes import LinkedSetting, TimeSpec, WriteSpec, capability, linked, write_specs
 
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
@@ -664,6 +664,20 @@ class Writer:
             raise EbusdError(f"answer {';'.join(values)!r}")
         return values, raw
 
+    async def _read_linked(self, other: LinkedSetting) -> float:
+        """What the device holds for a setting that bounds another; without a value the write is refused."""
+        if other.message is None:
+            raise WriteRefused("linked_unknown", other=other.key)
+        await self.hub.async_bus_slot()
+        try:
+            values = await self.hub.client.read_from_bus(other.circuit, other.name)
+        except EbusdError as err:
+            raise WriteRefused("linked_unknown", other=other.key) from err
+        bound = other.value(signed_values(other.message, values))
+        if bound is None:
+            raise WriteRefused("linked_unknown", other=other.key)
+        return bound
+
     async def async_write(self, key: str, value: float, user_id: str | None,
                           confirmed: bool = False) -> dict[str, Any]:
         spec = self._check_static(self.specs.get(key), key, value)
@@ -675,15 +689,11 @@ class Writer:
         except EbusdError as err:
             raise WriteRefused("read_failed", setting=key, reason=err) from err
         low, high = spec.minimum, spec.maximum
-        below, above = linked(spec, self.specs)
+        below, above = linked(spec, self.hub.model)
         for other, is_floor in ((below, True), (above, False)):
             if other is None:
                 continue
-            try:
-                _, other_raw = await self._read(other)
-            except EbusdError as err:
-                raise WriteRefused("linked_unknown", other=other.key) from err
-            bound = other.value_of(other_raw)
+            bound = await self._read_linked(other)
             low, high = (max(low, bound), high) if is_floor else (low, min(high, bound))
         source = spec.ebusd_source
         service_tool = None

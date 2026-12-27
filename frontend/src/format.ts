@@ -300,8 +300,11 @@ export function reportRows(tree: Tree, readings: Record<string, Reading | null>,
       const range = row.writable?.minimum != null
         ? { min: row.writable.minimum, max: row.writable.maximum, step: row.writable.step }
         : row.range;
-      const allowed = row.writable?.options
-        ? row.writable.options.map((o) => label(o.label, language)).join(", ")
+      const entries = (row.writable?.options ?? []).map((o) => label(o.label, language));
+      const allowed = entries.length
+        ? row.type === "TTQ" // a time of day: every quarter of an hour from the first to the last
+          ? `${entries[0]} … ${entries[entries.length - 1]}`
+          : entries.join(", ")
         : row.values
           ? Object.values(row.values).map((v) => label(v, language)).join(", ")
           : "";

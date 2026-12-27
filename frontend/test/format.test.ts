@@ -127,6 +127,27 @@ test("the edit field starts with the value read, never with the minimum", () => 
   assert.equal(initialDraft(choice, undefined), ""); // not the first entry of the list
 });
 
+test("a time of day: its quarters in the edit field, its range in the report, not its 96 entries", () => {
+  const quarters = Array.from({ length: 96 }, (_, raw) => {
+    const name = `${String(Math.floor(raw / 4)).padStart(2, "0")}:${String((raw % 4) * 15).padStart(2, "0")}`;
+    return { raw, name, label: { en: name } };
+  });
+  const start = row({
+    key: "s", message: "ka/LegionellaStartTime", messages: ["ka/LegionellaStartTime"], menu: "settings", kind: "setting", type: "TTQ", unit: null, range: null,
+    writable: {
+      risk: "regulation", source: "ff", proof: "", through: null, key: "ka/LegionellaStartTime", offered: true,
+      why_not: null, register: "f4 fd", address: "15", minimum: null, maximum: null, step: null, options: quarters,
+    },
+  });
+  assert.equal(initialDraft(start, { values: ["22:15"], when: 0 }), "89");
+  assert.equal(initialDraft(start, { values: ["00:00"], when: 0 }), "0");
+  assert.equal(initialDraft(start, { values: ["24:00"], when: 0 }), ""); // held, but never written
+  const tree = { devices: [{ id: "manager", type: "manager", label: { en: "System manager" }, addresses: ["15"], software: null,
+    hardware: null, programs: [], menus: [{ id: "settings", parent: "", label: { en: "Settings" } }], rows: [start] }] } as unknown as Tree;
+  const [line] = reportRows(tree, { "ka/LegionellaStartTime": { values: ["22:15"], when: 0 } }, "fr");
+  assert.deepEqual([line.value, line.range], ["22:15", "00:00 … 23:45"]);
+});
+
 test("the report: settings only, in the order of the menus, values as read, CSV by language", () => {
   const setting = (extra: Partial<Row>): Row => row({ kind: "setting", ...extra });
   const tree = {

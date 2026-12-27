@@ -15,6 +15,7 @@ from custom_components.weishaupt.ebusd import parse_definitions
 from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.model import Model
 from custom_components.weishaupt.mqtt_bridge import _mqtt_write_specs
+from custom_components.weishaupt.panel import tree
 from custom_components.weishaupt.writer import ConfirmationPending, WriteFailed
 from custom_components.weishaupt.writes import TIME_RANGE, TimeSpec, crc, time_text, write_specs
 from ha_common import settled, state_of
@@ -189,6 +190,37 @@ async def test_read_only_the_setting_stays_the_sensor_it_is(hass, fake, log, ent
     await hass.async_block_till_done()
     assert _time(hass, entry)
     assert er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{START}/value") == sensor
+
+
+async def test_the_panel_offers_the_quarters(hass, fake, log, hass_ws_client):
+    prepare(hass, fake)
+    fake.reads[START] = "03:30"
+    entry, _ = await writing(hass, fake, log)
+    await settled(hass, entry)
+    row = next(row for device in tree(hass, entry.runtime_data)["devices"] for row in device["rows"]
+               if row["message"] == START)
+    writable = row["writable"]
+    assert row["type"] == "TTQ" and row["entity_id"] == _time(hass, entry)
+    assert (writable["offered"], writable["minimum"], writable["maximum"], writable["step"]) == (True, None, None, None)
+    assert len(writable["options"]) == 96 and writable["options"][89] == {
+        "raw": 89, "name": "22:15", "label": {"en": "22:15"}}
+    # midnight, the byte 00, is the first of them
+    entry.runtime_data.store(START, ("-:-",))
+    assert entry.runtime_data.reading(START) == ("00:00",) and writable["options"][0]["name"] == "00:00"
+    client = await hass_ws_client(hass)
+
+    async def ask(number: int, **message):
+        await client.send_json({"id": number, "entry_id": entry.entry_id, **message})
+        return (await client.receive_json())["result"]
+
+    french = await ask(1, type="weishaupt/panel/write", key=START, value=88.5, language="fr")
+    assert (french["code"], french["message"]) == ("off_step", "22:07:30 n'est pas sur un pas de 15 minutes depuis 00:00.")
+    german = await ask(2, type="weishaupt/panel/write", key=START, value=96, language="de")
+    assert german["message"] == "24:00 liegt außerhalb des zulässigen Bereichs 00:00 bis 23:45."
+    dutch = await ask(3, type="weishaupt/panel/write", key=START, value=89, language="nl")
+    assert dutch["placeholders"]["allowed"] == "00:00 tot 23:45, stap 15 minuten"
+    done = await ask(4, type="weishaupt/panel/confirm", pending_id=dutch["pending_id"])
+    assert (done["status"], done["before"], done["after"], done["read_back"]) == ("written", "03:30", "22:15", "22:15")
 
 
 # ---- through the bridge ---------------------------------------------------------------------------------------------

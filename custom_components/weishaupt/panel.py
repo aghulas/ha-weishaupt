@@ -39,6 +39,7 @@ from .panel_snapshots import (
 )
 from .programs import range_of_fields
 from .sensor import phase_number
+from .writes import TimeSpec
 
 PANEL_URL = DOMAIN  # /weishaupt
 PANEL_ELEMENT = "weishaupt-panel"
@@ -49,7 +50,7 @@ PANEL_ICON = "mdi:fire"
 PANEL_TITLE = "Weishaupt"
 DAYS = range(1, 8)  # ISO weekdays, Monday first
 # platforms of the entities a row links to, the setting first: a change is made there
-LINK_ORDER = ("number", "select", "text", "sensor", "binary_sensor")
+LINK_ORDER = ("number", "select", "time", "text", "sensor", "binary_sensor")
 
 
 async def async_setup_panel(hass: HomeAssistant, version: str) -> None:
@@ -594,9 +595,14 @@ def _links(hass: HomeAssistant, entry_id: str) -> dict[str, dict[str, str]]:
 
 def _writable(hub: Hub, message: Message, write, through: Message | None, fld: Field) -> dict[str, Any]:
     """How a setting is written: the message the writer knows it by, whether this installation offers the write
-    (writes enabled, the write definition loaded, a range), why not, the raw values of a choice."""
+    (writes enabled, the write definition loaded, a range), why not, the raw values of a choice that may be written.
+    A time of day is such a choice, of its quarters of an hour, without a range of numbers."""
     writer = hub.writer
     spec = writer.specs.get(message.key) if writer is not None else None
+    ranged = None if isinstance(spec, TimeSpec) else spec
+    choices = None if spec is None else spec.values
+    if isinstance(spec, TimeSpec):
+        choices = {raw: spec.shown(raw) for raw in range(int(spec.minimum), int(spec.maximum) + 1)}
     why_not = "writes_disabled" if writer is None else writer.not_writable.get(message.key, "not_offered")
     return {
         "risk": write.risk, "source": write.source, "proof": write.proof, "level": write.level,
@@ -607,11 +613,11 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
         "why_not": None if spec is not None else "heating_module" if hub.heating_module(message.circuit) else why_not,
         "register": f"{spec.register[:2]} {spec.register[2:]}" if spec else None,
         "address": spec.zz if spec else None,
-        "minimum": spec.minimum if spec else None, "maximum": spec.maximum if spec else None,
-        "step": spec.step if spec else None,
-        "options": None if spec is None or spec.values is None else [
+        "minimum": ranged.minimum if ranged else None, "maximum": ranged.maximum if ranged else None,
+        "step": ranged.step if ranged else None,
+        "options": None if spec is None or choices is None else [
             {"raw": raw, "name": name, "label": (spec.value_labels or {}).get(raw, {"en": name})}
-            for raw, name in sorted(spec.values.items())],
+            for raw, name in sorted(choices.items())],
     }
 
 

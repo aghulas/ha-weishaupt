@@ -204,15 +204,17 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
   or not, since the bridge's own loop is the only reader. The bridge handles one command at a time, so a
   write asked meanwhile is sent as soon as the command being read is answered, and goes before the next one.
   A command not answered within 90 s ends the read (the rest is counted as not answered), as does a bridge
-  that goes offline, or a connection to the broker that Home Assistant loses. *Stop* sends no further command; the
-  one being read finishes. The panel then lists what the bridge could not read, with its reason (weishaupt2mqtt 0.2.0 and later); an older bridge only says how
-  many. The fault counters' *Read now* asks the same way. Weekly programs and fault memories come on topics
-  of their own at the bridge's pace, which `refresh` does not publish again: they have no *Read now* in this
-  mode.
-- While Home Assistant itself is not connected to the MQTT broker, the values and the settings are unavailable, as
-  the entities of its own MQTT integration are, and the panel says that it is this connection that is missing. They come back once the bridge's state has been received again. A read or a write is sent once and
-  never later: a read under way ends as not answered, a write not sent yet is told as not sent, and one whose answer is lost as
-  sent but not read back. Look at the value before you write it again.
+  that goes offline, or a connection to the broker that Home Assistant loses. *Stop* sends no further
+  command; the one being read finishes. The panel then lists what the bridge could not read, with its
+  reason (weishaupt2mqtt 0.2.0 and later); an older bridge only says how many. The fault counters' *Read
+  now* asks the same way. Weekly programs and fault memories come on topics of their own at the bridge's
+  pace, which `refresh` does not publish again: they have no *Read now* in this mode.
+- While Home Assistant itself is not connected to the MQTT broker, the values and the settings are
+  unavailable, as the entities of its own MQTT integration are, and the panel says that it is this
+  connection that is missing. They come back once the bridge's state has been received again. A read or a
+  write is sent once and never later: a read under way ends as not answered, a write not sent yet is told
+  as not sent, and one whose answer is lost as sent but not read back. Look at the value before you write
+  it again.
 - The limits of the bridge apply, in particular: `online` does not prove that values are fresh (its README,
   *Known limits*).
 
@@ -354,9 +356,10 @@ Things to know:
   received for more than 15 minutes is shown as unknown, with the attribute `last_received` on a sensor. Through the
   bridge this needs a bridge that says so (`_silent`, from 0.6.9); with an older one the last value stays. After
   a restart of Home Assistant the 15 minutes start again, and `last_received` is at the earliest the start of the
-  integration; through the bridge, both count from the start of the bridge, and the time Home Assistant was cut
-  from the MQTT broker counts too. A reload of the integration changes nothing. A boiler sends its burner load (`Boiler1Power` and so on) only while heat is asked of it: the last one stays
-  in between, as long as the status of that boiler comes.
+  integration; through the bridge, both count from the start of the bridge, and the time Home Assistant was cut from
+  the MQTT broker counts too. A reload of the integration changes nothing. A boiler sends its burner load
+  (`Boiler1Power` and so on) only while heat is asked of it: the last one stays in between, as long as the status of
+  that boiler comes.
 - A boiler puts the number of a warning or a fault in place of its operating phase. The sensor of the phase is unknown
   then, and its attribute `phase_number` is the number; `fault_code` and `fault` name it, in the list of the type of that
   boiler, while the status says it is a fault. Without that it may be a phase without a name: the number alone. For a

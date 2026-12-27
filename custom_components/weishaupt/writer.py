@@ -125,7 +125,7 @@ def _text(spec: WriteSpec, value: float | None, language: str = "en") -> str:
     if spec.values is not None:
         raw = int(value)
         label = (spec.value_labels or {}).get(raw, {})
-        return label.get(language) or label.get("en") or spec.values.get(raw, str(raw))
+        return label.get(language) or label.get("en") or (spec.read_values or {}).get(raw, str(raw))
     return f"{value:.{spec.decimals}f}" + (f" {spec.unit}" if spec.unit else "")
 
 
@@ -493,8 +493,8 @@ class Writer:
             return spec.placeholder_telegram(value, placeholder)
         return spec.telegram(value)
 
-    def _check_static(self, spec: WriteSpec | None, key: str, value: float) -> WriteSpec:
-        """Gates that need no request to the bus."""
+    def _check_static(self, spec: WriteSpec | None, key: str, value: float, language: str | None = None) -> WriteSpec:
+        """Gates that need no request to the bus; a refusal names the entries of a value list in `language`."""
         if not self.switch_on:
             raise WriteRefused("switch_off")
         if spec is None and self.heating_module(key.partition("/")[0]) and self.not_writable.get(key) == MODULE_REASON:
@@ -509,6 +509,13 @@ class Writer:
             raise WriteRefused(self.hub.away)
         if spec.source == "31" and self.hub.own_address != "31":
             raise WriteRefused("source_not_own", setting=key, own=self.hub.own_address or "-")
+        if spec.values is not None:  # a choice: its entries, not the numbers between the first and the last
+            if value not in spec.values:
+                language = language or self._language()
+                raise WriteRefused("value_not_writable", allowed=self._allowed(spec, language),
+                                   value=_text(spec, value, language) if value in (spec.read_values or {})
+                                   else f"{value:g}")
+            return spec
         if not spec.minimum <= value <= spec.maximum:
             raise WriteRefused("out_of_bounds", value=f"{value:g}", minimum=f"{spec.minimum:g}",
                                maximum=f"{spec.maximum:g}")
@@ -523,7 +530,7 @@ class Writer:
         """A user set a setting. Comfort: written now. Regulation: a confirmation is created and
         ConfirmationPending raised: a repair (an entity), or `inline`, for the panel's own dialog, in the
         `language` of its user."""
-        spec = self._check_static(self.specs.get(key), key, value)
+        spec = self._check_static(self.specs.get(key), key, value, language)
         await self._check_room_unit(spec.circuit, key)
         if not self.needs_confirmation(spec):
             return await self.async_write(key, value, user_id)
@@ -583,7 +590,7 @@ class Writer:
 
     @staticmethod
     def _allowed(spec: WriteSpec, language: str) -> str:
-        """The values the setting takes: its range and step, or the entries of its value list."""
+        """The values the setting takes: its range and step, or the entries of its value list that may be written."""
         if spec.values is not None:
             return ", ".join(_text(spec, raw, language) for raw in sorted(spec.values))
         word, step = RANGE_WORDS[language]
@@ -993,7 +1000,9 @@ class Writer:
             "switch": self.switch_on, "capability": self.capability, "probe_answers": self.probe_answers,
             "allow_stock_writes": self.allow_stock_writes,
             "telegram_db_configured": bool(self.telegram_db),
-            "writable": {key: {k: v for k, v in asdict(spec).items() if k not in ("circuit", "name")}
+            # every entry a read may show, only where fewer may be written
+            "writable": {key: {k: v for k, v in asdict(spec).items() if k not in ("circuit", "name")
+                               and (k != "read_values" or v != spec.values)}
                          for key, spec in sorted(self.specs.items())},
             "not_writable": self.not_writable, "writes_last_hour": self.guard.writes_last_hour(),
             "max_writes_per_hour": self.guard.max_per_hour,

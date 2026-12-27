@@ -45,6 +45,7 @@ REASONS = {
                          "(enable allow_stock_writes to write non-boiler controllers through a stock ebusd)",
     "capability_unknown": "whether ebusd computes the run-time checksum is not known ({reason}): writes refused",
     "source_not_own": "{setting} is proven written from address 31 only, and ebusd's own address is {own}",
+    "value_not_writable": "{value} cannot be set; allowed: {allowed}",
     "off_step": "{value} is not on a step of {step} from {minimum}",
     "out_of_bounds": "{value} is outside the bounds [{minimum}, {maximum}]",
     "linked_unknown": "{other} could not be read: write refused",

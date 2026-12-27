@@ -338,6 +338,9 @@
     "source_not_own": {
       "message": "{setting} n'est prouvé écrit que depuis l'adresse 31, et l'adresse de cet ebusd est {own}."
     },
+    "value_not_writable": {
+      "message": "{value} ne peut pas être réglé. Valeurs autorisées : {allowed}."
+    },
     "off_step": {
       "message": "{value} n'est pas sur un pas de {step} depuis {minimum}."
     },

@@ -38,7 +38,7 @@ from .programs import (
     parse_day,
 )
 from .writer import DAY_NAMES, WriteFailed, Writer, _text, async_load_changes
-from .writes import RISKS, TYPES, WriteSpec, default_step, linked
+from .writes import NOT_PART, RISKS, TYPES, WriteSpec, default_step, linked, value_lists
 
 _LOGGER = logging.getLogger(__name__)
 MQTT_STARTUP_TIMEOUT = 8.0
@@ -238,14 +238,18 @@ def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str], bridge
         fld = fields[0]
         divisor = fld.divisor or 1
         reg_id = message.name
-        if fld.values:
-            values = {int(raw): name for raw, name in fld.values.items()}
+        if fld.values or conditions.values is not None:
+            lists = value_lists(fld, conditions)
+            if lists is None:
+                not_writable[message.key] = NOT_PART
+                continue
+            values, read_values = lists
             labels = {int(raw): label for raw, label in (fld.value_labels or {}).items()}
             specs[message.key] = WriteSpec(
                 message.key, message.circuit, message.name, message.address.lower(),
                 reg_id, fld.type, 1, float(min(values)), float(max(values)), 1.0, None,
                 conditions.source, conditions.risk, conditions.proof, tuple(conditions.open),
-                "definitions", None, values, labels, installer=installer,
+                "definitions", None, values, labels, installer=installer, read_values=read_values,
             )
             continue
         minimum, maximum, step, bounds_from = fld.minimum, fld.maximum, fld.step, "definitions"
@@ -332,7 +336,7 @@ def _raw_of_name(spec: WriteSpec, value: Any) -> Any:
     """The raw number of a value-list entry the bridge gives by name (`Outside` -> 1), None for no value; a number, or
     a name the list does not have, as it came."""
     if isinstance(value, str):
-        for raw, name in spec.values.items():
+        for raw, name in (spec.read_values or {}).items():
             if name == value:
                 return raw
         if value == NO_VALUE:
@@ -1199,6 +1203,15 @@ class MqttWriter(Writer):
             if read >= asked and held is not None and held.when >= read:
                 self._version_read[circuit] = time.monotonic()
                 return
+
+    def _check_static(self, spec: WriteSpec | None, key: str, value: float, language: str | None = None) -> WriteSpec:
+        """The gates, and what the bridge says of the setting: one its own definitions do not let it write, or whose
+        write definition its ebusd did not load as they have it (`mqtt_level` "readonly" in `bridge/metadata`). Only a
+        setting: the slots of a program are always "readonly" there. While that metadata has not come, the bridge decides."""
+        spec = super()._check_static(spec, key, value, language)
+        if key in self.specs and self._mqtt_hub.bridge_levels.get(key) == "readonly":
+            raise WriteRefused("not_writable", setting=key, reason="the bridge does not accept a write of it")
+        return spec
 
     async def async_probe(self) -> str:
         self.capability = self.hub.build_capability

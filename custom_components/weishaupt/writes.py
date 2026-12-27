@@ -16,7 +16,7 @@ import math
 from dataclasses import dataclass
 
 from .ebusd import Definition
-from .model import INSTALL_LEVEL, Message, Model, same_number, single_setting
+from .model import INSTALL_LEVEL, Field, Message, Model, WriteConditions, same_number, single_setting
 
 PBSB = "5023"
 WCRC_MARKER = "[WCRC]"
@@ -31,6 +31,7 @@ LINKED: tuple[tuple[str, str], ...] = (
 )
 TYPES = {"UIN": (0, 0xFFFE), "SIN": (-0x7FFF, 0x7FFF)}  # 0xffff and 0x8000 are the replacement values
 OTHER_SIGN = "ebusd loaded a write definition of the other sign, and the range is not coded alike by both"
+NOT_PART = "the entries it may take are not part of its value list"
 RISKS = ("comfort", "regulation")  # structural settings are never in the metadata's write conditions
 
 
@@ -78,13 +79,16 @@ class WriteSpec:
     open: tuple[str, ...]
     bounds_from: str  # "definitions": the range of the field (CSV); "metadata": the range of the write conditions
     range_source: str | None = None  # where the metadata took a range of the write conditions from
-    values: dict[int, str] | None = None  # value list: raw value -> ebusd name (a select), None for a number
+    # value list: raw value -> ebusd name of each entry that may be written (a select), None for a number
+    values: dict[int, str] | None = None
     value_labels: dict[int, dict[str, str]] | None = None  # raw value -> label per language
     below: str | None = None  # sibling message on the same circuit this setting must stay at or below (0.8.0+)
     above: str | None = None  # sibling message on the same circuit this setting must stay at or above (0.8.0+)
     # the installer tier (definitions 4.0.0 and later: `write.level` "install"; before, the risk class "regulation"):
     # a bridge takes it on `<circuit>/installer/set` only, a user-level setting on `<circuit>/set`
     installer: bool = False
+    # every entry the device may hold, those that may not be written included; `values` is part of it
+    read_values: dict[int, str] | None = None
 
     @property
     def decimals(self) -> int:
@@ -126,9 +130,9 @@ class WriteSpec:
 
     def raw_of_text(self, text: str) -> int | None:
         """Register value of what ebusd answers to a read of the setting (a number, or the ebusd name of an entry
-        of the value list), None when it is neither."""
-        if self.values is not None:
-            return next((raw for raw, name in self.values.items() if name == text), None)
+        of the value list, one that may not be written included), None when it is neither."""
+        if self.read_values is not None:
+            return next((raw for raw, name in self.read_values.items() if name == text), None)
         try:
             number = float(text)
         except ValueError:
@@ -194,6 +198,16 @@ def write_specs(model: Model, loaded: dict[str, list[Definition]]) -> tuple[dict
     return specs, refused, placeholders
 
 
+def value_lists(fld: Field, conditions: WriteConditions) -> tuple[dict[int, str], dict[int, str]] | None:
+    """(the entries that may be written, every entry a read may show) of a setting with a value list: the same without
+    `values` in its write conditions. None when those are not part of the list of the field: nothing is written then."""
+    readable = fld.values or {}
+    writable = readable if conditions.values is None else conditions.values
+    if not writable or any(readable.get(raw) != name for raw, name in writable.items()):
+        return None
+    return ({int(raw): name for raw, name in writable.items()}, {int(raw): name for raw, name in readable.items()})
+
+
 def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | None, str, str]:
     conditions = message.write
     assert conditions is not None
@@ -212,8 +226,12 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
         return None, "ebusd did not load its write definition", ""
     loaded_fields = [f for f in definition.fields if not f.type.startswith("IGN")]
     divisor = fld.divisor or 1
-    if fld.values:
-        expected = ";".join(f"{raw}={name}" for raw, name in sorted(fld.values.items(), key=lambda i: int(i[0])))
+    lists = None
+    if fld.values or conditions.values is not None:
+        lists = value_lists(fld, conditions)
+        if lists is None:
+            return None, NOT_PART, ""
+        expected = ";".join(f"{raw}={name}" for raw, name in sorted(lists[0].items()))
     else:
         expected = "" if divisor == 1 else str(divisor)
     if (definition.pbsb.lower() != PBSB or definition.zz.lower() != message.address.lower()
@@ -221,15 +239,15 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
             or len(loaded_fields) != 1 or not same_number(loaded_fields[0].type, fld.type)
             or loaded_fields[0].divisor_or_values != expected):
         return None, "ebusd loaded another write definition", ""
-    if fld.values:  # a choice: its value list is its range
-        values = {int(raw): name for raw, name in fld.values.items()}
+    if lists is not None:  # a choice: the entries that may be written are its range
+        values, read_values = lists
         labels = {int(raw): label for raw, label in (fld.value_labels or {}).items()}
         if loaded_fields[0].type != fld.type and not _coded_alike(min(values), max(values)):
             return None, OTHER_SIGN, ""
         spec = WriteSpec(message.key, message.circuit, message.name, message.address.lower(),
                          definition.id[2:].lower(), fld.type, 1, float(min(values)), float(max(values)), 1.0, None,
                          conditions.source, conditions.risk, conditions.proof, tuple(conditions.open), "definitions",
-                         None, values, labels)
+                         None, values, labels, read_values=read_values)
         return spec, "", definition.id[:2].lower()
     # The range of the field (the CSV of the definitions); where the CSV cannot hold one (fractional bounds),
     # the range of the write conditions (metadata from 0.5.5 on). No range: not writable. Nothing here supplies one.

@@ -338,6 +338,9 @@
     "source_not_own": {
       "message": "{setting} is alleen bewezen geschreven vanaf adres 31, en het adres van deze ebusd is {own}."
     },
+    "value_not_writable": {
+      "message": "{value} kan niet worden ingesteld. Toegelaten waarden: {allowed}."
+    },
     "off_step": {
       "message": "{value} ligt niet op een stap van {step} vanaf {minimum}."
     },

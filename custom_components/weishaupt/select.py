@@ -1,7 +1,9 @@
 """The settings the definitions prove writable that take an entry of a value list (legionella day, circulation
 during legionella protection, holiday temperature level), as select entities. Created only when writes are enabled
 in the options; every change goes through the writer and its guard, with the confirmation of its risk class, as
-the numbers (`number.py`). Options are the keys of the ebusd names, labelled in the translations."""
+the numbers (`number.py`). Options are the keys of the ebusd names, labelled in the translations: those of the
+entries that may be written. A value the device holds and that may not be written (`BoilerStandby` of an operating
+mode) is shown, as an option while it is held: Home Assistant shows nothing for a state that is no option."""
 from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
@@ -32,9 +34,15 @@ class SettingSelect(SettingEntity, SelectEntity):
     def __init__(self, hub: Hub, description: NumberDescription, spec: WriteSpec) -> None:
         super().__init__(hub, description, spec)
         self._raw = {key: int(raw) for key, raw in description.options.items()}  # option key -> register value
-        self._key_of = {name: key for key, name in
-                        ((k, spec.values[r]) for k, r in self._raw.items())}  # ebusd name -> option key
-        self._attr_options = list(self._raw)
+        self._key_of = {(spec.read_values or {})[raw]: key for key, raw in self._raw.items()}  # ebusd name -> key
+        self._writable = [key for key, raw in self._raw.items() if raw in (spec.values or {})]
+
+    @property
+    def options(self) -> list[str]:
+        """The entries that may be written, and the one the device holds when it is not among them: choosing that one
+        is refused by the writer before anything is sent."""
+        current = self.current_option
+        return [key for key in self._raw if key in self._writable or key == current]
 
     @property
     def current_option(self) -> str | None:

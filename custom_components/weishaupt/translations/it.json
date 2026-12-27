@@ -338,6 +338,9 @@
     "source_not_own": {
       "message": "{setting} is proven written from address 31 only, and the address of this ebusd is {own}."
     },
+    "value_not_writable": {
+      "message": "{value} cannot be set. Allowed values: {allowed}."
+    },
     "off_step": {
       "message": "{value} is not on a step of {step} from {minimum}."
     },

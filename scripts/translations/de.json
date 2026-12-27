@@ -338,6 +338,9 @@
     "source_not_own": {
       "message": "{setting} ist nur als von Adresse 31 aus beschreibbar nachgewiesen, und die Adresse dieses ebusd ist {own}."
     },
+    "value_not_writable": {
+      "message": "{value} kann nicht eingestellt werden. Zulässige Werte: {allowed}."
+    },
     "off_step": {
       "message": "{value} liegt nicht auf einer Stufe von {step} ab {minimum}."
     },

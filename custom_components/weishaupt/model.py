@@ -256,6 +256,9 @@ class WriteConditions:
     # ebusd access level of the write line (definitions 4.0.0 and later): "install" for a setting of the installer
     # level, None for one any client may write
     level: str | None = None
+    # the entries that may be written, raw value -> ebusd name, where they are fewer than those a read may show
+    # (definitions after 4.8.0: only what the panel of the device offers); None: every entry of the field
+    values: dict[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -976,6 +979,15 @@ def _number(value: Any) -> float | None:
     return float(value)
 
 
+def _write_values(write: dict[str, Any]) -> dict[str, str] | None:
+    """`values` of write conditions: None without the key, an empty list (which `writes.value_lists` refuses) for
+    anything but an object, so that a file this version cannot read never opens the whole list of the field."""
+    if "values" not in write:
+        return None
+    values = write["values"]
+    return {str(raw): str(name) for raw, name in values.items()} if isinstance(values, dict) else {}
+
+
 def _message(key: str, data: dict[str, Any]) -> Message:
     fields = tuple(
         Field(f["name"], f["type"], index, f.get("kind", data["kind"]), f.get("label"), f.get("unit"),
@@ -993,7 +1005,7 @@ def _message(key: str, data: dict[str, Any]) -> Message:
     conditions = None if write is None else WriteConditions(
         write["source"], bool(write.get("runtime_checksum")), write["risk"], write.get("proof", ""),
         tuple(write.get("open", ())), write.get("min"), write.get("max"), write.get("step"), write.get("range_source"),
-        write.get("below"), write.get("above"), write.get("level"))
+        write.get("below"), write.get("above"), write.get("level"), _write_values(write))
     return Message(key, data["circuit"], data["name"], data["address"], data["device"], data["menu"], data["kind"],
                    data["label"], bool(data["passive"]), data.get("poll"), fields, bool(data.get("compose")),
                    data.get("family"), data.get("group"), data.get("position"), data.get("same_as"),

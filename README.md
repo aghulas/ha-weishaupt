@@ -737,8 +737,8 @@ not pass through this guard: do not change the filter with a stock ebusd.
 
 Each setting has a **risk class** from the definitions: **comfort** settings (room and hot-water setpoints, the
 program days) are written as soon as you set them; **regulation** settings (heating curve, limits, cascade and
-hot-water parameters, the clock) wait for a person to confirm under *Settings → Repairs*. A setting the definitions do
-not prove (the boiler sequences…) is never written. Details: [Writing settings](#writing-settings).
+hot-water parameters, the clock) wait for a person to confirm under *Settings → Repairs*. A setting without
+write conditions in the definitions is read only. Details: [Writing settings](#writing-settings).
 
 ### Before you change a setting
 

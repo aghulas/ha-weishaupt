@@ -145,6 +145,10 @@ async def test_an_ebusd_on_4_8(hass, fake, log, entity_registry_enabled_by_defau
     hub = entry.runtime_data
     assert len(writer.specs) == 87 and not OPENED & set(writer.specs)
     assert OPENED - set(writer.not_writable) <= {H1}
+    # it has the installer level, which 41 settings of before need: the reason is its files, not the level
+    assert sum(writer.hub.model.messages[key].write.level == INSTALL_LEVEL for key in writer.specs) == 41
+    assert {writer.not_writable[key] for key in OPENED & set(writer.not_writable)} == {
+        "ebusd did not load its write definition"}
     assert [(m.key, m.reason) for m in hub.mismatches] == [(H1, "differs")]
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
     assert issue.translation_placeholders["messages"] == H1

@@ -228,6 +228,9 @@ def write_specs(model: Model, loaded: dict[str, list[Definition]]) -> tuple[dict
     write definitions of `find -f -w`), the settings left read-only with the reason, and the checksum byte of
     each definition (the placeholder ebusd replaces when it has the run-time checksum)."""
     specs, refused, placeholders = {}, [], {}
+    # ebusd lists no write line of a level it was not granted: one that is listed shows that it has the level
+    installer = any(m.write is not None and m.write.level == INSTALL_LEVEL and _loaded(m, loaded.get(m.circuit, []))
+                    for m in model.messages.values())
     for message in model.messages.values():
         if message.write is None:
             continue
@@ -238,7 +241,7 @@ def write_specs(model: Model, loaded: dict[str, list[Definition]]) -> tuple[dict
         if single_setting(message) is None:
             refused.append(NotWritable(message.key, "not offered by this version (several fields)", False))
             continue
-        spec, reason, placeholder = _spec(message, loaded.get(message.circuit, []))
+        spec, reason, placeholder = _spec(message, loaded.get(message.circuit, []), installer)
         if spec is None:
             refused.append(NotWritable(message.key, reason))
         else:
@@ -270,7 +273,14 @@ def time_spec(message: Message, fld: Field, conditions: WriteConditions, registe
                     installer=installer)
 
 
-def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | None, str, str]:
+def _loaded(message: Message, definitions: list[Definition]) -> Definition | None:
+    """The write definition ebusd loaded for the message."""
+    return next((d for d in definitions if d.name == message.name and d.direction == "w"), None)
+
+
+def _spec(message: Message, definitions: list[Definition],
+          installer: bool) -> tuple[WriteSpec | None, str, str]:
+    """`installer`: ebusd has the level install, so a write line that is missing has another cause (older files)."""
     conditions = message.write
     assert conditions is not None
     if conditions.risk not in RISKS:
@@ -281,9 +291,9 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
     if len(fields) != 1 or fields[0].type not in (*TYPES, TIME_OF_DAY):
         return None, "not one 16-bit number", ""
     fld = fields[0]
-    definition = next((d for d in definitions if d.name == message.name and d.direction == "w"), None)
+    definition = _loaded(message, definitions)
     if definition is None:
-        if conditions.level == INSTALL_LEVEL:  # definitions 4.0.0: hidden from an ebusd not granted the level
+        if conditions.level == INSTALL_LEVEL and not installer:  # definitions 4.0.0: hidden from an ebusd not granted the level
             return None, "ebusd lists no write definition: it was not granted the level install (--accesslevel=install)", ""
         return None, "ebusd did not load its write definition", ""
     if fld.type == TIME_OF_DAY:

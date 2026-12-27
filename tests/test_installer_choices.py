@@ -19,7 +19,7 @@ from homeassistant.setup import async_setup_component
 from custom_components.weishaupt import writer as writer_module
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.guard import WriteRefused
-from custom_components.weishaupt.model import LANGUAGES, Model
+from custom_components.weishaupt.model import INSTALL_LEVEL, LANGUAGES, Model
 from custom_components.weishaupt.panel import tree
 from custom_components.weishaupt.writer import NOTE, ConfirmationPending
 from custom_components.weishaupt.writes import SIDE_EFFECTS, side_effects
@@ -61,11 +61,13 @@ def _metadata() -> dict:
 def _prepare(hass, fake=None, levels: bool = True) -> dict:
     data = _metadata()
     install(hass, data)
+    if not levels:  # an ebusd not granted `install` lists no write line of that level, whatever the setting
+        for key, message in data["messages"].items():
+            if (message.get("write") or {}).get("level") == INSTALL_LEVEL:
+                unload(fake, key)
     for key in KEYS if fake is not None else ():
-        if levels or key in USER:  # an ebusd not granted `install` lists no such write line
+        if levels or key in USER:
             load_as_read(fake, key, LISTS.get(key))
-        else:
-            unload(fake, key)
         # the first entry that is not the one the test writes
         values = data["messages"][key]["fields"][0].get("values")
         if values:

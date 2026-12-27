@@ -486,6 +486,15 @@ test("the confirmation of a write: the values in view, the address and the regis
   assert.match(behind, /bus address 35, register 0x1a/);
 });
 
+test("the confirmation of a write: what else the device changes with it, when there is something to say", () => {
+  const { p } = panel();
+  const dialog = (note?: string): string => markup(p._confirmDialog({ kind: "setting", placeholders: {
+    setting: "Operating mode", device: "Room unit 1", current: "Heating", requested: "Standby", allowed: "Standby, Heating",
+    ...(note === undefined ? {} : { note }) } }));
+  assert.match(dialog("Note the two years"), /class="message warning">Note the two years</);
+  for (const note of ["", undefined]) assert.doesNotMatch(dialog(note), /class="message warning"/);
+});
+
 test("the values stored with a fault: with the decimal mark of the language", () => {
   const { p } = panel();
   p.hass = { ...p.hass, language: "fr" };

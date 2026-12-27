@@ -17,8 +17,8 @@ Path of a write (decided in `out/ha-companion-phase2.md` of the workbench):
    error, shown to the user. A log line and an event `weishaupt_write` for every write sent.
 
 Risk classes: a comfort setting is written as soon as it is set; a regulation setting only after a confirmation in
-a repair flow that shows the current value, the new value and the range (`repairs.py`). Structural settings never
-have write conditions in the metadata and are never writable.
+a repair flow that shows the current value, the new value, the range and what else the device is known to change
+(`repairs.py`). Any other class is not written.
 
 Capability (decision D14, without a marker in today's builds): ebusd is asked to match one write telegram under a
 circuit name no message has, once with the correct checksum and once with the checksum byte of the definition. A
@@ -66,8 +66,8 @@ from . import clock
 from .ebusd import NOT_SENT, EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
-from .model import MODULE_REASON, ROOM_OR_MODULE, Message, language_of, signed_values, single_setting
-from .writes import LinkedSetting, TimeSpec, WriteSpec, capability, linked, write_specs
+from .model import MODULE_REASON, ROOM_OR_MODULE, Message, in_language, language_of, signed_values, single_setting
+from .writes import LinkedSetting, TimeSpec, WriteSpec, capability, linked, side_effects, write_specs
 
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
@@ -201,6 +201,28 @@ TIME_STEP = {"en": "15 minutes", "fr": "15 minutes", "de": "15 Minuten", "nl": "
 # The current value of a setting that reads its "off" (definitions 3.9.0 and later: the frost protection limit's 1.0),
 # in the confirmation.
 OFF_TEXT = {"en": "off", "fr": "arrêt", "de": "aus", "nl": "uit"}
+# What else the device changes with a setting (`side_effects`), in the confirmation: by the name of the setting.
+NOTE = {
+    "en": {"OperatingMode": "Standby and back clears the holiday period of this room unit: the two years read 0 "
+                            "afterwards. Note them ({held}) and enter them again once the unit has left Standby.",
+           "HeatingCircuitType": "A change of the type can also change other settings of this heating circuit. Note them "
+                                 "({held}), check them afterwards and set them again if needed."},
+    "fr": {"OperatingMode": "Passer en Standby puis en revenir efface la période de vacances de cet appareil "
+                            "d'ambiance : les deux années valent ensuite 0. Notez-les ({held}) et saisissez-les de "
+                            "nouveau une fois l'appareil sorti de Standby.",
+           "HeatingCircuitType": "Changer le type peut aussi changer d'autres réglages de ce circuit de chauffage. "
+                                 "Notez-les ({held}), vérifiez-les ensuite et remettez-les si besoin."},
+    "de": {"OperatingMode": "Standby und zurück löscht den Urlaubszeitraum dieses Raumgeräts: Die beiden Jahre stehen "
+                            "danach auf 0. Notieren Sie sie ({held}) und geben Sie sie erneut ein, sobald das Gerät "
+                            "Standby verlassen hat.",
+           "HeatingCircuitType": "Eine Änderung des Typs kann auch andere Einstellungen dieses Heizkreises ändern. "
+                                 "Notieren Sie sie ({held}), prüfen Sie sie danach und stellen Sie sie bei Bedarf wieder "
+                                 "ein."},
+    "nl": {"OperatingMode": "Standby en terug wist de vakantieperiode van dit ruimtetoestel: beide jaren staan daarna op "
+                            "0. Noteer ze ({held}) en voer ze opnieuw in zodra het toestel Standby heeft verlaten.",
+           "HeatingCircuitType": "Een wijziging van het type kan ook andere instellingen van deze stookkring wijzigen. "
+                                 "Noteer ze ({held}), controleer ze daarna en stel ze zo nodig opnieuw in."},
+}
 # What the clock is set to, in the confirmation of the clock.
 CLOCK_TIME = {
     "en": "Home Assistant's time",
@@ -576,6 +598,7 @@ class Writer:
             "address": spec.zz, "register": f"{spec.register[:2]} {spec.register[2:]}",
             "source": spec.source, "source_text": SOURCE_TEXT[language][spec.source],
             "minutes": str(PENDING_TTL // 60),
+            "note": self._note(spec, value, language),
         }
         self.pending[pending.id] = pending
         if inline:  # the panel asks in its own dialog, then calls async_confirm: no repair, no notification
@@ -592,6 +615,15 @@ class Writer:
         _LOGGER.info("change of %s to %s waits for its confirmation (repair %s)", spec.key, spec.shown(value),
                      issue_id)
         raise ConfirmationPending(issue_id, pending.placeholders, pending.id)
+
+    def _note(self, spec: WriteSpec, value: float, language: str) -> str:
+        """What else the device changes with this value, with what it holds there as last read (`-`: not read); empty for
+        a change without such a record."""
+        concerned = side_effects(spec, value, self.hub.model)
+        if not concerned:
+            return ""
+        held = ", ".join(f"{in_language(m.label, language)}: {(self.hub.reading(m.key) or ('-',))[0]}" for m in concerned)
+        return NOTE[language][spec.name].format(held=held)
 
     @staticmethod
     def _current(spec: WriteSpec, reading: tuple[str, ...] | None, language: str,

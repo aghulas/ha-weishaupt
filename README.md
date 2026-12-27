@@ -314,7 +314,7 @@ Each ebusd has its own **telegram log** for the writes from `ff`: *Configure →
 | run-time checksum | a checksum over the register and the value that these devices require in a write; ebusd must compute it when it sends (`[WCRC]` in the definitions' comments) |
 | telegram | one exchange on the bus; the **telegram log** is the SQLite file the ebusd add-on keeps of all of them |
 | slot | one of the three time ranges of a day of a weekly program |
-| comfort, regulation, structural | the risk classes of the definitions: written at once, written after a person confirms, never written |
+| comfort, regulation | the risk classes of the definitions: written at once, written after a person confirms |
 | proven writable | a write seen changing the value on a bus and recorded as evidence in the definitions |
 | beside the configuration | the folder `weishaupt` next to `configuration.yaml`, where a newer metadata file can be placed |
 | repair | an entry under *Settings → Repairs*: the integration's problems, and the confirmation of a regulation setting |
@@ -737,8 +737,8 @@ not pass through this guard: do not change the filter with a stock ebusd.
 
 Each setting has a **risk class** from the definitions: **comfort** settings (room and hot-water setpoints, the
 program days) are written as soon as you set them; **regulation** settings (heating curve, limits, cascade and
-hot-water parameters, the clock) wait for a person to confirm under *Settings → Repairs*; **structural** settings
-(circuit type, boiler sequence…) are never written. Details: [Writing settings](#writing-settings).
+hot-water parameters, the clock) wait for a person to confirm under *Settings → Repairs*. A setting the definitions do
+not prove (the boiler sequences…) is never written. Details: [Writing settings](#writing-settings).
 
 ### Before you change a setting
 
@@ -769,8 +769,8 @@ hot-water parameters, the clock) wait for a person to confirm under *Settings �
 What is writable is decided by the definitions, not by the integration: a setting gets a number
 entity (a select for a choice, a time for a time of day) only when the metadata of the release gives it
 **write conditions** (the definitions prove the write on a bus and an evidence record names it) and ebusd loaded its write
-definition as the release has it. Structural settings (circuit type, boiler sequence…) never have
-write conditions. The definitions notice counts 92 settings written on the test installation, and the metadata of
+definition as the release has it. The others are read only.
+The definitions notice counts 92 settings written on the test installation, and the metadata of
 0.6.0 gives all 92 write conditions; nine of them, the control variation and the two third holiday registers
 (start, end) of the three room units, have no range, their meaning not established: the integration keeps them read
 only. That leaves 83, 15 of them comfort, each with a change and its restore captured
@@ -789,15 +789,27 @@ regulation settings too, *Holiday start year (setting)* and *Holiday end year (s
 | System manager, choices (2) | | legionella protection day (off, Monday … Sunday), circulation during legionella protection (off, on): **selects** | `ff` |
 | Room units 1, 2, 3, choice (1 each) | | holiday temperature level (antifreeze, setback): **select** | `ff` |
 
-Two kinds of settings come with the definitions after 4.8.0; with 4.8.0 and older none has them, and nothing changes:
+Two kinds of settings come with the definitions after 4.8.0; with 4.8.0 and older none has them, and nothing changes.
+Which settings are open, their entries, ranges and level come from the metadata in use: the table above is that of the
+definitions up to 4.8.0.
 
 - **A choice that shows more than it takes.** The metadata lists the entries that may be written (`write.values`): the
   operating mode of a room unit does not take *Boiler standby*, though a device may be in it. The select shows such an
   entry only while the device holds it, and you can change it to another one. Asked for, it is refused before anything
-  is sent, with the entries that are allowed.
+  is sent, with the entries that are allowed. If the definitions open the mode of the system manager, it takes three
+  entries only: standby, summer, and automatic, which has the name *Heating program 1* there.
 - **A time of day** (the start of the legionella protection): a time entity, from 00:00 to 23:45 in steps of 15 minutes.
   Another time (22:10, or one with seconds) is refused, not rounded. If the device holds 24:00, the sensor shows it, the
   time entity is unknown, and another time can be set.
+
+**What a device changes by itself.** With two settings, a device changes others too, and the confirmation says so, with the
+values last read of the settings concerned. The integration does not put them back: note them, and set them again.
+
+- **The operating mode of a room unit set to *Standby***: after Standby and back, the two years of its holiday period read 0,
+  so no period is set any more (seen on two room units; days and months stay). Enter the years once the unit has
+  left Standby. Whether *Standby* of the system manager does the same has not been tried: no warning is shown there.
+- **The type of a heating circuit** (only if the definitions open it): after a change of the type and back, the slope of the
+  heating curve was another one on three circuits, and the maximum flow temperature on one of them.
 
 A setting that becomes writable keeps its sensor, with the same entity ID and its history; the entity that changes it is
 a second one, named like it with "(setting)".
@@ -896,8 +908,9 @@ below normal, minimum at or below maximum flow) are those of the metadata; for d
   back, and the last dialog says what happened (written and read back, with the telegram;
   unchanged; not taken over; refused, and why). It expires after 15 minutes. Repairs are shown to
   administrators only and cannot be confirmed by an automation: a regulation setting is never
-  written without a person;
-- **structural**: never writable.
+  written without a person.
+
+A setting of any other class is not writable.
 
 Clicks: a comfort setting is one change of the number. A regulation setting is the change, then
 the notification's link (or *Settings → Repairs*), the repair, *Write to the controller*, and
@@ -1395,7 +1408,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   An automation that looks for the error `write_failed` or the result `connection lost`: see `write_unknown` and `unknown`.
   Ready for the definitions after 4.8.0: a choice that takes fewer entries than it shows (the operating mode without
   *Boiler standby*) and a time of day (the start of the legionella protection, a time entity in steps of 15 minutes) can
-  be written, from an entity or the panel, with the same confirmation and limits as the other settings. With the
+  be written, from an entity or the panel, with the same confirmation and limits as the other settings. Before a room
+  unit is set to *Standby*, the confirmation says that Standby and back clears the years of its holiday period. With the
   definitions 4.8.0 no entity changes. Through the bridge, a setting it calls read only is refused before it is sent.
   A setting is held to the settings linked to it also when those can only be read here (an ebusd not granted the level
   `install`; the setback temperature of room unit 2, which room unit 1 keeps): that bound was not applied before.

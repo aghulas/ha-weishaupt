@@ -1,8 +1,8 @@
 """What may be written, and the bytes of a write. No Home Assistant dependency.
 
 A setting is writable only when the metadata of the definitions release gives it write conditions (a lot proves
-the write, an evidence record names it) and ebusd loaded its write definition as the release has it. Structural
-settings never have write conditions; anything else in the metadata stays read-only.
+the write, an evidence record names it) and ebusd loaded its write definition as the release has it. Anything else in
+the metadata stays read-only.
 
 The telegram of a write is built here, byte for byte, and sent with `write -c <circuit> -h <bytes>`: ebusd sends it
 only when the bytes match the write definition it loaded for that circuit, the run-time checksum included on a
@@ -37,7 +37,7 @@ QUARTERS_PER_DAY = 96
 _TIME = re.compile(r"(\d{1,2}):(\d{2})")
 NOT_PART = "the entries it may take are not part of its value list"
 TIME_RANGE = "a time of day with a range, which this version does not know"
-RISKS = ("comfort", "regulation")  # structural settings are never in the metadata's write conditions
+RISKS = ("comfort", "regulation")  # any other class of the metadata is not written
 
 
 def crc(data: bytes) -> int:
@@ -388,6 +388,25 @@ def linked(spec: WriteSpec, model: Model) -> tuple[LinkedSetting | None, LinkedS
             above = setting(upper)
     return (below if below is not None and below.message is not None else None,
             above if above is not None and above.message is not None else None)
+
+
+# What else a device changes when a setting is written, for the confirmation. The metadata has no key for it (contract,
+# "Write conditions"): each case is one of the evidence records write-tests-2 and write-tests-3 of 2026-12-27. Setting ->
+# (the ebusd name of the entry it takes, None for any; the settings concerned, on the same circuit). It counts where the
+# definitions have such a setting: a heating module and the system manager have an operating mode and no holiday dates.
+SIDE_EFFECTS: dict[str, tuple[str | None, tuple[str, ...]]] = {
+    "OperatingMode": ("Standby", ("HolidayStartYear", "HolidayEndYear")),
+    "HeatingCircuitType": (None, ("GradientCurve", "SupplyMaxTemp")),
+}
+
+
+def side_effects(spec: WriteSpec, value: float, model: Model) -> tuple[Message, ...]:
+    """The settings the device may change by itself when `value` is written to this one."""
+    entry, names = SIDE_EFFECTS.get(spec.name, (None, ()))
+    if entry is not None and (spec.values or {}).get(int(value)) != entry:
+        return ()
+    found = (model.messages.get(f"{spec.circuit}/{name}") for name in names)
+    return tuple(message for message in found if message is not None)
 
 
 def capability(matched_correct: str, matched_placeholder: str) -> str:

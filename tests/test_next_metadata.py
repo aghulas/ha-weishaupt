@@ -13,8 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.weishaupt.metadata_file import choose
+from custom_components.weishaupt.metadata_file import choose, version_tuple
 from custom_components.weishaupt.model import METADATA_FILE, Model
+from custom_components.weishaupt.mqtt_bridge import _mqtt_write_specs
 
 NEXT = os.environ.get("WEISHAUPT_NEXT_METADATA")
 
@@ -60,6 +61,16 @@ def test_the_next_release_is_taken_and_complete(tmp_path):
     removed = sorted(set(bundled.messages) - set(model.messages))
     print(f"\n{version}: {len(model.messages)} messages, {len(added)} added, {len(removed)} removed; "
           f"{len(model.setting_entities)} settings entities; added: {added[:20]}")
+    # every setting with write conditions is one this version writes, as far as the metadata decides (as through the bridge);
+    # but for a value another device keeps, and the date and time broadcast, which has its own button
+    settings = {m.key for m in model.messages.values() if m.write is not None and m.kind == "setting"}
+    specs, reasons = _mqtt_write_specs(model, {m.circuit for m in model.messages.values()}, set(model.messages),
+                                       int(version.split(".")[0]), version_tuple(version))
+    left = {key: reasons.get(key) for key in settings - set(specs) if model.messages[key].shared_with is None}
+    left.pop("broadcast/Datetime", None)
+    assert left == {}
+    opened = sorted(settings - {m.key for m in bundled.messages.values() if m.write is not None})
+    print(f"{len(opened)} settings opened: {opened}")
     # a message removed or renamed without `renamed_from` would orphan entities: the second number must change
     gone = lost(bundled, model)
     assert not gone or version.split(".")[1] != bundled.version.split(".")[1], gone

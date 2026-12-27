@@ -4,6 +4,7 @@ a time of day in quarter hours (type TTQ). The write lines are those ebusd lists
 from __future__ import annotations
 
 import copy
+import csv
 
 from defs471 import bundled, install
 
@@ -55,3 +56,34 @@ def prepare(hass, fake=None, data: dict | None = None) -> None:
     install(hass, data or metadata())
     for key in REGISTERS if fake is not None else ():
         load(fake, key)
+
+
+# ---- any setting that is only read in the bundled release, made writable ---------------------------------------------
+
+MANAGER_MODES = {"1": "Standby", "5": "HolidaySummer", "11": "HeatingProgram1"}  # the system manager has these three
+# the settings of the inputs, the outputs, the cascade and the type of a circuit, written with every entry they read
+FUNCTIONS = ("ka/SequenceChange", "ka/OutputMFA1Function", "ka/OutputMFA2Function", "ka/OutputVAFunction",
+             "ka/InputH1Function", "ka/InputN1Signal", "fs1/HeatingCircuitType", "fs2/HeatingCircuitType",
+             "fs3/HeatingCircuitType", "fs1/InputH1Function", "fs3/InputH1Function")
+
+
+def opened(data: dict, key: str, values: dict[str, str] | None = None, install: bool = True) -> dict:
+    """`data` with the write conditions of one more setting: every entry it reads, or `values`."""
+    write = {"source": "ff", "runtime_checksum": True, "risk": "regulation", "proof": "change-observed", "open": []}
+    data["messages"][key]["write"] = write | ({"level": "install"} if install else {}) | (
+        {"values": dict(values)} if values else {})
+    return data
+
+
+def load_as_read(fake, key: str, values: dict[str, str] | None = None) -> None:
+    """The write line of the setting in the simulated ebusd, from its read line: the same register and type, its value
+    list or the shorter one `values`."""
+    circuit, name = key.split("/")
+    row = next(row for row in csv.reader(fake.definitions[circuit].splitlines()) if row[2] == name and row[0] == "r")
+    fields = [("m" if part == "s" else part) for part in row[8:]]
+    if values:
+        fields[3] = listed(values)
+    lines = [line for line in fake.write_definitions.get(circuit, "").splitlines() if line.split(",")[2] != name]
+    lines.append(f"w,{circuit},{name},[WCRC] {name},,{row[5]},5023,{row[7]},"
+                 + ",".join(fields[:5] + [""] + fields[6:]))
+    fake.write_definitions[circuit] = "\n".join(lines)

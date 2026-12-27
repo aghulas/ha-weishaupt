@@ -46,13 +46,17 @@ async def first_pass(hass, fake, tmp_path, monkeypatch, fixed: bool) -> dict:
         return (max(seen) - start) / K if {k for _, k in fake.bus} >= keys else None
 
     asked = [key_of(c) for _, c in fake.reads_of() if not hub.model.messages[key_of(c)].passive]
+    # what went on the bus until the last slot, but for the live values, the settings and the slots themselves
+    until = [k for _, k in fake.bus][:max((i for i, (_, k) in enumerate(fake.bus) if k in slots), default=-1) + 1]
     cyclic = {k for k in hub.listened() if hub.poll_class(hub.model.messages[k]) == "cyclic"}
     return {"settings": when(settings), "slots": when(slots),
             "pass": (hub.first_pass_done - (time.time() - (time.monotonic() - start))) / K
             if hub.first_pass_done else None,
             "requests": len(asked), "bus": len(fake.bus), "listened": len(hub.listened()),
             "settings_on_bus": len(settings & {k for _, k in fake.bus}) / len(settings),
-            "cyclic_repeats": len(asked) - len(set(asked)), "cyclic": len(cyclic)}
+            "cyclic_repeats": len(asked) - len(set(asked)), "cyclic": len(cyclic),
+            "others_before_slots": sorted(set(until) - cyclic - settings - slots),
+            "repeats_before_slots": len(until) - len(set(until))}
 
 
 @pytest.fixture
@@ -85,5 +89,10 @@ async def test_first_pass_reads_everything_from_the_device(hass, fake, tmp_path,
     print(f"\nrc6: {result}")
     assert result["settings"] is not None and result["slots"] is not None and result["pass"] is not None
     assert result["settings"] < result["slots"] < result["pass"]
-    assert result["slots"] < 0.4 * result["pass"]
+    # nothing else goes before the slots but the version of room units 2 and 3 (asked before their settings are offered),
+    # and the live values at most once more: they are repeated after 900 s, which a slower machine reaches before the last
+    # slot since definitions 4.9.0 (184 settings instead of 87). Counted in requests: the share of the time depends on the
+    # load of the machine (0.30 of the pass alone, up to 0.415 on a loaded one)
+    assert set(result["others_before_slots"]) <= {"fs2/VersionMajor", "fs3/VersionMajor"}
+    assert result["repeats_before_slots"] <= result["cyclic"]
     assert result["bus"] >= result["listened"] - 20  # every enabled message but the passive ones went to the bus

@@ -138,7 +138,7 @@ def ws_subscribe(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     @callback
     def forward(key: str | None) -> None:
         if key is None:
-            event = {"available": hub.available, "now": time.time()}
+            event = {"available": hub.available, "away": hub.away, "now": time.time()}
         else:
             event = {"readings": {key: _reading(hub, key)}, "now": time.time()}
             if key in members:
@@ -166,7 +166,7 @@ def ws_subscribe(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     connection.subscriptions[msg["id"]] = stop
     connection.send_result(msg["id"])
     connection.send_message(websocket_api.event_message(msg["id"], {
-        "available": hub.available, "now": time.time(),
+        "available": hub.available, "away": hub.away, "now": time.time(),
         "readings": {key: _reading(hub, key) for key in hub.readings},
         "programs": {key: program_days(hub, key) for key, group in hub.model.groups.items()
                      if group.family == "program"},

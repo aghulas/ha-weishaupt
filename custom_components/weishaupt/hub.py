@@ -848,8 +848,7 @@ class Hub:
         before its turn (by the entities that share it, or by repeated calls) is read once; one whose request is
         already on its way is read again, since that answer may be from before the call."""
         if not self.available:
-            _LOGGER.debug("refresh not asked: %s", "the bridge is offline" if self.reads_listened
-                          else "ebusd does not answer or has no signal")
+            _LOGGER.debug("refresh not asked: %s", self.away)
             return
         waits = []
         for key in dict.fromkeys(keys):
@@ -1023,6 +1022,11 @@ class Hub:
         for update in list(self._availability_listeners):
             update()
 
+    @property
+    def away(self) -> str:
+        """What is missing while `available` is False, as the refusal of a write names it (guard.py, `REASONS`)."""
+        return "unavailable"
+
     def listened(self) -> set[str]:
         return set(self._listeners)
 
@@ -1056,7 +1060,7 @@ class Hub:
             "request_gap": self.request_gap,
             "cyclic_interval": self.cyclic_interval,
             "counter_interval": self.counter_interval,
-            "available": self.available,
+            "available": self.available, "away": None if self.available else self.away,
             "messages_listened": len(self._listeners),
             "messages_read": len(self.readings),
             "restored_not_read_again": len(self.restored),

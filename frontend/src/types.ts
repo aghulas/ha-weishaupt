@@ -264,6 +264,7 @@ export interface LiveEvent {
   now: number;
   reloaded?: boolean; // the entry unloaded: ask the new one
   available?: boolean;
+  away?: string; // what is missing while not available: "unavailable" (ebusd), "bridge_unavailable", "broker_unavailable"
   readings?: Record<string, Reading | null>;
   programs?: Record<string, Days>;
   jobs?: Record<string, JobProgress>;

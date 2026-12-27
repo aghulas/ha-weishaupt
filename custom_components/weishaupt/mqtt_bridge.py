@@ -574,7 +574,14 @@ class MqttHub(Hub):
                     waiting.set_result(LOST)
             if isinstance(self.writer, MqttWriter):
                 self.writer.connection_lost()
+        before = self.available
         self._settle_available()
+        if self.available == before:
+            self._tell()  # the panel names what is missing (`away`)
+
+    @property
+    def away(self) -> str:
+        return "bridge_unavailable" if self._connected else "broker_unavailable"
 
     @callback
     def _settle_available(self) -> None:

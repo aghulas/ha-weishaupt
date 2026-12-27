@@ -375,6 +375,9 @@
     "bridge_unavailable": {
       "message": "Die Weishaupt2MQTT-Bridge ist offline: Schreiben abgelehnt."
     },
+    "broker_unavailable": {
+      "message": "Home Assistant ist nicht mit dem MQTT-Broker verbunden: Schreiben abgelehnt."
+    },
     "write_failed": {
       "message": "Das Schreiben von {setting} ist fehlgeschlagen: {reason}"
     },

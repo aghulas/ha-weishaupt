@@ -523,6 +523,11 @@ test("the offline banner names what is missing: ebusd, or the bridge of an insta
   assert.match(page(true), /The Weishaupt2MQTT bridge is offline/);
   assert.doesNotMatch(page(true), /ebusd does not answer/);
   assert.match(page(false), /ebusd does not answer/);
+  p._live({ available: false, away: "broker_unavailable", now: 0 });
+  assert.match(page(true), /Home Assistant is not connected to the MQTT broker/);
+  assert.doesNotMatch(page(true), /bridge is offline/);
+  p._live({ available: false, away: "bridge_unavailable", now: 0 });
+  assert.match(page(true), /The Weishaupt2MQTT bridge is offline/);
 });
 
 test("the header on a narrow screen: its actions behind a button, the state of the writes in view", () => {

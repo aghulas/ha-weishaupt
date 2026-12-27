@@ -14,6 +14,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.weishaupt import mqtt_bridge
 from custom_components.weishaupt.const import CONF_BASE_TOPIC, CONF_TRANSPORT, DOMAIN, TRANSPORT_MQTT
+from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.mqtt_bridge import REFRESH_CHUNK
 from custom_components.weishaupt.writer import WriteFailed
 
@@ -64,7 +65,7 @@ async def test_the_entities_while_home_assistant_is_cut_from_the_broker(
             else:
                 bus.emit(STATE, "online")
         await hass.async_block_till_done()
-        assert shown() == "21.0" and told == [False, True]
+        assert shown() == "21.0" and told[-1] is True
         connection(hass, False)  # what came on the connection before does not count
         connection(hass, True)
         bus.emit(STATE, "offline")
@@ -121,6 +122,30 @@ async def test_set_up_and_reload_during_the_cut(hass: HomeAssistant) -> None:
         connection(hass, True)
         bus.emit(STATE, "online")
         assert entry.runtime_data.available
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_what_is_missing_is_named(hass: HomeAssistant, enable_custom_integrations, hass_ws_client) -> None:
+    """By the panel, a refused write and the diagnostics: the connection of Home Assistant, not the bridge."""
+    bus = _FakeMqttBus()
+    with _mqtt(bus):
+        entry = await _setup_mqtt_entry(hass, bus, writes_enabled=True)
+        hub = entry.runtime_data
+        hub.writer.set_switch(True)
+        await hass.async_block_till_done()
+        client = await hass_ws_client(hass)
+        await client.send_json({"id": 1, "type": "weishaupt/panel/subscribe", "entry_id": entry.entry_id})
+        assert (await client.receive_json())["success"] and (await client.receive_json())["event"]["available"]
+        assert hub.snapshot()["away"] is None
+        connection(hass, False)
+        for expected in ("broker_unavailable", "bridge_unavailable"):  # connected again, and the bridge not back
+            assert hub.snapshot()["away"] == expected
+            with pytest.raises(WriteRefused) as err:
+                await hub.writer.async_request(SETTING, 21.5, "user-1")
+            assert err.value.code == expected
+            event = (await asyncio.wait_for(client.receive_json(), 1))["event"]
+            assert event["available"] is False and event["away"] == expected
+            connection(hass, True)
         assert await hass.config_entries.async_unload(entry.entry_id)
 
 

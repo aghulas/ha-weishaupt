@@ -209,8 +209,8 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
   many. The fault counters' *Read now* asks the same way. Weekly programs and fault memories come on topics
   of their own at the bridge's pace, which `refresh` does not publish again: they have no *Read now* in this
   mode.
-- While Home Assistant itself is not connected to the MQTT broker, every entity is unavailable, as those of its own
-  MQTT integration are. They come back once the bridge's state has been received again. A read or a write is sent once and
+- While Home Assistant itself is not connected to the MQTT broker, the values and the settings are unavailable, as
+  the entities of its own MQTT integration are, and the panel says that it is this connection that is missing. They come back once the bridge's state has been received again. A read or a write is sent once and
   never later: a read under way ends as not answered, a write not sent yet is told as not sent, and one whose answer is lost as
   sent but not read back. Look at the value before you write it again.
 - The limits of the bridge apply, in particular: `online` does not prove that values are fresh (its README,

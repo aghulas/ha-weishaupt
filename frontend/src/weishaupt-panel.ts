@@ -197,6 +197,7 @@ export class WeishauptPanel extends LitElement {
   declare _readings: Record<string, Reading | null>;
   declare _programs: Record<string, Days>;
   declare _available: boolean;
+  _away?: string;
   declare _device: string | undefined;
   declare _menu: string | undefined;
   declare _error: string | undefined;
@@ -636,7 +637,10 @@ export class WeishauptPanel extends LitElement {
       if (this._entryId) this._retry(this._entryId);
       return;
     }
-    if (event.available !== undefined) this._available = event.available;
+    if (event.available !== undefined) {
+      this._available = event.available;
+      this._away = event.away;
+    }
     if (event.readings) {
       this._readings = { ...this._readings, ...event.readings };
       const keys = new Set((this._faults ?? []).flatMap((f) => f.keys));
@@ -920,7 +924,7 @@ export class WeishauptPanel extends LitElement {
     return html`
       ${header}
       ${this._tree ? this._faultBanner(this._tree) : nothing}
-      ${this._available ? nothing : html`<div class="message warning" role="status">${t(lang, this._tree?.ebusd.bridge ? "bridge_offline" : "unavailable")}</div>`}
+      ${this._available ? nothing : html`<div class="message warning" role="status">${t(lang, !this._tree?.ebusd.bridge ? "unavailable" : this._away === "broker_unavailable" ? "broker_unavailable" : "bridge_offline")}</div>`}
       ${this._reloading ? html`<div class="message" role="status">${t(lang, "reloading")}</div>` : nothing}
       ${this._tree && (search || readAll)
         ? html`<div class="top-tools">${search ? this._searchBar() : nothing}${readAll ? this._readBar() : nothing}</div>`

@@ -10,9 +10,8 @@ Not affiliated with Weishaupt or with the ebusd project. It is provided as is, w
 remain the reference.
 
 **Read only unless you enable writes.** Out of the box it sends nothing to the heating system but read requests.
-With writes enabled, it can change what a release of the definitions proves writable (with definitions 0.6.0, 83
-of its 92 settings, the nine without a range kept read only, 12 weekly programs and the clock; see
-[Writing settings](#writing-settings)) and nothing else, through
+With writes enabled, it can change what a release of the definitions proves writable (with definitions 4.9.0, 184
+settings, 12 weekly programs and the clock; see [Writing settings](#writing-settings)) and nothing else, through
 a write guard, with a confirmation by a person for every setting that changes the regulation. Its ebusd client
 refuses every command other than `info`, `find`, `read`, one form of register write and the clock broadcast.
 
@@ -709,8 +708,8 @@ every write while one is missing.
    are enabled (item 3), the attribute `run_time_checksum` of the switch
    **Writes** reads `present`, `absent` or `unknown`. `present` allows every write; `absent` allows the non-boiler
    controllers only with *Allow writes on a stock ebusd*; `unknown` allows none.
-2. **The telegram log**, for the settings written from the address of the vendor service tool (`ff`, 79 of the
-   83): every telegram ebusd sees, kept in an SQLite file Home Assistant can read. A write from `ff` is refused
+2. **The telegram log**, for the settings written from the address of the vendor service tool (`ff`, 180 of the
+   184): every telegram ebusd sees, kept in an SQLite file Home Assistant can read. A write from `ff` is refused
    while the service tool may be connected (a telegram from `ff` that is not ours in the last 10 minutes), and
    whenever the log cannot be read or has received nothing for 2 minutes. With the ebusd add-on: set its option
    **SQLite telegram log (database file)** (`sqlite_db`) to `/share/ebusd/telegrams.db`, keep
@@ -752,13 +751,11 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
 - **A write acknowledged is not always a value taken.** A device can acknowledge a write and keep its value, for
   example when it comes from another source address than the one the definitions give: the read-back shows it, and
   the integration reports *not taken over*.
-- **Not offered, on purpose**: the control variation and the third holiday registers of the room units (meaning not
-  established; on the test installation, while a control variation of 0 was set, the heating modules raised their
-  flow setpoint, definitions notice; the holiday registers are the years from definitions 3.0.0 and have a range from
-  3.9.0, offered since), and
-  anything a device keeps in another device's store (room unit 2's setback and frost protection temperatures, its
-  heating program 1 and, from definitions 4.0.0, its holiday dates, on the test installation: changed on room
-  unit 1).
+- **Not offered, on purpose**: anything a device keeps in another device's store (room unit 2's setback and frost
+  protection temperatures, its heating program 1, from definitions 4.0.0 its holiday dates, and from 4.9.0 eleven more:
+  the legionella protection but its start time, the dates of summer time, the boiler delay, the function of input H1;
+  changed on room unit 1, on the test installation), and `Adaptation` of the heating modules, which acknowledged a write
+  and kept its value.
 - **30 writes an hour** by default. It is a precaution, not a measured limit: whether the controllers wear out
   by writes is not known.
 - If the heating behaves unexpectedly after a change, set the former value again, or change it on the controller
@@ -770,37 +767,37 @@ What is writable is decided by the definitions, not by the integration: a settin
 entity (a select for a choice, a time for a time of day) only when the metadata of the release gives it
 **write conditions** (the definitions prove the write on a bus and an evidence record names it) and ebusd loaded its write
 definition as the release has it. The others are read only.
-The definitions notice counts 92 settings written on the test installation, and the metadata of
-0.6.0 gives all 92 write conditions; nine of them, the control variation and the two third holiday registers
-(start, end) of the three room units, have no range, their meaning not established: the integration keeps them read
-only. That leaves 83, 15 of them comfort, each with a change and its restore captured
-on the bus of the test installation (fixtures of the release). Definitions 3.9.0 give the six holiday years of the
-room units a range, 0 to 99 (the year in two digits; 0: no holiday period): from the integration 2.6.0 they are
-regulation settings too, *Holiday start year (setting)* and *Holiday end year (setting)*:
+With the definitions 4.9.0 these are 184 settings, each changed on the bus of the test installation, read back and set
+back. 97 of them came with 4.9.0: in the table they follow *new:*. With older definitions in ebusd or in the bridge, those are
+read only.
 
-| Device | Comfort | Regulation | Source |
+| Device | Comfort: written at once | Regulation: confirmed first | Regulation, **installer level**: confirmed first, behind a switch of its own |
 |---|---|---|---|
-| System manager (`ka`, 14; 15 from 3.1.0) | hot-water setpoint | blocking time, boiler changeover time, power controller 1/P and I, de-couple minimum, de-couple maximum (definitions 3.1.0), calorifier and hot-water switching differentials, maximum hot-water loading time, legionella setpoint and circulation time, maximum flow temperature, maximum and minimum modulation (optimal range) | `ff` |
-| System manager, own circuit (`em1`, 7) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover, minimum and maximum flow temperature | `ff` |
-| Heating modules 2 and 3 (`em2`, `em3`, 7 each) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover | `ff` |
-| Heating modules 2 and 3 | | maximum and minimum flow temperature | `31` |
-| Room units 1 and 3 (`fs1`, `fs3`, 15 each; 17 from 3.9.0) | normal and setback room temperature, hot-water setpoint | frost protection room temperature, heating curve gradient, summer / winter changeover, maximum and minimum flow temperature, optimised switch-on lead time, frost protection limit, boiler boost offset, holiday start and end (day, month; year from definitions 3.9.0) | `ff` |
-| Room unit 2 (`fs2`, 13; 15 from 3.9.0; 9 from 4.0.0) | normal room temperature, hot-water setpoint | as room units 1 and 3, without the frost protection room temperature; its setback and frost protection room temperatures are kept by room unit 1 and changed there (definitions 0.6.0), and its holiday start and end too (one holiday period for both room units, definitions 4.0.0) | `ff` |
-| System manager, choices (2) | | legionella protection day (off, Monday … Sunday), circulation during legionella protection (off, on): **selects** | `ff` |
-| Room units 1, 2, 3, choice (1 each) | | holiday temperature level (antifreeze, setback): **select** | `ff` |
+| System manager (`ka`, 38) | | | blocking time, boiler changeover time, power controller 1/P and I, maximum and minimum modulation (optimal range), de-couple minimum and maximum, maximum flow temperature, hot-water setpoint, calorifier and hot-water switching differentials, maximum hot-water loading time, legionella protection day, setpoint, circulation and circulation time; *new:* operating mode, sequence change, functions of input H1 and of the outputs MFA 1, MFA 2 and VA, signal of input N1, reduced and maximum hot-water temperature, hot-water excess, loading priority and maximum load for hot water, legionella protection start time and solar recovery, excess of the de-couple and of the buffer, modulation differential, start and end of summer time (day, month) |
+| System manager, own circuit (`em1`, 7) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover | maximum and minimum flow temperature |
+| Heating modules 2 and 3 (`em2`, `em3`, 24 each) | normal and setback room temperature | frost protection room temperature, heating curve gradient, summer / winter changeover; *new:* operating mode, setpoint reduction with solar yield | maximum and minimum flow temperature; *new:* normal and setback flow setpoint, frost protection temperature, maximum and minimum pump speed, pump speed variant, room thermostat function, room influence, outside sensor correction, reduced operation, solar yield, mixer parameter, hot-water switching differential, maximum hot-water charging time, circulation return setpoint |
+| Room units 1 and 3 (`fs1`, 40; `fs3`, 38) | normal and setback room temperature, hot-water setpoint, holiday temperature level, holiday start and end (day, month, year) | frost protection room temperature, heating curve gradient, summer / winter changeover; *new:* operating mode, reduced hot-water setpoint, and on room unit 1 the room sensor correction and the switch-on advance | maximum and minimum flow temperature, control variation, optimised switch-on lead time, boiler boost offset, frost protection limit; *new:* type of the heating circuit, function of input H1, building construction, reduced operation, boiler delay, hot-water priority and maximum, legionella protection (day, start time, setpoint, circulation, circulation time, solar recovery), start and end of summer time (day, month) |
+| Room unit 2 (`fs2`, 13) | normal room temperature, hot-water setpoint, holiday temperature level | heating curve gradient, summer / winter changeover | maximum and minimum flow temperature, control variation, optimised switch-on lead time, boiler boost offset, frost protection limit; *new:* type of the heating circuit, hot-water priority |
 
-Two kinds of settings come with the definitions after 4.8.0; with 4.8.0 and older none has them, and nothing changes.
-Which settings are open, their entries, ranges and level come from the metadata in use: the table above is that of the
-definitions up to 4.8.0.
+All are written from the address of the vendor service tool (`ff`), but the maximum and minimum flow temperature of the
+heating modules (`31`).
+
+**The installer level stays closed until you open it.** Your own ebusd takes these 128 settings only when it is started
+with `--accesslevel=install`; through the bridge they need its installer writes, which this integration never switches on
+([In this mode](#in-this-mode)).
 
 - **A choice that shows more than it takes.** The metadata lists the entries that may be written (`write.values`): the
   operating mode of a room unit does not take *Boiler standby*, though a device may be in it. The select shows such an
   entry only while the device holds it, and you can change it to another one. Asked for, it is refused before anything
-  is sent, with the entries that are allowed. If the definitions open the mode of the system manager, it takes three
-  entries only: standby, summer, and automatic, which has the name *Heating program 1* there.
+  is sent, with the entries that are allowed. The operating mode of the system manager takes three entries only:
+  standby, summer, which stops the heating of all circuits, and automatic, which has the name *Heating program 1* there.
+  Its hot-water loading priority does not take *Sliding*, nor its outputs MFA 1 and VA the neutralisation pump.
 - **A time of day** (the start of the legionella protection): a time entity, from 00:00 to 23:45 in steps of 15 minutes.
   Another time (22:10, or one with seconds) is refused, not rounded. If the device holds 24:00, the sensor shows it, the
   time entity is unknown, and another time can be set.
+- **The function of input H1 of the system manager** has the entries of a WCM-KA 2.0 or 3.0 (*Boiler lock* on the 3.0
+  only). On a first WCM-KA two entries mean something else: *Boiler standby* is the standby of the system there, *System
+  standby* the special level. The bus does not say which one you have: look at the device before you change it.
 
 The confirmation also shows what the definitions say of the setting, when that is more than its name: what it acts on, what
 to check afterwards.
@@ -813,7 +810,7 @@ integration does not put them back. It reads them again about 10 seconds after t
   two years of its holiday period read 0, so no period is set any more (seen on two room units; days and months stay;
   which of the two changes does it is not known). Enter the years once the unit has left Standby. Whether *Standby* of
   the system manager does the same has not been tried: this warning is not shown there.
-- **The type of a heating circuit** (only if the definitions open it): after a change of the type and back, the slope of the
+- **The type of a heating circuit**: after a change of the type and back, the slope of the
   heating curve was another one on three circuits, and the maximum flow temperature on one of them. Set the old values
   again only when you go back to the former type; for another type, set values that fit it (a floor type: 50 °C at most).
 
@@ -890,9 +887,7 @@ definitions notice reports them taken from `ff` as well).
 The system manager's own circuit reads three registers of the system manager: the integration
 shows each register once. The maximum flow temperature, writable on both, has one number (through
 `ka`); the normal and setback room temperatures, proven written through `em1` only, have a number
-that writes through `em1`. So 77 numbers and 5 selects for 83 settings. With definitions 3.9.0 there are 93
-settings of one value on the test installation, all offered: 84 numbers and 8 selects (the de-couple maximum from
-3.1.0, the control variation of the three room units as a select from 3.0.0, the six holiday years from 3.9.0).
+that writes through `em1`. So 129 numbers, 51 selects and 3 times for the 184 settings of the definitions 4.9.0.
 
 Ranges and steps are those of the definitions. Eleven settings cannot carry one in the CSV
 (setback room temperature of `em1`–`em3`, `fs1`, `fs3` and heating curve of `em1`–`em3`, `fs1`–`fs3`: fractional
@@ -1167,7 +1162,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| Unreleased | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
+| 2.17 | 4.9.0, as the Weishaupt2MQTT bridge 0.7.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.16 | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.15 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 and 0.6.6 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.14 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1193,9 +1188,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.8.0 (`weishaupt-metadata-4.8.0.json`: 3485 messages, 1054 of
+The integration ships the metadata file of definitions 4.9.0 (`weishaupt-metadata-4.9.0.json`: 3481 messages, 1050 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT bridge 0.6.9 is made for the same release) and builds everything from it. Its 121
+only; the Weishaupt2MQTT bridge 0.7.0 is made for the same release) and builds everything from it. Its 125
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1231,6 +1226,17 @@ used (outside the accepted range) and a repair says so: remove it.
 When a message or a field is renamed, its entity keeps its entity id and history: the metadata says which name it
 had.
 
+**Definitions 4.9.0 and an ebusd or a bridge still on 4.8.0.** Nothing is lost, and the order of the updates does not
+matter for reading:
+
+- With an ebusd still on 4.8.0, the 97 settings that 4.9.0 opens are read only. *Input H1 function* of the system manager
+  is not read, and a repair names it: two numbers of its list have another name in 4.9.0, and it is not shown under a wrong
+  one. Load 4.9.0 in ebusd (started with `--accesslevel=install` for the installer settings) and reload the integration.
+- With a bridge still on 4.8.0 (0.6.9), the 97 settings have an entity already, and changing one is refused with *the
+  bridge does not accept a write of it*: nothing is sent. *Input H1 function* is shown under the names of the bridge.
+- An automation that compares the state of *Input H1 function* must be changed: `system_standby` was the number 2 and is
+  now 3, `special_level` was 3 and is now 4. 2 is `boiler_standby`, 5 `boiler_lock`.
+
 **The definitions 5.0.0** (not released yet; this is what is planned) can be loaded in ebusd or in the bridge before or
 after the integration has their metadata:
 
@@ -1241,7 +1247,7 @@ after the integration has their metadata:
   are not read, rather than taken for one another, and a repair names them. Their entities stay, unavailable over a direct
   connection and unknown through the bridge, until both sides are of the same release.
 - Through the bridge the two sides are its ebusd and its own metadata; the add-on holds both, so there is nothing to do. The
-  bridge after 0.6.9 names what it leaves out: the repair and the panel (*Definitions*) show it, and it goes within minutes,
+  bridge 0.7.0 names what it leaves out: the repair and the panel (*Definitions*) show it, and it goes within minutes,
   without a reload, once both are of the same release. An older bridge does not say it.
 
 **An ebusd still on definitions 2.x** (the ebusd mode, with an ebusd you run yourself or an add-on not yet updated)
@@ -1403,7 +1409,19 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- Unreleased: through the bridge, the entities are unavailable while Home Assistant is not connected to the MQTT broker (a
+- 2.17.0 (2026-12-27): the definitions shipped are 4.9.0. **97 more settings can be changed**, 184 in all, 12 weekly
+  programs and the clock as before ([What is writable](#what-is-writable)); 87 of the new ones are at the installer level.
+  **Update the add-on or the bridge (0.7.0) first**, or load 4.9.0 in your own ebusd: until then the new settings are read
+  only (see [Compatibility](#compatibility)). With writes enabled each gets an entity named like its sensor with
+  "(setting)"; no entity gets another name or ID. The function of input H1 of the system manager has other names for two
+  numbers: change an automation that compares them.
+  New kinds: a choice that takes fewer entries than it shows, and a time of day. The confirmation shows what the
+  definitions say of the setting and, for *Standby* and the type of a heating circuit, what else the device changes. The
+  legionella protection (but its start time), the dates of summer time, the boiler delay and the function of input H1 of
+  room unit 2 are changed on room unit 1, as the panel says.
+  After a start over ebusd with writes on, the days of the weekly programs show about 5 minutes later than before (counted
+  on a simulated bus with everything enabled): the settings are read first.
+  Through the bridge, the entities are unavailable while Home Assistant is not connected to the MQTT broker (a
   network cut, a broker that was killed). The last values stayed shown as current, without any limit. A read or a write
   under way when the connection is lost ends at once with an error, and is not sent again once the connection is back.
   The entities are unavailable too when the broker was killed and came back with its stored messages, and the bridge has
@@ -1412,12 +1430,7 @@ The release notes on GitHub give each version in full; here only what changed wh
   bridge after the reconnection. A failed write is told as not sent only when that is sure, else as not certain, with the
   value to be checked (the error, the repair and the logbook said *not sent* also when ebusd or the bridge may have had it).
   An automation that looks for the error `write_failed` or the result `connection lost`: see `write_unknown` and `unknown`.
-  Ready for the definitions after 4.8.0: a choice that takes fewer entries than it shows (the operating mode without
-  *Boiler standby*) and a time of day (the start of the legionella protection, a time entity in steps of 15 minutes) can
-  be written, from an entity or the panel, with the same confirmation and limits as the other settings. Before a room
-  unit is set to *Standby*, or taken out of it, the confirmation says that Standby and back clears the years of its
-  holiday period. Each confirmation shows what the definitions say of the setting. With the
-  definitions 4.8.0 no entity changes. Through the bridge, a setting it calls read only is refused before it is sent.
+  Through the bridge, a setting it calls read only is refused before it is sent.
   A setting is held to the settings linked to it also when those can only be read here (an ebusd not granted the level
   `install`; the setback temperature of room unit 2, which room unit 1 keeps): that bound was not applied before.
   Ready for the definitions 5.0.0: they are accepted, and the entities they rename are kept (see
@@ -1857,15 +1870,16 @@ python3.14 -m venv .venv && .venv/bin/pip install -r requirements_test.txt && .v
   a bus, 949 of them for 617 of the 668 readable messages of definitions 0.6.0. It is recorded with
   `scripts/capture_ebusd.py`, which fails if ebusd answers anything else than the fixtures say. There 08 answers the
   scan as a WTC-GB; what ebusd loads and answers at 08 for an oil boiler WTC-OB and for a gas boiler WTC-A is recorded
-  beside it (`scripts/capture_oil_boiler.py`, `scripts/capture_gas_boiler_a.py`). The 51 messages
+  beside it (`scripts/capture_oil_boiler.py`, `scripts/capture_gas_boiler_a.py`), and what it loads at 1c for heating circuit 4
+  (`scripts/capture_circuit_4.py`). The 51 messages
   without a fixture (room units 2 and 3, the heating modules) are answered by the simulated ebusd from the same
   message of another device when the fields match, otherwise with neutral values.
 - The integration runs inside a Home Assistant test instance against a **simulated ebusd**
   (`tests/fake_ebusd.py`), a TCP server that replays those answers. It makes up no value.
-- **Writes.** The telegram built for each of the 87 settings of definitions 3.1.0 equals, byte for byte, the 154 write
+- **Writes.** The telegram built for each of the 184 settings of definitions 4.9.0 equals, byte for byte, the 372 write
   telegrams captured on the bus for them (changes and restores, fixtures of the release), from the
   source the capture and the metadata give (`tests/test_writes.py`). The recording also holds the
-  answers of a real ebusd, the fork's build and a stock 26.1, to 770 write commands (the checksum probes, each captured
+  answers of a real ebusd, the fork's build and a stock 26.1, to 1594 write commands (the checksum probes, each captured
   write, the same with a wrong checksum), recorded without a bus; the simulated ebusd matches
   writes as ebusd does and gives each of these answers. Inside Home Assistant
   (`tests/test_ha_writes.py`): entities, the comfort path, the confirmation of a regulation

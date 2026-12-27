@@ -215,6 +215,12 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
   write is sent once and never later: a read under way ends as not answered, a write not sent yet is told
   as not sent, and one whose answer is lost as sent but not read back. Look at the value before you write
   it again.
+- A broker that was killed can come back with the last values it had kept while the bridge does not. The
+  integration therefore waits for a message the bridge sends now, and asks for one when none comes; after
+  90 s without any, the values are unavailable until the bridge is heard. A broker account of Home
+  Assistant that may read but not publish cannot ask: with it, the values can be unavailable from 90 s
+  after a start or a reconnection until the bridge sends its next value. A broker linked to another one
+  can pass on what it had kept as if it were new: that is not noticed.
 - The limits of the bridge apply, in particular: `online` does not prove that values are fresh (its README,
   *Known limits*).
 
@@ -1348,6 +1354,8 @@ The release notes on GitHub give each version in full; here only what changed wh
 - Unreleased: through the bridge, the entities are unavailable while Home Assistant is not connected to the MQTT broker (a
   network cut, a broker that was killed). The last values stayed shown as current, without any limit. A read or a write
   under way when the connection is lost ends at once with an error, and is not sent again once the connection is back.
+  They are unavailable too when the broker was killed and came back with its stored messages, and the bridge has not been
+  heard for 90 s: old values stayed shown as current until the bridge ran again. Works with every bridge.
 - 2.16.0 (2026-12-26): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
   or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
   integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the

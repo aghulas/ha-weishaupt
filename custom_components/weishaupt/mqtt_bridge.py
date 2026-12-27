@@ -16,7 +16,7 @@ import voluptuous as vol
 
 from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, HassJob, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
@@ -57,6 +57,11 @@ REFRESH_TIMEOUT = 90.0
 # does not come later. The bridge may have carried it out.
 LOST: dict[str, Any] = {"status": "no read-back",
                         "detail": "Home Assistant lost its connection to the MQTT broker before the answer"}
+# A broker that was killed can come back with an old `online` in its memory while the bridge stays dead. Any message of the
+# bridge that comes unretained shows it alive (`MqttHub._heard`). Without one, seconds from `online` to a question to the
+# bridge, then between the questions (the last one goes on), and how long the entities stay available meanwhile.
+ALIVE_ASK = (2.0, 5.0, 10.0, 20.0, 30.0)
+ALIVE_LIMIT = 90.0
 REFRESH_SECONDS_PER_ITEM = 1.0  # rough time of one read by the bridge, for the price the panel shows
 
 
@@ -364,11 +369,18 @@ class MqttHub(Hub):
         self._phase_faults: dict[str, int] = {}
         self._info_event = asyncio.Event()
         self.bridge_info: dict[str, Any] = {}
-        # `available` is these two: Home Assistant connected to the broker, and `online` in the last `bridge/state` that
-        # came on this connection (None: none yet). A connection lost forgets it: whatever the broker says next, and
-        # before or after what, is of the new one.
+        # `available` is these: Home Assistant connected to the broker, `online` in the last `bridge/state` that came on
+        # this connection (None: none yet), and the bridge heard on it, or not doubted for `ALIVE_LIMIT` yet. A connection
+        # lost forgets what came: whatever the broker says next, and before or after what, is of the new one. The doubt
+        # stays: only the bridge heard ends it, so that a broker that comes and goes does not start the limit again.
         self._connected = True  # nothing arrives without: the set-up waits for `bridge/info`
         self._bridge_state: str | None = None
+        self._alive = False  # an unretained message of the bridge came on this connection
+        self._doubt_since: float | None = None  # monotonic: the first `online` since the bridge was last heard
+        self._doubt_over = False  # `ALIVE_LIMIT` has passed since
+        self._doubt_timer: CALLBACK_TYPE | None = None
+        self._ask_timer: CALLBACK_TYPE | None = None
+        self._questions = 0  # questions sent on this connection
         self._started_up = False
         self._started_definitions: str | None = None  # the definitions the bridge announced when the entry set up
         self._reload_asked = False
@@ -430,7 +442,7 @@ class MqttHub(Hub):
                 "(is the bridge running, and Home Assistant connected to its MQTT broker?)"
             ) from err
 
-        self.available = self._connected and self._bridge_state == "online"
+        self._settle_available()
         self._started_up = True
 
     @property
@@ -558,7 +570,64 @@ class MqttHub(Hub):
     @callback
     def _on_bridge_state(self, msg: mqtt.ReceiveMessage) -> None:
         self._bridge_state = str(msg.payload).strip().lower()
+        self._heard(msg)
         self._settle_available()
+
+    @callback
+    def _heard(self, msg: mqtt.ReceiveMessage) -> None:
+        """A message under the topics of the bridge. Unretained, the bridge sent it on this connection: it was connected to
+        this very broker, which tells its end (`offline`, the last will). One is thus enough until the connection is lost.
+        Not `offline`: the broker sends it for a dead bridge. Not an empty one: any client clears a topic with it."""
+        if self._alive or msg.retain or str(msg.payload).strip().lower() in ("", "offline"):
+            return
+        self._alive = True
+        self._settle_available()
+
+    @callback
+    def _doubt(self) -> None:
+        """`online`, and the bridge not heard: ask it, and give it until `ALIVE_LIMIT` after the first such `online`."""
+        if self._doubt_since is None:
+            self._doubt_since = time.monotonic()
+
+            @callback
+            def over(_now: datetime) -> None:
+                self._doubt_timer, self._doubt_over = None, True
+                self._settle_available()
+
+            self._doubt_timer = async_call_later(
+                self.hass, ALIVE_LIMIT, HassJob(over, "weishaupt bridge not heard", cancel_on_shutdown=True))
+        if self._ask_timer is None:
+            self._ask_timer = async_call_later(self.hass, ALIVE_ASK[min(self._questions, len(ALIVE_ASK) - 1)],
+                                               HassJob(self._ask, "weishaupt ask the bridge", cancel_on_shutdown=True))
+
+    @callback
+    def _ask(self, _now: datetime) -> None:
+        self._ask_timer = None
+        self._questions += 1
+        self.entry.async_create_background_task(self.hass, self._async_ask(), "weishaupt ask the bridge")
+        self._settle_available()  # the next question
+
+    async def _async_ask(self) -> None:
+        """A command that names nothing to do: every bridge answers it, and neither changes nor reads anything."""
+        try:
+            await self.async_command(f"{self.base_topic}/bridge/config/set", {"correlation_id": uuid.uuid4().hex[:12]})
+        except HomeAssistantError as err:
+            _LOGGER.debug("the bridge could not be asked whether it is there: %s", err)
+
+    @callback
+    def _stop_asking(self) -> None:
+        self._questions = 0
+        if self._ask_timer is not None:
+            self._ask_timer()
+            self._ask_timer = None
+
+    @callback
+    def _end_doubt(self) -> None:
+        self._stop_asking()
+        self._doubt_since, self._doubt_over = None, False
+        if self._doubt_timer is not None:
+            self._doubt_timer()
+            self._doubt_timer = None
 
     @callback
     def _on_connection(self, connected: bool) -> None:
@@ -568,7 +637,7 @@ class MqttHub(Hub):
             return  # the values stay as they were, as those of Home Assistant's own MQTT entities do
         self._connected = connected
         if not connected:
-            self._bridge_state = None
+            self._bridge_state, self._alive = None, False
             for waiting in self._refreshes.values():
                 if not waiting.done():
                     waiting.set_result(LOST)
@@ -585,9 +654,17 @@ class MqttHub(Hub):
 
     @callback
     def _settle_available(self) -> None:
-        avail = self._connected and self._bridge_state == "online"
-        if not avail and (self.available or self._away_since is None):
-            self._away_since = time.monotonic()
+        online = self._connected and self._bridge_state == "online"
+        avail = online and (self._alive or not self._doubt_over)
+        # the bridge went when it was last known to be there: not later because an `online` in doubt came since
+        if not avail and (self._away_since is None or (self.available and self._doubt_since is None)):
+            self._away_since = time.monotonic() if self._doubt_since is None else self._doubt_since
+        if self._alive:
+            self._end_doubt()
+        elif online:
+            self._doubt()
+        else:
+            self._stop_asking()
         if self.available != avail:
             self.available = avail
             if not avail:
@@ -643,6 +720,7 @@ class MqttHub(Hub):
 
     @callback
     def _on_bridge_info(self, msg: mqtt.ReceiveMessage) -> None:
+        self._heard(msg)
         try:
             data = json.loads(msg.payload)
         except (ValueError, TypeError):
@@ -659,6 +737,7 @@ class MqttHub(Hub):
     def _on_bridge_metadata(self, msg: mqtt.ReceiveMessage) -> None:
         """The bridge's metadata (`bridge/metadata`, retained, every bridge version): keep the tier it gives each
         message, the topic a write must take there, whatever definitions this entry and the bridge each run."""
+        self._heard(msg)
         try:
             data = json.loads(msg.payload)
         except (ValueError, TypeError):
@@ -684,6 +763,7 @@ class MqttHub(Hub):
 
     @callback
     def _on_circuit_state(self, msg: mqtt.ReceiveMessage) -> None:
+        self._heard(msg)
         parts = msg.topic.removeprefix(f"{self.base_topic}/").split("/")
         if len(parts) != 2 or parts[1] != "state" or parts[0] == "bridge":
             return
@@ -735,6 +815,7 @@ class MqttHub(Hub):
 
     @callback
     def _on_program(self, msg: mqtt.ReceiveMessage) -> None:
+        self._heard(msg)
         parts = msg.topic.removeprefix(f"{self.base_topic}/").split("/")
         if len(parts) != 3 or parts[1] != "program":
             return
@@ -777,6 +858,7 @@ class MqttHub(Hub):
         of the messages that continue them), so that the fault-history sensor and the panel read it as from ebusd.
         The bridge leaves empty entries out: they read number 0 here. The pointer and the counters come with
         `<circuit>/state`."""
+        self._heard(msg)
         parts = msg.topic.removeprefix(f"{self.base_topic}/").split("/")
         if len(parts) != 2 or parts[1] != "faults":
             return
@@ -800,6 +882,7 @@ class MqttHub(Hub):
 
     @callback
     def _on_result(self, msg: mqtt.ReceiveMessage) -> None:
+        self._heard(msg)
         parts = msg.topic.removeprefix(f"{self.base_topic}/").split("/")
         if len(parts) != 2 or parts[1] != "result":
             return
@@ -1050,6 +1133,7 @@ class MqttHub(Hub):
     @callback
     def async_close(self) -> None:
         self._stop_event.set()
+        self._end_doubt()
         for cancel in self._missing.values():
             cancel()
         self._missing.clear()

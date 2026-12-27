@@ -9,8 +9,8 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import "./week-grid.ts";
 import "./installation-card.ts"; // the installation card rides in the same module, loaded on every dashboard
 import {
-  addDragged, clockText, dayTextEntities, dragRange, formatDay, isoWeekday, isProgramSensor, languageOf, minutesNow, parseDay, t,
-  weekFromAttributes, WEEKDAYS, writeSwitch,
+  addDragged, clockText, dayTextEntities, dragRange, failureText, formatDay, isoWeekday, isProgramSensor, languageOf, minutesNow, parseDay,
+  t, weekFromAttributes, WEEKDAYS, writeSwitch,
 } from "./format.ts";
 import type { Days } from "./types.ts";
 import type { Hass } from "./types.ts";
@@ -207,8 +207,8 @@ export class WeishauptProgramCard extends LitElement {
         await this.hass.callService!("text", "set_value", { value: this._draft![day] }, { entity_id: texts[day] });
         results[day] = { text: t(lang, "card_written_day", { day: name }), error: false };
       } catch (err) {
-        results[day] = { text: t(lang, "card_failed_day", { day: name, message: (err as Error).message ?? "" }),
-          error: true };
+        const { message, translation_key: code } = err as { message?: string; translation_key?: string };
+        results[day] = { text: failureText(lang, code, message ?? "", name), error: true };
       }
     }
     this._results = results;

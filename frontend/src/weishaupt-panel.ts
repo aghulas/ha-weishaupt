@@ -19,6 +19,7 @@ import {
   jobText,
   notReadLines,
   priceText,
+  failureText,
   foldUnread,
   formatAge,
   formatNumber,
@@ -1065,7 +1066,7 @@ export class WeishauptPanel extends LitElement {
 
   private _resultText(answer: WriteAnswer): { text: string; error: boolean } {
     const lang = this._lang;
-    if (answer.status === "refused") return { text: t(lang, "not_written", { message: answer.message ?? "" }), error: true };
+    if (answer.status === "refused") return { text: failureText(lang, answer.code, answer.message ?? ""), error: true };
     if (answer.kind === "clock" || answer.requested !== undefined) {
       return {
         text: t(lang, "clock_sent", {

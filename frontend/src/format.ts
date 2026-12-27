@@ -11,6 +11,15 @@ export const NOT_AVAILABLE = "-"; // what ebusd answers for the replacement valu
 import { label, languageOf, localeOf, t, LABEL_ONLY_LANGUAGES, STRINGS, WEEKDAYS } from "./strings.ts";
 export { label, languageOf, localeOf, t, LABEL_ONLY_LANGUAGES, STRINGS, WEEKDAYS };
 
+/** The errors of a write that say themselves whether it was sent: "not written" before one would repeat it, or deny it. */
+const SAYS_ITSELF = ["write_failed", "write_unknown", "no_read_back"];
+
+/** The words of a write that failed, for a setting, a program or (`day`) one day of a program. */
+export function failureText(lang: string, code: string | undefined, message: string, day?: string): string {
+  if (code && SAYS_ITSELF.includes(code)) return day ? `${day}: ${message}` : message;
+  return day ? t(lang, "card_failed_day", { day, message }) : t(lang, "not_written", { message });
+}
+
 /** Whether a raw value is the device's "no sensor" (the exact value the definitions give) or, for the few fields that
  * have one, below the value under which nothing was sent (a room unit's room temperature, about -100). */
 export function noneSent(row: Pick<Row, "absent" | "absent_below">, raw: string): boolean {

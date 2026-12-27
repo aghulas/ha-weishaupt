@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  addDragged, faultCode, initialDraft, queuedText, dayTextEntities, writeSwitch, isoWeekday, isProgramSensor, weekFromAttributes, reportHtml, reportRows, toCsv, bars, formatAge, formatDay, parseDay, formatRange, formatValue, isOff, languageOf, menuTree, missingReason, noneSent, notUsable, readingOf, redundant,
+  addDragged, faultCode, initialDraft, queuedText, dayTextEntities, writeSwitch, isoWeekday, isProgramSensor, weekFromAttributes, reportHtml, reportRows, toCsv, bars, formatAge, formatDay, parseDay, formatRange, formatValue, isOff, failureText, languageOf, menuTree, missingReason, noneSent, notUsable, readingOf, redundant,
   STRINGS, t, journalLine, decimalMarks,
 } from "../src/format.ts";
 import type { Row, Tree } from "../src/types.ts";
@@ -477,4 +477,16 @@ test("a fault number in place of the operating phase is shown with its meaning",
   assert.equal(formatValue(row, { values: ["1", "33"], when: 0, fault }, "en"), "W33 – Flue gas");
   assert.equal(formatValue(row, { values: ["1", "13"], when: 0 }, "en"), "13");
   assert.equal(formatValue(row, { values: ["1", "BurnerOff"], when: 0 }, "en"), "Burner off");
+});
+
+test("a write that failed: \"not written\" only before an error that does not say itself whether it was sent", () => {
+  const unknown = "It is not certain whether em2/RoomNormalTemp was written (timeout). Check the value before trying again.";
+  for (const code of ["write_failed", "write_unknown", "no_read_back"]) {
+    assert.equal(failureText("en", code, unknown), unknown);
+    assert.equal(failureText("en", code, unknown, "Monday"), `Monday: ${unknown}`);
+  }
+  for (const code of ["value_not_writable", "linked_unknown", "off_step", undefined]) {
+    assert.equal(failureText("en", code, "refused"), "Not written: refused");
+    assert.equal(failureText("en", code, "refused", "Monday"), "Monday: not written: refused");
+  }
 });

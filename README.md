@@ -214,8 +214,10 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
 - While Home Assistant itself is not connected to the MQTT broker, the values and the settings are
   unavailable, as the entities of its own MQTT integration are, and the panel says that it is this
   connection that is missing. They come back once the bridge's state has been received again. A read or a
-  write is sent once and never later: a read under way ends as not answered, a write not sent yet is told
-  as not sent, and one whose answer is lost as not certain. Look at the value before you write it again.
+  write is sent once at most, and never again by itself: a read under way ends as not answered, a write not
+  sent yet is told as not sent, and one whose answer is lost as not certain. Such a write can still take
+  effect a little later, when the network, the broker or the bridge was only blocked: look at the value
+  then, before you write it again.
 - A broker that was killed can come back with the last values it had kept while the bridge does not. The
   integration therefore waits for a message the bridge sends now, and asks for one when none comes; after
   90 s without any, the values are unavailable until the bridge is heard. A broker account of Home

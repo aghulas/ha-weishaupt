@@ -211,7 +211,9 @@ class FakeEbusd:
             return (f"Broadcast Datetime = {self.clock_raw} /  [ZZ=fe, lastup={received:%Y-%m-%d %H:%M:%S}, "
                     "passive read]")
         if command == "find -p -d -h -vvv":
-            lines = [f"{circuit} {row[2]} = 00 /  [ZZ={row[5] or 'any'}, lastup="
+            lines = [f"{circuit} {row[2]} = no data stored [ZZ={row[5] or 'any'}, passive read]"
+                     if self.reads[f"{circuit}/{row[2]}"] == "" else
+                     f"{circuit} {row[2]} = 00 /  [ZZ={row[5] or 'any'}, lastup="
                      f"{self.heard.get(f'{circuit}/{row[2]}', datetime.now()):%Y-%m-%d %H:%M:%S}, passive read]"
                      for circuit, text in self.definitions.items() for row in csv.reader(io.StringIO(text))
                      if len(row) > 8 and row[0].startswith("u") and f"{circuit}/{row[2]}" in self.reads]

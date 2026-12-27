@@ -720,9 +720,9 @@ every write while one is missing.
    Assistant's backups: check the room on the device and in the backups. A shorter retention works for the
    integration, which looks at the last 10 minutes only.
 3. **Writes enabled**: *Devices & services → Weishaupt → Configure → Bus load and writes* → *Enable writes of the proven
-   settings*. The integration reloads and adds a number (a select for a choice, a time for a time of day) per writable setting, enabled, in the
-   configuration section of its device and named like the sensor of the same register with "(setting)" after it
-   (*Normal room temperature (setting)*); one text per day of the writable programs; a button to set the clock;
+   settings*. The integration reloads and adds a number (a select for a choice, a time for a time of day) per
+   writable setting, enabled, in the configuration section of its device and named like the sensor of the same
+   register with "(setting)" after it (*Normal room temperature (setting)*); one text per day of the writable programs; a button to set the clock;
    and the switch **Writes** on the ebusd device, off.
 4. **The switch Writes on**, for a session of changes. While it is on, a comfort setting or a program day is
    written as soon as anyone sets it, from a dashboard, a phone or an automation. **Switch it off when you are
@@ -767,8 +767,8 @@ hot-water parameters, the clock) wait for a person to confirm under *Settings �
 ### What is writable
 
 What is writable is decided by the definitions, not by the integration: a setting gets a number
-entity (a select for a choice, a time for a time of day) only when the metadata of the release gives it **write conditions** (the
-definitions prove the write on a bus and an evidence record names it) and ebusd loaded its write
+entity (a select for a choice, a time for a time of day) only when the metadata of the release gives it
+**write conditions** (the definitions prove the write on a bus and an evidence record names it) and ebusd loaded its write
 definition as the release has it. Structural settings (circuit type, boiler sequence…) never have
 write conditions. The definitions notice counts 92 settings written on the test installation, and the metadata of
 0.6.0 gives all 92 write conditions; nine of them, the control variation and the two third holiday registers
@@ -1371,14 +1371,14 @@ under the same name. After the update:
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
 - Unreleased: through the bridge, the entities are unavailable while Home Assistant is not connected to the MQTT broker (a
-  network cut, a broker that was killed). The last values stayed shown as current, without any limit.
-  They are unavailable too when the broker was killed and came back with its stored messages, and the bridge has not been
-  heard for 90 s: old values stayed shown as current until the bridge ran again. Works with every bridge. The switch
-  *Writes*, turned while Home Assistant is not connected to the broker, is an error at once: before, it acted on the
+  network cut, a broker that was killed). The last values stayed shown as current, without any limit. A read or a write
+  under way when the connection is lost ends at once with an error, and is not sent again once the connection is back.
+  The entities are unavailable too when the broker was killed and came back with its stored messages, and the bridge has
+  not been heard for 90 s: old values stayed shown as current until the bridge ran again. Works with every bridge. The
+  switch *Writes*, turned while Home Assistant is not connected to the broker, is an error at once: before, it acted on the
   bridge after the reconnection. A failed write is told as not sent only when that is sure, else as not certain, with the
   value to be checked (the error, the repair and the logbook said *not sent* also when ebusd or the bridge may have had it).
-  An automation that looks for the error `write_failed` or the result `connection lost`: see `write_unknown` and `unknown`. A read or a write
-  under way when the connection is lost ends at once with an error, and is not sent again once the connection is back.
+  An automation that looks for the error `write_failed` or the result `connection lost`: see `write_unknown` and `unknown`.
   Ready for the definitions after 4.8.0: a choice that takes fewer entries than it shows (the operating mode without
   *Boiler standby*) and a time of day (the start of the legionella protection, a time entity in steps of 15 minutes) can
   be written, from an entity or the panel, with the same confirmation and limits as the other settings. With the

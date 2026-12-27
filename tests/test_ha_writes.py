@@ -453,6 +453,9 @@ async def test_diagnostics_carry_the_writes(hass, fake, log):
     ("ERR: SYN received", "write_unknown", "unknown"),
     ("ERR: no signal", "write_unknown", "unknown"),
     ("no answer", "write_unknown", "connection lost"),
+    (b"", "write_unknown", "connection lost"),  # the connection closed without an answer, or with a part of one
+    (b"0", "write_unknown", "connection lost"),
+    (b"00\n", "write_unknown", "connection lost"),
 ])
 async def test_a_write_that_failed_says_only_what_is_known(hass, fake, log, monkeypatch, what, code, result):
     """The error, the journal, and the dialog of the repair: not sent, or not known and the value to be checked."""
@@ -462,11 +465,19 @@ async def test_a_write_that_failed_says_only_what_is_known(hass, fake, log, monk
     assert await async_setup_component(hass, "repairs", {})
     events = async_capture_events(hass, EVENT_WRITE)
     client = entry.runtime_data.client
-    if what.startswith("ERR"):
+    if isinstance(what, str) and what.startswith("ERR"):
         monkeypatch.setattr(fake, "_write", lambda source, circuit, text: what)
     else:
         send, connections = client.write_register, []
-        server = await asyncio.start_server(lambda *streams: connections.append(streams), "127.0.0.1", 0)
+
+        async def answer(reader, stream):
+            connections.append((reader, stream))
+            if isinstance(what, bytes):
+                await reader.readline()
+                stream.write(what)
+                stream.close()
+
+        server = await asyncio.start_server(answer, "127.0.0.1", 0)
         port = server.sockets[0].getsockname()[1]
         if what == "no connection":
             server.close()
@@ -498,7 +509,7 @@ async def test_a_write_that_failed_says_only_what_is_known(hass, fake, log, monk
         for text in (dialog, error):
             assert (not_sent in text, check in text) == ((True, False) if code == "write_failed" else (False, True))
         assert code in texts["issues"]["confirm_clock"]["fix_flow"]["abort"]
-    if not what.startswith("ERR"):
+    if not (isinstance(what, str) and what.startswith("ERR")):
         server.close()
         for _, stream in connections:
             stream.close()

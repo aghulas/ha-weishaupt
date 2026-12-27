@@ -358,6 +358,30 @@ async def test_set_clock_gives_up_rather_than_send_late(hass, fake, log):
     assert writer.journal[-1]["result"] == "given up"
 
 
+async def test_a_clock_whose_answer_is_cut_is_not_told_as_sent(hass, fake, log, monkeypatch):
+    """ebusd took the command and went away, before the end of its answer: no one knows whether the time was sent."""
+    entry, writer = await writing(hass, fake, log)
+    fake_clock = Clock(datetime(2026, 11, 18, 11, 44, 45, tzinfo=dt_util.get_default_time_zone()))
+    writer._now, writer._sleep = fake_clock, fake_clock.sleep
+    client, send = entry.runtime_data.client, entry.runtime_data.client.write_broadcast
+
+    async def cut(reader, stream):
+        await reader.readline()
+        stream.write(b"done broad")
+        stream.close()
+
+    async def send_there(*args):
+        async with await asyncio.start_server(cut, "127.0.0.1", 0) as server:
+            with monkeypatch.context() as patched:
+                patched.setattr(client, "port", server.sockets[0].getsockname()[1])
+                return await send(*args)
+
+    monkeypatch.setattr(client, "write_broadcast", send_there)
+    with pytest.raises(WriteFailed) as err:
+        await writer.async_set_clock(None)
+    assert err.value.code == "write_unknown" and writer.journal[-1]["result"] == "connection lost"
+
+
 @pytest.mark.parametrize("before,phase", [(2.5, 0.0), (2.0, 0.3), (1.8, 0.5), (1.75, 0.02)])
 async def test_set_clock_while_reads_are_due(hass, fake, log, before, phase):
     """Confirmed `before` seconds ahead of second 00, long before or just in time, `phase` seconds after a request of the

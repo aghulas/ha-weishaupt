@@ -26,7 +26,10 @@ from test_definitions_3_0 import _close, _mqtt
 from test_ha_writes import log, writing  # noqa: F401 (the fixture)
 
 MODE_1, MODE_3, MODE_M3, MODE_KA = "fs1/OperatingMode", "fs3/OperatingMode", "em3/OperatingMode", "ka/OperatingMode"
-LISTS = {MODE_1: MODES, MODE_3: MODES, MODE_M3: MODES, MODE_KA: MANAGER_MODES}
+# two outputs of the manager are written without the neutralisation pump, which they may read
+LISTS = {MODE_1: MODES, MODE_3: MODES, MODE_M3: MODES, MODE_KA: MANAGER_MODES} | {
+    f"ka/{name}": {raw: text for raw, text in bundled()["messages"][f"ka/{name}"]["fields"][0]["values"].items()
+                   if text != "NeutralisationPump"} for name in ("OutputMFA1Function", "OutputVAFunction")}
 USER = {MODE_1, MODE_3, MODE_M3}  # on the user level; everything else here is of the installer
 START_3 = "fs3/LegionellaStartTime"
 SHARED, KEPT = "fs2/InputH1Function", "fs1/InputH1Function"

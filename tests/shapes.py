@@ -61,7 +61,7 @@ def prepare(hass, fake=None, data: dict | None = None) -> None:
 # ---- any setting that is only read in the bundled release, made writable ---------------------------------------------
 
 MANAGER_MODES = {"1": "Standby", "5": "HolidaySummer", "11": "HeatingProgram1"}  # the system manager has these three
-# the settings of the inputs, the outputs, the cascade and the type of a circuit, written with every entry they read
+# the settings of the inputs, the outputs, the cascade and the type of a circuit
 FUNCTIONS = ("ka/SequenceChange", "ka/OutputMFA1Function", "ka/OutputMFA2Function", "ka/OutputVAFunction",
              "ka/InputH1Function", "ka/InputN1Signal", "fs1/HeatingCircuitType", "fs2/HeatingCircuitType",
              "fs3/HeatingCircuitType", "fs1/InputH1Function", "fs3/InputH1Function")

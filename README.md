@@ -189,7 +189,9 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
   shows what the bridge holds. Try again then, in particular to switch writes off.
 - The option *Enable writes of the proven settings* (*Configure → Bus load and writes*) is still needed
   before the switch **Writes** acts.
-- Regulation settings still wait for a confirmation, and are then sent to the bridge's installer level,
+- Regulation settings still wait for a confirmation. Those of the user level (27 of the 155, the operating mode of the
+  room units and heating modules among them) then need only the switch **Writes**. The 128 of the installer level
+  ([What is writable](#what-is-writable)) are sent to the bridge's installer level,
   which the integration never switches on: publish `{"installer_writes_enabled": true}` on
   `weishaupt/bridge/config/set` (*Developer tools → Actions → `mqtt.publish`*), and again after each time
   **Writes** was switched off, or they are refused (`installer_writes_disabled`). From the add-on 0.4.1 a
@@ -752,10 +754,10 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
   example when it comes from another source address than the one the definitions give: the read-back shows it, and
   the integration reports *not taken over*.
 - **Not offered, on purpose**: anything a device keeps in another device's store (room unit 2's setback and frost
-  protection temperatures, its heating program 1, from definitions 4.0.0 its holiday dates, and from 4.9.0 eleven more:
+  protection temperatures, its weekly programs, from definitions 4.0.0 its holiday dates, and from 4.9.0 eleven more:
   the legionella protection but its start time, the dates of summer time, the boiler delay, the function of input H1;
-  changed on room unit 1, on the test installation), and `Adaptation` of the heating modules, which acknowledged a write
-  and kept its value.
+  changed on room unit 1, on the test installation), and `Adaptation` of the heating modules: that of
+  module 2 acknowledged a write and kept its value, that of module 3 was not tried.
 - **30 writes an hour** by default. It is a precaution, not a measured limit: whether the controllers wear out
   by writes is not known.
 - If the heating behaves unexpectedly after a change, set the former value again, or change it on the controller
@@ -821,8 +823,8 @@ a second one, named like it with "(setting)".
 
 Where the definitions prove the slots writable — with definitions 0.6.0 the five programs of room
 units 1 and 3, and the hot-water and circulation programs of the system manager (its own circuit,
-`50`; the hot-water program the installation applies); none of room unit 2 (its heating program 1
-acknowledged slot writes and kept none; its other programs have no write conditions) — each program has **one text entity per day** (*Heating program 1 – Monday
+`50`; the hot-water program the installation applies); none of room unit 2 (its programs
+are those of room unit 1, changed there) — each program has **one text entity per day** (*Heating program 1 – Monday
 (setting)*), in the configuration section of its device: 84 in all. Only a program whose slots the
 metadata classes *comfort* is offered (all twelve are): a day is written without a confirmation, so
 a program of another class would stay read-only. Its value is the day as the program sensors show it:
@@ -1095,13 +1097,13 @@ register they do not describe is not shown. Limits a second installation should 
   the non-boiler controllers only, a stock ebusd with *Allow writes on a stock ebusd* enabled (validated on site on
   2026-11-23; the boiler automats always need the build). Writes from the service tool's address also need the
   telegram log. Without a usable build or the option, everything is read only.
-- **Room unit 2 reads some values from room unit 1's store** (as on the tested installation): its heating
-  program 1, its setback and frost protection room temperatures and, from definitions 4.0.0, its holiday start
-  and end (one holiday period for the room units of heating circuits 1 and 2, set on room unit 1). A write sent to
-  room unit 2 is acknowledged and not kept: they are read only there, and the panel, the program sensor and the card say they are changed on room
-  unit 1 (metadata `shared_with`). Its other programs have no write conditions; whether they are shared the same
-  way is not established (definitions notice), so they are read only too, with no pointer. A room unit at `75` addressed for heating circuit 2 alone may keep its own: the definitions
-  would have to say so.
+- **Room unit 2 reads some values from room unit 1's store** (as on the tested installation): its weekly
+  programs, its setback and frost protection room temperatures, from definitions 4.0.0 its holiday start
+  and end (one holiday period for the room units of heating circuits 1 and 2, set on room unit 1), and from 4.9.0 eleven
+  more: the legionella protection (day, setpoint, circulation, circulation time, solar recovery; not its start time), the
+  start and end of summer time (day, month), the boiler delay and the function of input H1. They are read only on room
+  unit 2, and the panel, the program sensor and the card say they are changed on room unit 1 (metadata `shared_with`).
+  A room unit at `75` addressed for heating circuit 2 alone may keep its own: the definitions would have to say so.
 - **Heating module at the address of room unit 2 or 3** (`75`, `f5`): it answers the messages of a room unit. The
   integration reads the software version from the device (*VersionMajor*): with 323 or 372, those of a heating module, no
   setting and no program is written there: use the module of that circuit (*Heating module 2* or *3*). 196 and 327 are room

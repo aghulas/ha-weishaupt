@@ -3,12 +3,15 @@ the values may be after it is in test_passive_age.py."""
 from __future__ import annotations
 
 import asyncio
+import json
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import CoreState, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -217,4 +220,69 @@ async def test_a_report_under_way_ends(hass: HomeAssistant) -> None:
         with pytest.raises(TimeoutError, match="nothing sent"):
             await hub.async_bridge_report(5)
         assert len(bus.published) == 1
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+def switched(bus: _FakeMqttBus) -> list[tuple[bool, int]]:
+    """The commands of the switch *Writes*, and their QoS."""
+    return [(json.loads(p)["writes_enabled"], qos) for t, p, qos, _ in bus.published if "writes_enabled" in p]
+
+
+async def test_the_writes_switch_acts_now_or_never(hass: HomeAssistant, caplog) -> None:
+    bus = _FakeMqttBus()
+    with _mqtt(bus):
+        entry = await _setup_mqtt_entry(hass, bus, writes_enabled=True)
+        writer = entry.runtime_data.writer
+        entity = er.async_get(hass).async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_writes")
+
+        async def turn(what: str) -> None:
+            await hass.services.async_call("switch", f"turn_{what}", {"entity_id": entity}, blocking=True)
+            await hass.async_block_till_done()
+
+        await turn("on")
+        assert switched(bus) == [(False, 0), (True, 0)] and hass.states.get(entity).state == "on"
+        sent = len(bus.published)
+        connection(hass, False)
+        with pytest.raises(HomeAssistantError) as err:
+            await turn("off")
+        assert err.value.translation_key == "switch_not_sent"
+        assert hass.states.get(entity).state == "off" and not writer.guard.enabled  # here at once
+        with pytest.raises(HomeAssistantError):
+            await turn("on")
+        assert hass.states.get(entity).state == "off" and not writer.guard.enabled
+        connection(hass, True)
+        bus.emit(STATE, "online")
+        await hass.async_block_till_done()
+        assert len(bus.published) == sent  # nothing comes later
+        info = json.loads(bus.retained["weishaupt/bridge/info"])
+        bus.emit("weishaupt/bridge/info", info | {"writes": {"enabled": True}})
+        await hass.async_block_till_done()
+        assert hass.states.get(entity).state == "on"  # what the bridge holds
+        with patch.object(mqtt_bridge.mqtt, "async_publish", side_effect=HomeAssistantError("lost")):
+            await turn("off")
+        assert "The bridge was not told that its writes are off: lost" in caplog.text and len(bus.published) == sent
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_writes_are_off_after_a_start_during_the_cut(hass: HomeAssistant) -> None:
+    """No one switched them: the bridge is told as soon as the connection is back, once."""
+    bus = _FakeMqttBus()
+
+    async def subscribe(hass_, topic, *args, **kwargs):
+        if topic.endswith("/result"):
+            connection(hass, False)
+        return await bus.subscribe(hass_, topic, *args, **kwargs)
+
+    with _mqtt(bus):
+        entry = await _setup_mqtt_entry(hass, bus, writes_enabled=True)
+        bus.published.clear()
+        with (patch.object(mqtt_bridge.mqtt, "async_subscribe", side_effect=subscribe),
+              patch.object(mqtt_bridge.mqtt, "async_wait_for_mqtt_client", AsyncMock(return_value=True))):
+            assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        assert not switched(bus) and not entry.runtime_data.writer.switch_on
+        for _ in range(2):
+            connection(hass, True)
+            await hass.async_block_till_done()
+            assert switched(bus) == [(False, 0)]
         assert await hass.config_entries.async_unload(entry.entry_id)

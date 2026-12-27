@@ -378,6 +378,9 @@
     "broker_unavailable": {
       "message": "Home Assistant n'est pas connecté au broker MQTT : écriture refusée."
     },
+    "switch_not_sent": {
+      "message": "Home Assistant n'est pas connecté au broker MQTT : les écritures du pont n'ont été ni activées ni désactivées, et ne le seront pas plus tard. Réessayez une fois la connexion rétablie."
+    },
     "write_failed": {
       "message": "L'écriture de {setting} a échoué : {reason}"
     },

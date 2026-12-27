@@ -185,7 +185,9 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
 
 - The switch **Writes** switches the bridge's user-level writes on and off, and shows what the bridge holds
   (`writes.enabled` of `bridge/info`): when the bridge restarts, or another client switches it, the switch follows.
-  Switching it off also switches the bridge's installer level off.
+  Switching it off also switches the bridge's installer level off. While Home Assistant is not connected to the
+  MQTT broker it is an error, and the bridge is not switched later either: once the connection is back, the switch
+  shows what the bridge holds. Try again then, in particular to switch writes off.
 - The option *Enable writes of the proven settings* (*Configure → Bus load and writes*) is still needed
   before the switch **Writes** acts.
 - Regulation settings still wait for a confirmation, and are then sent to the bridge's installer level,
@@ -1355,7 +1357,9 @@ The release notes on GitHub give each version in full; here only what changed wh
   network cut, a broker that was killed). The last values stayed shown as current, without any limit. A read or a write
   under way when the connection is lost ends at once with an error, and is not sent again once the connection is back.
   They are unavailable too when the broker was killed and came back with its stored messages, and the bridge has not been
-  heard for 90 s: old values stayed shown as current until the bridge ran again. Works with every bridge.
+  heard for 90 s: old values stayed shown as current until the bridge ran again. Works with every bridge. The switch
+  *Writes*, turned while Home Assistant is not connected to the broker, is an error at once: before, it acted on the
+  bridge after the reconnection.
 - 2.16.0 (2026-12-26): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
   or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
   integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the

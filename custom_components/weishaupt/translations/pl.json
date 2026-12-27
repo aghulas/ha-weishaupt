@@ -378,6 +378,9 @@
     "broker_unavailable": {
       "message": "Home Assistant is not connected to the MQTT broker: write refused."
     },
+    "switch_not_sent": {
+      "message": "Home Assistant is not connected to the MQTT broker: the writes of the bridge were not switched, and will not be later. Try again once the connection is back."
+    },
     "write_failed": {
       "message": "The write of {setting} failed: {reason}"
     },

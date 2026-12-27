@@ -456,6 +456,10 @@ class Writer:
         self.switch_on = on
         self.guard.enabled = on
 
+    def start_off(self) -> None:
+        """Writes are off after every start and reload."""
+        self.set_switch(False)
+
     def _stock_write_allowed(self, spec: WriteSpec) -> bool:
         """Whether a write may go without the run-time checksum build: only a stock ebusd (`capability ==
         "absent"`), only with the option on, and never to a boiler automat (08/18). `capability == "unknown"` or

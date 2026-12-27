@@ -38,7 +38,7 @@ class WriteSwitch(SwitchEntity):
         self._attr_device_info = DeviceInfo(identifiers={hub_identifier(hub)})
 
     async def async_added_to_hass(self) -> None:
-        self.hub.writer.set_switch(False)  # off after any restart or reload, never restored
+        self.hub.writer.start_off()  # off after any restart or reload, never restored
         listeners = self.hub.writer.guard_listeners
         listeners.append(self.async_write_ha_state)  # writes_last_hour follows each write
         self.async_on_remove(lambda: listeners.remove(self.async_write_ha_state))
@@ -59,6 +59,8 @@ class WriteSwitch(SwitchEntity):
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        self.hub.writer.set_switch(False)
-        self.hub.writer.drop_all_pending()
-        self.async_write_ha_state()
+        try:
+            self.hub.writer.set_switch(False)
+        finally:  # also when the bridge cannot be told: writes are off here
+            self.hub.writer.drop_all_pending()
+            self.async_write_ha_state()

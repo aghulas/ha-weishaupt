@@ -378,6 +378,9 @@
     "broker_unavailable": {
       "message": "Home Assistant ist nicht mit dem MQTT-Broker verbunden: Schreiben abgelehnt."
     },
+    "switch_not_sent": {
+      "message": "Home Assistant ist nicht mit dem MQTT-Broker verbunden: Das Schreiben der Bridge wurde nicht umgeschaltet und wird es auch später nicht. Versuchen Sie es erneut, sobald die Verbindung wieder besteht."
+    },
     "write_failed": {
       "message": "Das Schreiben von {setting} ist fehlgeschlagen: {reason}"
     },

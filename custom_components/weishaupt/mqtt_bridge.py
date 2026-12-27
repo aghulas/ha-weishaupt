@@ -21,7 +21,7 @@ from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
-from .const import DEFAULT_BASE_TOPIC, PASSIVE_MAX_AGE
+from .const import DEFAULT_BASE_TOPIC, DOMAIN, PASSIVE_MAX_AGE
 from .devices import registered
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
@@ -636,6 +636,8 @@ class MqttHub(Hub):
         if self.hass.is_stopping:
             return  # the values stay as they were, as those of Home Assistant's own MQTT entities do
         self._connected = connected
+        if connected and isinstance(self.writer, MqttWriter):
+            self.writer.connection_back()
         if not connected:
             self._bridge_state, self._alive = None, False
             for waiting in self._refreshes.values():
@@ -647,6 +649,11 @@ class MqttHub(Hub):
         self._settle_available()
         if self.available == before:
             self._tell()  # the panel names what is missing (`away`)
+
+    @property
+    def connected(self) -> bool:
+        """Whether Home Assistant is connected to the MQTT broker."""
+        return self._connected
 
     @property
     def away(self) -> str:
@@ -992,7 +999,7 @@ class MqttHub(Hub):
                 return
 
     async def async_command(self, topic: str, payload: dict[str, Any]) -> None:
-        """Send a command whose result is waited for: at most once, and now or never. With QoS 1 the MQTT client keeps
+        """Send a command: at most once, and now or never. With QoS 1 the MQTT client keeps
         what the broker did not acknowledge, also what it was given without a connection, and sends it once connected
         again: a write told as failed would be carried out later, or a second time."""
         if not self._connected:
@@ -1154,6 +1161,7 @@ class MqttWriter(Writer):
         self._mqtt_hub = hub
         self._inflight: dict[str, asyncio.Future[dict[str, Any]]] = {}
         self._queued = 0  # writes waiting for the chunk of a read on demand being read
+        self._off_owed = False  # the bridge could not be told that writes are off after a start (`start_off`)
 
     async def async_setup(self) -> None:
         self.guard.restore(await self._store.async_load())
@@ -1185,19 +1193,37 @@ class MqttWriter(Writer):
         return self.capability
 
     def set_switch(self, on: bool) -> None:
+        """Also of the bridge, now or never. Cut from the broker it is an error: nothing is switched on, neither here nor
+        later on the bridge. Switched off, writes are off here at once, until the bridge says what it holds."""
+        if not self._mqtt_hub.connected:
+            if not on:
+                super().set_switch(False)
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="switch_not_sent")
+        self._off_owed = False
         super().set_switch(on)
         payload: dict[str, Any] = {"writes_enabled": on}
         if not on:
             payload["installer_writes_enabled"] = False
-        self.hass.async_create_task(
-            mqtt.async_publish(
-                self.hass,
-                f"{self._mqtt_hub.base_topic}/bridge/config/set",
-                json.dumps(payload),
-                qos=1,
-                retain=False,
-            )
-        )
+        self.hass.async_create_task(self._async_send_switch(payload))
+
+    async def _async_send_switch(self, payload: dict[str, Any]) -> None:
+        try:
+            await self._mqtt_hub.async_command(f"{self._mqtt_hub.base_topic}/bridge/config/set", payload)
+        except HomeAssistantError as err:  # the switch follows `bridge/info` once connected again
+            _LOGGER.warning("The bridge was not told that its writes are %s: %s",
+                            "on" if payload["writes_enabled"] else "off", err)
+
+    def start_off(self) -> None:
+        """No one asked for this one, and no one is told when it fails: owed until the connection is back."""
+        try:
+            self.set_switch(False)
+        except HomeAssistantError:
+            self._off_owed = True
+
+    @callback
+    def connection_back(self) -> None:
+        if self._off_owed:
+            self.set_switch(False)
 
     @callback
     def follow_bridge(self, on: bool) -> None:

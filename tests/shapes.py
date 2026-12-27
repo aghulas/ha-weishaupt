@@ -87,3 +87,10 @@ def load_as_read(fake, key: str, values: dict[str, str] | None = None) -> None:
     lines.append(f"w,{circuit},{name},[WCRC] {name},,{row[5]},5023,{row[7]},"
                  + ",".join(fields[:5] + [""] + fields[6:]))
     fake.write_definitions[circuit] = "\n".join(lines)
+
+
+def unload(fake, key: str) -> None:
+    """The write line of the setting taken from the simulated ebusd, which is not granted its level."""
+    circuit, name = key.split("/")
+    fake.write_definitions[circuit] = "\n".join(line for line in fake.write_definitions.get(circuit, "").splitlines()
+                                                if line.split(",")[2] != name)

@@ -57,7 +57,7 @@ def test_without_the_key_the_lists_are_the_same():
     assert model.messages[MODE].write.values == MODES
     specs, _ = _mqtt_write_specs(model, {m.circuit for m in model.messages.values()}, set(model.messages), 4, (4, 9, 0))
     for key, spec in specs.items():
-        assert (spec.values == spec.read_values) is (key not in WRITE_VALUES), key
+        assert (spec.values == spec.read_values) is (model.messages[key].write.values is None), key
     assert bridged[0].values != bridged[0].read_values
 
 

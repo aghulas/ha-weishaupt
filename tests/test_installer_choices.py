@@ -21,7 +21,7 @@ from custom_components.weishaupt.writer import NOTE, ConfirmationPending
 from custom_components.weishaupt.writes import SIDE_EFFECTS, side_effects
 from defs471 import bundled, install
 from ha_common import settled
-from shapes import FUNCTIONS, MANAGER_MODES, MODES, load_as_read, opened
+from shapes import FUNCTIONS, MANAGER_MODES, MODES, load_as_read, opened, unload
 from test_definitions_3_0 import _close, _mqtt
 from test_ha_writes import log, writing  # noqa: F401 (the fixture)
 
@@ -57,6 +57,8 @@ def _prepare(hass, fake=None, levels: bool = True) -> dict:
     for key in KEYS if fake is not None else ():
         if levels or key in USER:  # an ebusd not granted `install` lists no such write line
             load_as_read(fake, key, LISTS.get(key))
+        else:
+            unload(fake, key)
         # the first entry that is not the one the test writes
         values = data["messages"][key]["fields"][0].get("values")
         if values:

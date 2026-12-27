@@ -243,6 +243,7 @@ async def _async_setup_mqtt_entry(hass: HomeAssistant, entry: WeishauptConfigEnt
     try:
         await hub.async_setup()
         _restore_kept_state(hass, entry, hub)
+        hub.on_left_out = lambda: _update_issues(hass, entry, hub)
 
         if entry.options.get(CONF_WRITES_ENABLED):
             hub.writer = MqttWriter(hass, hub, dict(entry.options))
@@ -472,6 +473,12 @@ def _update_issues(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
     names = [m.key for m in hub.mismatches[:EXAMPLES]]
     if len(hub.mismatches) > EXAMPLES:
         names.append("…")
+    if all(m.reason == "left_out" for m in hub.mismatches):  # found by the bridge, which compares its own ebusd
+        ir.async_create_issue(
+            hass, DOMAIN, mismatch, is_fixable=False, learn_more_url=DOCUMENTATION_URL,
+            severity=ir.IssueSeverity.WARNING, translation_key="bridge_mismatch",
+            translation_placeholders={"count": str(len(hub.mismatches)), "messages": ", ".join(names)})
+        return
     ir.async_create_issue(
         hass, DOMAIN, mismatch, is_fixable=False, learn_more_url=DOCUMENTATION_URL,
         severity=ir.IssueSeverity.ERROR if not hub.usable else ir.IssueSeverity.WARNING,

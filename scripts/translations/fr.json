@@ -176,6 +176,10 @@
       "title": "Les définitions chargées par ebusd ne sont pas celles que cette intégration attend",
       "description": "{count} messages des définitions Weishaupt {version} sont absents d'ebusd ({missing}) ou définis autrement ({different}) : {messages}.\n\nCes valeurs ne sont pas affichées. Chargez dans ebusd une version des définitions dans la plage {accepted} (avec `--scanconfig`), puis rechargez l'intégration."
     },
+    "bridge_mismatch": {
+      "title": "Le pont ne lit pas certains messages : son ebusd utilise d'autres définitions",
+      "description": "ebusd a {count} messages dont les champs ne sont pas ceux des définitions du pont Weishaupt2MQTT : {messages}. Le pont ne les lit pas, pour qu'aucune valeur ne soit prise pour une autre.\n\nLeurs entités restent, sans valeur ; tout le reste fonctionne. Donnez à ebusd et au pont la même version des définitions. Les valeurs reviennent alors en quelques minutes et ce problème disparaît : rien à recharger ici."
+    },
     "no_devices": {
       "title": "Aucun appareil Weishaupt trouvé sur le bus",
       "description": "ebusd répond, mais aucune des adresses décrites par les définitions Weishaupt n'est sur son bus. Autres adresses vues : {addresses}.\n\nVérifiez qu'ebusd a un signal et a scanné le bus, puis rechargez l'intégration."

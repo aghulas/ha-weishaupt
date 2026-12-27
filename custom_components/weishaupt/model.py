@@ -553,7 +553,7 @@ class Mismatch:
     """A message of the metadata that ebusd did not load, or loaded with another definition."""
 
     key: str
-    reason: str  # "missing" or "differs"
+    reason: str  # "missing" or "differs"; "left_out": the bridge does not read it (`mismatched_messages`)
     detail: str = ""
 
 

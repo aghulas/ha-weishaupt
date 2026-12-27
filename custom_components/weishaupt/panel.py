@@ -464,7 +464,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
             "key": group.key, "label": group.label,
             "writable": writer is not None and group.key in writer.programs,
             "stored_only": group.stored_only and with_manager and not module,
-            "read": all(key in hub.usable for key in group.members),
+            "read": all(key in hub.usable and key not in hub.left_out for key in group.members),
             "listened": any(key in listened for key in group.members),
             "slots": len(group.members),
             "to_read": len(hub.to_read_once(group.members)),
@@ -500,7 +500,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
             "refused": hub.metadata_refused, "named_from_metadata": _named(hass, hub),
             "not_named": sorted(hub.not_named),
             "mismatches": [{"key": m.key, "reason": m.reason, "detail": m.detail} for m in hub.mismatches],
-            "messages": len(model.messages), "usable": len(hub.usable), "not_usable": _not_usable(hub)},
+            "messages": len(model.messages), "usable": len(hub.usable - hub.left_out), "not_usable": _not_usable(hub)},
         "writes": None if writer is None else {
             "switch": writer.switch_on, "capability": writer.capability,
             "allow_stock_writes": writer.allow_stock_writes,
@@ -548,7 +548,7 @@ def _not_usable(hub: Hub) -> list[dict[str, str]]:
     replaced = superseded(hub.usable | set(hub.not_established))
     out = []
     for key, message in hub.model.messages.items():
-        if key in hub.usable:
+        if key in hub.usable and key not in hub.left_out:
             continue
         if not (message.read or message.passive):
             reason = "write_only"
@@ -560,7 +560,7 @@ def _not_usable(hub: Hub) -> list[dict[str, str]]:
             reason = "device_absent"  # the third boiler of a system manager that has two (4.7.0)
         elif key in hub.not_established:
             reason = "not_established"  # a system manager and a boiler decoding the status broadcast (3.1.0)
-        elif key in bad:
+        elif key in bad or key in hub.left_out:
             reason = "mismatch"
         elif key in replaced:
             # `broadcast/KaStatus` where `ka/Status` or `ob/Status` is read (3.0.0); the boiler's `Status` where
@@ -656,7 +656,7 @@ def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]
         "range": None if minimum is None and maximum is None else {"min": minimum, "max": maximum, "step": step},
         "writable": None if write is None else _writable(hub, writable, write, through, fld),
         "messages": [message.key, *(m.key for m in twins)],  # read by any: the first with a reading is shown
-        "read": any(m in hub.usable for m in [message.key, *(t.key for t in twins)]), "passive": message.passive,
+        "read": any(m in hub.usable and m not in hub.left_out for m in [message.key, *(t.key for t in twins)]), "passive": message.passive,
         # what a heating module in place of a room unit holds is not kept by another room unit
         "edited_on": None if not message.shared_with or message.shared_with not in hub.model.messages
         or hub.heating_module(message.circuit) else {

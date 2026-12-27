@@ -1221,6 +1221,9 @@ after the integration has their metadata:
 - The exchange with the heating modules (`HcMode`) gets a value in the middle. While only one side is on 5.0.0, these values
   are not read, rather than taken for one another, and a repair names them. Their entities stay, unavailable over a direct
   connection and unknown through the bridge, until both sides are of the same release.
+- Through the bridge the two sides are its ebusd and its own metadata; the add-on holds both, so there is nothing to do. The
+  bridge after 0.6.9 names what it leaves out: the repair and the panel (*Definitions*) show it, and it goes within minutes,
+  without a reload, once both are of the same release. An older bridge does not say it.
 
 **An ebusd still on definitions 2.x** (the ebusd mode, with an ebusd you run yourself or an add-on not yet updated)
 keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.x, sees what differs:
@@ -1397,7 +1400,7 @@ The release notes on GitHub give each version in full; here only what changed wh
   A setting is held to the settings linked to it also when those can only be read here (an ebusd not granted the level
   `install`; the setback temperature of room unit 2, which room unit 1 keeps): that bound was not applied before.
   Ready for the definitions 5.0.0: they are accepted, and the entities they rename are kept (see
-  [Compatibility](#compatibility)).
+  [Compatibility](#compatibility)). What a later bridge leaves out, because its ebusd runs other definitions, has a repair.
 - 2.16.0 (2026-12-26): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
   or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
   integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the

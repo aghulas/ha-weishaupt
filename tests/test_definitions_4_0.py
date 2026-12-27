@@ -43,8 +43,8 @@ def model():
 # ---- the metadata -------------------------------------------------------------------------------------------------
 
 def test_definitions_up_to_the_next_major_are_accepted():
-    assert ACCEPTED_DEFINITIONS == ">=0.6.0, <5.0"
-    assert accepted("3.9.0") and accepted("4.0.0") and accepted("4.9.9") and not accepted("5.0.0")
+    assert ACCEPTED_DEFINITIONS == ">=0.6.0, <6.0"
+    assert accepted("3.9.0") and accepted("4.0.0") and accepted("4.9.9") and accepted("5.0.0") and not accepted("6.0.0")
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):

@@ -176,6 +176,10 @@
       "title": "De definities die ebusd geladen heeft, zijn niet die welke deze integratie verwacht",
       "description": "{count} berichten van de Weishaupt-definities {version} ontbreken in ebusd ({missing}) of zijn anders gedefinieerd ({different}): {messages}.\n\nDeze waarden worden niet getoond. Laad een release van de definities in het bereik {accepted} in ebusd (met `--scanconfig`) en herlaad dan de integratie."
     },
+    "bridge_mismatch": {
+      "title": "De bridge leest sommige berichten niet: zijn ebusd gebruikt andere definities",
+      "description": "ebusd heeft {count} berichten met andere velden dan de definities van de bridge Weishaupt2MQTT: {messages}. De bridge leest ze niet, zodat geen waarde voor een andere wordt aangezien.\n\nHun entiteiten blijven, zonder waarde; al het andere werkt. Geef ebusd en de bridge dezelfde release van de definities. De waarden komen dan binnen enkele minuten terug en deze melding verdwijnt: hier hoeft niets herladen te worden."
+    },
     "no_devices": {
       "title": "Geen Weishaupt-apparaat gevonden op de bus",
       "description": "ebusd antwoordt, maar geen enkel adres dat de Weishaupt-definities beschrijven, staat op zijn bus. Andere geziene adressen: {addresses}.\n\nControleer of ebusd een signaal heeft en de bus gescand heeft, en herlaad dan de integratie."

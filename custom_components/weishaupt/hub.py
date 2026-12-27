@@ -203,6 +203,8 @@ class Hub:
         # or of a room unit is read in (`update_boilers`)
         self.boilers: frozenset[str] | None = None
         self.mismatches: list[Mismatch] = []
+        # messages with entities as the others, but without a value for now: the bridge leaves them out (`MqttHub`)
+        self.left_out: set[str] = set()
         # of a file ebusd loaded that holds part of its circuit (`subset_files`, the WRSol 2.40 at `fc`): the
         # messages it leaves out (not read, not a mismatch, their entities gone) and those it reads but does not write;
         # the messages of a room unit a heating module answers for are left out in the same way (`module_circuits`)

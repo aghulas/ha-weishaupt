@@ -41,7 +41,7 @@ from .ebusd import EbusdClient, EbusdError
 from .entity import device_identifier, hub_identifier
 from .hub import Hub, WeishauptConfigEntry, scan_setting
 from .metadata_file import FOLDER as METADATA_FOLDER, choose
-from .model import ACCEPTED_DEFINITIONS, BOILER_STATUS, WEEKDAYS, superseded
+from .model import ACCEPTED_DEFINITIONS, BOILER_STATUS, WEEKDAYS, same_fields, superseded
 from .mqtt_bridge import MqttHub, MqttWriter
 from .panel import async_setup_panel
 from .report import async_register_view
@@ -134,7 +134,10 @@ def _restore_kept_state(hass: HomeAssistant, entry: WeishauptConfigEntry, hub: H
     if kept is not None:  # a reload: what was read and listened to before
         hub.previously_listened = kept["listened"]
         hub.heard = kept["heard"]
-        hub.restore(kept["readings"])
+        # not those of a message whose fields are others in the metadata now in use: they would be read shifted
+        hub.restore({key: reading for key, reading in kept["readings"].items()
+                     if (message := hub.model.messages.get(key)) is not None
+                     and same_fields(kept["fields"][key], message)})
     hub.urgent_at_start = hass.data.get(f"{DOMAIN}_enabled_by_migration", {}).pop(entry.entry_id, set())
 
 
@@ -240,6 +243,7 @@ async def _async_setup_mqtt_entry(hass: HomeAssistant, entry: WeishauptConfigEnt
     try:
         await hub.async_setup()
         _restore_kept_state(hass, entry, hub)
+        hub.on_left_out = lambda: _update_issues(hass, entry, hub)
 
         if entry.options.get(CONF_WRITES_ENABLED):
             hub.writer = MqttWriter(hass, hub, dict(entry.options))
@@ -375,9 +379,12 @@ def _follow_renames(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
 
     The same for the status broadcast a device's own file decodes from definitions 3.0.0 (`MOVES_FROM`): under a
     system manager, the entities of `broadcast/KaStatus` become those of `ka/Status`, four of them under another
-    field name, once `ka/Status` is read as described (an ebusd still on 2.x keeps `KaStatus`)."""
+    field name, once `ka/Status` is read as described (an ebusd still on 2.x keeps `KaStatus`).
+
+    And back, for the fields 5.0.0 renames (`later_key`): a metadata file beside the configuration may go again."""
     registry = er.async_get(hass)
     moves = [(d, d.former_key) for d in [*hub.model.value_entities, *hub.model.setting_entities]]
+    moves += [(d, d.later_key) for d in hub.model.value_entities]
     moves += [(d, d.moved_from) for d in hub.model.value_entities if d.message.key in hub.usable]
     for description, former in moves:
         if former is None:
@@ -466,6 +473,12 @@ def _update_issues(hass: HomeAssistant, entry: ConfigEntry, hub: Hub) -> None:
     names = [m.key for m in hub.mismatches[:EXAMPLES]]
     if len(hub.mismatches) > EXAMPLES:
         names.append("…")
+    if all(m.reason == "left_out" for m in hub.mismatches):  # found by the bridge, which compares its own ebusd
+        ir.async_create_issue(
+            hass, DOMAIN, mismatch, is_fixable=False, learn_more_url=DOCUMENTATION_URL,
+            severity=ir.IssueSeverity.WARNING, translation_key="bridge_mismatch",
+            translation_placeholders={"count": str(len(hub.mismatches)), "messages": ", ".join(names)})
+        return
     ir.async_create_issue(
         hass, DOMAIN, mismatch, is_fixable=False, learn_more_url=DOCUMENTATION_URL,
         severity=ir.IssueSeverity.ERROR if not hub.usable else ir.IssueSeverity.WARNING,
@@ -496,6 +509,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) -
     hub.async_close()  # the panel looks for the hub of the reloaded entry
     hass.data.get(f"{DOMAIN}_device_watch", {}).pop(entry.entry_id, None)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {"listened": hub.listened(), "readings": dict(hub.readings),
+                                                          "fields": {key: tuple(f.name for f in hub.model.messages[key].fields)
+                                                                     for key in hub.readings},
                                                           "heard": dict(hub.heard)}
     if entry.runtime_data.writer is not None:
         entry.runtime_data.writer.drop_all_pending()

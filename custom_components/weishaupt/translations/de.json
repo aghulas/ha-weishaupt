@@ -176,6 +176,10 @@
       "title": "Die von ebusd geladenen Definitionen sind nicht die, die diese Integration erwartet",
       "description": "{count} Nachrichten der Weishaupt-Definitionen {version} fehlen in ebusd ({missing}) oder sind anders definiert ({different}): {messages}.\n\nDiese Werte werden nicht angezeigt. Laden Sie in ebusd eine Version der Definitionen im Bereich {accepted} (mit `--scanconfig`) und laden Sie dann die Integration neu."
     },
+    "bridge_mismatch": {
+      "title": "Die Bridge liest einige Nachrichten nicht: Ihr ebusd verwendet andere Definitionen",
+      "description": "ebusd hat {count} Nachrichten mit anderen Feldern als die Definitionen der Bridge Weishaupt2MQTT: {messages}. Die Bridge liest sie nicht, damit kein Wert für einen anderen gehalten wird.\n\nIhre Entitäten bleiben, ohne Wert; alles andere funktioniert. Geben Sie ebusd und der Bridge dieselbe Version der Definitionen. Die Werte kommen dann innerhalb von Minuten zurück und diese Meldung verschwindet: Hier ist nichts neu zu laden."
+    },
     "no_devices": {
       "title": "Kein Weishaupt-Gerät auf dem Bus gefunden",
       "description": "ebusd antwortet, aber keine der Adressen, die die Weishaupt-Definitionen beschreiben, ist auf seinem Bus. Andere gesehene Adressen: {addresses}.\n\nPrüfen Sie, ob ebusd ein Signal hat und den Bus durchsucht hat, und laden Sie dann die Integration neu."

@@ -50,8 +50,8 @@ def version_order(text: str) -> tuple[int, ...]:
 
 
 def accepted(version: str, spec: str = ACCEPTED_DEFINITIONS) -> bool:
-    """`spec` like `>=0.5.3, <0.6`. A pre-release counts as its release: `4.0.0-rc.1` is in `>=0.6.0, <5.0`,
-    `5.0.0-rc.1` is not (the next major may rename)."""
+    """`spec` like `>=0.5.3, <0.6`. A pre-release counts as its release: `5.0.0-rc.1` is in `>=0.6.0, <6.0`,
+    `6.0.0-rc.1` is not (the next major may rename)."""
     value = version_tuple(version)
     for clause in spec.split(","):
         clause = clause.strip()

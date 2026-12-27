@@ -6,7 +6,7 @@ import json
 import logging
 import time
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -25,10 +25,11 @@ from .const import DEFAULT_BASE_TOPIC, DOMAIN, PASSIVE_MAX_AGE
 from .devices import registered
 from .ebusd import BusAddress, EbusdInfo
 from .guard import WriteRefused, hourly_limit
-from .hub import _LOAD, Hub, ReadJob, WeishauptConfigEntry
+from .hub import _LOAD, Hub, Reading, ReadJob, WeishauptConfigEntry
 from .metadata_file import version_tuple
 from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, NEEDS_DEVICE_AT, NO_VALUE, RANGES_SINCE, ROOM_OR_MODULE,
-                    TIME_OF_DAY, VALUES_SINCE_3, Message, Model, signed_text, single_setting, status_not_established, superseded)
+                    TIME_OF_DAY, VALUES_SINCE_3, Message, Mismatch, Model, later_name, signed_text, single_setting,
+                    status_not_established, superseded)
 from .programs import (
     SLOTS,
     DayError,
@@ -148,6 +149,8 @@ def _decode_mqtt_message(message: Message, val: Any) -> tuple[str, ...]:
                 raw_v = val.get(fld.name)
                 if raw_v is None and fld.renamed_from:
                     raw_v = val.get(fld.renamed_from)
+                if raw_v is None and (later := later_name(message, fld)):  # and one on 5.0.0 under its later name
+                    raw_v = val.get(later)
             else:
                 raw_v = None
             if raw_v is None:
@@ -390,6 +393,10 @@ class MqttHub(Hub):
         self._away_since: float | None = None  # monotonic; None once the bridge gave a state again
         # the numbers of a fault the boilers send as their phase (`_phase_fault`, bridge 0.6.9)
         self._phase_faults: dict[str, int] = {}
+        # what came for a message of `left_out`: from before the bridge left it out, or the first value of after, told
+        # before `bridge/info` says so. Kept aside until that settles it
+        self._held: dict[str, tuple[tuple[str, ...], float]] = {}
+        self.on_left_out: Callable[[], None] | None = None  # `mismatches` changed after the set-up
         self._info_event = asyncio.Event()
         self.bridge_info: dict[str, Any] = {}
         # `available` is these: Home Assistant connected to the broker, `online` in the last `bridge/state` that came on
@@ -497,6 +504,7 @@ class MqttHub(Hub):
         # enforces: the switch's `max_writes_per_hour` and the guard here show it, not the entry's own option
         if isinstance(self.writer, MqttWriter) and isinstance(writes, dict) and "max_per_hour" in writes:
             self.writer.follow_bridge_limit(writes["max_per_hour"])
+        self._follow_left_out(data.get("mismatched_messages"))
         circuits_list = list(data.get("circuits") or [])
         # a bridge on older definitions lists a circuit a release renamed under its former name (`sol` before 3.7.0):
         # it is the circuit of now; its state keys are taken under their new names (`_former_keys`), and the reads on
@@ -541,7 +549,6 @@ class MqttHub(Hub):
             self.devices = present
             self.unknown_slaves = []
             self.circuits = circuits_set
-            self.mismatches = []
             self.scan_incomplete = []
             # the hypotheses (definitions 4.0.0): only when the bridge reads them (its experimental reads on) and
             # ebusd lists them (granted NOT_YET_CONFIRMED)
@@ -589,6 +596,43 @@ class MqttHub(Hub):
                 return
             self._reload_asked = True
             self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
+
+    def _key_now(self, key: str) -> str:
+        """The key of a message a bridge on older definitions names as they did (`sol/…` before 3.7.0)."""
+        circuit, _, name = key.partition("/")
+        key = f"{self._former_circuits.get(circuit, circuit)}/{name}"
+        return self._former_keys.get(key, key)
+
+    @callback
+    def _follow_left_out(self, said: object) -> None:
+        """The messages the bridge leaves out (`mismatched_messages`, after bridge 0.6.9): its ebusd has them with other
+        fields than its metadata. Their entities stay, without a value, until it reads them again; it finds that by itself,
+        within minutes. A weekly program with one such slot is left out whole. An older bridge does not say."""
+        named = {self._key_now(key) for key in said if isinstance(key, str)} if isinstance(said, list) else set()
+        mismatches = [Mismatch(key, "left_out", "the bridge's ebusd has other fields than the bridge's metadata")
+                      for key in sorted(named)]
+        if mismatches == self.mismatches:
+            return
+        self.mismatches = mismatches
+        if named:
+            _LOGGER.warning("The bridge does not read %s: its ebusd has other fields than its metadata",
+                            ", ".join(sorted(named)))
+        before, self.left_out = self.left_out, (named & set(self.model.messages)).union(
+            *(group.members for group in self.model.groups.values()
+              if group.family == "program" and not named.isdisjoint(group.members)))
+        for key in self.left_out - before:
+            self.restored.discard(key)
+            self._silent.pop(key, None)
+            self._phase_faults.pop(key, None)
+            self._not_missing(key)
+            if self.readings.pop(key, None) is not None:
+                self._notify(key)
+        for key in before - self.left_out:
+            if (held := self._held.pop(key, None)) is not None:
+                self.store(key, *held)
+        if self._started_up and self.on_left_out is not None:
+            self.on_left_out()
+        self._tell()
 
     @callback
     def _on_bridge_state(self, msg: mqtt.ReceiveMessage) -> None:
@@ -780,9 +824,7 @@ class MqttHub(Hub):
             level = message.get("mqtt_level") if isinstance(message, dict) else None
             if level not in ("user", "installer", "readonly") or "/" not in str(key):
                 continue
-            circuit, name = str(key).split("/", 1)
-            key = f"{self._former_circuits.get(circuit, circuit)}/{name}"  # `sol/…` of a bridge before 3.7.0
-            levels[self._former_keys.get(key, key)] = level
+            levels[self._key_now(str(key))] = level
         self.bridge_levels = levels
 
     def installer_topic(self, spec: WriteSpec) -> bool:
@@ -840,6 +882,8 @@ class MqttHub(Hub):
                 self._phase_faults.pop(key, None)
             # a silent message keeps the time of its last telegram, not that of the state that repeats it
             self.store(key, _decode_mqtt_message(message, val), self._silent.get(key))
+        for key in [k for k in self._held if k.startswith(f"{circuit}/") and k not in given | self._own_topics]:
+            del self._held[key]  # taken out of the state: it was from before
         self._given[circuit] = (msg.payload, run, given)
         self._judge(circuit)
 
@@ -852,6 +896,10 @@ class MqttHub(Hub):
         circuit, prog_id = parts[0], parts[2]
         group = self.model.groups.get(f"{circuit}/{prog_id}")
         if group is None:
+            return
+        if not msg.payload:  # cleared: a program the bridge leaves out
+            for key in group.members:
+                self._held.pop(key, None)
             return
         try:
             data = json.loads(msg.payload)
@@ -905,6 +953,8 @@ class MqttHub(Hub):
         for key in group.members:
             message = self.model.messages[key]
             entry = by_slot.get((message.position or {}).get("n"))
+            if entry is None and key in self.left_out:
+                continue  # not empty: not read
             self.store(key, _fault_values(message, entry, member=True))
             for other in more.get(key, ()):
                 if entry is None or any(f.name in entry for f in other.fields if f.shown):
@@ -936,7 +986,7 @@ class MqttHub(Hub):
     def _refreshable(self, key: str) -> bool:
         """Whether `refresh` can read this message: one the bridge reads, published in `<circuit>/state`, and that
         means something without the messages it cannot read."""
-        return super()._refreshable(key) and key not in self._own_topics and key not in self._pointers
+        return super()._refreshable(key) and key not in self._own_topics | self._pointers | self.left_out
 
     def to_read_once(self, keys: tuple[str, ...] | list[str]) -> list[str]:
         """What a read on demand asks the bridge: what it can refresh, not in a read on demand running already."""
@@ -1054,7 +1104,13 @@ class MqttHub(Hub):
             job.ended = job.ended or time.time()
             self._tell()
 
+    def restore(self, readings: dict[str, Reading]) -> None:
+        super().restore({key: reading for key, reading in readings.items() if key not in self.left_out})
+
     def store(self, key: str, values: tuple[str, ...], when: float | None = None) -> None:
+        if key in self.left_out:
+            self._held[key] = (values, when or time.time())
+            return
         super().store(key, values, when)
         self._release(*self._unpublished.pop(key, ()))
 
@@ -1216,6 +1272,9 @@ class MqttWriter(Writer):
         write definition its ebusd did not load as they have it (`mqtt_level` "readonly" in `bridge/metadata`). Only a
         setting: the slots of a program are always "readonly" there. While that metadata has not come, the bridge decides."""
         spec = super()._check_static(spec, key, value, language)
+        if key in self.hub.left_out:
+            raise WriteRefused("not_writable", setting=key,
+                               reason="the bridge does not read it: its ebusd has other fields than its metadata")
         if key in self.specs and self._mqtt_hub.bridge_levels.get(key) == "readonly":
             raise WriteRefused("not_writable", setting=key, reason="the bridge does not accept a write of it")
         return spec

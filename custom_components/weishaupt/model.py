@@ -15,7 +15,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 SCHEMA = 1
 METADATA_FILE = Path(__file__).parent / "metadata.json"
@@ -45,7 +45,13 @@ METADATA_FILE = Path(__file__).parent / "metadata.json"
 # on every line of the hypotheses (`status: "hypothesis"`), read-only messages whose meaning is not established. The
 # names and types of 3.9.0 stay; the installer tier follows `write.level` where the document has levels
 # (`Model.write_levels`), the risk class before.
-ACCEPTED_DEFINITIONS = ">=0.6.0, <5.0"
+# 5.0.0 (planned) renames fields (`NAMES_FROM_5`) and gives `HcMode` one more in the middle. The renamed fields are read
+# whichever of the two sides has the new name; `HcMode` is read only while both have the same fields.
+ACCEPTED_DEFINITIONS = ">=0.6.0, <6.0"
+# (message, field up to 4.x) -> the name of that field from the definitions 5.0.0: the same value at the same place. The
+# metadata of 5.0.0 says so (`renamed_from`); the one before cannot, and ebusd or the bridge may be updated first.
+NAMES_FROM_5 = {("Status", "burnerrunning"): "burnerheating", ("Status", "ukn2_8"): "error",
+                ("PowerDemand", "ukn2"): "action"}
 # ebusd access levels of the definitions 4.0.0
 INSTALL_LEVEL = "install"
 HYPOTHESIS_LEVEL = "NOT_YET_CONFIRMED"
@@ -68,8 +74,9 @@ KA_STATUS_FIELDS = {"boilerdemand": "flame", "dhwload": "dhwpump", "decoupletemp
 # Fields of the status of the gas automats of the WTC-A series (3.1.0) whose name is not the one of the `KaStatus`
 # field of the same bit: `burnerrunning` is the bit `KaStatus` names `circpump` (on exactly while the burner is in
 # operation on these boilers). The other fields keep their names and meaning; byte 6 (`storagetemp`) is not moved
-# (see `DISABLED_WHEN_CREATED`).
-GAS_A_STATUS_FIELDS = {"burnerrunning": "circpump"}
+# (see `DISABLED_WHEN_CREATED`). From 5.0.0 `burnerrunning` is `burnerheating`, and the bit `KaStatus` names `error` has
+# that name here too: an installation that comes from 2.x keeps both.
+GAS_A_STATUS_FIELDS = {"burnerrunning": "circpump", "burnerheating": "circpump", "error": "error"}
 MOVES_FROM = {"ka/Status": ("broadcast/KaStatus", KA_STATUS_FIELDS),
               "ga12/Status": ("broadcast/KaStatus", GAS_A_STATUS_FIELDS),
               "ga315/Status": ("broadcast/KaStatus", GAS_A_STATUS_FIELDS)}
@@ -77,9 +84,10 @@ MOVES_FROM = {"ka/Status": ("broadcast/KaStatus", KA_STATUS_FIELDS),
 # and read in whole degrees before, with no `renamed_from`: it never carried the flue gas, so the entities of the
 # old field are retired as stale and these are new ones). Most boilers send no value there (0xff, unknown): these
 # entities are created disabled, a live value as they are; the user enables one where the boiler sends a value.
+# The hot-water setpoint in `HcMode` (definitions 5.0.0, where they do not hide it) likewise: most modules get none.
 DISABLED_WHEN_CREATED = frozenset(f"{message}/storagetemp" for message in (
     "broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status", "ka/Boiler3Status", "ka/Boiler4Status", "ka/Status",
-    "ob/Status", "ga12/Status", "ga315/Status"))
+    "ob/Status", "ga12/Status", "ga315/Status")) | {f"em{n}/HcMode/dhwsettemp" for n in range(1, 9)}
 # What a `weishaupt2mqtt` bridge on definitions before 3.0 does not have: it never publishes the messages added in
 # 3.0 (`SUPERSEDES`), and it reads and writes ControlVariation as a bare number, not as a name of its value list.
 MESSAGES_SINCE_3 = frozenset(SUPERSEDES)
@@ -423,6 +431,13 @@ class ValueEntity:
         return moved_from(self.message, self.field)
 
     @property
+    def later_key(self) -> str | None:
+        """Key the entity has with the definitions 5.0.0 (`NAMES_FROM_5`): it had it when their metadata was in use and
+        no longer is (its file removed or refused)."""
+        name = later_name(self.message, self.field)
+        return f"{self.message.key}/{name}" if name else None
+
+    @property
     def diagnostic(self) -> bool:
         """Shown in the diagnostic section of the device: everything that is not a live value or a state.
         Settings are there too in a read-only version (a sensor cannot be in the configuration section)."""
@@ -538,7 +553,7 @@ class Mismatch:
     """A message of the metadata that ebusd did not load, or loaded with another definition."""
 
     key: str
-    reason: str  # "missing" or "differs"
+    reason: str  # "missing" or "differs"; "left_out": the bridge does not read it (`mismatched_messages`)
     detail: str = ""
 
 
@@ -1054,6 +1069,16 @@ def _base_type(name: str) -> str:
     return name[:-2] if name.startswith("BI") and name.endswith(":1") else name
 
 
+def later_name(message: Message, fld: Field) -> str | None:
+    """The name a field of the metadata before 5.0.0 has from there on (`NAMES_FROM_5`), None when it keeps its own."""
+    return NAMES_FROM_5.get((message.name, fld.name))
+
+
+def _renamed_in_5(message: Message, fld: Field) -> bool:
+    """Whether this is a field of the metadata from 5.0.0 on, under its new name."""
+    return fld.renamed_from is not None and NAMES_FROM_5.get((message.name, fld.renamed_from)) == fld.name
+
+
 def former_key(message: Message, fld: Field) -> str | None:
     """`<message>/<field>` before a release renamed the message (`renamed_from` on the message) or the field
     (`renamed_from` on the field, definitions 0.6.0 and later); None when neither was renamed."""
@@ -1110,17 +1135,26 @@ def superseded(usable: set[str]) -> set[str]:
     return out
 
 
+def same_fields(names: Sequence[str], message: Message) -> bool:
+    """Whether values given in the order of the fields `names` are those of `message`, in its order: each field has that
+    name, had it (`renamed_from`) or will have it (`NAMES_FROM_5`)."""
+    return len(names) == len(message.fields) and all(
+        name in (ours.name, ours.renamed_from, later_name(message, ours)) for name, ours in zip(names, message.fields))
+
+
 def _difference(message: Message, definition) -> str:
     """Empty when the definition ebusd loaded is the one the metadata describes. A field renamed by a later release
-    (`renamed_from`) may still carry its former name in ebusd: the values are the same, read by position."""
+    (`renamed_from`) may still carry its former name in ebusd, and one of `NAMES_FROM_5` its later one: the values are
+    the same, read by position."""
     loaded = [f for f in definition.fields if not f.type.startswith("IGN")]
-    names = [f.name for f in loaded]
-    if len(names) != len(message.fields) or any(
-            name not in (ours.name, ours.renamed_from) for name, ours in zip(names, message.fields)):
+    if not same_fields([f.name for f in loaded], message):
         return f"fields {','.join(f.name for f in loaded)}"
     for ours, theirs in zip(message.fields, loaded):
         if not same_number(_base_type(theirs.type), _base_type(ours.type)):
             return f"{ours.name}: type {theirs.type}, expected {ours.type}"
+        if theirs.name != ours.name and (later_name(message, ours) or _renamed_in_5(message, ours)) and (
+                ours.skip or not theirs.divisor_or_values):
+            continue  # 5.0.0 also gave it a list of values: not shown here, or named by `signed_values`
         if ours.values is not None:
             expected = ";".join(f"{raw}={name}" for raw, name in sorted(ours.values.items(), key=lambda i: int(i[0])))
         else:
@@ -1165,8 +1199,12 @@ def signed_text(fld: Field, text: str) -> str:
 
 
 def signed_values(message: Message, values: tuple[str, ...]) -> tuple[str, ...]:
-    """The values of a reading of `message`, each as `signed_text` gives it."""
-    return tuple(signed_text(message.fields[index], text) if index < len(message.fields) else text
+    """The values of a reading of `message`, each as `signed_text` gives it; the number of a field the definitions 5.0.0
+    renamed and gave a list of values, which an ebusd before prints bare, by its name in that list."""
+    def shown(fld: Field, text: str) -> str:
+        return fld.values.get(text, text) if fld.values and _renamed_in_5(message, fld) else signed_text(fld, text)
+
+    return tuple(shown(message.fields[index], text) if index < len(message.fields) else text
                  for index, text in enumerate(values))
 
 

@@ -42,7 +42,8 @@ def test_byte_6_of_the_status_in_3_1():
     assert "fluegastemp" in [f["name"] for f in derived["messages"]["bc1/Temperatures"]["fields"]]
     assert "bc1/FlueGasTemp" in derived["messages"] and "bc2/FlueGasTemp" in derived["messages"]
     others = ("ka/Boiler3Status", "ka/Boiler4Status")  # definitions 4.7.0
-    assert DISABLED_WHEN_CREATED == {f"{key}/storagetemp" for key in (*STATUS, *GAS_A_STATUS, *others)}
+    assert DISABLED_WHEN_CREATED == {f"{key}/storagetemp" for key in (*STATUS, *GAS_A_STATUS, *others)} | {
+        f"em{n}/HcMode/dhwsettemp" for n in range(1, 9)}  # a field of the definitions 5.0.0 (test_definitions_5.py)
 
 
 async def test_flue_gas_of_the_status_retired_storage_tank_created_disabled(hass, fake):

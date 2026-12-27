@@ -176,6 +176,10 @@
       "title": "The definitions loaded by ebusd are not those this integration expects",
       "description": "{count} messages of the Weishaupt definitions {version} are missing in ebusd ({missing}) or defined differently ({different}): {messages}.\n\nThese values are not shown. Load a release of the definitions in the range {accepted} in ebusd (with `--scanconfig`), then reload the integration."
     },
+    "bridge_mismatch": {
+      "title": "The bridge does not read some messages: its ebusd runs other definitions",
+      "description": "ebusd has {count} messages with other fields than the definitions of the Weishaupt2MQTT bridge: {messages}. The bridge does not read them, so that no value is taken for another one.\n\nTheir entities stay, without a value; everything else works. Give ebusd and the bridge the same release of the definitions. The values then come back within minutes, and this issue goes: nothing to reload here."
+    },
     "no_devices": {
       "title": "No Weishaupt device found on the bus",
       "description": "ebusd answers, but none of the addresses the Weishaupt definitions describe is on its bus. Other addresses seen: {addresses}.\n\nCheck that ebusd has a signal and has scanned the bus, then reload the integration."

@@ -198,7 +198,7 @@
         "step": {
           "confirm": {
             "title": "{setting} — {device}",
-            "description": "- Aktueller Wert: {current}\n- Neuer Wert: **{requested}**\n- Zulässig: {allowed}\n- Geschrieben an Busadresse `{address}`, Register `{register}`, von Quelladresse `{source}` ({source_text})\n\nDer Regler wird direkt nach dem Schreiben zurückgelesen. Diese Einstellung ändert, wie die Heizung geregelt wird.\n\n{note}",
+            "description": "- Aktueller Wert: {current}\n- Neuer Wert: **{requested}**\n- Zulässig: {allowed}\n- Geschrieben an Busadresse `{address}`, Register `{register}`, von Quelladresse `{source}` ({source_text})\n\nDer Regler wird direkt nach dem Schreiben zurückgelesen. Diese Einstellung ändert, wie die Heizung geregelt wird.\n\n{about}\n\n{note}",
             "submit": "In den Regler schreiben"
           }
         },

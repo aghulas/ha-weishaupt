@@ -802,12 +802,15 @@ definitions up to 4.8.0.
   Another time (22:10, or one with seconds) is refused, not rounded. If the device holds 24:00, the sensor shows it, the
   time entity is unknown, and another time can be set.
 
+The confirmation also shows what the definitions say of the setting, when that is more than its name: what it acts on, what
+to check afterwards.
+
 **What a device changes by itself.** With two settings, a device changes others too, and the confirmation says so, with the
 values last read of the settings concerned. The integration does not put them back: note them, and set them again.
 
 - **The operating mode of a room unit set to *Standby***: after Standby and back, the two years of its holiday period read 0,
   so no period is set any more (seen on two room units; days and months stay). Enter the years once the unit has
-  left Standby. Whether *Standby* of the system manager does the same has not been tried: no warning is shown there.
+  left Standby. Whether *Standby* of the system manager does the same has not been tried: this warning is not shown there.
 - **The type of a heating circuit** (only if the definitions open it): after a change of the type and back, the slope of the
   heating curve was another one on three circuits, and the maximum flow temperature on one of them.
 
@@ -1409,7 +1412,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   Ready for the definitions after 4.8.0: a choice that takes fewer entries than it shows (the operating mode without
   *Boiler standby*) and a time of day (the start of the legionella protection, a time entity in steps of 15 minutes) can
   be written, from an entity or the panel, with the same confirmation and limits as the other settings. Before a room
-  unit is set to *Standby*, the confirmation says that Standby and back clears the years of its holiday period. With the
+  unit is set to *Standby*, the confirmation says that Standby and back clears the years of its holiday period. Each
+  confirmation shows what the definitions say of the setting. With the
   definitions 4.8.0 no entity changes. Through the bridge, a setting it calls read only is refused before it is sent.
   A setting is held to the settings linked to it also when those can only be read here (an ebusd not granted the level
   `install`; the setback temperature of room unit 2, which room unit 1 keeps): that bound was not applied before.

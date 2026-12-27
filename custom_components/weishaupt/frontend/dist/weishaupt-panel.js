@@ -1769,6 +1769,7 @@ ${ir}${or}      }
                 <dt>${a(t,"allowed")}</dt>
                 <dd>${re(n.allowed??"",t)}</dd>
               </dl>
+              ${n.about?c`<p>${n.about}</p>`:p}
               ${n.note?c`<p class="message warning">${n.note}</p>`:p}
               <p class="secondary">${a(t,"regulation_note")}</p>
               ${this._technical(a(t,"path",n))}`}

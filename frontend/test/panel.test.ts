@@ -493,6 +493,9 @@ test("the confirmation of a write: what else the device changes with it, when th
     ...(note === undefined ? {} : { note }) } }));
   assert.match(dialog("Note the two years"), /class="message warning">Note the two years</);
   for (const note of ["", undefined]) assert.doesNotMatch(dialog(note), /class="message warning"/);
+  const about = markup(p._confirmDialog({ kind: "setting", placeholders: { about: "Stops the heating of all circuits." } }));
+  assert.match(about, /<p>Stops the heating of all circuits\.<\/p>/);
+  assert.doesNotMatch(dialog(), /<p>\s*<\/p>/);
 });
 
 test("the values stored with a fault: with the decimal mark of the language", () => {

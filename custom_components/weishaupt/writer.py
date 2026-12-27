@@ -598,7 +598,7 @@ class Writer:
             "address": spec.zz, "register": f"{spec.register[:2]} {spec.register[2:]}",
             "source": spec.source, "source_text": SOURCE_TEXT[language][spec.source],
             "minutes": str(PENDING_TTL // 60),
-            "note": self._note(spec, value, language),
+            "about": self._about(message, language), "note": self._note(spec, value, language),
         }
         self.pending[pending.id] = pending
         if inline:  # the panel asks in its own dialog, then calls async_confirm: no repair, no notification
@@ -615,6 +615,15 @@ class Writer:
         _LOGGER.info("change of %s to %s waits for its confirmation (repair %s)", spec.key, spec.shown(value),
                      issue_id)
         raise ConfirmationPending(issue_id, pending.placeholders, pending.id)
+
+    @staticmethod
+    def _about(message: Message, language: str) -> str:
+        """What the definitions say of the setting (`description` of the metadata: what it acts on, what to check), as a
+        sentence; empty when that is no more than its name."""
+        text = in_language(message.description or {}, language).strip()
+        if not text or text.casefold() == in_language(message.label, language).strip().casefold():
+            return ""
+        return text[0].upper() + text[1:] + ("" if text.endswith((".", "!", "?")) else ".")
 
     def _note(self, spec: WriteSpec, value: float, language: str) -> str:
         """What else the device changes with this value, with what it holds there as last read (`-`: not read); empty for

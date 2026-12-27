@@ -1177,6 +1177,7 @@ export class WeishauptPanel extends LitElement {
                 <dt>${t(lang, "allowed")}</dt>
                 <dd>${decimalMarks(p.allowed ?? "", lang)}</dd>
               </dl>
+              ${p.about ? html`<p>${p.about}</p>` : nothing}
               ${p.note ? html`<p class="message warning">${p.note}</p>` : nothing}
               <p class="secondary">${t(lang, "regulation_note")}</p>
               ${this._technical(t(lang, "path", p))}`}

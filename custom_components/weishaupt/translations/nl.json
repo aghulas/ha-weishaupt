@@ -198,7 +198,7 @@
         "step": {
           "confirm": {
             "title": "{setting} — {device}",
-            "description": "- Huidige waarde: {current}\n- Nieuwe waarde: **{requested}**\n- Toegelaten: {allowed}\n- Geschreven naar busadres `{address}`, register `{register}`, vanaf bronadres `{source}` ({source_text})\n\nDe regelaar wordt direct na het schrijven teruggelezen. Deze instelling wijzigt hoe de verwarming geregeld wordt.\n\n{note}",
+            "description": "- Huidige waarde: {current}\n- Nieuwe waarde: **{requested}**\n- Toegelaten: {allowed}\n- Geschreven naar busadres `{address}`, register `{register}`, vanaf bronadres `{source}` ({source_text})\n\nDe regelaar wordt direct na het schrijven teruggelezen. Deze instelling wijzigt hoe de verwarming geregeld wordt.\n\n{about}\n\n{note}",
             "submit": "Naar de regelaar schrijven"
           }
         },

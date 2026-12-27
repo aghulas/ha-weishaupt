@@ -198,7 +198,7 @@
         "step": {
           "confirm": {
             "title": "{setting} — {device}",
-            "description": "- Valeur actuelle : {current}\n- Nouvelle valeur : **{requested}**\n- Valeurs autorisées : {allowed}\n- Écrit à l'adresse de bus `{address}`, registre `{register}`, depuis l'adresse source `{source}` ({source_text})\n\nLe régulateur est relu juste après l'écriture. Ce réglage modifie la régulation du chauffage.\n\n{note}",
+            "description": "- Valeur actuelle : {current}\n- Nouvelle valeur : **{requested}**\n- Valeurs autorisées : {allowed}\n- Écrit à l'adresse de bus `{address}`, registre `{register}`, depuis l'adresse source `{source}` ({source_text})\n\nLe régulateur est relu juste après l'écriture. Ce réglage modifie la régulation du chauffage.\n\n{about}\n\n{note}",
             "submit": "Écrire dans le régulateur"
           }
         },

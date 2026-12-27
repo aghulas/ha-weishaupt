@@ -198,7 +198,7 @@
         "step": {
           "confirm": {
             "title": "{setting} — {device}",
-            "description": "- Current value: {current}\n- New value: **{requested}**\n- Allowed: {allowed}\n- Written to bus address `{address}`, register `{register}`, from source address `{source}` ({source_text})\n\nThe controller is read back right after the write. This setting changes how the heating is regulated.\n\n{note}",
+            "description": "- Current value: {current}\n- New value: **{requested}**\n- Allowed: {allowed}\n- Written to bus address `{address}`, register `{register}`, from source address `{source}` ({source_text})\n\nThe controller is read back right after the write. This setting changes how the heating is regulated.\n\n{about}\n\n{note}",
             "submit": "Write to the controller"
           }
         },

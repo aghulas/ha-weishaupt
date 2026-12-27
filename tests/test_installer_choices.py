@@ -5,8 +5,11 @@ write lines of ebusd. What the integration does know is what else a device chang
 the confirmation."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
+import custom_components.weishaupt
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -235,6 +238,30 @@ async def test_the_note_of_standby(hass, fake, log, hass_ws_client):
     assert {key for (key, value, _), note in notes.items() if not note} == {MODE_1, MODE_M3, MODE_KA, "ka/BlockingTime"}
     assert notes[MODE_1, 3, "en"] == ""
     assert fake.writes == []
+
+
+async def test_the_confirmation_says_what_the_definitions_say_of_the_setting(hass, fake, log):
+    """`description` of the metadata, for any setting; left out where it is the name again."""
+    data = _prepare(hass, fake)
+    data["messages"][MODE_KA]["description"] = {"en": "operating mode; 5 stops the heating of all circuits",
+                                                "fr": "mode de fonctionnement ; 5 arrête le chauffage de tous les circuits"}
+    data["messages"][MODE_1]["description"] = {"en": "operating mode"}
+    install(hass, data)
+    entry, writer = await writing(hass, fake, log)
+
+    async def about(key: str, language: str) -> str:
+        with pytest.raises(ConfirmationPending) as pending:
+            await writer.async_request(key, 5, None, inline=True, language=language)
+        return pending.value.placeholders["about"]
+
+    assert await about(MODE_KA, "en") == "Operating mode; 5 stops the heating of all circuits."
+    assert await about(MODE_KA, "fr") == "Mode de fonctionnement ; 5 arrête le chauffage de tous les circuits."
+    assert await about(MODE_KA, "nl") == "Operating mode; 5 stops the heating of all circuits."  # none in Dutch
+    assert await about(MODE_1, "en") == ""
+    # the repair shows it
+    strings = json.loads((Path(custom_components.weishaupt.__file__).parent / "translations" / "en.json").read_text())
+    text = strings["issues"]["confirm_write"]["fix_flow"]["step"]["confirm"]["description"]
+    assert "{about}" in text and "{note}" in text
 
 
 # ---- the names of the entries ----------------------------------------------------------------------------------------

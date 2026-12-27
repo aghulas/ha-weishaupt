@@ -1010,6 +1010,17 @@
           }
         }
       },
+      "manager_calorifierexcesstemp": {
+        "name": "Temperatuurverhoging buffervat (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
       "manager_calorifierswitchdiff": {
         "name": "Bufferschakeldifferentieel (instelling)",
         "state_attributes": {
@@ -1023,6 +1034,17 @@
       },
       "manager_changeovertime": {
         "name": "Wisseltijd ketelvolgorde (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "manager_decoupleexcesstemp": {
+        "name": "Temperatuurverhoging evenwichtsfles (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1054,8 +1076,36 @@
           }
         }
       },
+      "manager_dhwexcesstemp": {
+        "name": "Warmwaterverhoging (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
       "manager_dhwloadtime": {
         "name": "Maximale warmwaterlaadtijd (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "manager_dhwmaxload": {
+        "name": "Maximale belasting warm water (instelling)"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "Warm water maximum (instelling)"
+      },
+      "manager_dhwsetbacktemp": {
+        "name": "Verlaagde gewenste warmwatertemperatuur (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1111,6 +1161,17 @@
       },
       "manager_legionellasetpoint": {
         "name": "Gewenste antilegionellen-temperatuur (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "manager_modulationdifftemp": {
+        "name": "Regeldifferentieel (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1197,6 +1258,28 @@
           }
         }
       },
+      "manager_summertimeendday": {
+        "name": "Zomertijd einde, dag (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "manager_summertimestartday": {
+        "name": "Zomertijd start, dag (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
       "manager_summerwinterchangeovertemp": {
         "name": "Zomer/winter-omschakeling (instelling)",
         "state_attributes": {
@@ -1230,6 +1313,23 @@
           }
         }
       },
+      "module_circulationreturnsettemp": {
+        "name": "Teruglooptemperatuur circulatie (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "module_dhwswitchdiff": {
+        "name": "Warmwater-schakeldifferentieel (instelling)"
+      },
+      "module_frostprotectiontemp": {
+        "name": "Vorstbeveiligingstemperatuur (instelling)"
+      },
       "module_gradientcurve": {
         "name": "Steilheid van de stookcurve (instelling)",
         "state_attributes": {
@@ -1241,6 +1341,32 @@
           }
         }
       },
+      "module_maxdhwchargingtime": {
+        "name": "Maximale warmwater-laadtijd (instelling)"
+      },
+      "module_mixerparameter": {
+        "name": "Mengkraanparameter (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "module_normalsupplytemp": {
+        "name": "Gewenste vertrektemperatuur normaal (instelling)"
+      },
+      "module_outsidesensorcorrection": {
+        "name": "Correctie buitenvoeler (instelling)"
+      },
+      "module_pumpspeedmax": {
+        "name": "Maximaal pomptoerental (instelling)"
+      },
+      "module_pumpspeedmin": {
+        "name": "Minimaal pomptoerental (instelling)"
+      },
       "module_roomfrostprotectiontemp": {
         "name": "Ruimtevorsttemperatuur (instelling)",
         "state_attributes": {
@@ -1251,6 +1377,9 @@
             "name": "Codeschema van de fabrikant"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Ruimte-invloed P (instelling)"
       },
       "module_roomnormaltemp": {
         "name": "Normale ruimtetemperatuur (instelling)",
@@ -1273,6 +1402,15 @@
             "name": "Codeschema van de fabrikant"
           }
         }
+      },
+      "module_roomthermostatfunction": {
+        "name": "Ruimtethermostaatfunctie (instelling)"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Gewenste vertrektemperatuur verlaagd (instelling)"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Setpointverlaging bij zonne-opbrengst (instelling)"
       },
       "module_summerwinterchangeovertemp": {
         "name": "Zomer/winter-omschakeling (instelling)",
@@ -1309,6 +1447,28 @@
       },
       "room_boilermcboosttemp": {
         "name": "Ketel-mengkringverhoging (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_dhwmaxtemp": {
+        "name": "Maximale warmwatertemperatuur (opgeslagen) (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_dhwsetbacktemp": {
+        "name": "Verlaagde gewenste warmwatertemperatuur (opgeslagen) (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1417,6 +1577,28 @@
           }
         }
       },
+      "room_legionellacirculationtime": {
+        "name": "Looptijd circulatie, legionellenbescherming en warmwater-push (opgeslagen) (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_legionellasetpoint": {
+        "name": "Gewenste antilegionellen-temperatuur (opgeslagen) (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
       "room_roomfrostprotectiontemp": {
         "name": "Ruimtevorsttemperatuur (instelling)",
         "state_attributes": {
@@ -1439,8 +1621,33 @@
           }
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Correctie ruimtetemperatuursensor (instelling)"
+      },
       "room_roomsetbacktemp": {
         "name": "Verlaagde ruimtetemperatuur (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_summertimeendday": {
+        "name": "Zomertijd einde, dag (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_summertimestartday": {
+        "name": "Zomertijd start, dag (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1483,8 +1690,22 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Inschakelvervroeging (instelling)"
+      },
       "room_switchonruntime": {
         "name": "Voorprogrammering van de aanschakeloptimalisatie (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Vertraging ketel (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -1532,6 +1753,198 @@
           }
         }
       },
+      "manager_dhwloadingpriority": {
+        "name": "Prioriteit warmwaterlading (instelling)",
+        "state": {
+          "priority": "Voorrang",
+          "sliding": "Glijdend",
+          "parallel": "Parallel"
+        }
+      },
+      "manager_inputh1function": {
+        "name": "Functie ingang H1 (instelling)",
+        "state": {
+          "heating_release": "Vrijgave verwarming",
+          "dhwrelease": "Vrijgave warm water",
+          "boiler_standby": "Stand-by ketel (WTC)",
+          "system_standby": "Installatie stand-by",
+          "special_level": "Speciaal niveau",
+          "boiler_lock": "Ketelblokkering (WTC)"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Signaal ingang N1 (instelling)",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
+      "manager_legionellasolar": {
+        "name": "Zonnebenutting tijdens legionellenbescherming (instelling)",
+        "state": {
+          "off": "Uit",
+          "on": "Aan"
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Werkingsstand (instelling)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Verwarming",
+          "setback_operation": "Verlaagde werking",
+          "holiday_summer": "Vakantie / zomer",
+          "heating_program1": "Stookprogramma 1",
+          "heating_program2": "Stookprogramma 2",
+          "heating_program3": "Stookprogramma 3",
+          "boiler_standby": "Stand-by ketel (WTC)"
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Functie uitgang MFA 1 (instelling)",
+        "state": {
+          "fault": "Storing",
+          "dhwpump": "Warmwaterpomp",
+          "circulation_pump": "Circulatiepomp",
+          "feed_pump": "Toevoerpomp",
+          "neutralisation_pump": "Neutralisatiepomp"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Functie uitgang MFA 2 (instelling)",
+        "state": {
+          "fault": "Storing",
+          "dhwpump": "Warmwaterpomp",
+          "circulation_pump": "Circulatiepomp",
+          "feed_pump": "Toevoerpomp",
+          "neutralisation_pump": "Neutralisatiepomp"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Functie uitgang VA (instelling)",
+        "state": {
+          "fault": "Storing",
+          "dhwpump": "Warmwaterpomp",
+          "circulation_pump": "Circulatiepomp",
+          "feed_pump": "Toevoerpomp",
+          "neutralisation_pump": "Neutralisatiepomp"
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Volgordewissel (instelling)",
+        "state": {
+          "sequence1": "Volgorde 1",
+          "sequence2": "Volgorde 2",
+          "by_time": "Op tijd",
+          "by_load": "Op belasting"
+        }
+      },
+      "manager_summertimeendmonth": {
+        "name": "Zomertijd einde, maand (instelling)",
+        "state": {
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "manager_summertimestartmonth": {
+        "name": "Zomertijd start, maand (instelling)",
+        "state": {
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "module_operatingmode": {
+        "name": "Werkingsstand (instelling)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Verwarming",
+          "setback_operation": "Verlaagde werking",
+          "holiday_summer": "Vakantie / zomer",
+          "heating_program1": "Stookprogramma 1",
+          "heating_program2": "Stookprogramma 2",
+          "heating_program3": "Stookprogramma 3",
+          "boiler_standby": "Stand-by ketel (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "module_pumpspeedvariant": {
+        "name": "Variant pomptoerental (instelling)",
+        "state": {
+          "by_operating_level": "Volgens bedrijfsniveau",
+          "by_curve": "Volgens curve"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Verlaagde werking (instelling)",
+        "state": {
+          "antifreeze": "Vorst",
+          "setback": "Verlaagd"
+        }
+      },
+      "module_solaryieldhc": {
+        "name": "Zonne-opbrengst verwarmingskring (instelling)",
+        "state": {
+          "off": "Uit",
+          "heating_program3": "Stookprogramma 3",
+          "supply_max": "Vertrek max."
+        }
+      },
+      "room_buildingconstruction": {
+        "name": "Bouwwijze (instelling)",
+        "state": {
+          "heavy": "Zwaar",
+          "light": "Licht"
+        }
+      },
+      "room_circwithlegionella": {
+        "name": "Circulatie tijdens de legionellenbeschermingsfunctie (instelling)",
+        "state": {
+          "off": "Uit",
+          "on": "Aan"
+        }
+      },
       "room_controlvariation": {
         "name": "Regelvariante (instelling)",
         "state": {
@@ -1549,11 +1962,168 @@
           }
         }
       },
+      "room_dhwlegionelladay": {
+        "name": "Legionellenbescherming, weekdag (opgeslagen) (instelling)",
+        "state": {
+          "off": "Uit",
+          "monday": "Maandag",
+          "tuesday": "Dinsdag",
+          "wednesday": "Woensdag",
+          "thursday": "Donderdag",
+          "friday": "Vrijdag",
+          "saturday": "Zaterdag",
+          "sunday": "Zondag"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_dhwloadingpriority": {
+        "name": "Prioriteit warm water (opgeslagen) (instelling)",
+        "state": {
+          "priority": "Voorrang",
+          "sliding": "Glijdend",
+          "parallel": "Parallel"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_heatingcircuittype": {
+        "name": "Stookkringtype (instelling)",
+        "state": {
+          "floor_base_heating": "Vloeropwarming",
+          "floor_heating": "Vloerverwarming",
+          "radiator60": "Radiator 60 °C",
+          "radiator70": "Radiator 70 °C",
+          "convector": "Convector",
+          "universal": "Universeel"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
       "room_holidaytemplevel": {
         "name": "Vakantie-temperatuurniveau (instelling)",
         "state": {
           "antifreeze": "Vorst",
           "setback": "Verlaagd"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Functie ingang H1 (instelling)",
+        "state": {
+          "standby_frost_protection": "Stand-by met vorstbeveiliging",
+          "setback_level": "Verlaagd niveau",
+          "normal_level": "Normaal niveau"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_legionellasolar": {
+        "name": "Zonnebenutting tijdens legionellenbescherming (instelling)",
+        "state": {
+          "off": "Uit",
+          "on": "Aan"
+        }
+      },
+      "room_operatingmode": {
+        "name": "Werkingsstand (instelling)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Verwarming",
+          "setback_operation": "Verlaagde werking",
+          "holiday_summer": "Vakantie / zomer",
+          "heating_program1": "Stookprogramma 1",
+          "heating_program2": "Stookprogramma 2",
+          "heating_program3": "Stookprogramma 3",
+          "boiler_standby": "Stand-by ketel (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_reducedoperation": {
+        "name": "Verlaagde werking (instelling)",
+        "state": {
+          "antifreeze": "Vorst",
+          "setback": "Verlaagd"
+        }
+      },
+      "room_summertimeendmonth": {
+        "name": "Zomertijd einde, maand (instelling)",
+        "state": {
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_summertimestartmonth": {
+        "name": "Zomertijd start, maand (instelling)",
+        "state": {
+          "january": "januari",
+          "february": "februari",
+          "march": "maart",
+          "april": "april",
+          "may": "mei",
+          "june": "juni",
+          "july": "juli",
+          "august": "augustus",
+          "september": "september",
+          "october": "oktober",
+          "november": "november",
+          "december": "december"
         },
         "state_attributes": {
           "vendor_code": {
@@ -6703,8 +7273,10 @@
         "state": {
           "heating_release": "Vrijgave verwarming",
           "dhwrelease": "Vrijgave warm water",
+          "boiler_standby": "Stand-by ketel (WTC)",
           "system_standby": "Installatie stand-by",
-          "special_level": "Speciaal niveau"
+          "special_level": "Speciaal niveau",
+          "boiler_lock": "Ketelblokkering (WTC)"
         }
       },
       "manager_inputn1signal": {
@@ -8776,6 +9348,22 @@
     "switch": {
       "writes": {
         "name": "Schrijven"
+      }
+    },
+    "time": {
+      "manager_legionellastarttime": {
+        "name": "Legionellen tijdstip (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "room_legionellastarttime": {
+        "name": "Legionellen tijdstip (instelling)"
       }
     },
     "text": {

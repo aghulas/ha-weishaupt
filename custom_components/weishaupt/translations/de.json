@@ -1010,6 +1010,17 @@
           }
         }
       },
+      "manager_calorifierexcesstemp": {
+        "name": "Pufferüberhöhung (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
       "manager_calorifierswitchdiff": {
         "name": "Pufferschaltdifferenz (Einstellung)",
         "state_attributes": {
@@ -1023,6 +1034,17 @@
       },
       "manager_changeovertime": {
         "name": "Folgewechselzeit (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "manager_decoupleexcesstemp": {
+        "name": "Weichenüberhöhung (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1054,8 +1076,36 @@
           }
         }
       },
+      "manager_dhwexcesstemp": {
+        "name": "Warmwasser-Überhöhung (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
       "manager_dhwloadtime": {
         "name": "Maximale Warmwasser-Ladezeit (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "manager_dhwmaxload": {
+        "name": "Maximale Last Warmwasser (Einstellung)"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "Warmwasser maximal (Einstellung)"
+      },
+      "manager_dhwsetbacktemp": {
+        "name": "Absenk Warmwasser-Solltemperatur (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1111,6 +1161,17 @@
       },
       "manager_legionellasetpoint": {
         "name": "Antilegionellen Solltemperatur (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "manager_modulationdifftemp": {
+        "name": "Abregeldifferenz (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1197,6 +1258,28 @@
           }
         }
       },
+      "manager_summertimeendday": {
+        "name": "Sommerzeit Ende, Tag (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "manager_summertimestartday": {
+        "name": "Sommerzeit Start, Tag (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
       "manager_summerwinterchangeovertemp": {
         "name": "Sommer/Winter Umschaltung (Einstellung)",
         "state_attributes": {
@@ -1230,6 +1313,23 @@
           }
         }
       },
+      "module_circulationreturnsettemp": {
+        "name": "Rücklauftemperatur Zirkulation (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "module_dhwswitchdiff": {
+        "name": "Warmwasser-Schaltdifferenz (Einstellung)"
+      },
+      "module_frostprotectiontemp": {
+        "name": "Frostschutztemperatur (Einstellung)"
+      },
       "module_gradientcurve": {
         "name": "Steilheit der Heizkennlinie (Einstellung)",
         "state_attributes": {
@@ -1241,6 +1341,32 @@
           }
         }
       },
+      "module_maxdhwchargingtime": {
+        "name": "Maximale Warmwasser-Ladezeit (Einstellung)"
+      },
+      "module_mixerparameter": {
+        "name": "Mischerparameter (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "module_normalsupplytemp": {
+        "name": "Vorlaufsollwert Normal (Einstellung)"
+      },
+      "module_outsidesensorcorrection": {
+        "name": "Außenfühlerkorrektur (Einstellung)"
+      },
+      "module_pumpspeedmax": {
+        "name": "Maximale Pumpendrehzahl (Einstellung)"
+      },
+      "module_pumpspeedmin": {
+        "name": "Minimale Pumpendrehzahl (Einstellung)"
+      },
       "module_roomfrostprotectiontemp": {
         "name": "Raumfrosttemperatur (Einstellung)",
         "state_attributes": {
@@ -1251,6 +1377,9 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Raumeinfluss P (Einstellung)"
       },
       "module_roomnormaltemp": {
         "name": "Normal Raumtemperatur (Einstellung)",
@@ -1273,6 +1402,15 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "module_roomthermostatfunction": {
+        "name": "Raumthermostatfunktion (Einstellung)"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Vorlaufsollwert Absenk (Einstellung)"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Sollwertabsenkung bei Solarertrag (Einstellung)"
       },
       "module_summerwinterchangeovertemp": {
         "name": "Sommer/Winter Umschaltung (Einstellung)",
@@ -1309,6 +1447,28 @@
       },
       "room_boilermcboosttemp": {
         "name": "Kessel-Mischerkreisüberhöhung (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_dhwmaxtemp": {
+        "name": "Maximale Warmwassertemperatur (gespeichert) (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_dhwsetbacktemp": {
+        "name": "Absenk Warmwasser-Solltemperatur (gespeichert) (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1417,6 +1577,28 @@
           }
         }
       },
+      "room_legionellacirculationtime": {
+        "name": "Laufzeit Zirkulation, Legionellenschutz und Warmwasser-Push (gespeichert) (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_legionellasetpoint": {
+        "name": "Antilegionellen Solltemperatur (gespeichert) (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
       "room_roomfrostprotectiontemp": {
         "name": "Raumfrosttemperatur (Einstellung)",
         "state_attributes": {
@@ -1439,8 +1621,33 @@
           }
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Raumfühlerkorrektur (Einstellung)"
+      },
       "room_roomsetbacktemp": {
         "name": "Absenk Raumtemperatur (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_summertimeendday": {
+        "name": "Sommerzeit Ende, Tag (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_summertimestartday": {
+        "name": "Sommerzeit Start, Tag (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1483,8 +1690,22 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Einschaltvorverlegung (Einstellung)"
+      },
       "room_switchonruntime": {
         "name": "Vorverlegung der Einschaltoptimierung (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Verzögerung Kessel (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -1532,6 +1753,198 @@
           }
         }
       },
+      "manager_dhwloadingpriority": {
+        "name": "Priorität Warmwasser-Ladung (Einstellung)",
+        "state": {
+          "priority": "Vorrang",
+          "sliding": "Gleitend",
+          "parallel": "Parallel"
+        }
+      },
+      "manager_inputh1function": {
+        "name": "Funktion Eingang H1 (Einstellung)",
+        "state": {
+          "heating_release": "Heizungsfreigabe",
+          "dhwrelease": "Warmwasserfreigabe",
+          "boiler_standby": "Kessel-Standby (WTC)",
+          "system_standby": "Anlage Standby",
+          "special_level": "Sonderniveau",
+          "boiler_lock": "Kesselsperre (WTC)"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Signal Eingang N1 (Einstellung)",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
+      "manager_legionellasolar": {
+        "name": "Solarnutzung während des Legionellenschutzes (Einstellung)",
+        "state": {
+          "off": "Aus",
+          "on": "Ein"
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Betriebsart (Einstellung)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Heizbetrieb",
+          "setback_operation": "Absenkbetrieb",
+          "holiday_summer": "Urlaub / Sommer",
+          "heating_program1": "Heizprogramm 1",
+          "heating_program2": "Heizprogramm 2",
+          "heating_program3": "Heizprogramm 3",
+          "boiler_standby": "Kessel-Standby (WTC)"
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Funktion Ausgang MFA 1 (Einstellung)",
+        "state": {
+          "fault": "Störung",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "feed_pump": "Zubringerpumpe",
+          "neutralisation_pump": "Neutralisationspumpe"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Funktion Ausgang MFA 2 (Einstellung)",
+        "state": {
+          "fault": "Störung",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "feed_pump": "Zubringerpumpe",
+          "neutralisation_pump": "Neutralisationspumpe"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Funktion Ausgang VA (Einstellung)",
+        "state": {
+          "fault": "Störung",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "feed_pump": "Zubringerpumpe",
+          "neutralisation_pump": "Neutralisationspumpe"
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Folgeumschaltung (Einstellung)",
+        "state": {
+          "sequence1": "Folge 1",
+          "sequence2": "Folge 2",
+          "by_time": "Nach Zeit",
+          "by_load": "Nach Last"
+        }
+      },
+      "manager_summertimeendmonth": {
+        "name": "Sommerzeit Ende, Monat (Einstellung)",
+        "state": {
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
+          "april": "April",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
+          "august": "August",
+          "september": "September",
+          "october": "Oktober",
+          "november": "November",
+          "december": "Dezember"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "manager_summertimestartmonth": {
+        "name": "Sommerzeit Start, Monat (Einstellung)",
+        "state": {
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
+          "april": "April",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
+          "august": "August",
+          "september": "September",
+          "october": "Oktober",
+          "november": "November",
+          "december": "Dezember"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "module_operatingmode": {
+        "name": "Betriebsart (Einstellung)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Heizbetrieb",
+          "setback_operation": "Absenkbetrieb",
+          "holiday_summer": "Urlaub / Sommer",
+          "heating_program1": "Heizprogramm 1",
+          "heating_program2": "Heizprogramm 2",
+          "heating_program3": "Heizprogramm 3",
+          "boiler_standby": "Kessel-Standby (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "module_pumpspeedvariant": {
+        "name": "Pumpendrehzahl-Variante (Einstellung)",
+        "state": {
+          "by_operating_level": "Nach Betriebsstufe",
+          "by_curve": "Nach Kennlinie"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Absenkart (Einstellung)",
+        "state": {
+          "antifreeze": "Frost",
+          "setback": "Absenk"
+        }
+      },
+      "module_solaryieldhc": {
+        "name": "Solarertrag Heizkreis (Einstellung)",
+        "state": {
+          "off": "Aus",
+          "heating_program3": "Heizprogramm 3",
+          "supply_max": "Vorlauf max."
+        }
+      },
+      "room_buildingconstruction": {
+        "name": "Bauweise (Einstellung)",
+        "state": {
+          "heavy": "Schwer",
+          "light": "Leicht"
+        }
+      },
+      "room_circwithlegionella": {
+        "name": "Zirkulation während der Legionellenschutzfunktion (Einstellung)",
+        "state": {
+          "off": "Aus",
+          "on": "Ein"
+        }
+      },
       "room_controlvariation": {
         "name": "Regelvariante (Einstellung)",
         "state": {
@@ -1549,11 +1962,168 @@
           }
         }
       },
+      "room_dhwlegionelladay": {
+        "name": "Legionellenschutz, Wochentag (gespeichert) (Einstellung)",
+        "state": {
+          "off": "Aus",
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag",
+          "saturday": "Samstag",
+          "sunday": "Sonntag"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_dhwloadingpriority": {
+        "name": "Priorität Warmwasser (gespeichert) (Einstellung)",
+        "state": {
+          "priority": "Vorrang",
+          "sliding": "Gleitend",
+          "parallel": "Parallel"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_heatingcircuittype": {
+        "name": "Heizkreistyp (Einstellung)",
+        "state": {
+          "floor_base_heating": "Fußbodenerwärmung",
+          "floor_heating": "Fußbodenheizung",
+          "radiator60": "Radiator 60 °C",
+          "radiator70": "Radiator 70 °C",
+          "convector": "Konvektor",
+          "universal": "Universal"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
       "room_holidaytemplevel": {
         "name": "Temperaturniveau Urlaub (Einstellung)",
         "state": {
           "antifreeze": "Frost",
           "setback": "Absenk"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Funktion Eingang H1 (Einstellung)",
+        "state": {
+          "standby_frost_protection": "Standby mit Frostschutz",
+          "setback_level": "Absenkniveau",
+          "normal_level": "Normalniveau"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_legionellasolar": {
+        "name": "Solarnutzung während des Legionellenschutzes (Einstellung)",
+        "state": {
+          "off": "Aus",
+          "on": "Ein"
+        }
+      },
+      "room_operatingmode": {
+        "name": "Betriebsart (Einstellung)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Heizbetrieb",
+          "setback_operation": "Absenkbetrieb",
+          "holiday_summer": "Urlaub / Sommer",
+          "heating_program1": "Heizprogramm 1",
+          "heating_program2": "Heizprogramm 2",
+          "heating_program3": "Heizprogramm 3",
+          "boiler_standby": "Kessel-Standby (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_reducedoperation": {
+        "name": "Absenkart (Einstellung)",
+        "state": {
+          "antifreeze": "Frost",
+          "setback": "Absenk"
+        }
+      },
+      "room_summertimeendmonth": {
+        "name": "Sommerzeit Ende, Monat (Einstellung)",
+        "state": {
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
+          "april": "April",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
+          "august": "August",
+          "september": "September",
+          "october": "Oktober",
+          "november": "November",
+          "december": "Dezember"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_summertimestartmonth": {
+        "name": "Sommerzeit Start, Monat (Einstellung)",
+        "state": {
+          "january": "Januar",
+          "february": "Februar",
+          "march": "März",
+          "april": "April",
+          "may": "Mai",
+          "june": "Juni",
+          "july": "Juli",
+          "august": "August",
+          "september": "September",
+          "october": "Oktober",
+          "november": "November",
+          "december": "Dezember"
         },
         "state_attributes": {
           "vendor_code": {
@@ -6703,8 +7273,10 @@
         "state": {
           "heating_release": "Heizungsfreigabe",
           "dhwrelease": "Warmwasserfreigabe",
+          "boiler_standby": "Kessel-Standby (WTC)",
           "system_standby": "Anlage Standby",
-          "special_level": "Sonderniveau"
+          "special_level": "Sonderniveau",
+          "boiler_lock": "Kesselsperre (WTC)"
         }
       },
       "manager_inputn1signal": {
@@ -8776,6 +9348,22 @@
     "switch": {
       "writes": {
         "name": "Schreiben"
+      }
+    },
+    "time": {
+      "manager_legionellastarttime": {
+        "name": "Legionellen Zeitpunkt (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "room_legionellastarttime": {
+        "name": "Legionellen Zeitpunkt (Einstellung)"
       }
     },
     "text": {

@@ -1,4 +1,4 @@
-"""Definitions 4.4.0: the room sensor correction of a remote control WCM-FB (`fs1`, read only) and two hypotheses of the
+"""Definitions 4.4.0: the room sensor correction of a remote control WCM-FB (`fs1`, read only until 4.9.0) and two hypotheses of the
 solar controller WRSol 2.40 (`wrsol` at fc), which stay behind the experimental reads of the bridge."""
 from __future__ import annotations
 
@@ -18,15 +18,16 @@ HYPOTHESES = {"wrsol/ErrorBits"}  # 4.5.0 made the other one of 4.4.0, Collector
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.8.0"
+    assert release_of(model.version) == "4.9.0"
     (entity,) = [e for e in model.value_entities if e.message.key == KEY]
-    assert not entity.enabled_default and not model.messages[KEY].writable
+    assert not entity.enabled_default and model.messages[KEY].writable  # 4.9.0
     assert HYPOTHESES <= set(model.hypotheses)
     assert not HYPOTHESES & {e.message.key for e in model.value_entities}
 
 
 async def test_the_correction_is_a_diagnostic_sensor(hass, fake, entity_registry_enabled_by_default):
     """The reading of the release: ef ff, -1.7 K; a difference, so no conversion to an absolute temperature."""
+    fake.reads[KEY] = "-1.7"
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     await settled(hass, entry)

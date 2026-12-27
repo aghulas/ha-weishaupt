@@ -1010,6 +1010,17 @@
           }
         }
       },
+      "manager_calorifierexcesstemp": {
+        "name": "Surélévation stock tampon (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
       "manager_calorifierswitchdiff": {
         "name": "Différentiel de commutation du stock tampon (réglage)",
         "state_attributes": {
@@ -1023,6 +1034,17 @@
       },
       "manager_changeovertime": {
         "name": "Temps de marche avant changement de l'ordre des chaudières (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "manager_decoupleexcesstemp": {
+        "name": "Surélévation casse-pression (réglage)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -1054,8 +1076,36 @@
           }
         }
       },
+      "manager_dhwexcesstemp": {
+        "name": "Surélévation de température ECS (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
       "manager_dhwloadtime": {
         "name": "Temps de charge maximal ECS (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "manager_dhwmaxload": {
+        "name": "Charge max. ECS (réglage)"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "ECS maximum (réglage)"
+      },
+      "manager_dhwsetbacktemp": {
+        "name": "Consigne ECS réduite (réglage)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -1111,6 +1161,17 @@
       },
       "manager_legionellasetpoint": {
         "name": "Consigne de température anti-légionelle (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "manager_modulationdifftemp": {
+        "name": "Différentiel de modulation (réglage)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -1197,6 +1258,28 @@
           }
         }
       },
+      "manager_summertimeendday": {
+        "name": "Fin heure d'été, jour (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "manager_summertimestartday": {
+        "name": "Début heure d'été, jour (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
       "manager_summerwinterchangeovertemp": {
         "name": "Commutation été/hiver (réglage)",
         "state_attributes": {
@@ -1230,6 +1313,23 @@
           }
         }
       },
+      "module_circulationreturnsettemp": {
+        "name": "Consigne retour circulation ECS (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "module_dhwswitchdiff": {
+        "name": "Différentiel de commutation ECS (réglage)"
+      },
+      "module_frostprotectiontemp": {
+        "name": "Température de protection hors-gel (réglage)"
+      },
       "module_gradientcurve": {
         "name": "Pente de la courbe de chauffe (réglage)",
         "state_attributes": {
@@ -1241,6 +1341,32 @@
           }
         }
       },
+      "module_maxdhwchargingtime": {
+        "name": "Durée maximale de charge ECS (réglage)"
+      },
+      "module_mixerparameter": {
+        "name": "Paramètre de la vanne mélangeuse (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "module_normalsupplytemp": {
+        "name": "Consigne départ normale (réglage)"
+      },
+      "module_outsidesensorcorrection": {
+        "name": "Correction sonde extérieure (réglage)"
+      },
+      "module_pumpspeedmax": {
+        "name": "Vitesse maximale de la pompe (réglage)"
+      },
+      "module_pumpspeedmin": {
+        "name": "Vitesse minimale de la pompe (réglage)"
+      },
       "module_roomfrostprotectiontemp": {
         "name": "Température ambiante hors-gel (réglage)",
         "state_attributes": {
@@ -1251,6 +1377,9 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Influence ambiance P (réglage)"
       },
       "module_roomnormaltemp": {
         "name": "Température ambiante normale (réglage)",
@@ -1273,6 +1402,15 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "module_roomthermostatfunction": {
+        "name": "Fonction thermostat d'ambiance (réglage)"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Consigne départ réduite (réglage)"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Abaissement de consigne avec apport solaire (réglage)"
       },
       "module_summerwinterchangeovertemp": {
         "name": "Commutation été/hiver (réglage)",
@@ -1309,6 +1447,28 @@
       },
       "room_boilermcboosttemp": {
         "name": "Surélévation de température chaudière (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_dhwmaxtemp": {
+        "name": "Température ECS maximale (mémorisée) (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_dhwsetbacktemp": {
+        "name": "Consigne ECS réduite (mémorisée) (réglage)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -1417,6 +1577,28 @@
           }
         }
       },
+      "room_legionellacirculationtime": {
+        "name": "Durée de circulation ECS, anti-légionelle et charge rapide (mémorisée) (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_legionellasetpoint": {
+        "name": "Consigne anti-légionelle (mémorisée) (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
       "room_roomfrostprotectiontemp": {
         "name": "Température ambiante hors-gel (réglage)",
         "state_attributes": {
@@ -1439,8 +1621,33 @@
           }
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Correction de la sonde d’ambiance (réglage)"
+      },
       "room_roomsetbacktemp": {
         "name": "Température ambiante réduite (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_summertimeendday": {
+        "name": "Fin heure d'été, jour (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_summertimestartday": {
+        "name": "Début heure d'été, jour (réglage)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -1483,8 +1690,22 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Avance à l'enclenchement (réglage)"
+      },
       "room_switchonruntime": {
         "name": "Durée d'anticipation de l'optimisation au démarrage (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Temporisation chaudière (réglage)",
         "state_attributes": {
           "vendor_code": {
             "name": "Code constructeur"
@@ -1532,6 +1753,198 @@
           }
         }
       },
+      "manager_dhwloadingpriority": {
+        "name": "Priorité de la charge ECS (réglage)",
+        "state": {
+          "priority": "Priorité",
+          "sliding": "Mobile",
+          "parallel": "Parallèle"
+        }
+      },
+      "manager_inputh1function": {
+        "name": "Fonction entrée H1 (réglage)",
+        "state": {
+          "heating_release": "Validation chauffage",
+          "dhwrelease": "Validation ECS",
+          "boiler_standby": "Veille chaudière (WTC)",
+          "system_standby": "Installation en veille",
+          "special_level": "Niveau spécial",
+          "boiler_lock": "Blocage chaudière (WTC)"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Signal entrée N1 (réglage)",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
+      "manager_legionellasolar": {
+        "name": "Récupération solaire pendant l'anti-légionelle (réglage)",
+        "state": {
+          "off": "Arrêt",
+          "on": "Marche"
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Mode de fonctionnement (réglage)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Fonctionnement chauffage",
+          "setback_operation": "Fonctionnement réduit",
+          "holiday_summer": "Vacances / Été",
+          "heating_program1": "Programme de chauffage 1",
+          "heating_program2": "Programme de chauffage 2",
+          "heating_program3": "Programme de chauffage 3",
+          "boiler_standby": "Veille chaudière (WTC)"
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Fonction sortie MFA 1 (réglage)",
+        "state": {
+          "fault": "Défaut",
+          "dhwpump": "Pompe ECS",
+          "circulation_pump": "Pompe de bouclage",
+          "feed_pump": "Pompe d'alimentation",
+          "neutralisation_pump": "Pompe de neutralisation"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Fonction sortie MFA 2 (réglage)",
+        "state": {
+          "fault": "Défaut",
+          "dhwpump": "Pompe ECS",
+          "circulation_pump": "Pompe de bouclage",
+          "feed_pump": "Pompe d'alimentation",
+          "neutralisation_pump": "Pompe de neutralisation"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Fonction sortie VA (réglage)",
+        "state": {
+          "fault": "Défaut",
+          "dhwpump": "Pompe ECS",
+          "circulation_pump": "Pompe de bouclage",
+          "feed_pump": "Pompe d'alimentation",
+          "neutralisation_pump": "Pompe de neutralisation"
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Changement de séquence (réglage)",
+        "state": {
+          "sequence1": "Séquence 1",
+          "sequence2": "Séquence 2",
+          "by_time": "Par durée",
+          "by_load": "Par charge"
+        }
+      },
+      "manager_summertimeendmonth": {
+        "name": "Fin heure d'été, mois (réglage)",
+        "state": {
+          "january": "Janvier",
+          "february": "Février",
+          "march": "Mars",
+          "april": "Avril",
+          "may": "Mai",
+          "june": "Juin",
+          "july": "Juillet",
+          "august": "Août",
+          "september": "Septembre",
+          "october": "Octobre",
+          "november": "Novembre",
+          "december": "Décembre"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "manager_summertimestartmonth": {
+        "name": "Début heure d'été, mois (réglage)",
+        "state": {
+          "january": "Janvier",
+          "february": "Février",
+          "march": "Mars",
+          "april": "Avril",
+          "may": "Mai",
+          "june": "Juin",
+          "july": "Juillet",
+          "august": "Août",
+          "september": "Septembre",
+          "october": "Octobre",
+          "november": "Novembre",
+          "december": "Décembre"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "module_operatingmode": {
+        "name": "Mode de fonctionnement (réglage)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Fonctionnement chauffage",
+          "setback_operation": "Fonctionnement réduit",
+          "holiday_summer": "Vacances / Été",
+          "heating_program1": "Programme de chauffage 1",
+          "heating_program2": "Programme de chauffage 2",
+          "heating_program3": "Programme de chauffage 3",
+          "boiler_standby": "Veille chaudière (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "module_pumpspeedvariant": {
+        "name": "Variante vitesse circulateur (réglage)",
+        "state": {
+          "by_operating_level": "Selon le niveau de fonctionnement",
+          "by_curve": "Selon la courbe"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Fonctionnement en réduit (réglage)",
+        "state": {
+          "antifreeze": "Hors-gel",
+          "setback": "Réduit"
+        }
+      },
+      "module_solaryieldhc": {
+        "name": "Apport solaire circuit (réglage)",
+        "state": {
+          "off": "Arrêt",
+          "heating_program3": "Programme de chauffage 3",
+          "supply_max": "Départ max."
+        }
+      },
+      "room_buildingconstruction": {
+        "name": "Type de construction (réglage)",
+        "state": {
+          "heavy": "Lourde",
+          "light": "Légère"
+        }
+      },
+      "room_circwithlegionella": {
+        "name": "Circulation ECS pendant la fonction anti-légionelle (réglage)",
+        "state": {
+          "off": "Arrêt",
+          "on": "Marche"
+        }
+      },
       "room_controlvariation": {
         "name": "Variante de régulation (réglage)",
         "state": {
@@ -1549,11 +1962,168 @@
           }
         }
       },
+      "room_dhwlegionelladay": {
+        "name": "Jour anti-légionelle (mémorisé) (réglage)",
+        "state": {
+          "off": "Arrêt",
+          "monday": "Lundi",
+          "tuesday": "Mardi",
+          "wednesday": "Mercredi",
+          "thursday": "Jeudi",
+          "friday": "Vendredi",
+          "saturday": "Samedi",
+          "sunday": "Dimanche"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_dhwloadingpriority": {
+        "name": "Priorité ECS (mémorisée) (réglage)",
+        "state": {
+          "priority": "Priorité",
+          "sliding": "Mobile",
+          "parallel": "Parallèle"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_heatingcircuittype": {
+        "name": "Type de circuit de chauffage (réglage)",
+        "state": {
+          "floor_base_heating": "Réchauffage de base plancher",
+          "floor_heating": "Plancher chauffant",
+          "radiator60": "Radiateurs 60",
+          "radiator70": "Radiateurs 70",
+          "convector": "Convecteurs",
+          "universal": "Universel"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
       "room_holidaytemplevel": {
         "name": "Niveau de température pendant les vacances (réglage)",
         "state": {
           "antifreeze": "Hors-gel",
           "setback": "Réduit"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Fonction entrée H1 (réglage)",
+        "state": {
+          "standby_frost_protection": "Veille avec protection hors-gel",
+          "setback_level": "Niveau réduit",
+          "normal_level": "Niveau normal"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_legionellasolar": {
+        "name": "Récupération solaire pendant l'anti-légionelle (réglage)",
+        "state": {
+          "off": "Arrêt",
+          "on": "Marche"
+        }
+      },
+      "room_operatingmode": {
+        "name": "Mode de fonctionnement (réglage)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Fonctionnement chauffage",
+          "setback_operation": "Fonctionnement réduit",
+          "holiday_summer": "Vacances / Été",
+          "heating_program1": "Programme de chauffage 1",
+          "heating_program2": "Programme de chauffage 2",
+          "heating_program3": "Programme de chauffage 3",
+          "boiler_standby": "Veille chaudière (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_reducedoperation": {
+        "name": "Fonctionnement en réduit (réglage)",
+        "state": {
+          "antifreeze": "Hors-gel",
+          "setback": "Réduit"
+        }
+      },
+      "room_summertimeendmonth": {
+        "name": "Fin heure d'été, mois (réglage)",
+        "state": {
+          "january": "Janvier",
+          "february": "Février",
+          "march": "Mars",
+          "april": "Avril",
+          "may": "Mai",
+          "june": "Juin",
+          "july": "Juillet",
+          "august": "Août",
+          "september": "Septembre",
+          "october": "Octobre",
+          "november": "Novembre",
+          "december": "Décembre"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_summertimestartmonth": {
+        "name": "Début heure d'été, mois (réglage)",
+        "state": {
+          "january": "Janvier",
+          "february": "Février",
+          "march": "Mars",
+          "april": "Avril",
+          "may": "Mai",
+          "june": "Juin",
+          "july": "Juillet",
+          "august": "Août",
+          "september": "Septembre",
+          "october": "Octobre",
+          "november": "Novembre",
+          "december": "Décembre"
         },
         "state_attributes": {
           "vendor_code": {
@@ -6703,8 +7273,10 @@
         "state": {
           "heating_release": "Validation chauffage",
           "dhwrelease": "Validation ECS",
+          "boiler_standby": "Veille chaudière (WTC)",
           "system_standby": "Installation en veille",
-          "special_level": "Niveau spécial"
+          "special_level": "Niveau spécial",
+          "boiler_lock": "Blocage chaudière (WTC)"
         }
       },
       "manager_inputn1signal": {
@@ -8776,6 +9348,22 @@
     "switch": {
       "writes": {
         "name": "Écritures"
+      }
+    },
+    "time": {
+      "manager_legionellastarttime": {
+        "name": "Heure anti-légionelle (réglage)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "room_legionellastarttime": {
+        "name": "Heure anti-légionelle (réglage)"
       }
     },
     "text": {

@@ -28,7 +28,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.8.0"
+    assert release_of(model.version) == "4.9.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -47,7 +47,9 @@ def test_model_of_the_release(model):
     # 4.7.1: 27 hypotheses of the automat 03.15 are public, 3 more are alternates (not messages)
     # 4.8.0: the automat 02.16 of the WTC-A (ga216: 1 public, 44 hypotheses), 21 more hypotheses public (ga12, ga315),
     # 124 more hypotheses of the manager and the room units
-    assert len(model.messages) == 3485 and len(model.hypotheses) == 1054
+    # 4.9.0: the hot-water setpoint in force of the WTC-GB (5 hypotheses) is an alternate, or gone on boiler E; one more of
+    # the WRSol. Nothing public is added or removed: 97 more settings are written
+    assert len(model.messages) == 3481 and len(model.hypotheses) == 1050
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
                                      *(f"gas-boiler-a-{n}" for n in range(2, 6)), "gas-boiler-a-early", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
@@ -160,14 +162,15 @@ def test_entities(model):
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
     """The value of a writable setting stays a sensor; the number entity comes on top, with writes enabled."""
     writable = [e for e in model.value_entities if e.message.writable]
-    assert len(writable) == 84 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
-    assert {e.message.key for e in writable if e.platform == "binary_sensor"} == {"ka/CircWithLegionella"}
+    assert len(writable) == 181 and {e.platform for e in writable} == {"sensor", "binary_sensor"}  # 4.9.0: 97 more
+    assert {e.message.key for e in writable if e.platform == "binary_sensor"} == {
+        f"{circuit}/{name}" for circuit in ("ka", "fs1", "fs3") for name in ("CircWithLegionella", "LegionellaSolar")}
     # the date and time broadcast has no read: no sensor
     assert not [e for e in model.value_entities if e.message.key == "broadcast/Datetime"]
 
 
 def test_one_number_per_writable_register(model):
-    """78 numbers and 8 selects for 87 writable settings (3.1.0: ka/DeCoupleMaxTemp; 4.0.0-rc.2: the six holiday dates
+    """129 numbers, 51 selects and 3 times of day for 184 writable settings (4.9.0: 97 more; 3.1.0: ka/DeCoupleMaxTemp; 4.0.0-rc.2: the six holiday dates
     of room unit 2 kept by room unit 1, read only): the system manager's own circuit (em1, address 50) reads three registers
     of the system manager (ka, 15). Where both are writable (maximum flow temperature) the number of ka is the
     one; where only em1 is (normal and setback room temperature) the number writes through em1 and has the name
@@ -176,12 +179,14 @@ def test_one_number_per_writable_register(model):
     numbers = {n.message.key: n for n in model.number_entities}
     selects = {n.message.key: n for n in model.select_entities}
     # from 3.0.0 the control variation of the three room units is a value list: three selects, not numbers
-    assert len(writable) == 87 and len(numbers) == 78 and len(selects) == 8
+    times = {n.message.key for n in model.time_entities}
+    assert len(writable) == 184 and len(numbers) == 129 and len(selects) == 51
+    assert times == {f"{circuit}/LegionellaStartTime" for circuit in ("ka", "fs1", "fs3")}
     assert {"fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"} <= set(selects)
     variation = selects["fs1/ControlVariation"]
     assert variation.options == {"constant_flow": "0", "outside": "1", "outside_and_room": "2", "room": "3"}
     assert variation.option_labels("fr")["outside_and_room"] == "Extérieur et ambiance"
-    assert writable - set(numbers) - set(selects) == {"em1/SupplyMaxTemp"}
+    assert writable - set(numbers) - set(selects) - times == {"em1/SupplyMaxTemp"}
     day = selects["ka/DHWLegionellaDay"]
     assert day.options["monday"] == "1" and day.option_labels("fr")["off"] == "Arrêt"
     assert numbers["em1/RoomNormalTemp"].translation_key == "manager_roomnormaltemp"
@@ -266,12 +271,13 @@ def test_fixtures_of_the_release(model, golden):
     fixtures = json.loads((DATA / "fixtures.json").read_text())
     assert fixtures["schema"] == 2 and fixtures["definitions"]["version"] == model.version
     # 4.1.0: the fixtures also hold readings of the alternates (the level `service`, not in `messages`, ignored by
-    # the integration): 72 of 63 alternates (4.7.1: 4 of the 3 of ga315; 4.8.0: 6), checked against the alternates' own fields below
+    # the integration): 76 of 63 alternates (4.7.1: 4 of the 3 of ga315; 4.8.0: 6; 4.9.0: 4 more of two programs of ka), checked against the alternates' own fields below
     metadata = json.loads((ROOT / "custom_components" / "weishaupt" / "metadata.json").read_text(encoding="utf-8"))
     alternates = {key: _message(key, a) for key, a in metadata["alternates"].items()}
     of_alternates = [r for r in fixtures["readings"] if f"{r['circuit']}/{r['message']}" in alternates]
-    assert len(of_alternates) == 72 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
+    assert len(of_alternates) == 76 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
         key for key in alternates if not key.startswith("ob_")  # 4.7.0: no oil boiler 2 to 5 was read
+        and not key.endswith("/AutomatDHWSetpoint")  # 4.9.0: read inside longer requests only
         and (not key.startswith("fs") or key.startswith("fs1/"))}  # 4.8.0: read on one room unit at 35
     # 4.7.1: a wrong answer of the total counters, which ebusd refuses: no text, no value
     refused = [r for r in fixtures["readings"] if "error" in r]
@@ -305,7 +311,8 @@ def test_fixtures_of_the_release(model, golden):
     # 5 of the room units 96.22 (three of them without a value, `-`), one of a heating module 23.05, 3 heat demands
     # 4.8.0: 8 more: 7 of the three messages of ga315 it makes public (fan speed, pump signal and its range), one of
     # fs1/SupplyMinTemp
-    assert len(readings) == 1345 and len(captured) == 822
+    # 4.9.0: 505 more, 395 of them the changes and read-backs of the 97 settings it opens; 51 more messages have a telegram
+    assert len(readings) == 1850 and len(captured) == 873
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
@@ -315,7 +322,8 @@ def test_fixtures_of_the_release(model, golden):
     # 4.7.0: the circuits of a larger installation, and what ebusd holds in a cascade only
     uncaptured = {key for key in uncaptured if key.split("/")[0] not in NEW_CIRCUITS_4_7}
     assert ADDED_4_7 & uncaptured == ADDED_4_7 - {
-        "bc1/ShortCycleLock", "bc2/ShortCycleLock", "fs1/LegionellaSolar", "fs1/CircWithLegionella"}  # 4.7.1: the last two
+        "bc1/ShortCycleLock", "bc2/ShortCycleLock", "ka/LegionellaSolar",  # 4.7.1: two of fs1; 4.9.0: ka, fs2 and fs3
+        *(f"fs{n}/{name}" for n in (1, 2, 3) for name in ("LegionellaSolar", "CircWithLegionella"))}
     uncaptured -= ADDED_4_7
     new = {"bc3", "bc4", "em4", "em5", "em6", "em7", "em8", "fs4"}  # 4.5.0: fs4, read on a module only
     assert len([key for key in uncaptured if key.split("/")[0] in new]) == 169 + 157 + 2  # 4.6.0: 8, 6 of them hypotheses again in 4.7.0; 4.2.0: em4/SupplyHCTemp; 4.3.0: 8; 4.5.0: 157 of fs4
@@ -323,21 +331,16 @@ def test_fixtures_of_the_release(model, golden):
     # 3.5.0: the two EEPROM reads of ga315, of which the fixtures hold no telegram; 3.7.0: five more EEPROM reads
     # of the WTC-A automats (ga12 2 and 3, ga315 0, 4 and 5), none in the fixtures either
     # 3.9.0: 21 of the 25 settings it adds, read by the vendor tool's own request (`09 02`), not with the
-    # definitions' (the fixtures hold 4 of them)
-    added = {f"ka/{n}" for n in ("DHWMaxLoad", "InputH1Function", "InputN1Signal", "OutputMFA1Function",
-                                 "OutputMFA2Function", "OutputVAFunction", "SequenceChange")} | {
-        f"{em}/{n}" for em in ("em2", "em3") for n in ("NormalSupplyTemp", "SetbackSupplyTemp", "ReducedOperation",
-                                                       "PumpControl", "SolarYieldHC")} | {
-        "fs1/RoomSensorConfig", "fs2/ReducedOperation", "fs3/ReducedOperation", "fs3/RoomSensorConfig"}
-    added |= PROMOTED - captured  # 4.2.0: 35 of its 42 have no telegram in the fixtures
-    assert added <= uncaptured and len(PROMOTED - captured) == 35
+    # definitions' (the fixtures hold 4 of them); 4.9.0: 16 more read in the write tests, 5 left
+    added = {"em2/PumpControl", "em3/PumpControl", "fs1/RoomSensorConfig", "fs2/ReducedOperation", "fs3/RoomSensorConfig"}
+    added |= PROMOTED - captured  # 4.2.0: 35 of its 42 had no telegram in the fixtures; 4.9.0: 12
+    assert added <= uncaptured and len(PROMOTED - captured) == 12
     # 4.3.0: InstallerParameters9 of the two boilers, which ebusd does not offer with their flue gas damper
     added |= {"bc1/InstallerParameters9", "bc2/InstallerParameters9"}
     # 4.6.0: new or no longer hypotheses, not answered yet to the definitions' own request
     added_4_6 = ADDED_4_6 & uncaptured
     assert added_4_6 == {
-        "bc2/BurnerHoursAtService", "fs1/LegionellaStartTime", *(f"fs{n}/DHWSwitchDiff" for n in (1, 2, 3)),
-        *(f"{em}/{n}" for em in ("em2", "em3") for n in ("DHWSwitchDiff", "InputH1Function", "MaxDHWChargingTime")),
+        "bc2/BurnerHoursAtService", *(f"fs{n}/DHWSwitchDiff" for n in (1, 2, 3)),  # 4.9.0: 7 more were read
         *(f"ga12/InstallerParameters{n}" for n in (8, 9, 10, 11))}  # 4.7.0: the three of ga306 are captured (a third party's)
     uncaptured -= added | added_4_6
     # 4.6.0: the five of ga315 are captured (a third party's)

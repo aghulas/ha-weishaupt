@@ -1010,6 +1010,17 @@
           }
         }
       },
+      "manager_calorifierexcesstemp": {
+        "name": "Podwyższenie dla bufora (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_calorifierswitchdiff": {
         "name": "Histereza zasobnika (setting)",
         "state_attributes": {
@@ -1023,6 +1034,17 @@
       },
       "manager_changeovertime": {
         "name": "Czas zmiany kolejności kotłów (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decoupleexcesstemp": {
+        "name": "Podwyższenie dla sprzęgła (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1054,8 +1076,36 @@
           }
         }
       },
+      "manager_dhwexcesstemp": {
+        "name": "Podwyższenie dla CWU (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_dhwloadtime": {
         "name": "Maksymalny czas ładowania CWU (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwmaxload": {
+        "name": "Maksymalne obciążenie dla CWU (setting)"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "Maksimum CWU (setting)"
+      },
+      "manager_dhwsetbacktemp": {
+        "name": "Obniżona zadana temperatura CWU (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1111,6 +1161,17 @@
       },
       "manager_legionellasetpoint": {
         "name": "Zadana temperatura ochrony przed legionellą (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_modulationdifftemp": {
+        "name": "Różnica modulacji (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1197,6 +1258,28 @@
           }
         }
       },
+      "manager_summertimeendday": {
+        "name": "Koniec czasu letniego, dzień (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summertimestartday": {
+        "name": "Początek czasu letniego, dzień (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_summerwinterchangeovertemp": {
         "name": "Przełączanie lato / zima (setting)",
         "state_attributes": {
@@ -1230,6 +1313,23 @@
           }
         }
       },
+      "module_circulationreturnsettemp": {
+        "name": "Zadana temperatura powrotu cyrkulacji (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_dhwswitchdiff": {
+        "name": "Histereza CWU (setting)"
+      },
+      "module_frostprotectiontemp": {
+        "name": "Temperatura ochrony przed zamarzaniem (setting)"
+      },
       "module_gradientcurve": {
         "name": "Nachylenie krzywej grzewczej (setting)",
         "state_attributes": {
@@ -1241,6 +1341,32 @@
           }
         }
       },
+      "module_maxdhwchargingtime": {
+        "name": "Maksymalny czas ładowania CWU (setting)"
+      },
+      "module_mixerparameter": {
+        "name": "Parametr zaworu mieszającego (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_normalsupplytemp": {
+        "name": "Normalna zadana temperatura zasilania (setting)"
+      },
+      "module_outsidesensorcorrection": {
+        "name": "Korekta czujnika zewnętrznego (setting)"
+      },
+      "module_pumpspeedmax": {
+        "name": "Maksymalna prędkość pompy (setting)"
+      },
+      "module_pumpspeedmin": {
+        "name": "Minimalna prędkość pompy (setting)"
+      },
       "module_roomfrostprotectiontemp": {
         "name": "Temperatura pomieszczenia ochrony przed zamarzaniem (setting)",
         "state_attributes": {
@@ -1251,6 +1377,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Wpływ pomieszczenia P (setting)"
       },
       "module_roomnormaltemp": {
         "name": "Normalna temperatura pomieszczenia (setting)",
@@ -1273,6 +1402,15 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "module_roomthermostatfunction": {
+        "name": "Funkcja termostatu pokojowego (setting)"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Obniżona zadana temperatura zasilania (setting)"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Obniżenie wartości zadanej przy uzysku solarnym (setting)"
       },
       "module_summerwinterchangeovertemp": {
         "name": "Przełączanie lato / zima (setting)",
@@ -1309,6 +1447,28 @@
       },
       "room_boilermcboosttemp": {
         "name": "Podwyższenie temperatury kotła (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwmaxtemp": {
+        "name": "Maksymalna temperatura CWU (zapisana) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwsetbacktemp": {
+        "name": "Obniżona zadana temperatura CWU (zapisana) (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1417,6 +1577,28 @@
           }
         }
       },
+      "room_legionellacirculationtime": {
+        "name": "Czas cyrkulacji, ochrona przed legionellą i szybkie ładowanie CWU (zapisany) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellasetpoint": {
+        "name": "Zadana temperatura ochrony przed legionellą (zapisana) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "room_roomfrostprotectiontemp": {
         "name": "Temperatura pomieszczenia ochrony przed zamarzaniem (setting)",
         "state_attributes": {
@@ -1439,8 +1621,33 @@
           }
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Korekta czujnika pokojowego (setting)"
+      },
       "room_roomsetbacktemp": {
         "name": "Obniżona temperatura pomieszczenia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimeendday": {
+        "name": "Koniec czasu letniego, dzień (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimestartday": {
+        "name": "Początek czasu letniego, dzień (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1483,8 +1690,22 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Wcześniejsze załączenie (setting)"
+      },
       "room_switchonruntime": {
         "name": "Wyprzedzenie optymalizacji załączenia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Opóźnienie kotła (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1532,6 +1753,198 @@
           }
         }
       },
+      "manager_dhwloadingpriority": {
+        "name": "Priorytet ładowania CWU (setting)",
+        "state": {
+          "priority": "Priorytet",
+          "sliding": "Przesuwny",
+          "parallel": "Równoległy"
+        }
+      },
+      "manager_inputh1function": {
+        "name": "Funkcja wejścia H1 (setting)",
+        "state": {
+          "heating_release": "Zezwolenie ogrzewania",
+          "dhwrelease": "Zezwolenie CWU",
+          "boiler_standby": "Czuwanie kotła (WTC)",
+          "system_standby": "Instalacja w czuwaniu",
+          "special_level": "Poziom specjalny",
+          "boiler_lock": "Blokada kotła (WTC)"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Sygnał wejścia N1 (setting)",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
+      "manager_legionellasolar": {
+        "name": "Wykorzystanie solarne podczas ochrony przed legionellą (setting)",
+        "state": {
+          "off": "Wył.",
+          "on": "Zał."
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Tryb pracy (setting)",
+        "state": {
+          "standby": "Czuwanie",
+          "heating_operation": "Ogrzewanie",
+          "setback_operation": "Tryb obniżony",
+          "holiday_summer": "Urlop / lato",
+          "heating_program1": "Program grzewczy 1",
+          "heating_program2": "Program grzewczy 2",
+          "heating_program3": "Program grzewczy 3",
+          "boiler_standby": "Czuwanie kotła (WTC)"
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Funkcja wyjścia MFA 1 (setting)",
+        "state": {
+          "fault": "Usterka",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump": "Pompa cyrkulacyjna",
+          "feed_pump": "Pompa zasilająca",
+          "neutralisation_pump": "Pompa neutralizacji"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Funkcja wyjścia MFA 2 (setting)",
+        "state": {
+          "fault": "Usterka",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump": "Pompa cyrkulacyjna",
+          "feed_pump": "Pompa zasilająca",
+          "neutralisation_pump": "Pompa neutralizacji"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Funkcja wyjścia VA (setting)",
+        "state": {
+          "fault": "Usterka",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump": "Pompa cyrkulacyjna",
+          "feed_pump": "Pompa zasilająca",
+          "neutralisation_pump": "Pompa neutralizacji"
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Zmiana kolejności (setting)",
+        "state": {
+          "sequence1": "Sekwencja 1",
+          "sequence2": "Sekwencja 2",
+          "by_time": "Według czasu",
+          "by_load": "Według obciążenia"
+        }
+      },
+      "manager_summertimeendmonth": {
+        "name": "Koniec czasu letniego, miesiąc (setting)",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summertimestartmonth": {
+        "name": "Początek czasu letniego, miesiąc (setting)",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_operatingmode": {
+        "name": "Tryb pracy (setting)",
+        "state": {
+          "standby": "Czuwanie",
+          "heating_operation": "Ogrzewanie",
+          "setback_operation": "Tryb obniżony",
+          "holiday_summer": "Urlop / lato",
+          "heating_program1": "Program grzewczy 1",
+          "heating_program2": "Program grzewczy 2",
+          "heating_program3": "Program grzewczy 3",
+          "boiler_standby": "Czuwanie kotła (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_pumpspeedvariant": {
+        "name": "Wariant prędkości pompy (setting)",
+        "state": {
+          "by_operating_level": "Według poziomu pracy",
+          "by_curve": "Według krzywej"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Tryb obniżenia (setting)",
+        "state": {
+          "antifreeze": "Ochrona przed zamarzaniem",
+          "setback": "Obniżenie"
+        }
+      },
+      "module_solaryieldhc": {
+        "name": "Uzysk solarny obiegu grzewczego (setting)",
+        "state": {
+          "off": "Wył.",
+          "heating_program3": "Program grzewczy 3",
+          "supply_max": "Maksymalne zasilanie"
+        }
+      },
+      "room_buildingconstruction": {
+        "name": "Konstrukcja budynku (setting)",
+        "state": {
+          "heavy": "Ciężki",
+          "light": "Lekki"
+        }
+      },
+      "room_circwithlegionella": {
+        "name": "Cyrkulacja podczas ochrony przed legionellą (setting)",
+        "state": {
+          "off": "Wył.",
+          "on": "Zał."
+        }
+      },
       "room_controlvariation": {
         "name": "Wariant regulacji (setting)",
         "state": {
@@ -1549,11 +1962,168 @@
           }
         }
       },
+      "room_dhwlegionelladay": {
+        "name": "Dzień ochrony przed legionellą (zapisany) (setting)",
+        "state": {
+          "off": "Wył.",
+          "monday": "Poniedziałek",
+          "tuesday": "Wtorek",
+          "wednesday": "Środa",
+          "thursday": "Czwartek",
+          "friday": "Piątek",
+          "saturday": "Sobota",
+          "sunday": "Niedziela"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwloadingpriority": {
+        "name": "Priorytet CWU (zapisany) (setting)",
+        "state": {
+          "priority": "Priorytet",
+          "sliding": "Przesuwny",
+          "parallel": "Równoległy"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_heatingcircuittype": {
+        "name": "Typ obiegu grzewczego (setting)",
+        "state": {
+          "floor_base_heating": "Wygrzewanie podstawowe podłogi",
+          "floor_heating": "Ogrzewanie podłogowe",
+          "radiator60": "Grzejniki 60 °C",
+          "radiator70": "Grzejniki 70 °C",
+          "convector": "Konwektory",
+          "universal": "Uniwersalny"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "room_holidaytemplevel": {
         "name": "Poziom temperatury podczas urlopu (setting)",
         "state": {
           "antifreeze": "Ochrona przed zamarzaniem",
           "setback": "Obniżenie"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Funkcja wejścia H1 (setting)",
+        "state": {
+          "standby_frost_protection": "Czuwanie z ochroną przed zamarzaniem",
+          "setback_level": "Poziom obniżony",
+          "normal_level": "Poziom normalny"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellasolar": {
+        "name": "Wykorzystanie solarne podczas ochrony przed legionellą (setting)",
+        "state": {
+          "off": "Wył.",
+          "on": "Zał."
+        }
+      },
+      "room_operatingmode": {
+        "name": "Tryb pracy (setting)",
+        "state": {
+          "standby": "Czuwanie",
+          "heating_operation": "Ogrzewanie",
+          "setback_operation": "Tryb obniżony",
+          "holiday_summer": "Urlop / lato",
+          "heating_program1": "Program grzewczy 1",
+          "heating_program2": "Program grzewczy 2",
+          "heating_program3": "Program grzewczy 3",
+          "boiler_standby": "Czuwanie kotła (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_reducedoperation": {
+        "name": "Tryb obniżenia (setting)",
+        "state": {
+          "antifreeze": "Ochrona przed zamarzaniem",
+          "setback": "Obniżenie"
+        }
+      },
+      "room_summertimeendmonth": {
+        "name": "Koniec czasu letniego, miesiąc (setting)",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimestartmonth": {
+        "name": "Początek czasu letniego, miesiąc (setting)",
+        "state": {
+          "january": "Styczeń",
+          "february": "Luty",
+          "march": "Marzec",
+          "april": "Kwiecień",
+          "may": "Maj",
+          "june": "Czerwiec",
+          "july": "Lipiec",
+          "august": "Sierpień",
+          "september": "Wrzesień",
+          "october": "Październik",
+          "november": "Listopad",
+          "december": "Grudzień"
         },
         "state_attributes": {
           "vendor_code": {
@@ -6703,8 +7273,10 @@
         "state": {
           "heating_release": "Zezwolenie ogrzewania",
           "dhwrelease": "Zezwolenie CWU",
+          "boiler_standby": "Czuwanie kotła (WTC)",
           "system_standby": "Instalacja w czuwaniu",
-          "special_level": "Poziom specjalny"
+          "special_level": "Poziom specjalny",
+          "boiler_lock": "Blokada kotła (WTC)"
         }
       },
       "manager_inputn1signal": {
@@ -8776,6 +9348,22 @@
     "switch": {
       "writes": {
         "name": "Writes"
+      }
+    },
+    "time": {
+      "manager_legionellastarttime": {
+        "name": "Godzina ochrony przed legionellą (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellastarttime": {
+        "name": "Godzina ochrony przed legionellą (setting)"
       }
     },
     "text": {

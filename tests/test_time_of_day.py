@@ -290,5 +290,6 @@ def test_the_names_are_generated_once_a_time_is_writable(tmp_path):
     for entity in names.values():  # every entry that may be read has its label in the select too
         assert set(entity["select"]["manager_dhwloadingpriority"]["state"]) == {"priority", "sliding", "parallel"}
     data = metadata("ka/DHWLoadingPriority")
+    data["messages"]["fs3/LegionellaStartTime"].pop("write", None)  # the third of 4.9.0, not one of `shapes`
     (tmp_path / "metadata.json").write_text(json.dumps(data), encoding="utf-8")
     assert "time" not in script.translations(model_module, "en")["entity"]

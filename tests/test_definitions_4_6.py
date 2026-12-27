@@ -1,6 +1,6 @@
 """Definitions 4.6.0: manufacturer settings and the burner hours at the last service of the gas boilers, more settings
 of the three automats of the WTC-A, the total counters of the automat 03.06 (test_definitions_4_0.py), and hot-water
-settings of the heating modules and room units that were hypotheses. All read only."""
+settings of the heating modules and room units that were hypotheses. All read only until 4.9.0, which opens six."""
 from __future__ import annotations
 
 import pytest
@@ -36,11 +36,13 @@ GONE = {f"bc{b}/ManufacturerSettings" for b in range(1, 5)} | {"ga12/AutomatPump
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.8.0" and model.commit == "59389e6"
+    assert release_of(model.version) == "4.9.0" and model.commit == "0107c47"
     assert ADDED <= set(model.messages) and not ADDED & set(model.hypotheses)
     assert AGAIN <= set(model.hypotheses)
     assert not GONE & set(model.messages)  # all six were hypotheses
-    assert not any(model.messages[key].writable for key in ADDED)
+    assert {key for key in ADDED if model.messages[key].writable} == {  # 4.9.0
+        "em2/DHWSwitchDiff", "em3/DHWSwitchDiff", "em2/MaxDHWChargingTime", "em3/MaxDHWChargingTime",
+        "fs1/LegionellaStartTime", "fs3/LegionellaStartTime"}
     entities = [e for e in model.value_entities if e.message.key in ADDED]
     assert {e.message.key for e in entities} == ADDED
     # counters are enabled, settings created disabled

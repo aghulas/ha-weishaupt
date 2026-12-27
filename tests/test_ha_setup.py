@@ -83,7 +83,7 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     assert state_of(hass, entry, "ka/BlockingTime/value").state == "1"
     assert state_of(hass, entry, "ka/DHWSwitchDiff/value").attributes["device_class"] == "temperature_delta"
     mode = state_of(hass, entry, "ka/DHWLoadingPriority/value")
-    assert mode.state == "priority" and mode.attributes["options"] == ["priority", "sliding", "parallel"]
+    assert mode.state == "parallel" and mode.attributes["options"] == ["priority", "sliding", "parallel"]
     # passive messages, from ebusd's cache
     assert state_of(hass, entry, "ka/Boiler1Status/operatingphase").state == "burner_in_operation"
     assert state_of(hass, entry, "ka/Boiler1Status/flame", "binary_sensor").state == STATE_ON
@@ -149,7 +149,7 @@ async def test_entity_of_a_renamed_message_keeps_its_registry_entry(hass, fake):
     new = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_ka/DHWLoadingPriority/value")
     assert new == old.entity_id == "sensor.system_manager_hot_water_operating_mode"
     state = hass.states.get(new)  # the user had it enabled: it stays enabled and is read
-    assert state.state == "priority" and state.attributes["friendly_name"].endswith("Hot water loading priority")
+    assert state.state == "parallel" and state.attributes["friendly_name"].endswith("Hot water loading priority")
 
 
 async def test_weekly_program_and_fault_history(hass, fake, monkeypatch, entity_registry_enabled_by_default):

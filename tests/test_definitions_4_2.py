@@ -26,6 +26,10 @@ PROMOTED = frozenset(
     + ["fs1/SwitchOnAdvance", "fs2/SwitchOnAdvance", "bc1/FlowDifferential", "bc2/FlowDifferential",
        "ka/OperatingMode", "ka/OutputMFA1State", "ka/OutputVAState"])
 # the live states among them: created enabled; the settings are created disabled, as every other setting
+# written from 4.9.0
+OPENED = {f"{em}/{n}" for em in ("em2", "em3") for n in MODULES if n not in ("ScreedDryingDay", "Adaptation")} | {
+    f"{fs}/{n}" for fs in ("fs1", "fs3") for n in ("InputH1Function", "WTCDelay")} | {
+    "fs1/SwitchOnAdvance", "ka/OperatingMode"}
 ENABLED = {"ka/OutputMFA1State", "ka/OutputVAState", "em2/ScreedDryingDay", "em3/ScreedDryingDay",
            *(f"{fs}/CurrentStartOptimisation" for fs in ("fs1", "fs2", "fs3"))}
 PAIRS = {"ob/BurnerStartsPair", "ob/BurnerHoursPair", "ob/OilConsumptionPair"}
@@ -38,21 +42,22 @@ def model():
 
 
 def test_the_bundled_release(model):
-    assert release_of(model.version) == "4.8.0" and model.commit == "59389e6"
-    assert len(model.messages) == 3485 and len(model.hypotheses) == 1054
+    assert release_of(model.version) == "4.9.0" and model.commit == "0107c47"
+    assert len(model.messages) == 3481 and len(model.hypotheses) == 1050
 
 
-def test_the_former_hypotheses_are_ordinary_read_only_messages(model):
+def test_the_former_hypotheses_are_ordinary_messages(model):
     assert len(PROMOTED) == 42 and PROMOTED <= set(model.messages) and not PROMOTED & set(model.hypotheses)
     for key in PROMOTED:
         message = model.messages[key]
-        assert message.read and message.write is None and not message.experimental and message.level is None, key
+        assert message.read and not message.experimental and message.level is None, key
+        assert (message.write is not None) is (key in OPENED), key
     entities = [e for e in model.value_entities if e.message.key in PROMOTED]
     assert {e.message.key for e in entities} == PROMOTED and len(entities) == 42
     assert {e.platform for e in entities} == {"sensor", "binary_sensor"}
     assert {e.message.key for e in entities if e.enabled_default} == ENABLED
     assert not PROMOTED & {d.message.key for d in model.experimental_entities}
-    assert not PROMOTED & {d.message.key for d in model.setting_entities}
+    assert PROMOTED & {d.message.key for d in model.setting_entities} == OPENED
 
 
 def test_the_grouped_oil_reads_make_no_entity(model):

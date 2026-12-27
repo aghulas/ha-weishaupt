@@ -65,16 +65,16 @@ async def test_labels_follow_the_language_of_the_server(hass, fake, entity_regis
 async def test_without_lists_in_the_metadata_nothing_changes(hass, fake, entity_registry_enabled_by_default):
     """A metadata without code lists (1.5.0 and older) beside the configuration: numbers only."""
     data = _without_lists(json.loads(METADATA_FILE.read_text()))
-    data["definitions"]["version"] = "4.8.1"
+    data["definitions"]["version"] = "4.9.1"
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-4.8.1.json").write_bytes(text)
-    (folder / "sha256sums-4.8.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.8.1.json\n")
+    (folder / "weishaupt-metadata-4.9.1.json").write_bytes(text)
+    (folder / "sha256sums-4.9.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.9.1.json\n")
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     await settled(hass, entry)
-    assert entry.runtime_data.model.version == "4.8.1"
+    assert entry.runtime_data.model.version == "4.9.1"
     entry.runtime_data.store("ka/ErrorStatus", ("36",))
     await hass.async_block_till_done()
     pending = state_of(hass, entry, "ka/ErrorStatus/value")
@@ -154,7 +154,7 @@ async def test_a_boiler_missing_for_a_while_keeps_its_type(hass, fake, entity_re
 
 async def test_a_boiler_the_restarted_bridge_does_not_list_yet_keeps_its_type(hass, entity_registry_enabled_by_default):
     install(hass, by_boiler(bundled()))
-    entry, bus, patches = await _mqtt(hass, "4.8.0", ["ga12", "bc2", "ka", "em1", "broadcast"])
+    entry, bus, patches = await _mqtt(hass, "4.9.0", ["ga12", "bc2", "ka", "em1", "broadcast"])
     try:
         bus.emit("weishaupt/ka/state", {"ErrorStatus": 36})
         info = json.loads(bus.retained["weishaupt/bridge/info"])
@@ -174,7 +174,7 @@ async def test_the_codes_follow_the_boilers_of_the_bridge(hass, entity_registry_
             (["ga12", "bc2"], [], {11: "F11", 15: None, 36: None, 77: None, 181: "181"}),
             (["bc1"], ["bc2", "ga12_2", "ob_2"], {11: None, 36: None, 181: "181"}),
             ([], [], {11: None, 36: None, 181: "181"})):
-        entry, bus, patches = await _mqtt(hass, "4.8.0", [*circuits, "ka", "em1", "fs1", "broadcast"],
+        entry, bus, patches = await _mqtt(hass, "4.9.0", [*circuits, "ka", "em1", "fs1", "broadcast"],
                                           {"circuits_waiting": waiting, "manager_status": True})
         try:
             for value, code in shown.items():
@@ -190,7 +190,7 @@ async def test_the_codes_follow_the_boilers_of_the_bridge(hass, entity_registry_
 
 async def test_a_bridge_that_finds_the_boiler_it_waited_for(hass, entity_registry_enabled_by_default):
     install(hass, by_boiler(bundled()))
-    entry, bus, patches = await _mqtt(hass, "4.8.0", ["bc1", "ka", "em1", "broadcast"],
+    entry, bus, patches = await _mqtt(hass, "4.9.0", ["bc1", "ka", "em1", "broadcast"],
                                       {"circuits_waiting": ["bc2", "ob_2"]})
     try:
         bus.emit("weishaupt/ka/state", {"ErrorStatus": 36})
@@ -208,7 +208,7 @@ async def test_a_boiler_the_bridge_has_no_definitions_for(hass, entity_registry_
     """`boilers_without_definitions` of `bridge/info` (bridge 0.6.5): the number alone, as over ebusd, and the entities
     follow it without a reload. Missing (an older bridge) or malformed, it changes nothing."""
     install(hass, by_boiler(bundled()))
-    entry, bus, patches = await _mqtt(hass, "4.8.0", ["bc1", "ka", "em1", "fs1", "broadcast"],
+    entry, bus, patches = await _mqtt(hass, "4.9.0", ["bc1", "ka", "em1", "fs1", "broadcast"],
                                       {"boilers_without_definitions": ["18"]})
     keys = ("ka/ErrorStatus", "fs1/ErrorCode", "fs1/ErrorStatus")
     try:

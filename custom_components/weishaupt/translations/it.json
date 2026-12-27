@@ -1010,6 +1010,17 @@
           }
         }
       },
+      "manager_calorifierexcesstemp": {
+        "name": "Sovratemperatura accumulo (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_calorifierswitchdiff": {
         "name": "Differenziale di commutazione accumulo (setting)",
         "state_attributes": {
@@ -1023,6 +1034,17 @@
       },
       "manager_changeovertime": {
         "name": "Tempo di cambio sequenza caldaie (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decoupleexcesstemp": {
+        "name": "Sovratemperatura separatore (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1054,8 +1076,36 @@
           }
         }
       },
+      "manager_dhwexcesstemp": {
+        "name": "Sovratemperatura ACS (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_dhwloadtime": {
         "name": "Tempo massimo di carica ACS (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwmaxload": {
+        "name": "Carico massimo per ACS (setting)"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "Massimo ACS (setting)"
+      },
+      "manager_dhwsetbacktemp": {
+        "name": "Setpoint ACS ridotto (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1111,6 +1161,17 @@
       },
       "manager_legionellasetpoint": {
         "name": "Setpoint protezione antilegionella (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_modulationdifftemp": {
+        "name": "Differenziale di modulazione (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1197,6 +1258,28 @@
           }
         }
       },
+      "manager_summertimeendday": {
+        "name": "Fine ora legale, giorno (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summertimestartday": {
+        "name": "Inizio ora legale, giorno (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_summerwinterchangeovertemp": {
         "name": "Commutazione estate / inverno (setting)",
         "state_attributes": {
@@ -1230,6 +1313,23 @@
           }
         }
       },
+      "module_circulationreturnsettemp": {
+        "name": "Setpoint ritorno ricircolo (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_dhwswitchdiff": {
+        "name": "Differenziale di commutazione ACS (setting)"
+      },
+      "module_frostprotectiontemp": {
+        "name": "Temperatura antigelo (setting)"
+      },
       "module_gradientcurve": {
         "name": "Pendenza della curva climatica (setting)",
         "state_attributes": {
@@ -1241,6 +1341,32 @@
           }
         }
       },
+      "module_maxdhwchargingtime": {
+        "name": "Durata massima di carica ACS (setting)"
+      },
+      "module_mixerparameter": {
+        "name": "Parametro miscelatrice (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_normalsupplytemp": {
+        "name": "Setpoint di mandata normale (setting)"
+      },
+      "module_outsidesensorcorrection": {
+        "name": "Correzione sonda esterna (setting)"
+      },
+      "module_pumpspeedmax": {
+        "name": "Velocità massima della pompa (setting)"
+      },
+      "module_pumpspeedmin": {
+        "name": "Velocità minima della pompa (setting)"
+      },
       "module_roomfrostprotectiontemp": {
         "name": "Temperatura ambiente antigelo (setting)",
         "state_attributes": {
@@ -1251,6 +1377,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Influenza ambiente P (setting)"
       },
       "module_roomnormaltemp": {
         "name": "Temperatura ambiente normale (setting)",
@@ -1273,6 +1402,15 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "module_roomthermostatfunction": {
+        "name": "Funzione termostato ambiente (setting)"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Setpoint di mandata ridotto (setting)"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Riduzione del setpoint con apporto solare (setting)"
       },
       "module_summerwinterchangeovertemp": {
         "name": "Commutazione estate / inverno (setting)",
@@ -1309,6 +1447,28 @@
       },
       "room_boilermcboosttemp": {
         "name": "Sovratemperatura caldaia (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwmaxtemp": {
+        "name": "Temperatura ACS massima (memorizzata) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwsetbacktemp": {
+        "name": "Setpoint ACS ridotto (memorizzato) (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1417,6 +1577,28 @@
           }
         }
       },
+      "room_legionellacirculationtime": {
+        "name": "Tempo di ricircolo, antilegionella e carica rapida ACS (memorizzato) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellasetpoint": {
+        "name": "Setpoint antilegionella (memorizzato) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "room_roomfrostprotectiontemp": {
         "name": "Temperatura ambiente antigelo (setting)",
         "state_attributes": {
@@ -1439,8 +1621,33 @@
           }
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Correzione della sonda ambiente (setting)"
+      },
       "room_roomsetbacktemp": {
         "name": "Temperatura ambiente ridotta (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimeendday": {
+        "name": "Fine ora legale, giorno (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimestartday": {
+        "name": "Inizio ora legale, giorno (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1483,8 +1690,22 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Anticipo di accensione (setting)"
+      },
       "room_switchonruntime": {
         "name": "Anticipo ottimizzato di accensione (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Ritardo caldaia (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1532,6 +1753,198 @@
           }
         }
       },
+      "manager_dhwloadingpriority": {
+        "name": "Priorità carica ACS (setting)",
+        "state": {
+          "priority": "Priorità",
+          "sliding": "Scorrevole",
+          "parallel": "Parallelo"
+        }
+      },
+      "manager_inputh1function": {
+        "name": "Funzione ingresso H1 (setting)",
+        "state": {
+          "heating_release": "Abilitazione riscaldamento",
+          "dhwrelease": "Abilitazione acqua calda sanitaria",
+          "boiler_standby": "Standby caldaia (WTC)",
+          "system_standby": "Impianto in standby",
+          "special_level": "Livello speciale",
+          "boiler_lock": "Blocco caldaia (WTC)"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Segnale ingresso N1 (setting)",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
+      "manager_legionellasolar": {
+        "name": "Uso solare durante la protezione antilegionella (setting)",
+        "state": {
+          "off": "Spento",
+          "on": "Acceso"
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Modalità di funzionamento (setting)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Riscaldamento",
+          "setback_operation": "Ridotto",
+          "holiday_summer": "Vacanze / estate",
+          "heating_program1": "Programma di riscaldamento 1",
+          "heating_program2": "Programma di riscaldamento 2",
+          "heating_program3": "Programma di riscaldamento 3",
+          "boiler_standby": "Standby caldaia (WTC)"
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Funzione uscita MFA 1 (setting)",
+        "state": {
+          "fault": "Guasto",
+          "dhwpump": "Pompa acqua calda sanitaria",
+          "circulation_pump": "Pompa di ricircolo",
+          "feed_pump": "Pompa di alimentazione",
+          "neutralisation_pump": "Pompa di neutralizzazione"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Funzione uscita MFA 2 (setting)",
+        "state": {
+          "fault": "Guasto",
+          "dhwpump": "Pompa acqua calda sanitaria",
+          "circulation_pump": "Pompa di ricircolo",
+          "feed_pump": "Pompa di alimentazione",
+          "neutralisation_pump": "Pompa di neutralizzazione"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Funzione uscita VA (setting)",
+        "state": {
+          "fault": "Guasto",
+          "dhwpump": "Pompa acqua calda sanitaria",
+          "circulation_pump": "Pompa di ricircolo",
+          "feed_pump": "Pompa di alimentazione",
+          "neutralisation_pump": "Pompa di neutralizzazione"
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Cambio sequenza (setting)",
+        "state": {
+          "sequence1": "Sequenza 1",
+          "sequence2": "Sequenza 2",
+          "by_time": "Per tempo",
+          "by_load": "Per carico"
+        }
+      },
+      "manager_summertimeendmonth": {
+        "name": "Fine ora legale, mese (setting)",
+        "state": {
+          "january": "Gennaio",
+          "february": "Febbraio",
+          "march": "Marzo",
+          "april": "Aprile",
+          "may": "Maggio",
+          "june": "Giugno",
+          "july": "Luglio",
+          "august": "Agosto",
+          "september": "Settembre",
+          "october": "Ottobre",
+          "november": "Novembre",
+          "december": "Dicembre"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summertimestartmonth": {
+        "name": "Inizio ora legale, mese (setting)",
+        "state": {
+          "january": "Gennaio",
+          "february": "Febbraio",
+          "march": "Marzo",
+          "april": "Aprile",
+          "may": "Maggio",
+          "june": "Giugno",
+          "july": "Luglio",
+          "august": "Agosto",
+          "september": "Settembre",
+          "october": "Ottobre",
+          "november": "Novembre",
+          "december": "Dicembre"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_operatingmode": {
+        "name": "Modalità di funzionamento (setting)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Riscaldamento",
+          "setback_operation": "Ridotto",
+          "holiday_summer": "Vacanze / estate",
+          "heating_program1": "Programma di riscaldamento 1",
+          "heating_program2": "Programma di riscaldamento 2",
+          "heating_program3": "Programma di riscaldamento 3",
+          "boiler_standby": "Standby caldaia (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_pumpspeedvariant": {
+        "name": "Variante velocità pompa (setting)",
+        "state": {
+          "by_operating_level": "Secondo il livello di funzionamento",
+          "by_curve": "Secondo la curva"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Funzionamento ridotto (setting)",
+        "state": {
+          "antifreeze": "Antigelo",
+          "setback": "Ridotto"
+        }
+      },
+      "module_solaryieldhc": {
+        "name": "Apporto solare circuito di riscaldamento (setting)",
+        "state": {
+          "off": "Spento",
+          "heating_program3": "Programma di riscaldamento 3",
+          "supply_max": "Mandata massima"
+        }
+      },
+      "room_buildingconstruction": {
+        "name": "Tipo di costruzione (setting)",
+        "state": {
+          "heavy": "Pesante",
+          "light": "Leggero"
+        }
+      },
+      "room_circwithlegionella": {
+        "name": "Ricircolo durante la protezione antilegionella (setting)",
+        "state": {
+          "off": "Spento",
+          "on": "Acceso"
+        }
+      },
       "room_controlvariation": {
         "name": "Variante di regolazione (setting)",
         "state": {
@@ -1549,11 +1962,168 @@
           }
         }
       },
+      "room_dhwlegionelladay": {
+        "name": "Giorno antilegionella (memorizzato) (setting)",
+        "state": {
+          "off": "Spento",
+          "monday": "Lunedì",
+          "tuesday": "Martedì",
+          "wednesday": "Mercoledì",
+          "thursday": "Giovedì",
+          "friday": "Venerdì",
+          "saturday": "Sabato",
+          "sunday": "Domenica"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwloadingpriority": {
+        "name": "Priorità ACS (memorizzata) (setting)",
+        "state": {
+          "priority": "Priorità",
+          "sliding": "Scorrevole",
+          "parallel": "Parallelo"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_heatingcircuittype": {
+        "name": "Tipo di circuito di riscaldamento (setting)",
+        "state": {
+          "floor_base_heating": "Riscaldamento di base del pavimento",
+          "floor_heating": "Riscaldamento a pavimento",
+          "radiator60": "Radiatori 60 °C",
+          "radiator70": "Radiatori 70 °C",
+          "convector": "Convettori",
+          "universal": "Universale"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "room_holidaytemplevel": {
         "name": "Livello di temperatura vacanze (setting)",
         "state": {
           "antifreeze": "Antigelo",
           "setback": "Ridotto"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Funzione ingresso H1 (setting)",
+        "state": {
+          "standby_frost_protection": "Standby con protezione antigelo",
+          "setback_level": "Livello ridotto",
+          "normal_level": "Livello normale"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellasolar": {
+        "name": "Uso solare durante la protezione antilegionella (setting)",
+        "state": {
+          "off": "Spento",
+          "on": "Acceso"
+        }
+      },
+      "room_operatingmode": {
+        "name": "Modalità di funzionamento (setting)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Riscaldamento",
+          "setback_operation": "Ridotto",
+          "holiday_summer": "Vacanze / estate",
+          "heating_program1": "Programma di riscaldamento 1",
+          "heating_program2": "Programma di riscaldamento 2",
+          "heating_program3": "Programma di riscaldamento 3",
+          "boiler_standby": "Standby caldaia (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_reducedoperation": {
+        "name": "Funzionamento ridotto (setting)",
+        "state": {
+          "antifreeze": "Antigelo",
+          "setback": "Ridotto"
+        }
+      },
+      "room_summertimeendmonth": {
+        "name": "Fine ora legale, mese (setting)",
+        "state": {
+          "january": "Gennaio",
+          "february": "Febbraio",
+          "march": "Marzo",
+          "april": "Aprile",
+          "may": "Maggio",
+          "june": "Giugno",
+          "july": "Luglio",
+          "august": "Agosto",
+          "september": "Settembre",
+          "october": "Ottobre",
+          "november": "Novembre",
+          "december": "Dicembre"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimestartmonth": {
+        "name": "Inizio ora legale, mese (setting)",
+        "state": {
+          "january": "Gennaio",
+          "february": "Febbraio",
+          "march": "Marzo",
+          "april": "Aprile",
+          "may": "Maggio",
+          "june": "Giugno",
+          "july": "Luglio",
+          "august": "Agosto",
+          "september": "Settembre",
+          "october": "Ottobre",
+          "november": "Novembre",
+          "december": "Dicembre"
         },
         "state_attributes": {
           "vendor_code": {
@@ -6703,8 +7273,10 @@
         "state": {
           "heating_release": "Abilitazione riscaldamento",
           "dhwrelease": "Abilitazione acqua calda sanitaria",
+          "boiler_standby": "Standby caldaia (WTC)",
           "system_standby": "Impianto in standby",
-          "special_level": "Livello speciale"
+          "special_level": "Livello speciale",
+          "boiler_lock": "Blocco caldaia (WTC)"
         }
       },
       "manager_inputn1signal": {
@@ -8776,6 +9348,22 @@
     "switch": {
       "writes": {
         "name": "Writes"
+      }
+    },
+    "time": {
+      "manager_legionellastarttime": {
+        "name": "Ora di inizio antilegionella (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellastarttime": {
+        "name": "Ora di inizio antilegionella (setting)"
       }
     },
     "text": {

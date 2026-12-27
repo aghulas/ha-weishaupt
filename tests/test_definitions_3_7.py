@@ -35,7 +35,7 @@ RENAMED = {"StorageTopTemp": "BufferTopTemp", "StorageBottomTemp": "BufferBottom
 # WRSol messages a later release adds, without a former name (3.8.0: the solar pump speed; 3.9.0: the average pump
 # speed and the collector power)
 ADDED_LATER = {"CollectorPumpSpeed", "CollectorPumpAverageSpeed", "CollectorPower"}
-HYPOTHESES = {"ErrorBits"}  # 4.4.0: no ordinary entity (4.5.0 made the other one, CollectorPowerRaw, public)
+HYPOTHESES = {"ErrorBits", "YieldTotalLow"}  # no ordinary entity. 4.4.0 (4.5.0 made its other one, CollectorPowerRaw, public), 4.9.0
 
 
 def wrsol_names() -> set[str]:
@@ -61,7 +61,7 @@ def _readings(device: str) -> list[dict]:
 
 def test_the_bundled_release():
     model = Model.load()
-    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0", "4.7.0", "4.7.1", "4.8.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
+    assert release_of(model.version) in ("3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0", "4.7.0", "4.7.1", "4.8.0", "4.9.0")  # 3.8.0 and 3.9.0 keep what 3.7.0 renamed
 
 
 def test_the_wrsol_renamed():

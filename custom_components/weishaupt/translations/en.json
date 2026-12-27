@@ -1010,6 +1010,17 @@
           }
         }
       },
+      "manager_calorifierexcesstemp": {
+        "name": "Buffer excess (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_calorifierswitchdiff": {
         "name": "Calorifier switching differential (setting)",
         "state_attributes": {
@@ -1023,6 +1034,17 @@
       },
       "manager_changeovertime": {
         "name": "Boiler sequence changeover time (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_decoupleexcesstemp": {
+        "name": "De-couple excess (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1054,8 +1076,36 @@
           }
         }
       },
+      "manager_dhwexcesstemp": {
+        "name": "Hot water excess (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_dhwloadtime": {
         "name": "Maximum hot water loading time (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_dhwmaxload": {
+        "name": "Maximum load for hot water (setting)"
+      },
+      "manager_dhwmaxtemp": {
+        "name": "Hot water maximum (setting)"
+      },
+      "manager_dhwsetbacktemp": {
+        "name": "Reduced hot water setpoint (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1111,6 +1161,17 @@
       },
       "manager_legionellasetpoint": {
         "name": "Legionella protection setpoint (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_modulationdifftemp": {
+        "name": "Modulation differential (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1197,6 +1258,28 @@
           }
         }
       },
+      "manager_summertimeendday": {
+        "name": "Summer time end, day (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summertimestartday": {
+        "name": "Summer time start, day (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_summerwinterchangeovertemp": {
         "name": "Summer / winter changeover (setting)",
         "state_attributes": {
@@ -1230,6 +1313,23 @@
           }
         }
       },
+      "module_circulationreturnsettemp": {
+        "name": "Circulation return setpoint (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_dhwswitchdiff": {
+        "name": "Hot water switching differential (setting)"
+      },
+      "module_frostprotectiontemp": {
+        "name": "Frost protection temperature (setting)"
+      },
       "module_gradientcurve": {
         "name": "Heating curve gradient (setting)",
         "state_attributes": {
@@ -1241,6 +1341,32 @@
           }
         }
       },
+      "module_maxdhwchargingtime": {
+        "name": "Maximum hot water charging time (setting)"
+      },
+      "module_mixerparameter": {
+        "name": "Mixer parameter (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_normalsupplytemp": {
+        "name": "Normal flow setpoint (setting)"
+      },
+      "module_outsidesensorcorrection": {
+        "name": "Outside sensor correction (setting)"
+      },
+      "module_pumpspeedmax": {
+        "name": "Maximum pump speed (setting)"
+      },
+      "module_pumpspeedmin": {
+        "name": "Minimum pump speed (setting)"
+      },
       "module_roomfrostprotectiontemp": {
         "name": "Frost protection room temperature (setting)",
         "state_attributes": {
@@ -1251,6 +1377,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "module_roominfluencep": {
+        "name": "Room influence P (setting)"
       },
       "module_roomnormaltemp": {
         "name": "Normal room temperature (setting)",
@@ -1273,6 +1402,15 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "module_roomthermostatfunction": {
+        "name": "Room thermostat function (setting)"
+      },
+      "module_setbacksupplytemp": {
+        "name": "Setback flow setpoint (setting)"
+      },
+      "module_solarsetpointreduction": {
+        "name": "Setpoint reduction with solar yield (setting)"
       },
       "module_summerwinterchangeovertemp": {
         "name": "Summer / winter changeover (setting)",
@@ -1309,6 +1447,28 @@
       },
       "room_boilermcboosttemp": {
         "name": "Boiler boost offset (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwmaxtemp": {
+        "name": "Maximum hot water temperature (stored) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwsetbacktemp": {
+        "name": "Reduced hot water setpoint (stored) (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1417,6 +1577,28 @@
           }
         }
       },
+      "room_legionellacirculationtime": {
+        "name": "Circulation run time, legionella protection and hot-water push (stored) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellasetpoint": {
+        "name": "Legionella setpoint (stored) (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "room_roomfrostprotectiontemp": {
         "name": "Frost protection room temperature (setting)",
         "state_attributes": {
@@ -1439,8 +1621,33 @@
           }
         }
       },
+      "room_roomsensorcorrection": {
+        "name": "Room sensor correction (setting)"
+      },
       "room_roomsetbacktemp": {
         "name": "Setback room temperature (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimeendday": {
+        "name": "Summer time end, day (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimestartday": {
+        "name": "Summer time start, day (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1483,8 +1690,22 @@
           }
         }
       },
+      "room_switchonadvance": {
+        "name": "Switch-on advance (setting)"
+      },
       "room_switchonruntime": {
         "name": "Optimised switch-on lead time (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_wtcdelay": {
+        "name": "Boiler delay (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -1532,6 +1753,198 @@
           }
         }
       },
+      "manager_dhwloadingpriority": {
+        "name": "Hot water loading priority (setting)",
+        "state": {
+          "priority": "Priority",
+          "sliding": "Sliding",
+          "parallel": "Parallel"
+        }
+      },
+      "manager_inputh1function": {
+        "name": "Input H1 function (setting)",
+        "state": {
+          "heating_release": "Heating release",
+          "dhwrelease": "Hot water release",
+          "boiler_standby": "Boiler standby (WTC)",
+          "system_standby": "System standby",
+          "special_level": "Special level",
+          "boiler_lock": "Boiler lock (WTC)"
+        }
+      },
+      "manager_inputn1signal": {
+        "name": "Input N1 signal (setting)",
+        "state": {
+          "voltage2_to10": "2–10 V",
+          "current4_to20": "4–20 mA"
+        }
+      },
+      "manager_legionellasolar": {
+        "name": "Solar recovery during legionella protection (setting)",
+        "state": {
+          "off": "Off",
+          "on": "On"
+        }
+      },
+      "manager_operatingmode": {
+        "name": "Operating mode (setting)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Heating",
+          "setback_operation": "Setback",
+          "holiday_summer": "Holiday / summer",
+          "heating_program1": "Heating program 1",
+          "heating_program2": "Heating program 2",
+          "heating_program3": "Heating program 3",
+          "boiler_standby": "Boiler standby (WTC)"
+        }
+      },
+      "manager_outputmfa1function": {
+        "name": "Output MFA 1 function (setting)",
+        "state": {
+          "fault": "Fault",
+          "dhwpump": "Hot water pump",
+          "circulation_pump": "Circulation pump",
+          "feed_pump": "Feed pump",
+          "neutralisation_pump": "Neutralisation pump"
+        }
+      },
+      "manager_outputmfa2function": {
+        "name": "Output MFA 2 function (setting)",
+        "state": {
+          "fault": "Fault",
+          "dhwpump": "Hot water pump",
+          "circulation_pump": "Circulation pump",
+          "feed_pump": "Feed pump",
+          "neutralisation_pump": "Neutralisation pump"
+        }
+      },
+      "manager_outputvafunction": {
+        "name": "Output VA function (setting)",
+        "state": {
+          "fault": "Fault",
+          "dhwpump": "Hot water pump",
+          "circulation_pump": "Circulation pump",
+          "feed_pump": "Feed pump",
+          "neutralisation_pump": "Neutralisation pump"
+        }
+      },
+      "manager_sequencechange": {
+        "name": "Sequence change (setting)",
+        "state": {
+          "sequence1": "Sequence 1",
+          "sequence2": "Sequence 2",
+          "by_time": "By time",
+          "by_load": "By load"
+        }
+      },
+      "manager_summertimeendmonth": {
+        "name": "Summer time end, month (setting)",
+        "state": {
+          "january": "January",
+          "february": "February",
+          "march": "March",
+          "april": "April",
+          "may": "May",
+          "june": "June",
+          "july": "July",
+          "august": "August",
+          "september": "September",
+          "october": "October",
+          "november": "November",
+          "december": "December"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_summertimestartmonth": {
+        "name": "Summer time start, month (setting)",
+        "state": {
+          "january": "January",
+          "february": "February",
+          "march": "March",
+          "april": "April",
+          "may": "May",
+          "june": "June",
+          "july": "July",
+          "august": "August",
+          "september": "September",
+          "october": "October",
+          "november": "November",
+          "december": "December"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_operatingmode": {
+        "name": "Operating mode (setting)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Heating",
+          "setback_operation": "Setback",
+          "holiday_summer": "Holiday / summer",
+          "heating_program1": "Heating program 1",
+          "heating_program2": "Heating program 2",
+          "heating_program3": "Heating program 3",
+          "boiler_standby": "Boiler standby (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_pumpspeedvariant": {
+        "name": "Pump speed variant (setting)",
+        "state": {
+          "by_operating_level": "By operating level",
+          "by_curve": "By curve"
+        }
+      },
+      "module_reducedoperation": {
+        "name": "Reduced operation (setting)",
+        "state": {
+          "antifreeze": "Antifreeze",
+          "setback": "Setback"
+        }
+      },
+      "module_solaryieldhc": {
+        "name": "Solar yield heating circuit (setting)",
+        "state": {
+          "off": "Off",
+          "heating_program3": "Heating program 3",
+          "supply_max": "Maximum flow"
+        }
+      },
+      "room_buildingconstruction": {
+        "name": "Building construction (setting)",
+        "state": {
+          "heavy": "Heavy",
+          "light": "Light"
+        }
+      },
+      "room_circwithlegionella": {
+        "name": "Circulation during legionella protection (setting)",
+        "state": {
+          "off": "Off",
+          "on": "On"
+        }
+      },
       "room_controlvariation": {
         "name": "Control variation (setting)",
         "state": {
@@ -1549,11 +1962,168 @@
           }
         }
       },
+      "room_dhwlegionelladay": {
+        "name": "Legionella day (stored) (setting)",
+        "state": {
+          "off": "Off",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_dhwloadingpriority": {
+        "name": "Hot water priority (stored) (setting)",
+        "state": {
+          "priority": "Priority",
+          "sliding": "Sliding",
+          "parallel": "Parallel"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_heatingcircuittype": {
+        "name": "Heating circuit type (setting)",
+        "state": {
+          "floor_base_heating": "Floor base heating",
+          "floor_heating": "Underfloor heating",
+          "radiator60": "Radiators 60 °C",
+          "radiator70": "Radiators 70 °C",
+          "convector": "Convectors",
+          "universal": "Universal"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "room_holidaytemplevel": {
         "name": "Holiday temperature level (setting)",
         "state": {
           "antifreeze": "Antifreeze",
           "setback": "Setback"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_inputh1function": {
+        "name": "Input H1 function (setting)",
+        "state": {
+          "standby_frost_protection": "Standby with frost protection",
+          "setback_level": "Setback level",
+          "normal_level": "Normal level"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellasolar": {
+        "name": "Solar recovery during legionella protection (setting)",
+        "state": {
+          "off": "Off",
+          "on": "On"
+        }
+      },
+      "room_operatingmode": {
+        "name": "Operating mode (setting)",
+        "state": {
+          "standby": "Standby",
+          "heating_operation": "Heating",
+          "setback_operation": "Setback",
+          "holiday_summer": "Holiday / summer",
+          "heating_program1": "Heating program 1",
+          "heating_program2": "Heating program 2",
+          "heating_program3": "Heating program 3",
+          "boiler_standby": "Boiler standby (WTC)"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_reducedoperation": {
+        "name": "Reduced operation (setting)",
+        "state": {
+          "antifreeze": "Antifreeze",
+          "setback": "Setback"
+        }
+      },
+      "room_summertimeendmonth": {
+        "name": "Summer time end, month (setting)",
+        "state": {
+          "january": "January",
+          "february": "February",
+          "march": "March",
+          "april": "April",
+          "may": "May",
+          "june": "June",
+          "july": "July",
+          "august": "August",
+          "september": "September",
+          "october": "October",
+          "november": "November",
+          "december": "December"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_summertimestartmonth": {
+        "name": "Summer time start, month (setting)",
+        "state": {
+          "january": "January",
+          "february": "February",
+          "march": "March",
+          "april": "April",
+          "may": "May",
+          "june": "June",
+          "july": "July",
+          "august": "August",
+          "september": "September",
+          "october": "October",
+          "november": "November",
+          "december": "December"
         },
         "state_attributes": {
           "vendor_code": {
@@ -6703,8 +7273,10 @@
         "state": {
           "heating_release": "Heating release",
           "dhwrelease": "Hot water release",
+          "boiler_standby": "Boiler standby (WTC)",
           "system_standby": "System standby",
-          "special_level": "Special level"
+          "special_level": "Special level",
+          "boiler_lock": "Boiler lock (WTC)"
         }
       },
       "manager_inputn1signal": {
@@ -8776,6 +9348,22 @@
     "switch": {
       "writes": {
         "name": "Writes"
+      }
+    },
+    "time": {
+      "manager_legionellastarttime": {
+        "name": "Legionella start time (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "room_legionellastarttime": {
+        "name": "Legionella start time (setting)"
       }
     },
     "text": {

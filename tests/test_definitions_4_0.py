@@ -48,7 +48,7 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert release_of(model.version) == "4.8.0" and model.write_levels
+    assert release_of(model.version) == "4.9.0" and model.write_levels
     assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
     # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
@@ -57,8 +57,9 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # grouped reads now alternates, 6 new (test_definitions_4_2.py); 4.4.0: 2 of the WRSol 2.40; 4.5.0: 5 of fs4, 1 less;
     # 4.6.0: 14 public, 6 gone, 68 new; 4.7.0: 13 public, 6 again, the rest on the new circuits; 4.7.1: 27 public and 3
     # alternates, six readings of the automat 03.15 at five addresses (test_definitions_4_7_1.py);
-    # 4.8.0: 22 public or alternates, 168 more: 44 of the automat 02.16 (test_definitions_4_8.py)
-    assert len(hypotheses) == 1054 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
+    # 4.8.0: 22 public or alternates, 168 more: 44 of the automat 02.16 (test_definitions_4_8.py);
+    # 4.9.0: 5 less, 1 more (test_definitions_4_9.py)
+    assert len(hypotheses) == 1050 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
     # never written, never compared with ebusd's definitions, never a normal entity
     assert all(m.write is None and m.hypothesis.get("id") for m in hypotheses.values())
     assert not {d.message.key for d in model.value_entities} & set(hypotheses)
@@ -72,16 +73,17 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # of the WTC-GB), h444 to h494 (3 automats of the WTC-A, oil automat, WTC-GB)
     # 4.7.1: six of ga315 confirmed on a boiler (flow, flue gas, ionisation, outside, hot water, total counters)
     # 4.8.0: the user settings, the fan, the pump and the load of the 03.15 and 12.00; their place on boiler E, and 44 of ga216
-    confirmed = {"h039", "h040", "h043", "h445", "h448", "h478", "h450", "h468", "h479", "h530", "h537", "h538"}
-    assert set(memory) == {f"h{n:03}" for n in range(26, 56)} - {"h030"} - confirmed | {"h443"} | {
+    confirmed = {"h039", "h040", "h043", "h445", "h448", "h478", "h450", "h468", "h479", "h530", "h537", "h538",
+                 "h526"}  # 4.9.0: the hot-water setpoint in force of the WTC-GB; h660, of the WRSol, is new
+    assert set(memory) == {f"h{n:03}" for n in range(26, 56)} - {"h030"} - confirmed | {"h443", "h660"} | {
         f"h{n}" for n in (*range(444, 495), *range(498, 531), *range(533, 541), 545, 546, *range(579, 625))} - confirmed  # 4.7.0: from h498
     assert {i for i, c in memory.items() if c.startswith("ga")} == {
         f"h{n:03}" for n in (*range(31, 56), *range(444, 480), *range(498, 516), 524, 525, *range(527, 531),
                              *range(533, 539), *range(579, 625))} - confirmed
-    # the installer level: 41 settings, among them the system manager's hot-water setpoint; the holiday dates are
+    # the installer level: 128 settings (41 up to 4.8.0), among them the system manager's hot-water setpoint; the holiday dates are
     # user settings (comfort) from 4.0.0
     levels = {k: m.write.level for k, m in model.messages.items() if m.write is not None}
-    assert sum(1 for level in levels.values() if level == INSTALL_LEVEL) == 41
+    assert sum(1 for level in levels.values() if level == INSTALL_LEVEL) == 128
     assert model.messages["ka/DHWSetpoint"].write.level == INSTALL_LEVEL
     assert model.messages["fs1/HolidayStartDay"].write.risk == "comfort"
     assert model.messages["em2/GradientCurve"].write.risk == "regulation"

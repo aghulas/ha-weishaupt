@@ -33,7 +33,7 @@ HISTORY = [f"{c}/HistorySelector" for c in ("em1", *ROOMS)]
 
 def test_bundled_release():
     model = Model.load()
-    assert release_of(model.version) == "4.8.0" and len(model.messages) == 3485  # 1054 of them hypotheses
+    assert release_of(model.version) == "4.9.0" and len(model.messages) == 3481  # 1050 of them hypotheses
     assert not [k for k in model.messages if k.endswith("/ErrorId")]
     for key in HISTORY:
         message = model.messages[key]
@@ -59,6 +59,7 @@ def test_the_holiday_years_have_a_range():
 async def test_holiday_years_are_numbers(hass, fake, log):
     """Four numbers (user level from 4.0.0: written at once), next to the holiday days and months; the sensors stay.
     Room unit 2's two (4.0.0-rc.2: kept by room unit 1) are sensors only."""
+    fake.reads |= dict.fromkeys(YEARS, "24")
     entry, writer = await writing(hass, fake, log)
     await settled(hass, entry)
     for key in SHARED_YEARS:
@@ -70,7 +71,7 @@ async def test_holiday_years_are_numbers(hass, fake, log):
         assert (spec.minimum, spec.maximum, spec.step, spec.risk) == (0, 99, 1, "comfort"), key
         state = hass.states.get(number_id(hass, entry, key))
         assert state.attributes["min"] == 0 and state.attributes["max"] == 99 and state.attributes["step"] == 1
-        assert state.state == "24.0"  # the recorded reading
+        assert state.state == "24.0"
     assert number_id(hass, entry, "fs1/HolidayEndYear") == "number.room_unit_heating_circuit_1_holiday_end_year_setting"
     assert not set(WRITABLE_YEARS) & set(writer.not_writable)
 
@@ -266,6 +267,7 @@ async def test_update_from_2_5_keeps_the_entities(hass, fake, log):
     years = {key: former("sensor", f"{key}/value", f"{key.replace('/', '_').lower()}",
                          disabled_by=er.RegistryEntryDisabler.INTEGRATION) for key in YEARS}
     named = former("number", "fs1/HolidayStartYear/value", "holiday_start_year_room_1")
+    fake.reads["fs1/HolidayStartYear"] = "24"
     registry.async_update_entity(named, name="Holiday start year, room 1")
     ir.async_create_issue(hass, DOMAIN, f"stale_entities_{entry.entry_id}", is_fixable=False,
                           severity=ir.IssueSeverity.WARNING, translation_key="stale_entities",

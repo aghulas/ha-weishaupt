@@ -348,9 +348,14 @@ class MqttHub(Hub):
         self._unsubs: list[CALLBACK_TYPE] = []
         # the passive messages the bridge says are no longer received (`_silent`, bridge 0.6.9), and since when
         self._silent: dict[str, float] = {}
-        # those the bridge does not give any more, started again since: silent when it has not after `PASSIVE_MAX_AGE`
+        # those the bridge does not hold any more, started again since (`_judge`): silent when it has not given them after
+        # `PASSIVE_MAX_AGE`, and when that was
         self._missing: dict[str, CALLBACK_TYPE] = {}
-        self._tells_silent: set[str] = set()  # the circuits whose state had `_silent`
+        self._lost: dict[str, float] = {}
+        # the last state of each circuit: its text, the run of the bridge that gave it and the messages in it
+        self._given: dict[str, tuple[str, str | None, set[str]]] = {}
+        self._run: str | None = None  # the present run (`bridge/info`); a bridge before 0.6.9 names none
+        self._away_since: float | None = None  # monotonic; None once the bridge gave a state again
         # the numbers of a fault the boilers send as their phase (`_phase_fault`, bridge 0.6.9)
         self._phase_faults: dict[str, int] = {}
         self._info_event = asyncio.Event()
@@ -385,7 +390,7 @@ class MqttHub(Hub):
     def silent(self, key: str) -> bool:
         """The bridge alone knows: it publishes a state when a value changes, so that the time of a state says nothing
         of the age of a value (a quiet circuit sends none for hours). A bridge before 0.6.9 does not say."""
-        return key in self._silent and self.model.messages[key].passive
+        return (key in self._silent or key in self._lost) and self.model.messages[key].passive
 
     def phase_fault(self, message: Message, values: tuple[str, ...]) -> int | None:
         """As the bridge says: it alone sees the bit of a WTC-A. A bridge before 0.6.9: from the published error bit."""
@@ -545,16 +550,12 @@ class MqttHub(Hub):
         state = str(msg.payload).strip().lower()
         self._bridge_state = state
         avail = state == "online"
+        if not avail and (self.available or self._away_since is None):
+            self._away_since = time.monotonic()
         if self.available != avail:
             self.available = avail
             if not avail:
                 self._release(*self._waits)
-                # `offline` does not say whether the bridge lost ebusd or the signal, or stopped and forgot: what it held
-                # ages from here. One that says `_silent` gives every state it still has again, before it is `online`
-                # when it did not stop; the state of a circuit whose devices all stopped does not come again
-                for key in self.readings:
-                    if self.model.messages[key].passive and key.split("/", 1)[0] in self._tells_silent:
-                        self._now_missing(key)
             for update in list(self._availability_listeners):
                 update()
             for observer in list(self._observers):  # the panel
@@ -562,24 +563,47 @@ class MqttHub(Hub):
 
     @callback
     def _now_missing(self, key: str) -> None:
-        """The bridge, stopped or started again, holds no value of this passive message: the device may have gone silent
-        before it could say so. The value received before stays `PASSIVE_MAX_AGE`, unless the bridge gives one."""
-        if key in self._missing or key in self._silent:
+        """The bridge, started again, holds no value of this passive message: the device may have gone silent before it
+        could say so. The value received before stays `PASSIVE_MAX_AGE` from when the bridge went, unless it gives one."""
+        if key in self._missing or key in self._lost:
             return
+        away = 0.0 if self._away_since is None else time.monotonic() - self._away_since
 
         @callback
-        def too_old(_now: datetime) -> None:
-            del self._missing[key]
+        def too_old(_now: datetime | None = None) -> None:
+            self._missing.pop(key, None)
             if (reading := self.readings.get(key)) is not None:
-                self._silent[key] = reading.when
+                self._lost[key] = reading.when
                 self._notify(key)
 
-        self._missing[key] = async_call_later(self.hass, PASSIVE_MAX_AGE, too_old)
+        if away >= PASSIVE_MAX_AGE:
+            too_old()
+        else:
+            self._missing[key] = async_call_later(self.hass, PASSIVE_MAX_AGE - away, too_old)
 
     @callback
     def _not_missing(self, key: str) -> None:
         if (cancel := self._missing.pop(key, None)) is not None:
             cancel()
+        if self._lost.pop(key, None) is not None:
+            self._notify(key)
+
+    @callback
+    def _judge(self, circuit: str) -> None:
+        """Which passive messages of `circuit` the bridge holds: those of a state its present run gave, which are as good as
+        its `_silent` says. The broker also keeps the states of an earlier run, and Home Assistant gets them, `bridge/info`
+        and `bridge/state` in any order when it connects again: only the run tells them apart."""
+        _, run, given = self._given[circuit]
+        for key in self.readings:
+            name = key.removeprefix(f"{circuit}/")
+            if name == key or not self.model.messages[key].passive:
+                continue
+            # a boiler sends its load only while heat is asked of it: missing beside its status, it is not silent
+            status = f"{circuit}/{_LOAD.sub(r'\1Status', name)}"
+            if run == self._run and (key in given or status in given):
+                self._not_missing(key)
+            else:
+                self._now_missing(key)
 
     @callback
     def _on_bridge_info(self, msg: mqtt.ReceiveMessage) -> None:
@@ -589,6 +613,11 @@ class MqttHub(Hub):
             return
         if isinstance(data, dict):
             self._apply_bridge_info(data)
+            run = data.get("run")
+            if run != self._run:
+                self._run = run
+                for circuit in self._given:
+                    self._judge(circuit)
 
     @callback
     def _on_bridge_metadata(self, msg: mqtt.ReceiveMessage) -> None:
@@ -633,14 +662,16 @@ class MqttHub(Hub):
             return
         if not isinstance(data, dict):
             return
+        run = data.get("_run")
+        known = self._given.get(circuit)
+        if msg.retain and known is not None and known[0] == msg.payload:
+            return  # the broker repeats what it kept, when Home Assistant connects to it again
+        if not msg.retain and run == self._run:
+            self._away_since = None
         said = data.get("_silent")
         silent = {name: _time_of(since) for name, since in said.items()} if isinstance(said, dict) else {}
         faults = data.get("_phase_fault")
         faults = faults if isinstance(faults, dict) else {}
-        if "_silent" in data:
-            self._tells_silent.add(circuit)
-        # what the broker kept, while the bridge is away, is from before: it does not say that the bridge still has it
-        before = msg.retain and self._bridge_state == "offline" and "_silent" in data
         given: set[str] = set()
         for msg_name, val in data.items():
             if msg_name.startswith("_"):
@@ -653,10 +684,6 @@ class MqttHub(Hub):
             if message is None:
                 continue
             given.add(key)
-            if not before:
-                self._not_missing(key)
-            elif key in self._silent and message.passive:  # already too old
-                continue
             if message.passive and msg_name in silent:
                 self._silent[key] = silent[msg_name]
             else:
@@ -667,17 +694,8 @@ class MqttHub(Hub):
                 self._phase_faults.pop(key, None)
             # a silent message keeps the time of its last telegram, not that of the state that repeats it
             self.store(key, _decode_mqtt_message(message, val), self._silent.get(key))
-            if before and message.passive:
-                self._now_missing(key)
-        for key in self.readings:
-            name = key.removeprefix(f"{circuit}/")
-            if name == key or key in given or not self.model.messages[key].passive:
-                continue
-            # a boiler sends its load only while heat is asked of it: missing beside its status, it is not silent
-            if (status := _LOAD.sub(r"\1Status", name)) != name and f"{circuit}/{status}" in given:
-                self._not_missing(key)
-            else:
-                self._now_missing(key)
+        self._given[circuit] = (msg.payload, run, given)
+        self._judge(circuit)
 
     @callback
     def _on_program(self, msg: mqtt.ReceiveMessage) -> None:

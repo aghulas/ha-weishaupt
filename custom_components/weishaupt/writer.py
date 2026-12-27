@@ -67,7 +67,7 @@ from .ebusd import NOT_SENT, EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
 from .model import MODULE_REASON, ROOM_OR_MODULE, Message, language_of, signed_values, single_setting
-from .writes import WriteSpec, capability, linked, write_specs
+from .writes import TimeSpec, WriteSpec, capability, linked, write_specs
 
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
@@ -117,11 +117,15 @@ class Pending:
     placeholders: dict[str, str] = field(default_factory=dict)
 
 
-def _text(spec: WriteSpec, value: float | None, language: str = "en") -> str:
-    """A value as the device holds it: the decimals of the step (8.0 °C, not 8 °C) and the unit, or the label of the
-    entry of a value list."""
+def _text(spec: WriteSpec, value: float | str | None, language: str = "en") -> str:
+    """A value as the device holds it: the decimals of the step (8.0 °C, not 8 °C) and the unit, the label of the
+    entry of a value list, or a time of day (22:15); a text of the journal (`WriteSpec.shown`) as it is."""
     if value is None:
         return "-"
+    if isinstance(value, str):
+        return value
+    if isinstance(spec, TimeSpec):
+        return spec.shown(value)
     if spec.values is not None:
         raw = int(value)
         label = (spec.value_labels or {}).get(raw, {})
@@ -192,6 +196,8 @@ RANGE_WORDS = {
     "de": ("bis", "Schrittweite"),
     "nl": ("tot", "stap"),
 }
+# The step of a time of day, in a confirmation and a refusal.
+TIME_STEP = {"en": "15 minutes", "fr": "15 minutes", "de": "15 Minuten", "nl": "15 minuten"}
 # The current value of a setting that reads its "off" (definitions 3.9.0 and later: the frost protection limit's 1.0),
 # in the confirmation.
 OFF_TEXT = {"en": "off", "fr": "arrêt", "de": "aus", "nl": "uit"}
@@ -495,6 +501,7 @@ class Writer:
 
     def _check_static(self, spec: WriteSpec | None, key: str, value: float, language: str | None = None) -> WriteSpec:
         """Gates that need no request to the bus; a refusal names the entries of a value list in `language`."""
+        language = language or self._language()
         if not self.switch_on:
             raise WriteRefused("switch_off")
         if spec is None and self.heating_module(key.partition("/")[0]) and self.not_writable.get(key) == MODULE_REASON:
@@ -511,17 +518,25 @@ class Writer:
             raise WriteRefused("source_not_own", setting=key, own=self.hub.own_address or "-")
         if spec.values is not None:  # a choice: its entries, not the numbers between the first and the last
             if value not in spec.values:
-                language = language or self._language()
                 raise WriteRefused("value_not_writable", allowed=self._allowed(spec, language),
                                    value=_text(spec, value, language) if value in (spec.read_values or {})
                                    else f"{value:g}")
             return spec
-        if not spec.minimum <= value <= spec.maximum:
-            raise WriteRefused("out_of_bounds", value=f"{value:g}", minimum=f"{spec.minimum:g}",
-                               maximum=f"{spec.maximum:g}")
+        if isinstance(spec, TimeSpec):
+            value_text, minimum, maximum = (spec.shown(v) for v in (value, spec.minimum, spec.maximum))
+            in_range = spec.minimum <= value <= spec.maximum or not spec.on_step(value)  # 23:50: refused as no quarter
+        else:
+            value_text, minimum, maximum = (f"{v:g}" for v in (value, spec.minimum, spec.maximum))
+            in_range = spec.minimum <= value <= spec.maximum
+        if not in_range:
+            raise WriteRefused("out_of_bounds", value=value_text, minimum=minimum, maximum=maximum)
         if not spec.on_step(value):
-            raise WriteRefused("off_step", value=f"{value:g}", step=f"{spec.step:g}", minimum=f"{spec.minimum:g}")
+            raise WriteRefused("off_step", value=value_text, step=self._step(spec, language), minimum=minimum)
         return spec
+
+    @staticmethod
+    def _step(spec: WriteSpec, language: str) -> str:
+        return TIME_STEP[language] if isinstance(spec, TimeSpec) else f"{spec.step:g}"
 
     # ---- requests from the entities -------------------------------------------------------------------------
 
@@ -557,14 +572,14 @@ class Writer:
             "requested": _text(spec, value, language),
             "minimum": _text(spec, spec.minimum, language), "maximum": _text(spec, spec.maximum, language),
             "allowed": self._allowed(spec, language),
-            "step": f"{spec.step:g}",
+            "step": self._step(spec, language),
             "address": spec.zz, "register": f"{spec.register[:2]} {spec.register[2:]}",
             "source": spec.source, "source_text": SOURCE_TEXT[language][spec.source],
             "minutes": str(PENDING_TTL // 60),
         }
         self.pending[pending.id] = pending
         if inline:  # the panel asks in its own dialog, then calls async_confirm: no repair, no notification
-            _LOGGER.info("change of %s to %s waits for its confirmation in the panel", spec.key, value)
+            _LOGGER.info("change of %s to %s waits for its confirmation in the panel", spec.key, spec.shown(value))
             raise ConfirmationPending("", pending.placeholders, pending.id)
         issue_id = self.issue_id(pending.id)
         ir.async_create_issue(
@@ -574,7 +589,8 @@ class Writer:
         title, text = NOTIFICATION[language]
         persistent_notification.async_create(self.hass, text.format(**pending.placeholders), title,
                                              self._notification_id(spec.key))
-        _LOGGER.info("change of %s to %s waits for its confirmation (repair %s)", spec.key, value, issue_id)
+        _LOGGER.info("change of %s to %s waits for its confirmation (repair %s)", spec.key, spec.shown(value),
+                     issue_id)
         raise ConfirmationPending(issue_id, pending.placeholders, pending.id)
 
     @staticmethod
@@ -594,7 +610,7 @@ class Writer:
         if spec.values is not None:
             return ", ".join(_text(spec, raw, language) for raw in sorted(spec.values))
         word, step = RANGE_WORDS[language]
-        return f"{_text(spec, spec.minimum)} {word} {_text(spec, spec.maximum)}, {step} {spec.step:g}"
+        return f"{_text(spec, spec.minimum)} {word} {_text(spec, spec.maximum)}, {step} {Writer._step(spec, language)}"
 
     def _language(self) -> str:
         return language_of(self.hass.config.language)
@@ -685,8 +701,8 @@ class Writer:
         telegram = self._telegram(spec, value)
         entry: dict[str, Any] = {
             "time": time.time(), "key": key, "register": spec.register_id, "source": spec.source,
-            "risk": spec.risk, "confirmed": confirmed, "user_id": user_id, "before": spec.value_of(before),
-            "requested": value, "telegram": telegram, "read_back": None, "result": None,
+            "risk": spec.risk, "confirmed": confirmed, "user_id": user_id, "before": spec.shown(spec.value_of(before)),
+            "requested": spec.shown(value), "telegram": telegram, "read_back": None, "result": None,
             # the whole frame as it goes on the bus: source address first (ff, or ebusd's own address)
             "frame": f"{source or self.hub.own_address or ''}{telegram}"}
         if raw == before:
@@ -711,7 +727,7 @@ class Writer:
             entry["error"] = str(err)
             self._trace(spec, entry)
             raise WriteFailed("no_read_back", setting=key, reason=err) from err
-        entry["read_back"] = spec.value_of(back)
+        entry["read_back"] = spec.shown(spec.value_of(back))
         self.hub.store(key, values)
         entry["result"] = "ok" if back == raw else ("not taken" if back == before else "different")
         self._trace(spec, entry)
@@ -1006,7 +1022,8 @@ class Writer:
                          for key, spec in sorted(self.specs.items())},
             "not_writable": self.not_writable, "writes_last_hour": self.guard.writes_last_hour(),
             "max_writes_per_hour": self.guard.max_per_hour,
-            "pending": [{"key": p.key, "value": p.value, "age": round(time.time() - p.created)}
+            "pending": [{"key": p.key, "value": self.specs[p.key].shown(p.value) if p.key in self.specs else p.value,
+                         "age": round(time.time() - p.created)}
                         for p in self.pending.values()],
             "journal": list(self.journal),
         }

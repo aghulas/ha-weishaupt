@@ -80,7 +80,7 @@ def translations(model_module, language: str) -> dict:
     result = dict(source)
     result["device"] = {key: {"name": named(device.label)} for key, device in sorted(model.devices.items())}
     entity: dict[str, dict] = {"binary_sensor": {}, "number": {}, "select": {}, "sensor": {},
-                               "switch": {"writes": {"name": switch_name}}}
+                               "switch": {"writes": {"name": switch_name}}, "time": {}}
     # the attributes of the vendor code on the entities of a translation key whose value has one on some device
     coded = {(d.platform, d.translation_key) for d in (*model.value_entities, *model.setting_entities)
              if model.vendor_codes(d.message, d.field)}
@@ -117,7 +117,8 @@ def translations(model_module, language: str) -> dict:
         else:
             item["state_attributes"] = {key: {"name": text} for key, text in attributes.items()}
         entity["sensor"][description.translation_key] = item
-    result["entity"] = {platform: dict(sorted(items.items())) for platform, items in entity.items()}
+    result["entity"] = {platform: dict(sorted(items.items())) for platform, items in entity.items()
+                        if items or platform != "time"}  # no time of day is written before definitions 4.9.0
     return result
 
 

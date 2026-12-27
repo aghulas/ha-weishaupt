@@ -17,11 +17,10 @@ from dataclasses import dataclass
 
 from .ebusd import Definition
 from .model import Model
-from .writes import PBSB, WCRC_MARKER, WriteSpec
+from .writes import PBSB, WCRC_MARKER, WriteSpec, time_text
 
 SLOTS = 3
 UNUSED = 0x8080
-QUARTERS_PER_DAY = 96
 _RANGE = re.compile(r"^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$")
 # What a text entity accepts: the shape of a day (up to three ranges HH:MM-HH:MM, or -). Home Assistant checks it,
 # in its form and in the action, and refuses with its own message; what the shape lets through but is wrong
@@ -72,12 +71,8 @@ def parse_day(text: str) -> list[tuple[int, int]]:
     return ranges
 
 
-def _time(quarter: int) -> str:
-    return f"{quarter // 4:02d}:{quarter % 4 * 15:02d}"
-
-
 def format_day(ranges: list[tuple[int, int]]) -> str:
-    return ", ".join(f"{_time(s)}-{_time(e)}" for s, e in ranges) or "-"
+    return ", ".join(f"{time_text(s)}-{time_text(e)}" for s, e in ranges) or "-"
 
 
 def slot_raw(slot: tuple[int, int] | None) -> int:

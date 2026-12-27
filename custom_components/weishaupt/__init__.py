@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 import logging
 import re
-import time
 from pathlib import Path
+from time import monotonic  # not `import time`: the platform time.py takes that name here once loaded
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
@@ -51,7 +51,7 @@ from .supervisor import addon_states
 from .writer import Writer, async_probe_build
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.NUMBER, Platform.SELECT, Platform.SENSOR,
-             Platform.SWITCH, Platform.TEXT]
+             Platform.SWITCH, Platform.TEXT, Platform.TIME]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 EXAMPLES = 8  # messages named in the repair issue
 SCAN_WAIT = 300  # seconds an entry waits for ebusd to finish its scan before going on with a partial view
@@ -200,8 +200,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) ->
         # ebusd answers but is still scanning the bus (after its restart): wait for it rather than compare with a
         # partial view, which would raise a mismatch, offer fewer writes and could take entities for stale. Home
         # Assistant retries with a growing delay; the entities stay in the registry, unavailable, meanwhile.
-        started = waiting.setdefault(entry.entry_id, time.monotonic())
-        if time.monotonic() - started < SCAN_WAIT:
+        started = waiting.setdefault(entry.entry_id, monotonic())
+        if monotonic() - started < SCAN_WAIT:
             _LOGGER.info("ebusd has not finished its scan (%s): waiting", "; ".join(hub.scan_incomplete))
             raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="scan_incomplete",
                                       translation_placeholders={"missing": "; ".join(hub.scan_incomplete)})

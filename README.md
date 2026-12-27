@@ -720,7 +720,7 @@ every write while one is missing.
    Assistant's backups: check the room on the device and in the backups. A shorter retention works for the
    integration, which looks at the last 10 minutes only.
 3. **Writes enabled**: *Devices & services → Weishaupt → Configure → Bus load and writes* → *Enable writes of the proven
-   settings*. The integration reloads and adds a number (or a select) per writable setting, enabled, in the
+   settings*. The integration reloads and adds a number (a select for a choice, a time for a time of day) per writable setting, enabled, in the
    configuration section of its device and named like the sensor of the same register with "(setting)" after it
    (*Normal room temperature (setting)*); one text per day of the writable programs; a button to set the clock;
    and the switch **Writes** on the ebusd device, off.
@@ -767,7 +767,7 @@ hot-water parameters, the clock) wait for a person to confirm under *Settings �
 ### What is writable
 
 What is writable is decided by the definitions, not by the integration: a setting gets a number
-entity (a select for a choice) only when the metadata of the release gives it **write conditions** (the
+entity (a select for a choice, a time for a time of day) only when the metadata of the release gives it **write conditions** (the
 definitions prove the write on a bus and an evidence record names it) and ebusd loaded its write
 definition as the release has it. Structural settings (circuit type, boiler sequence…) never have
 write conditions. The definitions notice counts 92 settings written on the test installation, and the metadata of
@@ -789,6 +789,19 @@ regulation settings too, *Holiday start year (setting)* and *Holiday end year (s
 | System manager, choices (2) | | legionella protection day (off, Monday … Sunday), circulation during legionella protection (off, on): **selects** | `ff` |
 | Room units 1, 2, 3, choice (1 each) | | holiday temperature level (antifreeze, setback): **select** | `ff` |
 
+Two kinds of settings come with the definitions after 4.8.0; with 4.8.0 and older none has them, and nothing changes:
+
+- **A choice that shows more than it takes.** The metadata lists the entries that may be written (`write.values`): the
+  operating mode of a room unit does not take *Boiler standby*, though a device may be in it. The select shows such an
+  entry only while the device holds it, and you can change it to another one. Asked for, it is refused before anything
+  is sent, with the entries that are allowed.
+- **A time of day** (the start of the legionella protection): a time entity, from 00:00 to 23:45 in steps of 15 minutes.
+  Another time (22:10, or one with seconds) is refused, not rounded. If the device holds 24:00, the sensor shows it, the
+  time entity is unknown, and another time can be set.
+
+A setting that becomes writable keeps its sensor, with the same entity ID and its history; the entity that changes it is
+a second one, named like it with "(setting)".
+
 ### Weekly programs
 
 Where the definitions prove the slots writable — with definitions 0.6.0 the five programs of room
@@ -801,14 +814,14 @@ a program of another class would stay read-only. Its value is the day as the pro
 `06:30-18:00, 19:00-21:00`, up to three ranges in quarters of an hour, `-` for none. Heating program
 1 is enabled when created (room units 1 and 3: 14 texts), the others not. A text is unknown until
 its three slots are read; after a start they are read right after the live values and the
-settings (numbers and selects), not after the whole first pass.
+settings (numbers, selects and times), not after the whole first pass.
 
 Setting a day writes its three slots and reads them back: comfort class, no confirmation, from
 ebusd's own address as the definitions prove. Only the slots that change are written. It takes a few
 seconds: the three slots are read first, then each changed slot is written and read back, every
 request at the pace of the bus (one every 2 s by default), so about 8 s for one changed slot. Each
 day written is kept in the attribute `last_write` of its text entity (time, before, after, the frames
-sent, the result of the read-back; numbers and selects have the same attribute) and gives an entry
+sent, the result of the read-back; numbers, selects and times have the same attribute) and gives an entry
 in the **logbook** of the entity (*Activity*, or the logbook panel): `<before> → <after> (<frames>):
 read back ok`, one entry per day, per setting and per clock broadcast, visible without any setting.
 The same facts go to the log at info level (`PROGRAM <device> <program> <day>: …`, `WRITE …`),
@@ -957,7 +970,7 @@ what it does:
 - after a start, a **first pass** asks every enabled message once **from the device** (`read -m 0`):
   ebusd, which may have stayed up, would otherwise answer from its own cache, with a value up to a
   day old. Order: passive messages, live values, then what the entities that set a value show
-  (numbers and selects, then the slots of enabled program days), then the rest. During the pass a
+  (numbers, selects and times, then the slots of enabled program days), then the rest. During the pass a
   message already read is asked again only when its value is older than 15 minutes, so that live
   values do not hold the pass up;
 - counters and fault memory at start and then **every hour** (option, 10 minutes to 1 hour), settings every 6
@@ -1118,7 +1131,7 @@ register they do not describe is not shown. Limits a second installation should 
   broadcast is still read as `KaStatus` on the *Installation* device when no system manager is on the bus.
 - **One request at a time** on the bus, at the gap set in the options (2 s by default): see
   [Load on the bus](#load-on-the-bus).
-- **Not a climate entity**: settings are numbers, selects and texts; no `climate` or `water_heater` entity yet.
+- **Not a climate entity**: settings are numbers, selects, times and texts; no `climate` or `water_heater` entity yet.
 - **Non-eBUS Weishaupt systems are out of scope**: newer WTC-B boilers with a `WEM-SG` (`CanApiJson` / CAN),
   Biblock / WWP heat pumps (Modbus TCP), and older Siemens-regulated WTG boilers (BSB) do not speak this eBUS
   protocol and are not supported.
@@ -1365,6 +1378,10 @@ The release notes on GitHub give each version in full; here only what changed wh
   value to be checked (the error, the repair and the logbook said *not sent* also when ebusd or the bridge may have had it).
   An automation that looks for the error `write_failed` or the result `connection lost`: see `write_unknown` and `unknown`. A read or a write
   under way when the connection is lost ends at once with an error, and is not sent again once the connection is back.
+  Ready for the definitions after 4.8.0: a choice that takes fewer entries than it shows (the operating mode without
+  *Boiler standby*) and a time of day (the start of the legionella protection, a time entity in steps of 15 minutes) can
+  be written, from an entity or the panel, with the same confirmation and limits as the other settings. With the
+  definitions 4.8.0 no entity changes. Through the bridge, a setting it calls read only is refused before it is sent.
 - 2.16.0 (2026-12-26): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
   or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
   integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the

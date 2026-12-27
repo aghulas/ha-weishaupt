@@ -273,7 +273,9 @@ class FakeEbusd:
             self.clock_raw, self.clock_received = f"31{text}", datetime.now()
             return "done broadcast"
         key = f"{row[1]}/{row[2]}"
-        if key not in self.not_taken and row[10] == "TTQ":  # a program slot: end, its flag, start, its flag
+        if key not in self.not_taken and row[10] == "TTQ" and row[16] == "IGN:1":  # a time of day, its high byte ignored
+            self.reads[key] = f"{master[-2] // 4:02d}:{master[-2] % 4 * 15:02d}" if master[-2] else "-:-"
+        elif key not in self.not_taken and row[10] == "TTQ":  # a program slot: end, its flag, start, its flag
             def part(byte: int) -> str:
                 quarter = byte & 0x7F
                 time = f"{quarter // 4:02d}:{quarter % 4 * 15:02d}" if byte else "-:-"  # 00: TTQ has no value

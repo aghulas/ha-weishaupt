@@ -5,6 +5,7 @@ files (rules read in custom_components/hacs/validate of hacs/integration): the k
 the manifest, a README, a local brand icon. What HACS asks of the repository itself on GitHub (description,
 topics, issues enabled, licence) cannot be tested here.
 """
+import ast
 import json
 import re
 import struct
@@ -49,11 +50,20 @@ def test_brand_images():
         assert struct.unpack(">II", data[16:24]) == (size, size), name
 
 
+def test_no_module_takes_a_name_the_package_imports():
+    """Python sets a module of the package, once loaded, as an attribute of the package: `time.py` would replace the
+    `time` that `__init__.py` imported, only once the platform is loaded."""
+    tree = ast.parse((PACKAGE / "__init__.py").read_text(encoding="utf-8"))
+    imported = {alias.asname or alias.name.partition(".")[0] for node in ast.walk(tree)
+                if isinstance(node, ast.Import | ast.ImportFrom) and not getattr(node, "level", 0) for alias in node.names}
+    assert not imported & {path.stem for path in PACKAGE.glob("*.py")}
+
+
 def test_only_the_write_platforms_of_the_proven_settings_are_shipped():
-    """Numbers and selects for the settings, texts for the program days, the set-clock button, the write switch
-    and the action set_program; no date, time, climate or water heater."""
+    """Numbers, selects and times for the settings, texts for the program days, the set-clock button, the write switch
+    and the action set_program; no date, climate or water heater."""
     shipped = {p.name for p in PACKAGE.iterdir()}
-    assert {"number.py", "select.py", "switch.py", "text.py", "button.py", "services.yaml", "repairs.py", "writer.py",
+    assert {"number.py", "select.py", "switch.py", "text.py", "time.py", "button.py", "services.yaml", "repairs.py", "writer.py",
             "writes.py", "programs.py", "clock.py", "guard.py"} <= shipped
-    assert not shipped & {"date.py", "time.py", "climate.py", "water_heater.py"}
+    assert not shipped & {"date.py", "climate.py", "water_heater.py"}
     assert {"manifest.json", "metadata.json", "translations", "brand", "quality_scale.yaml"} <= shipped

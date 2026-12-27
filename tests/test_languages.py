@@ -64,7 +64,7 @@ def test_every_text_in_every_language_with_the_same_placeholders():
                 assert texts[key].strip(), (folder.name, language, key)
     tables = {"RESULT_TEXT": writer.RESULT_TEXT, "SOURCE_TEXT": writer.SOURCE_TEXT, "DAY_NAMES": writer.DAY_NAMES,
               "PROGRAM_FAILURE": writer.PROGRAM_FAILURE, "NOTIFICATION": writer.NOTIFICATION,
-              "RANGE_WORDS": writer.RANGE_WORDS, "CLOCK_TIME": writer.CLOCK_TIME,
+              "RANGE_WORDS": writer.RANGE_WORDS, "CLOCK_TIME": writer.CLOCK_TIME, "TIME_STEP": writer.TIME_STEP,
               "SETTING_SUFFIX": number.SETTING_SUFFIX}
     for name, table in tables.items():
         assert set(table) == set(LANGUAGES), name

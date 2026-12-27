@@ -28,7 +28,7 @@ from .guard import WriteRefused, hourly_limit
 from .hub import _LOAD, Hub, ReadJob, WeishauptConfigEntry
 from .metadata_file import version_tuple
 from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, NEEDS_DEVICE_AT, NO_VALUE, RANGES_SINCE, ROOM_OR_MODULE,
-                    VALUES_SINCE_3, Message, Model, signed_text, single_setting, status_not_established, superseded)
+                    TIME_OF_DAY, VALUES_SINCE_3, Message, Model, signed_text, single_setting, status_not_established, superseded)
 from .programs import (
     SLOTS,
     DayError,
@@ -38,7 +38,7 @@ from .programs import (
     parse_day,
 )
 from .writer import DAY_NAMES, WriteFailed, Writer, _text, async_load_changes
-from .writes import NOT_PART, RISKS, TYPES, WriteSpec, default_step, linked, value_lists
+from .writes import NOT_PART, RISKS, TIME_RANGE, TYPES, WriteSpec, default_step, linked, time_spec, value_lists
 
 _LOGGER = logging.getLogger(__name__)
 MQTT_STARTUP_TIMEOUT = 8.0
@@ -232,10 +232,17 @@ def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str], bridge
             not_writable[message.key] = f"unsupported risk/source ({conditions.risk}/{conditions.source})"
             continue
         fields = [f for f in message.fields if f.shown]
-        if len(fields) != 1 or fields[0].type not in TYPES:
+        if len(fields) != 1 or fields[0].type not in (*TYPES, TIME_OF_DAY):
             not_writable[message.key] = "not one 16-bit number"
             continue
         fld = fields[0]
+        if fld.type == TIME_OF_DAY:
+            spec = time_spec(message, fld, conditions, message.name, installer)
+            if spec is None:
+                not_writable[message.key] = TIME_RANGE
+            else:
+                specs[message.key] = spec
+            continue
         divisor = fld.divisor or 1
         reg_id = message.name
         if fld.values or conditions.values is not None:
@@ -1358,8 +1365,8 @@ class MqttWriter(Writer):
 
         self.guard.check(spec.register_id, value, low, high, None, None)
 
-        # Value to send: ebusd enum name for value lists, numeric value otherwise
-        send_val: Any = spec.values[int(value)] if spec.values is not None else value
+        # Value to send: ebusd enum name for value lists, `HH:MM` for a time of day, numeric value otherwise
+        send_val: Any = spec.values[int(value)] if spec.values is not None else spec.shown(value)
         # the topic follows the bridge's tier (`installer`); a regulation setting of the user level (definitions
         # 4.0.0: the heating curves, frost and summer limits) is still confirmed here first, then sent on set
         if not self._mqtt_hub.installer_topic(spec):
@@ -1370,7 +1377,7 @@ class MqttWriter(Writer):
             payload = {spec.name: send_val, "confirm": True}
 
         before_raw = spec.raw_of_values(before_vals) if before_vals else None
-        before_val = spec.value_of(before_raw) if before_raw is not None else None
+        before_val = spec.shown(spec.value_of(before_raw)) if before_raw is not None else None
 
         self.guard.record(spec.register_id, None)
         await self._save_guard()
@@ -1393,7 +1400,7 @@ class MqttWriter(Writer):
             "confirmed": confirmed,
             "user_id": user_id,
             "before": res.get("before", before_val),
-            "requested": value,
+            "requested": spec.shown(value),
             "telegram": res.get("telegram") or f"mqtt:{topic}",
             "read_back": res.get("read_back"),
             "result": status,

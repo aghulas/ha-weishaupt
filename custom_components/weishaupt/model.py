@@ -49,6 +49,7 @@ ACCEPTED_DEFINITIONS = ">=0.6.0, <5.0"
 # ebusd access levels of the definitions 4.0.0
 INSTALL_LEVEL = "install"
 HYPOTHESIS_LEVEL = "NOT_YET_CONFIRMED"
+TIME_OF_DAY = "TTQ"  # type of a time in quarters of an hour since midnight
 
 # The status broadcast of a boiler (`50 0a` from its master address) as a device's own file decodes it, from
 # definitions 3.0.0: `ka/Status` under a system manager (it sends it every 10 s), `ob/Status` from the oil boiler
@@ -439,7 +440,8 @@ class ValueEntity:
 
 @dataclass(frozen=True)
 class NumberDescription:
-    """The entity of a writable setting: a number, or a select when its field has a value list. It has the name
+    """The entity of a writable setting: a number, a select when its field has a value list, a time when it is a time
+    of day. It has the name
     and translation key of the sensor that shows the same register, and writes through its own message."""
 
     message: Message
@@ -457,7 +459,9 @@ class NumberDescription:
 
     @property
     def platform(self) -> str:
-        return "select" if self.field.values else "number"
+        if self.field.values:
+            return "select"
+        return "time" if self.field.type == TIME_OF_DAY else "number"
 
     @property
     def options(self) -> dict[str, str]:
@@ -666,6 +670,10 @@ class Model:
     @property
     def select_entities(self) -> tuple[NumberDescription, ...]:
         return tuple(d for d in self.setting_entities if d.platform == "select")
+
+    @property
+    def time_entities(self) -> tuple[NumberDescription, ...]:
+        return tuple(d for d in self.setting_entities if d.platform == "time")
 
     @property
     def writable_programs(self) -> tuple[Group, ...]:

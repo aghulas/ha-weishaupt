@@ -203,6 +203,7 @@
           "refused": "Er werd niets geschreven: {reason}",
           "not_taken": "{setting} van {device}: {requested} werd verstuurd en bevestigd, maar de regelaar geeft bij teruglezen {read_back}. De waarde werd niet overgenomen.",
           "write_failed": "{setting} van {device}: de schrijfbewerking werd niet verstuurd ({reason}).",
+          "write_unknown": "{setting} van {device}: het is niet zeker of {requested} werd geschreven ({reason}). Controleer de waarde voordat u het opnieuw probeert.",
           "no_read_back": "{setting} van {device}: {requested} werd verstuurd, maar kon niet worden teruggelezen ({reason}). Controleer de waarde voordat u het opnieuw probeert."
         },
         "create_entry": {
@@ -225,6 +226,7 @@
           "expired": "Deze aanvraag is verlopen of ingetrokken: er werd niets geschreven. Stel de waarde opnieuw in om een nieuwe aan te maken.",
           "refused": "Er werd niets geschreven: {reason}",
           "write_failed": "{setting} van {device}: de schrijfbewerking werd niet verstuurd ({reason}).",
+          "write_unknown": "{setting} van {device}: het is niet zeker of de tijd werd verstuurd ({reason}). Controleer de klok voordat u het opnieuw probeert.",
           "clock_late": "De verbinding met ebusd was niet binnen {late} s na seconde 00 vrij: de tijd werd niet verstuurd, liever dan te laat verstuurd."
         },
         "create_entry": {
@@ -382,7 +384,10 @@
       "message": "Home Assistant is niet verbonden met de MQTT-broker: het schrijven van de bridge is niet omgeschakeld en wordt dat later ook niet. Probeer het opnieuw zodra de verbinding terug is."
     },
     "write_failed": {
-      "message": "Het schrijven van {setting} is mislukt: {reason}"
+      "message": "{setting} werd niet geschreven: de schrijfbewerking werd niet verstuurd ({reason})."
+    },
+    "write_unknown": {
+      "message": "Het is niet zeker of {setting} werd geschreven ({reason}). Controleer de waarde voordat u het opnieuw probeert."
     },
     "no_read_back": {
       "message": "{setting} werd geschreven maar kon niet worden teruggelezen ({reason})."

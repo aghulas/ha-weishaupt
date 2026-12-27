@@ -203,6 +203,7 @@
           "refused": "Nothing was written: {reason}",
           "not_taken": "{setting} of {device}: {requested} was sent and acknowledged, but the controller reads back {read_back}. The value was not taken over.",
           "write_failed": "{setting} of {device}: the write was not sent ({reason}).",
+          "write_unknown": "{setting} of {device}: it is not certain whether {requested} was written ({reason}). Check the value before trying again.",
           "no_read_back": "{setting} of {device}: {requested} was sent, but could not be read back ({reason}). Check the value before trying again."
         },
         "create_entry": {
@@ -225,6 +226,7 @@
           "expired": "This request has expired or was withdrawn: nothing was written. Set the value again to create a new one.",
           "refused": "Nothing was written: {reason}",
           "write_failed": "{setting} of {device}: the write was not sent ({reason}).",
+          "write_unknown": "{setting} of {device}: it is not certain whether the time was sent ({reason}). Check the clock before trying again.",
           "clock_late": "The connection to ebusd was not free within {late} s of second 00: the time was not sent, rather than sent late."
         },
         "create_entry": {
@@ -382,7 +384,10 @@
       "message": "Home Assistant is not connected to the MQTT broker: the writes of the bridge were not switched, and will not be later. Try again once the connection is back."
     },
     "write_failed": {
-      "message": "The write of {setting} failed: {reason}"
+      "message": "{setting} was not written: the write was not sent ({reason})."
+    },
+    "write_unknown": {
+      "message": "It is not certain whether {setting} was written ({reason}). Check the value before trying again."
     },
     "no_read_back": {
       "message": "{setting} was written but could not be read back ({reason})."

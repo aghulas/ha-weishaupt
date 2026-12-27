@@ -55,7 +55,7 @@ REFRESH_CHUNK = 5
 REFRESH_TIMEOUT = 90.0
 # what ends a command under way when Home Assistant loses its connection to the broker: its `result` is not retained and
 # does not come later. The bridge may have carried it out.
-LOST: dict[str, Any] = {"status": "no read-back",
+LOST: dict[str, Any] = {"status": "unknown",
                         "detail": "Home Assistant lost its connection to the MQTT broker before the answer"}
 # A broker that was killed can come back with an old `online` in its memory while the bridge stays dead. Any message of the
 # bridge that comes unretained shows it alive (`MqttHub._heard`). Without one, seconds from `online` to a question to the
@@ -63,6 +63,10 @@ LOST: dict[str, Any] = {"status": "no read-back",
 ALIVE_ASK = (2.0, 5.0, 10.0, 20.0, 30.0)
 ALIVE_LIMIT = 90.0
 REFRESH_SECONDS_PER_ITEM = 1.0  # rough time of one read by the bridge, for the price the panel shows
+
+
+class NotSent(HomeAssistantError):
+    """A command that surely did not leave Home Assistant."""
 
 
 def valid_base_topic(topic: str) -> bool:
@@ -314,6 +318,14 @@ def _refusal(setting: str, result: dict[str, Any]) -> WriteRefused | WriteFailed
         return WriteRefused(reason, setting=setting, reason=detail)
     except KeyError:
         return WriteFailed("write_failed", setting=setting, reason=detail)
+
+
+def _failure(setting: str, result: dict[str, Any]) -> WriteFailed:
+    """A write the bridge neither confirms nor refuses (`error`, a program slot `not_taken`), or does not answer: the device
+    may have taken it, except that one which only could not be read back was sent for sure."""
+    reason = str(result.get("reason") or "")
+    return WriteFailed("no_read_back" if reason.startswith("read_back_failed") else "write_unknown", setting=setting,
+                       reason=result.get("detail") or reason or result.get("status", "error"))
 
 
 def _raw_of_name(spec: WriteSpec, value: Any) -> Any:
@@ -999,11 +1011,11 @@ class MqttHub(Hub):
                 return
 
     async def async_command(self, topic: str, payload: dict[str, Any]) -> None:
-        """Send a command: at most once, and now or never. With QoS 1 the MQTT client keeps
-        what the broker did not acknowledge, also what it was given without a connection, and sends it once connected
-        again: a write told as failed would be carried out later, or a second time."""
+        """Send a command: at most once, and now or never. With QoS 1 the MQTT client keeps what the broker did not
+        acknowledge, also what it was given without a connection, and sends it once connected again: a write told as
+        failed would be carried out later, or a second time."""
         if not self._connected:
-            raise HomeAssistantError("Home Assistant is not connected to the MQTT broker: nothing sent")
+            raise NotSent("Home Assistant is not connected to the MQTT broker: nothing sent")
         await mqtt.async_publish(self.hass, topic, json.dumps(payload), qos=0, retain=False)
 
     async def _async_run_job(self, job: BridgeRead) -> None:
@@ -1291,12 +1303,15 @@ class MqttWriter(Writer):
         try:
             await self._mqtt_hub.async_command(topic, payload)
             return await asyncio.wait_for(fut, timeout=MQTT_WRITE_TIMEOUT)
-        except TimeoutError as err:
+        except TimeoutError:
             self._inflight.pop(cid, None)
-            raise WriteFailed("write_failed", setting=topic, reason="bridge timeout") from err
-        except HomeAssistantError as err:  # not sent
+            return {"status": "unknown", "detail": f"no answer from the bridge within {MQTT_WRITE_TIMEOUT:g} s"}
+        except NotSent as err:
             self._inflight.pop(cid, None)
             raise WriteFailed("write_failed", setting=topic, reason=err) from err
+        except HomeAssistantError as err:  # handed to the MQTT client, which failed: it may have left
+            self._inflight.pop(cid, None)
+            return {"status": "unknown", "detail": str(err)}
         except Exception:
             self._inflight.pop(cid, None)
             raise
@@ -1385,8 +1400,7 @@ class MqttWriter(Writer):
                 requested=_text(spec, value, self._language()),
                 read_back=str(back) if isinstance(back, str) else _text(spec, back, self._language()),
             )
-        raise WriteFailed("no_read_back" if status == LOST["status"] else "write_failed", setting=key,
-                          reason=res.get("detail") or status)
+        raise _failure(key, res)
 
     async def async_set_program(self, program_key: str, days: dict[int, str],
                                 user_id: str | None) -> dict[str, Any]:
@@ -1436,5 +1450,4 @@ class MqttWriter(Writer):
                           "unchanged": res.get("slots_unchanged", 0)}
         if status == "refused":
             raise _refusal(program_key, res)
-        raise WriteFailed("no_read_back" if status == LOST["status"] else "write_failed", setting=program_key,
-                          reason=res.get("detail") or status)
+        raise _failure(program_key, res)

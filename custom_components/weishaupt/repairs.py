@@ -163,7 +163,7 @@ class ConfirmWriteFlow(RepairsFlow):
         except WriteRefused as err:
             return self.async_abort(reason="refused", description_placeholders={"reason": str(err)})
         except WriteFailed as err:
-            known = ("expired", "not_taken", "write_failed", "no_read_back", "clock_late")
+            known = ("expired", "not_taken", "write_failed", "write_unknown", "no_read_back", "clock_late")
             reason = err.code if err.code in known else "refused"
             return self.async_abort(reason=reason, description_placeholders=placeholders | {
                 "reason": err.placeholders.get("reason", str(err)), "read_back": err.placeholders.get("read_back", "-"),

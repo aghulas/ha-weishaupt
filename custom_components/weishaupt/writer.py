@@ -63,7 +63,7 @@ from .const import (
     PENDING_TTL,
 )
 from . import clock
-from .ebusd import EbusdConnectionError, EbusdError, EbusdLate
+from .ebusd import NOT_SENT, EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
 from .model import MODULE_REASON, ROOM_OR_MODULE, Message, language_of, signed_values, single_setting
@@ -87,12 +87,24 @@ class ConfirmationPending(Exception):
 
 
 class WriteFailed(Exception):
-    """The write was sent and failed, or the device did not take the value over."""
+    """A write that did not succeed: surely not sent (`write_failed`), sent or not, no one knows (`write_unknown`), sent but
+    not read back, not taken over by the device…"""
 
     def __init__(self, code: str, **placeholders: object) -> None:
         self.code = code
         self.placeholders = {key: str(value) for key, value in placeholders.items()}
         super().__init__(f"{code}: {self.placeholders}")
+
+
+def _result_of(err: EbusdError) -> str:
+    """The result of a write that ended in an error of ebusd, as the journal keeps it."""
+    if isinstance(err, NOT_SENT):
+        return "not sent"
+    return "connection lost" if isinstance(err, EbusdConnectionError) else "unknown"
+
+
+def _not_written(setting: str, err: EbusdError) -> WriteFailed:
+    return WriteFailed("write_failed" if isinstance(err, NOT_SENT) else "write_unknown", setting=setting, reason=err)
 
 
 @dataclass
@@ -121,22 +133,26 @@ def _text(spec: WriteSpec, value: float | None, language: str = "en") -> str:
 RESULT_TEXT = {
     "en": {"ok": "read back ok", "read back ok": "read back ok", "unchanged": "unchanged, nothing sent",
            "nothing to write": "unchanged, nothing sent", "not taken": "not taken over by the device",
-           "different": "the device holds another value", "not sent": "not sent", "connection lost": "not sent",
+           "different": "the device holds another value", "not sent": "not sent",
+           "connection lost": "result unknown, check the value", "unknown": "result unknown, check the value",
            "no read-back": "sent, not read back", "sent": "sent", "given up": "given up, nothing sent"},
     "fr": {"ok": "relu correct", "read back ok": "relu correct", "unchanged": "inchangé, rien envoyé",
            "nothing to write": "inchangé, rien envoyé", "not taken": "non repris par l'appareil",
-           "different": "l'appareil a une autre valeur", "not sent": "non envoyé", "connection lost": "non envoyé",
+           "different": "l'appareil a une autre valeur", "not sent": "non envoyé",
+           "connection lost": "résultat inconnu, vérifiez la valeur", "unknown": "résultat inconnu, vérifiez la valeur",
            "no read-back": "envoyé, non relu", "sent": "envoyé", "given up": "abandonné, rien envoyé"},
     "de": {"ok": "korrekt zurückgelesen", "read back ok": "korrekt zurückgelesen",
            "unchanged": "unverändert, nichts gesendet", "nothing to write": "unverändert, nichts gesendet",
            "not taken": "vom Gerät nicht übernommen", "different": "das Gerät hat einen anderen Wert",
-           "not sent": "nicht gesendet", "connection lost": "nicht gesendet",
+           "not sent": "nicht gesendet", "connection lost": "Ergebnis unbekannt, Wert prüfen",
+           "unknown": "Ergebnis unbekannt, Wert prüfen",
            "no read-back": "gesendet, nicht zurückgelesen", "sent": "gesendet",
            "given up": "abgebrochen, nichts gesendet"},
     "nl": {"ok": "teruggelezen, in orde", "read back ok": "teruggelezen, in orde",
            "unchanged": "ongewijzigd, niets verstuurd", "nothing to write": "ongewijzigd, niets verstuurd",
            "not taken": "niet overgenomen door het apparaat", "different": "het apparaat heeft een andere waarde",
-           "not sent": "niet verstuurd", "connection lost": "niet verstuurd",
+           "not sent": "niet verstuurd", "connection lost": "resultaat onbekend, controleer de waarde",
+           "unknown": "resultaat onbekend, controleer de waarde",
            "no read-back": "verstuurd, niet teruggelezen", "sent": "verstuurd",
            "given up": "opgegeven, niets verstuurd"},
 }
@@ -674,10 +690,10 @@ class Writer:
         try:
             answer = await self.hub.client.write_register(spec.circuit, telegram, source)
         except EbusdError as err:
-            entry["result"] = "not sent" if not isinstance(err, EbusdConnectionError) else "connection lost"
+            entry["result"] = _result_of(err)
             entry["error"] = str(err)
             self._trace(spec, entry)
-            raise WriteFailed("write_failed", setting=key, reason=err) from err
+            raise _not_written(key, err) from err
         entry["answer"] = answer
         try:
             values, back = await self._read(spec)
@@ -903,10 +919,10 @@ class Writer:
             self._trace_clock(entry)
             raise WriteFailed("clock_late", late=f"{clock.LATE:g}") from err
         except EbusdError as err:
-            entry["result"] = "not sent"
+            entry["result"] = _result_of(err)
             entry["error"] = str(err)
             self._trace_clock(entry)
-            raise WriteFailed("write_failed", setting=CLOCK_KEY, reason=err) from err
+            raise _not_written(CLOCK_KEY, err) from err
         entry["result"] = "sent"
         entry["late"] = round(self._now().timestamp() - target.timestamp(), 3)
         self._trace_clock(entry)
@@ -918,8 +934,9 @@ class Writer:
         _LOGGER.log(level, "CLOCK %s (telegram %s from 31): %s", entry["requested"], entry["telegram"],
                     entry["result"])
         self.hass.bus.async_fire(EVENT_WRITE, {"entry_id": self.hub.entry.entry_id} | entry)
-        self._change(CLOCK_KEY, None, entry["requested"], [entry["frame"]] if entry["result"] == "sent" else [],
-                     entry["result"], entry.get("user_id"))
+        sent = entry["result"] not in ("not sent", "given up")
+        self._change(CLOCK_KEY, None, entry["requested"], [entry["frame"]] if sent else [], entry["result"],
+                     entry.get("user_id"))
 
     def _change(self, target: Any, before: str | None, after: str, frames: list[str], result: str,
                 user_id: str | None = None, read_back: str | None = None) -> None:
@@ -962,7 +979,7 @@ class Writer:
         self.hass.bus.async_fire(EVENT_WRITE, {"entry_id": self.hub.entry.entry_id} | entry)
         if spec.key not in self.slot_specs:  # a slot is part of a program day, which has its own entry
             language = self._language()
-            sent = entry["result"] not in ("unchanged", "not sent", "connection lost")
+            sent = entry["result"] not in ("unchanged", "not sent")
             back = entry.get("read_back")
             self._change(spec.key, _text(spec, entry["before"], language), _text(spec, entry["requested"], language),
                          [entry["frame"]] if sent else [], entry["result"], entry.get("user_id"),

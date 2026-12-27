@@ -1,7 +1,11 @@
 """Writes inside a Home Assistant test instance, against the simulated ebusd: entities, risk classes, the guard, the
 telegrams sent and the read-back. Nothing here reaches a bus: the simulated ebusd keeps what it would have sent."""
+import asyncio
+import json
 import sqlite3
 import time
+from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -12,6 +16,8 @@ from custom_components.weishaupt.const import DOMAIN, EVENT_CHANGE, EVENT_WRITE
 from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.writer import ConfirmationPending, WriteFailed
 from ha_common import make_entry, paced, settled, setup, slots_of, state_of
+
+TRANSLATIONS = Path(__file__).parent.parent / "custom_components" / "weishaupt" / "translations"
 
 
 def telegram_log(path, ff_age: float | None = None, newest_age: float = 1.0) -> str:
@@ -438,15 +444,64 @@ async def test_diagnostics_carry_the_writes(hass, fake, log):
     assert writes["journal"][0]["result"] == "ok" and log not in str(data)
 
 
-async def test_a_write_ebusd_does_not_send_is_an_error(hass, fake, log, monkeypatch):
+@pytest.mark.parametrize(("what", "code", "result"), [
+    # surely not on the bus: refused by ebusd before it sends, or no ebusd to send it
+    ("ERR: element not found", "write_failed", "not sent"),
+    ("ERR: invalid argument", "write_failed", "not sent"),
+    ("no connection", "write_failed", "not sent"),
+    # the telegram may have reached the device
+    ("ERR: SYN received", "write_unknown", "unknown"),
+    ("ERR: no signal", "write_unknown", "unknown"),
+    ("no answer", "write_unknown", "connection lost"),
+])
+async def test_a_write_that_failed_says_only_what_is_known(hass, fake, log, monkeypatch, what, code, result):
+    """The error, the journal, and the dialog of the repair: not sent, or not known and the value to be checked."""
+    from homeassistant.components.repairs import repairs_flow_manager
+    from homeassistant.setup import async_setup_component
     entry, writer = await writing(hass, fake, log)
+    assert await async_setup_component(hass, "repairs", {})
     events = async_capture_events(hass, EVENT_WRITE)
-    monkeypatch.setattr(fake, "_write", lambda source, circuit, text: "ERR: SYN received")
+    client = entry.runtime_data.client
+    if what.startswith("ERR"):
+        monkeypatch.setattr(fake, "_write", lambda source, circuit, text: what)
+    else:
+        send, connections = client.write_register, []
+        server = await asyncio.start_server(lambda *streams: connections.append(streams), "127.0.0.1", 0)
+        port = server.sockets[0].getsockname()[1]
+        if what == "no connection":
+            server.close()
+
+        async def send_there(*args):
+            with patch.object(client, "port", port), patch.object(client, "timeout", 0.05):
+                return await send(*args)
+
+        monkeypatch.setattr(client, "write_register", send_there)
     with pytest.raises(WriteFailed) as err:
         await writer.async_write("em2/RoomSetbackTemp", 21.0, None)
-    assert err.value.code == "write_failed"
+    assert err.value.code == code
     await hass.async_block_till_done()
-    assert events[0].data["result"] == "not sent"
+    assert events[0].data["result"] == result
+    assert bool(writer.changes[-1]["frames"]) is (code == "write_unknown")
+    with pytest.raises(ConfirmationPending) as pending:
+        await writer.async_request("ka/BlockingTime", 2, None)
+    manager = repairs_flow_manager(hass)
+    flow = await manager.async_init(DOMAIN, data={"issue_id": pending.value.issue_id})
+    done = await manager.async_configure(flow["flow_id"], {})
+    assert done["type"] == "abort" and done["reason"] == code
+    for language, not_sent, check in (
+            ("en", "not sent", "Check the value"), ("fr", "pas été envoyée", "Vérifiez la valeur"),
+            ("de", "nicht gesendet", "Prüfen Sie den Wert"), ("nl", "niet verstuurd", "Controleer de waarde"),
+            ("it", "not sent", "Check the value"), ("pl", "not sent", "Check the value")):
+        texts = json.loads((TRANSLATIONS / f"{language}.json").read_text(encoding="utf-8"))
+        dialog = texts["issues"]["confirm_write"]["fix_flow"]["abort"][code].format(**done["description_placeholders"])
+        error = texts["exceptions"][code]["message"].format(**err.value.placeholders)
+        for text in (dialog, error):
+            assert (not_sent in text, check in text) == ((True, False) if code == "write_failed" else (False, True))
+        assert code in texts["issues"]["confirm_clock"]["fix_flow"]["abort"]
+    if not what.startswith("ERR"):
+        server.close()
+        for _, stream in connections:
+            stream.close()
 
 
 async def test_no_read_before_no_write(hass, fake, log):

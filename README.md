@@ -215,8 +215,7 @@ diagnostics download holds what the bridge announced (`bridge`) with an empty li
   unavailable, as the entities of its own MQTT integration are, and the panel says that it is this
   connection that is missing. They come back once the bridge's state has been received again. A read or a
   write is sent once and never later: a read under way ends as not answered, a write not sent yet is told
-  as not sent, and one whose answer is lost as sent but not read back. Look at the value before you write
-  it again.
+  as not sent, and one whose answer is lost as not certain. Look at the value before you write it again.
 - A broker that was killed can come back with the last values it had kept while the bridge does not. The
   integration therefore waits for a message the bridge sends now, and asks for one when none comes; after
   90 s without any, the values are unavailable until the bridge is heard. A broker account of Home
@@ -914,7 +913,9 @@ programs).
 4. the telegram is built by the integration and handed to ebusd with
    `write [-s ff] -c <circuit> -h <bytes>`: ebusd sends it only if it matches the write definition
    it loaded for that circuit, checksum included;
-5. the setting is read back from the device. A value not taken over is an error.
+5. the setting is read back from the device. A value not taken over is an error. A write that fails is told
+   as *not sent* only when it surely was not (ebusd or the broker not connected, a telegram ebusd refuses);
+   after any other failure it is not certain, and the error asks to check the value.
 
 A value equal to the current one is not written. Every write sent gives a log line (`WRITE …`), an
 event `weishaupt_write` (setting, register, source, value before, requested, read back, result,
@@ -1359,7 +1360,9 @@ The release notes on GitHub give each version in full; here only what changed wh
   They are unavailable too when the broker was killed and came back with its stored messages, and the bridge has not been
   heard for 90 s: old values stayed shown as current until the bridge ran again. Works with every bridge. The switch
   *Writes*, turned while Home Assistant is not connected to the broker, is an error at once: before, it acted on the
-  bridge after the reconnection.
+  bridge after the reconnection. A failed write is told as not sent only when that is sure, else as not certain, with the
+  value to be checked (the error, the repair and the logbook said *not sent* also when ebusd or the bridge may have had it).
+  An automation that looks for the error `write_failed` or the result `connection lost`: see `write_unknown` and `unknown`.
 - 2.16.0 (2026-12-26): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
   or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
   integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the

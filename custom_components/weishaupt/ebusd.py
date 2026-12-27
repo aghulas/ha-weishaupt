@@ -57,6 +57,10 @@ class EbusdConnectionError(EbusdError):
     """ebusd cannot be reached, or did not answer in time."""
 
 
+class EbusdUnreachable(EbusdConnectionError):
+    """No connection to ebusd: the command was not sent."""
+
+
 class EbusdNoSignal(EbusdError):
     """ebusd has no signal on the bus (adapter unplugged, bus down)."""
 
@@ -84,6 +88,11 @@ class EbusdLate(EbusdError):
 
 class CommandRefused(EbusdError):
     """The command is not one the client may send: it was not sent."""
+
+
+# The errors after which a write surely did not go out on the bus. After any other it may have: a lost answer, but also what
+# ebusd answers when the device does not acknowledge, or when the signal goes while it sends (`no signal`).
+NOT_SENT = (EbusdUnreachable, EbusdNotFound, EbusdInvalidArgument, EbusdLate, CommandRefused)
 
 
 def check_command(command: str) -> None:
@@ -264,7 +273,7 @@ class EbusdClient:
             try:
                 reader, writer = await asyncio.wait_for(asyncio.open_connection(self.host, self.port), self.timeout)
             except (OSError, TimeoutError) as err:
-                raise EbusdConnectionError(f"cannot connect to ebusd: {err or type(err).__name__}") from err
+                raise EbusdUnreachable(f"cannot connect to ebusd: {err or type(err).__name__}") from err
             try:
                 writer.write(text.encode() + b"\n")
                 await writer.drain()

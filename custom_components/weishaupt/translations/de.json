@@ -203,6 +203,7 @@
           "refused": "Es wurde nichts geschrieben: {reason}",
           "not_taken": "{setting} von {device}: {requested} wurde gesendet und quittiert, aber der Regler liest {read_back} zurück. Der Wert wurde nicht übernommen.",
           "write_failed": "{setting} von {device}: Der Schreibvorgang wurde nicht gesendet ({reason}).",
+          "write_unknown": "{setting} von {device}: Es ist nicht sicher, ob {requested} geschrieben wurde ({reason}). Prüfen Sie den Wert, bevor Sie es erneut versuchen.",
           "no_read_back": "{setting} von {device}: {requested} wurde gesendet, konnte aber nicht zurückgelesen werden ({reason}). Prüfen Sie den Wert, bevor Sie es erneut versuchen."
         },
         "create_entry": {
@@ -225,6 +226,7 @@
           "expired": "Diese Anfrage ist abgelaufen oder wurde zurückgezogen: Es wurde nichts geschrieben. Setzen Sie den Wert erneut, um eine neue anzulegen.",
           "refused": "Es wurde nichts geschrieben: {reason}",
           "write_failed": "{setting} von {device}: Der Schreibvorgang wurde nicht gesendet ({reason}).",
+          "write_unknown": "{setting} von {device}: Es ist nicht sicher, ob die Uhrzeit gesendet wurde ({reason}). Prüfen Sie die Uhr, bevor Sie es erneut versuchen.",
           "clock_late": "Die Verbindung zu ebusd war nicht innerhalb von {late} s nach Sekunde 00 frei: Die Uhrzeit wurde nicht gesendet, statt verspätet gesendet zu werden."
         },
         "create_entry": {
@@ -382,7 +384,10 @@
       "message": "Home Assistant ist nicht mit dem MQTT-Broker verbunden: Das Schreiben der Bridge wurde nicht umgeschaltet und wird es auch später nicht. Versuchen Sie es erneut, sobald die Verbindung wieder besteht."
     },
     "write_failed": {
-      "message": "Das Schreiben von {setting} ist fehlgeschlagen: {reason}"
+      "message": "{setting} wurde nicht geschrieben: Der Schreibvorgang wurde nicht gesendet ({reason})."
+    },
+    "write_unknown": {
+      "message": "Es ist nicht sicher, ob {setting} geschrieben wurde ({reason}). Prüfen Sie den Wert, bevor Sie es erneut versuchen."
     },
     "no_read_back": {
       "message": "{setting} wurde geschrieben, konnte aber nicht zurückgelesen werden ({reason})."

@@ -203,6 +203,7 @@
           "refused": "Rien n'a été écrit : {reason}",
           "not_taken": "{setting} de {device} : {requested} a été envoyé et acquitté, mais le régulateur relit {read_back}. La valeur n'a pas été prise en compte.",
           "write_failed": "{setting} de {device} : l'écriture n'a pas été envoyée ({reason}).",
+          "write_unknown": "{setting} de {device} : il n'est pas certain que {requested} ait été écrit ({reason}). Vérifiez la valeur avant de réessayer.",
           "no_read_back": "{setting} de {device} : {requested} a été envoyé mais n'a pas pu être relu ({reason}). Vérifiez la valeur avant de réessayer."
         },
         "create_entry": {
@@ -225,6 +226,7 @@
           "expired": "Cette demande a expiré ou a été retirée : rien n'a été écrit. Modifiez de nouveau la valeur pour en créer une autre.",
           "refused": "Rien n'a été écrit : {reason}",
           "write_failed": "{setting} de {device} : l'écriture n'a pas été envoyée ({reason}).",
+          "write_unknown": "{setting} de {device} : il n'est pas certain que l'heure ait été envoyée ({reason}). Vérifiez l'horloge avant de réessayer.",
           "clock_late": "La liaison avec ebusd n'était pas libre dans les {late} s suivant la seconde 00 : l'heure n'a pas été envoyée, plutôt que de l'envoyer en retard."
         },
         "create_entry": {
@@ -382,7 +384,10 @@
       "message": "Home Assistant n'est pas connecté au broker MQTT : les écritures du pont n'ont été ni activées ni désactivées, et ne le seront pas plus tard. Réessayez une fois la connexion rétablie."
     },
     "write_failed": {
-      "message": "L'écriture de {setting} a échoué : {reason}"
+      "message": "{setting} n'a pas été écrit : l'écriture n'a pas été envoyée ({reason})."
+    },
+    "write_unknown": {
+      "message": "Il n'est pas certain que {setting} ait été écrit ({reason}). Vérifiez la valeur avant de réessayer."
     },
     "no_read_back": {
       "message": "{setting} a été écrit mais n'a pas pu être relu ({reason})."

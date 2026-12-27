@@ -171,8 +171,8 @@ async def test_a_write_under_way_ends_and_is_not_sent_again(hass: HomeAssistant,
         connection(hass, False)
         with pytest.raises(WriteFailed) as err:
             await write
-        assert err.value.code == "no_read_back" and "lost its connection" in err.value.placeholders["reason"]
-        assert not writer.waiting and writer.changes[-1]["result"] == "no read-back"
+        assert err.value.code == "write_unknown" and "lost its connection" in err.value.placeholders["reason"]
+        assert not writer.waiting and writer.changes[-1]["result"] == "unknown"
         connection(hass, True)
         bus.emit(STATE, "online")
         await hass.async_block_till_done()
@@ -285,4 +285,37 @@ async def test_writes_are_off_after_a_start_during_the_cut(hass: HomeAssistant) 
             connection(hass, True)
             await hass.async_block_till_done()
             assert switched(bus) == [(False, 0)]
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.parametrize(("answer", "code", "reason"), [
+    (None, "write_unknown", "no answer from the bridge within 0.5 s"),
+    ("fails", "write_unknown", "the client failed"),  # the MQTT client, once it was handed the message
+    ({"status": "error", "reason": "ebusd_error", "detail": "SYN received"}, "write_unknown", "SYN received"),
+    ({"status": "error", "reason": "internal_error"}, "write_unknown", "internal_error"),
+    ({"status": "error", "reason": "read_back_failed: timeout"}, "no_read_back", "read_back_failed: timeout"),
+    ({"status": "refused", "reason": "a new one", "detail": "blocked"}, "write_failed", "blocked"),
+])
+@pytest.mark.parametrize("what", ["setting", "program"])
+async def test_a_write_through_the_bridge_says_only_what_is_known(hass: HomeAssistant, quick, what, answer, code,
+                                                                  reason) -> None:
+    class Bus(_FakeMqttBus):
+        async def publish(self, hass_, topic, payload, qos=0, retain=False):
+            await super().publish(hass_, topic, payload, qos, retain)
+            if "/config/" in topic or answer is None:
+                return
+            if answer == "fails":
+                raise HomeAssistantError("the client failed")
+            self.emit("weishaupt/fs1/result", {**answer, "correlation_id": json.loads(payload)["correlation_id"]})
+
+    bus = Bus()
+    with _mqtt(bus):
+        entry = await _setup_mqtt_entry(hass, bus, writes_enabled=True)
+        writer = entry.runtime_data.writer
+        writer.set_switch(True)
+        with pytest.raises(WriteFailed) as err:
+            await (writer.async_request(SETTING, 21.5, "user-1") if what == "setting"
+                   else writer.async_set_program("fs1/heating1", {1: "06:30-18:00"}, "user-1"))
+        assert (err.value.code, err.value.placeholders["reason"]) == (code, reason)
+        assert len(writer.changes) == 1 and not writer.waiting  # kept in the journal, whatever became of it
         assert await hass.config_entries.async_unload(entry.entry_id)

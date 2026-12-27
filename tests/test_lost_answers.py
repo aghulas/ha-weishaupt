@@ -4,7 +4,7 @@ the entry), and a bound whose answer is cut is not known, so that nothing is sen
 from __future__ import annotations
 
 import asyncio
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -72,6 +72,7 @@ async def test_through_the_bridge(hass, key, held, value, words, raw, answer):
     entry, bus, patches = await _mqtt(hass, "4.9.0", CIRCUITS, levels=_levels())
     try:
         writer = entry.runtime_data.writer
+        entry.runtime_data.async_read_now = AsyncMock()  # this bridge does not answer a `refresh`
         writer.set_switch(True)
         circuit, name = key.split("/")
         bus.emit(f"weishaupt/{circuit}/state", {name: held})

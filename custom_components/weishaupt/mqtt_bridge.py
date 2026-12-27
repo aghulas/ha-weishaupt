@@ -53,6 +53,10 @@ REFRESH_CHUNK = 5
 # seconds to wait for the result of one chunk: its reads, behind a clock broadcast the bridge may be waiting for
 # (up to a minute) and behind the chunks of another read on demand
 REFRESH_TIMEOUT = 90.0
+# what ends a command under way when Home Assistant loses its connection to the broker: its `result` is not retained and
+# does not come later. The bridge may have carried it out.
+LOST: dict[str, Any] = {"status": "no read-back",
+                        "detail": "Home Assistant lost its connection to the MQTT broker before the answer"}
 REFRESH_SECONDS_PER_ITEM = 1.0  # rough time of one read by the bridge, for the price the panel shows
 
 
@@ -360,6 +364,10 @@ class MqttHub(Hub):
         self._phase_faults: dict[str, int] = {}
         self._info_event = asyncio.Event()
         self.bridge_info: dict[str, Any] = {}
+        # `available` is these two: Home Assistant connected to the broker, and `online` in the last `bridge/state` that
+        # came on this connection (None: none yet). A connection lost forgets it: whatever the broker says next, and
+        # before or after what, is of the new one.
+        self._connected = True  # nothing arrives without: the set-up waits for `bridge/info`
         self._bridge_state: str | None = None
         self._started_up = False
         self._started_definitions: str | None = None  # the definitions the bridge announced when the entry set up
@@ -403,6 +411,7 @@ class MqttHub(Hub):
             raise ConfigEntryNotReady("MQTT integration is not connected")
 
         base = self.base_topic
+        self._unsubs.append(mqtt.async_subscribe_connection_status(self.hass, self._on_connection))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/state", self._on_bridge_state, qos=1))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/info", self._on_bridge_info, qos=1))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/metadata", self._on_bridge_metadata,
@@ -417,10 +426,11 @@ class MqttHub(Hub):
         except TimeoutError as err:
             self.async_close()
             raise ConfigEntryNotReady(
-                f"No weishaupt2mqtt bridge info received on {base}/bridge/info within {MQTT_STARTUP_TIMEOUT:.0f}s"
+                f"No weishaupt2mqtt bridge info received on {base}/bridge/info within {MQTT_STARTUP_TIMEOUT:.0f}s "
+                "(is the bridge running, and Home Assistant connected to its MQTT broker?)"
             ) from err
 
-        self.available = self._bridge_state != "offline"
+        self.available = self._connected and self._bridge_state == "online"
         self._started_up = True
 
     @property
@@ -547,9 +557,28 @@ class MqttHub(Hub):
 
     @callback
     def _on_bridge_state(self, msg: mqtt.ReceiveMessage) -> None:
-        state = str(msg.payload).strip().lower()
-        self._bridge_state = state
-        avail = state == "online"
+        self._bridge_state = str(msg.payload).strip().lower()
+        self._settle_available()
+
+    @callback
+    def _on_connection(self, connected: bool) -> None:
+        """Home Assistant connected to the MQTT broker, or cut from it: no message says so, not even the bridge's last
+        will. What waits for an answer of the bridge ends, since the answer is lost."""
+        if self.hass.is_stopping:
+            return  # the values stay as they were, as those of Home Assistant's own MQTT entities do
+        self._connected = connected
+        if not connected:
+            self._bridge_state = None
+            for waiting in self._refreshes.values():
+                if not waiting.done():
+                    waiting.set_result(LOST)
+            if isinstance(self.writer, MqttWriter):
+                self.writer.connection_lost()
+        self._settle_available()
+
+    @callback
+    def _settle_available(self) -> None:
+        avail = self._connected and self._bridge_state == "online"
         if not avail and (self.available or self._away_since is None):
             self._away_since = time.monotonic()
         if self.available != avail:
@@ -872,6 +901,14 @@ class MqttHub(Hub):
                 yield
                 return
 
+    async def async_command(self, topic: str, payload: dict[str, Any]) -> None:
+        """Send a command whose result is waited for: at most once, and now or never. With QoS 1 the MQTT client keeps
+        what the broker did not acknowledge, also what it was given without a connection, and sends it once connected
+        again: a write told as failed would be carried out later, or a second time."""
+        if not self._connected:
+            raise HomeAssistantError("Home Assistant is not connected to the MQTT broker: nothing sent")
+        await mqtt.async_publish(self.hass, topic, json.dumps(payload), qos=0, retain=False)
+
     async def _async_run_job(self, job: BridgeRead) -> None:
         try:
             for start in range(0, len(job.keys), REFRESH_CHUNK):
@@ -885,7 +922,11 @@ class MqttHub(Hub):
                     break
                 async with self._bridge_turn():
                     job.sent += len(chunk)
-                    await self._async_refresh(job, chunk)
+                    try:
+                        await self._async_refresh(job, chunk)
+                    except HomeAssistantError as err:  # the connection went while the chunk waited for its turn
+                        _LOGGER.debug("refresh not sent to the bridge: %s", err)
+                        job.no_answer += len(chunk)
                 job.asked += len(chunk)
                 if start + REFRESH_CHUNK < len(job.keys):
                     self._tell()
@@ -940,8 +981,8 @@ class MqttHub(Hub):
         waiting: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
         self._refreshes[cid] = waiting
         try:
-            await mqtt.async_publish(self.hass, f"{self.base_topic}/bridge/config/set",
-                                     json.dumps({"refresh": list(sent), "correlation_id": cid}), qos=1, retain=False)
+            await self.async_command(f"{self.base_topic}/bridge/config/set",
+                                     {"refresh": list(sent), "correlation_id": cid})
             result = await asyncio.wait_for(waiting, timeout=REFRESH_TIMEOUT)
         except TimeoutError:
             job.no_answer += len(chunk)
@@ -950,6 +991,9 @@ class MqttHub(Hub):
             return
         finally:
             self._refreshes.pop(cid, None)
+        if result is LOST:
+            job.no_answer += len(chunk)
+            return
 
         def key_of(name: Any) -> str | None:
             name = str(name)
@@ -981,16 +1025,20 @@ class MqttHub(Hub):
     async def async_bridge_report(self, timeout: float) -> dict[str, Any]:
         """Ask the bridge to read the installation report's list (`report` of `bridge/config/set`, bridge 0.3.0 and
         later) and return its `bridge/result`. The bridge holds its own copy of the list: nothing but `true` is
-        sent. TimeoutError when it does not answer in time."""
+        sent. TimeoutError when it does not answer in time, or cannot: Home Assistant is cut from the broker."""
         cid = uuid.uuid4().hex[:12]
         waiting: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
         self._refreshes[cid] = waiting
         try:
-            await mqtt.async_publish(self.hass, f"{self.base_topic}/bridge/config/set",
-                                     json.dumps({"report": True, "correlation_id": cid}), qos=1, retain=False)
-            return await asyncio.wait_for(waiting, timeout=timeout)
+            await self.async_command(f"{self.base_topic}/bridge/config/set", {"report": True, "correlation_id": cid})
+            answer = await asyncio.wait_for(waiting, timeout=timeout)
+        except HomeAssistantError as err:
+            raise TimeoutError(str(err)) from err
         finally:
             self._refreshes.pop(cid, None)
+        if answer is LOST:
+            raise TimeoutError(LOST["detail"])
+        return answer
 
     @callback
     def async_close(self) -> None:
@@ -1097,6 +1145,14 @@ class MqttWriter(Writer):
             if not fut.done():
                 fut.set_result(data)
 
+    @callback
+    def connection_lost(self) -> None:
+        """End the writes under way: their results are lost with the connection."""
+        for fut in self._inflight.values():
+            if not fut.done():
+                fut.set_result(LOST)
+        self._inflight.clear()
+
     @property
     def waiting(self) -> bool:
         """Whether a write waits for its chance or its result: no chunk of a read on demand is sent meanwhile."""
@@ -1116,11 +1172,14 @@ class MqttWriter(Writer):
         finally:
             self._queued -= 1
         try:
-            await mqtt.async_publish(self.hass, topic, json.dumps(payload), qos=1, retain=False)
+            await self._mqtt_hub.async_command(topic, payload)
             return await asyncio.wait_for(fut, timeout=MQTT_WRITE_TIMEOUT)
         except TimeoutError as err:
             self._inflight.pop(cid, None)
             raise WriteFailed("write_failed", setting=topic, reason="bridge timeout") from err
+        except HomeAssistantError as err:  # not sent
+            self._inflight.pop(cid, None)
+            raise WriteFailed("write_failed", setting=topic, reason=err) from err
         except Exception:
             self._inflight.pop(cid, None)
             raise
@@ -1209,7 +1268,8 @@ class MqttWriter(Writer):
                 requested=_text(spec, value, self._language()),
                 read_back=str(back) if isinstance(back, str) else _text(spec, back, self._language()),
             )
-        raise WriteFailed("write_failed", setting=key, reason=res.get("detail") or status)
+        raise WriteFailed("no_read_back" if status == LOST["status"] else "write_failed", setting=key,
+                          reason=res.get("detail") or status)
 
     async def async_set_program(self, program_key: str, days: dict[int, str],
                                 user_id: str | None) -> dict[str, Any]:
@@ -1259,4 +1319,5 @@ class MqttWriter(Writer):
                           "unchanged": res.get("slots_unchanged", 0)}
         if status == "refused":
             raise _refusal(program_key, res)
-        raise WriteFailed("write_failed", setting=program_key, reason=res.get("detail") or status)
+        raise WriteFailed("no_read_back" if status == LOST["status"] else "write_failed", setting=program_key,
+                          reason=res.get("detail") or status)

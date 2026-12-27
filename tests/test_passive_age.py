@@ -7,6 +7,8 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
+from homeassistant.components import mqtt
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
@@ -284,6 +286,23 @@ async def test_through_the_bridge_started_again_a_silent_device_expires(hass, en
     # it connected again after the value was too old: what the broker kept is not new
     ("offline, info 2, online, 15 minutes, kept 1, info 2, online", False, False),
     ("offline, info 2, online, 15 minutes, kept 1, info 2, online, state 2", True, True),
+    # Home Assistant is cut from the broker and connects again: what the broker kept comes in any order, also with the
+    # word of the connection. The same run holds its state, however long the cut was
+    ("cut, back, kept 1, info 1, online", True, True),
+    ("cut, 15 minutes, kept 1, online, back, info 1", True, True),
+    ("cut, 15 minutes, back, online, info 1, kept 1", True, True),
+    ("cut, 15 minutes, back, offline, online", True, True),
+    # another run: the 15 minutes count over the cut, from its beginning, or from when the bridge went if that was before
+    ("cut, 10 minutes, back, online, kept 1, info 2", True, False),
+    ("cut, 10 minutes, back, online, kept 1, info 2, 10 minutes", False, False),
+    ("cut, 15 minutes, online, kept 1, info 2, back", False, False),
+    ("cut, 15 minutes, back, info 2, kept 1, online", False, False),
+    ("offline, 10 minutes, cut, 10 minutes, back, kept 1, info 2, online", False, False),
+    ("cut, 10 minutes, back, online, cut, 10 minutes, back, info 1, kept 1, online", True, True),
+    ("cut, 15 minutes, back, kept 2, info 2, online", True, True),
+    # a broker without its memory: the bridge gives everything again
+    ("cut, 15 minutes, back, state 1, info 1, online", True, True),
+    ("cut, 15 minutes, back, state 2, info 2, online", True, True),
 ])
 async def test_a_wtc_a_alone_after_the_bridge_was_away(hass, monkeypatch, version, then, at_once, expected,
                                                        entity_registry_enabled_by_default):
@@ -318,6 +337,10 @@ async def test_a_wtc_a_alone_after_the_bridge_was_away(hass, monkeypatch, versio
             bus.emit("weishaupt/ga315/state", state(arg))
         elif what == "kept":
             entry.runtime_data._on_circuit_state(_FakeMsg("weishaupt/ga315/state", json.dumps(state(arg)), retain=True))
+        elif what in ("cut", "back"):
+            async_dispatcher_send(hass, mqtt.MQTT_CONNECTION_STATE, what == "back")
+            await hass.async_block_till_done()
+            assert what == "back" or shown() == "unavailable"
         elif arg == "minutes":
             later(int(what) * 60 + 1)
         else:

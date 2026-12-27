@@ -1357,14 +1357,14 @@ under the same name. After the update:
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
 - Unreleased: through the bridge, the entities are unavailable while Home Assistant is not connected to the MQTT broker (a
-  network cut, a broker that was killed). The last values stayed shown as current, without any limit. A read or a write
-  under way when the connection is lost ends at once with an error, and is not sent again once the connection is back.
+  network cut, a broker that was killed). The last values stayed shown as current, without any limit.
   They are unavailable too when the broker was killed and came back with its stored messages, and the bridge has not been
   heard for 90 s: old values stayed shown as current until the bridge ran again. Works with every bridge. The switch
   *Writes*, turned while Home Assistant is not connected to the broker, is an error at once: before, it acted on the
   bridge after the reconnection. A failed write is told as not sent only when that is sure, else as not certain, with the
   value to be checked (the error, the repair and the logbook said *not sent* also when ebusd or the bridge may have had it).
-  An automation that looks for the error `write_failed` or the result `connection lost`: see `write_unknown` and `unknown`.
+  An automation that looks for the error `write_failed` or the result `connection lost`: see `write_unknown` and `unknown`. A read or a write
+  under way when the connection is lost ends at once with an error, and is not sent again once the connection is back.
 - 2.16.0 (2026-12-26): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
   or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
   integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the

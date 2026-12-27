@@ -1148,6 +1148,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| Unreleased | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.16 | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.15 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 and 0.6.6 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.14 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1210,6 +1211,16 @@ used (outside the accepted range) and a repair says so: remove it.
 
 When a message or a field is renamed, its entity keeps its entity id and history: the metadata says which name it
 had.
+
+**The definitions 5.0.0** (not released yet; this is what is planned) can be loaded in ebusd or in the bridge before or
+after the integration has their metadata:
+
+- *Burner in operation (heating)* of a gas boiler WTC-A (`burnerrunning`, software 12.00 and 03.15) becomes
+  `burnerheating`: the bit is on for heating only. It is the same entity: its entity id, its history and what you set on it
+  stay, also when you come from the definitions 2.x. The entity id keeps its old text.
+- The exchange with the heating modules (`HcMode`) gets a value in the middle. While only one side is on 5.0.0, these values
+  are not read, rather than taken for one another, and a repair names them. Their entities stay, unavailable over a direct
+  connection and unknown through the bridge, until both sides are of the same release.
 
 **An ebusd still on definitions 2.x** (the ebusd mode, with an ebusd you run yourself or an add-on not yet updated)
 keeps the boiler status on `KaStatus`, read as before, but the integration, which ships 3.x, sees what differs:
@@ -1385,6 +1396,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   definitions 4.8.0 no entity changes. Through the bridge, a setting it calls read only is refused before it is sent.
   A setting is held to the settings linked to it also when those can only be read here (an ebusd not granted the level
   `install`; the setback temperature of room unit 2, which room unit 1 keeps): that bound was not applied before.
+  Ready for the definitions 5.0.0: they are accepted, and the entities they rename are kept (see
+  [Compatibility](#compatibility)).
 - 2.16.0 (2026-12-26): the definitions shipped are 4.8.0, and known defects are corrected. No entity gets another name
   or ID, except those of the bridge's experimental reads (below). ebusd or the bridge can be updated before or after the
   integration; coming from 2.13.1 or older with the ebusd transport, update the integration first (see 2.14.0). With the

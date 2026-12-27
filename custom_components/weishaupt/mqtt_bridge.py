@@ -28,7 +28,8 @@ from .guard import WriteRefused, hourly_limit
 from .hub import _LOAD, Hub, ReadJob, WeishauptConfigEntry
 from .metadata_file import version_tuple
 from .model import (INSTALL_LEVEL, MESSAGES_SINCE_3, MODULE_ANSWERS, NEEDS_DEVICE_AT, NO_VALUE, RANGES_SINCE, ROOM_OR_MODULE,
-                    TIME_OF_DAY, VALUES_SINCE_3, Message, Model, signed_text, single_setting, status_not_established, superseded)
+                    TIME_OF_DAY, VALUES_SINCE_3, Message, Model, later_name, signed_text, single_setting, status_not_established,
+                    superseded)
 from .programs import (
     SLOTS,
     DayError,
@@ -148,6 +149,8 @@ def _decode_mqtt_message(message: Message, val: Any) -> tuple[str, ...]:
                 raw_v = val.get(fld.name)
                 if raw_v is None and fld.renamed_from:
                     raw_v = val.get(fld.renamed_from)
+                if raw_v is None and (later := later_name(message, fld)):  # and one on 5.0.0 under its later name
+                    raw_v = val.get(later)
             else:
                 raw_v = None
             if raw_v is None:

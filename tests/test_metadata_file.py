@@ -65,7 +65,7 @@ def test_a_newer_schema_is_refused(tmp_path):
     assert choice.source == "bundled" and "schema 2" in choice.refused["weishaupt-metadata-4.8.1.json"]
 
 
-@pytest.mark.parametrize("version,why", [("5.0.0", "outside the range"), ("0.5.15", "outside the range"),
+@pytest.mark.parametrize("version,why", [("6.0.0", "outside the range"), ("0.5.15", "outside the range"),
                                          ("3.0.1", "not newer")])
 def test_a_version_out_of_range_or_not_newer_is_refused(tmp_path, version, why):
     folder = tmp_path / "weishaupt"
@@ -97,14 +97,14 @@ def test_the_newest_valid_file_wins(tmp_path):
 
 
 def test_accepted():
-    assert accepted("0.6.0") and accepted("0.7.0") and accepted("1.3.0") and not accepted("0.5.15") and accepted("2.0.0") and accepted("2.9.9") and accepted("3.0.0") and accepted("3.9.9") and accepted("4.0.0") and accepted("4.9.9") and not accepted("5.0.0")
+    assert accepted("0.6.0") and accepted("0.7.0") and accepted("1.3.0") and not accepted("0.5.15") and accepted("2.0.0") and accepted("2.9.9") and accepted("3.0.0") and accepted("3.9.9") and accepted("4.0.0") and accepted("4.9.9") and accepted("5.0.0") and accepted("5.9.9") and not accepted("6.0.0")
 
 
 def test_pre_releases():
     """A pre-release of the definitions (`-rc.N`, a GitHub pre-release) counts as its release for the range, and
     comes before it in the order of the files."""
     from weishaupt_core.metadata_file import version_order, version_tuple
-    assert accepted("4.0.0-rc.1") and accepted("4.1.0-rc.2") and not accepted("5.0.0-rc.1")
+    assert accepted("4.0.0-rc.1") and accepted("4.1.0-rc.2") and accepted("5.0.0-rc.1") and not accepted("6.0.0-rc.1")
     assert version_tuple("4.0.0-rc.1") == version_tuple("4.0.0-rc.2") == (4, 0, 0)
     assert accepted("4.0.0-rc.2") and version_order("4.0.0-rc.2") == (4, 0, 0, 0, 2)
     # the bundled copy (2.7.0: 4.0.0; 2.7.0b2: 4.0.0-rc.2) is in the range the integration accepts

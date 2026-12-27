@@ -290,15 +290,17 @@ async def test_a_broker_that_comes_and_goes_does_not_start_the_limit_again(home)
     await clock.run(5)
     broker.killed()
     cut = clock.now
+    await clock.run(10)
+    back = clock.now
     for _ in range(6):  # connected for 25 s of each half minute
         broker.connect()
-        assert hub.available is (clock.now - cut < LIMIT)
+        assert hub.available is (clock.now - back < LIMIT)
         await clock.run(25)
         broker.cut()
         await clock.run(5)
     broker.connect()
     assert not hub.available
-    # the 15 minutes of a device not heard again count from the first cut, not from a later one or the limit
+    # the 15 minutes of a device not heard again count from the first cut, not from the way back, a later cut or the limit
     broker.start(Bridge("2", held=False))
     assert hub.available and home.shown(HELD) == "56.0"
     await clock.run(cut + PASSIVE_MAX_AGE - clock.now - 1)
@@ -340,6 +342,20 @@ async def test_any_message_of_the_bridge_spares_the_question(home, message) -> N
     broker.send(message)
     await clock.run(2 * LIMIT)
     assert hub.available and not broker.asked
+
+
+@pytest.mark.parametrize("step", ["_restore_kept_state", "_async_finish_entry_setup"])
+async def test_an_entry_that_could_not_be_set_up_asks_nothing(hass, home, step) -> None:
+    """Behind a kept `online` of a dead bridge, where the questions would go on without end."""
+    home.broker.start(Bridge("1"))
+    home.broker.killed()
+    subscribed = len(home.broker.subs)
+    with patch(f"custom_components.weishaupt.{step}", side_effect=RuntimeError("not expected")):
+        with pytest.raises(AssertionError):
+            await home.entry()
+    await home.clock.run(300)
+    assert not home.broker.asked and not home.clock.timers and len(home.broker.subs) == subscribed
+    assert await hass.config_entries.async_reload(hass.config_entries.async_entries(DOMAIN)[0].entry_id)
 
 
 async def test_each_bridge_answers_for_itself(home) -> None:

@@ -237,16 +237,20 @@ async def _async_setup_mqtt_entry(hass: HomeAssistant, entry: WeishauptConfigEnt
     hub = MqttHub(hass, entry, base_topic, choice.model)
     await _async_apply_metadata(hass, hub, choice)
 
-    await hub.async_setup()
-    _restore_kept_state(hass, entry, hub)
+    try:
+        await hub.async_setup()
+        _restore_kept_state(hass, entry, hub)
 
-    if entry.options.get(CONF_WRITES_ENABLED):
-        hub.writer = MqttWriter(hass, hub, dict(entry.options))
-        await hub.writer.async_setup()
+        if entry.options.get(CONF_WRITES_ENABLED):
+            hub.writer = MqttWriter(hass, hub, dict(entry.options))
+            await hub.writer.async_setup()
 
-    await _async_finish_entry_setup(
-        hass, entry, hub, service_name="Weishaupt2MQTT", task_name="mqtt", watch_devices=False
-    )
+        await _async_finish_entry_setup(
+            hass, entry, hub, service_name="Weishaupt2MQTT", task_name="mqtt", watch_devices=False
+        )
+    except BaseException:  # an entry not set up is not unloaded: its hub would go on listening, and asking the bridge
+        hub.async_close()
+        raise
     return True
 
 

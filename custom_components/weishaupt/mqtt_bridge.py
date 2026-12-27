@@ -1359,6 +1359,11 @@ class MqttWriter(Writer):
             if other.message is None or (vals and vals[0] == NO_VALUE):
                 raise WriteRefused("linked_unknown", other=other.key)
             bound = other.value(vals) if vals else None
+            # A value another device keeps, written there, is read again here only at its next turn. While the two readings
+            # differ, one is out of date: held to the wider bound here, and to the one the bridge reads there.
+            kept = self.hub.reading(other.message.shared_with) if other.message.shared_with else None
+            if bound is not None and kept and (there := other.value(kept)) is not None:
+                bound = min(bound, there) if is_floor else max(bound, there)
             if bound is not None:  # else the bridge reads it, and decides
                 low, high = (max(low, bound), high) if is_floor else (low, min(high, bound))
 

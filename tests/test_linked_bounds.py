@@ -92,3 +92,27 @@ async def test_a_setting_another_device_keeps_bounds_through_the_bridge(hass):
             asked.assert_awaited_once()
     finally:
         await _close(hass, entry, patches)
+
+
+@pytest.mark.parametrize("fs1, fs2, lowest", [(16.0, 19.0, 16), (19.0, 16.0, 16), (19.0, 19.0, 19)])
+async def test_a_bound_just_changed_where_it_is_kept_does_not_refuse_here(hass, fs1, fs2, lowest):
+    """The setback of room unit 1 lowered from 19 to 16: that of room unit 2, the same store, is still shown at 19 until
+    the bridge reads it again. The bridge, which reads it before the write, decides."""
+    entry, bus, patches = await _mqtt(hass, "4.8.0", ["bc1", "ka", "em2", "fs1", "fs2", "broadcast"])
+    try:
+        writer = entry.runtime_data.writer
+        writer.set_switch(True)
+        bus.emit("weishaupt/fs1/state", {"RoomNormalTemp": 21.0, "RoomSetbackTemp": fs1})
+        bus.emit("weishaupt/fs2/state", {"RoomNormalTemp": 21.0, "RoomSetbackTemp": fs2})
+        await hass.async_block_till_done()
+        with patch.object(writer, "_check_room_unit", AsyncMock()), \
+                patch.object(writer, "_publish_and_wait", AsyncMock(return_value={"status": "ok"})) as asked:
+            with pytest.raises(WriteRefused) as refused:
+                await writer.async_write("fs2/RoomNormalTemp", lowest - 0.5, None)
+            assert refused.value.code == "out_of_bounds"
+            assert float(refused.value.placeholders["minimum"]) == lowest
+            asked.assert_not_awaited()
+            assert (await writer.async_write("fs2/RoomNormalTemp", lowest, None))["result"] == "ok"
+            asked.assert_awaited_once()
+    finally:
+        await _close(hass, entry, patches)

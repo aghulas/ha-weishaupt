@@ -19,7 +19,7 @@ from custom_components.weishaupt import mqtt_bridge
 from custom_components.weishaupt.const import CONF_BASE_TOPIC, CONF_TRANSPORT, DOMAIN, TRANSPORT_MQTT
 from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.mqtt_bridge import REFRESH_CHUNK
-from custom_components.weishaupt.writer import WriteFailed
+from custom_components.weishaupt.writer import RESULT_TEXT, WriteFailed
 
 from ha_common import state_of
 from test_mqtt import _FakeMqttBus, _mqtt, _setup_mqtt_entry
@@ -318,4 +318,7 @@ async def test_a_write_through_the_bridge_says_only_what_is_known(hass: HomeAssi
                    else writer.async_set_program("fs1/heating1", {1: "06:30-18:00"}, "user-1"))
         assert (err.value.code, err.value.placeholders["reason"]) == (code, reason)
         assert len(writer.changes) == 1 and not writer.waiting  # kept in the journal, whatever became of it
+        if code != "write_failed":
+            for language in RESULT_TEXT:  # in words, in the logbook and the journal of the panel
+                assert RESULT_TEXT[language][writer.changes[0]["result"]] == RESULT_TEXT[language]["unknown"]
         assert await hass.config_entries.async_unload(entry.entry_id)

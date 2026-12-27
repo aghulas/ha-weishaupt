@@ -16,6 +16,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 
+from custom_components.weishaupt import writer as writer_module
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.model import LANGUAGES, Model
@@ -23,7 +24,7 @@ from custom_components.weishaupt.panel import tree
 from custom_components.weishaupt.writer import NOTE, ConfirmationPending
 from custom_components.weishaupt.writes import SIDE_EFFECTS, side_effects
 from defs471 import bundled, install
-from ha_common import settled
+from ha_common import settled, wait_until
 from shapes import FUNCTIONS, MANAGER_MODES, MODES, load_as_read, opened, unload
 from test_definitions_3_0 import _close, _mqtt
 from test_ha_writes import log, writing  # noqa: F401 (the fixture)
@@ -153,6 +154,7 @@ async def test_through_the_bridge(hass):
                                       levels={key: "user" if key in USER else "installer" for key in KEYS})
     try:
         writer = entry.runtime_data.writer
+        entry.runtime_data.async_read_now = AsyncMock()  # this bridge does not answer a `refresh`
         writer.set_switch(True)
         await hass.async_block_till_done()
         assert set(KEYS) <= set(writer.specs) and SHARED not in writer.specs
@@ -177,6 +179,7 @@ async def test_the_note_through_the_bridge(hass):
     entry, bus, patches = await _mqtt(hass, "4.9.0", ["ka", "fs1", "broadcast"])
     try:
         writer = entry.runtime_data.writer
+        entry.runtime_data.async_read_now = AsyncMock()  # this bridge does not answer a `refresh`
         writer.set_switch(True)
         bus.emit("weishaupt/fs1/state", {"HolidayStartYear": 26, "HolidayEndYear": 27, "OperatingMode": "HeatingProgram1"})
         await hass.async_block_till_done()
@@ -209,13 +212,14 @@ async def test_the_note_of_standby(hass, fake, log, hass_ws_client):
     _prepare(hass, fake)
     fake.reads |= {MODE_1: "HeatingProgram1", "fs1/HolidayStartYear": "26", "fs1/HolidayEndYear": "27"}
     entry, writer = await writing(hass, fake, log)
-    entry.runtime_data.store("fs1/HolidayStartYear", ("26",))
     await settled(hass, entry)
+    # hours old here, and never read: both are read from the device before the question; one without an answer stays so
+    entry.runtime_data.store("fs1/HolidayStartYear", ("24",))
     entry.runtime_data.readings.pop("fs1/HolidayEndYear", None)
     await hass.services.async_call("select", "select_option", {"entity_id": _id(hass, entry, MODE_1), "option": "standby"},
                                    blocking=True)
     issue = next(i for i in ir.async_get(hass).issues.values() if i.translation_key == "confirm_write")
-    assert "Holiday start year: 26, Holiday end year: -" in issue.translation_placeholders["note"]
+    assert "Holiday start year: 26, Holiday end year: 27" in issue.translation_placeholders["note"]
     from homeassistant.components.repairs import repairs_flow_manager
     assert await async_setup_component(hass, "repairs", {})
     shown = await repairs_flow_manager(hass).async_init(DOMAIN, data={"issue_id": issue.issue_id})
@@ -238,6 +242,97 @@ async def test_the_note_of_standby(hass, fake, log, hass_ws_client):
     assert {key for (key, value, _), note in notes.items() if not note} == {MODE_1, MODE_M3, MODE_KA, "ka/BlockingTime"}
     assert notes[MODE_1, 3, "en"] == ""
     assert fake.writes == []
+
+
+async def _asked(writer, key: str, value: int) -> tuple[str, str]:
+    with pytest.raises(ConfirmationPending) as pending:
+        await writer.async_request(key, value, None, inline=True)
+    return pending.value.placeholders["note"], pending.value.pending_id
+
+
+async def test_the_note_when_a_unit_leaves_standby(hass, fake, log):
+    """Whether the unit clears the years on entering Standby or on leaving it is not known: a unit put there at its own
+    panel, which this program has not read yet, is warned of too."""
+    _prepare(hass, fake)
+    fake.reads |= {MODE_1: "HeatingProgram1", "fs1/HolidayStartYear": "26", "fs1/HolidayEndYear": "27"}
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    fake.reads[MODE_1] = "Standby"
+    note, _ = await _asked(writer, MODE_1, 11)
+    assert "Holiday start year: 26, Holiday end year: 27" in note
+    fake.reads[MODE_1] = "HeatingProgram1"
+    assert (await _asked(writer, MODE_1, 3))[0] == ""
+
+
+async def test_the_values_of_the_note_without_an_enabled_entity_or_an_answer(hass, fake, log):
+    _prepare(hass, fake)
+    fake.reads |= {MODE_1: "HeatingProgram1", "fs1/HolidayStartYear": "26", "fs1/HolidayEndYear": "27"}
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    for key in ("fs1/HolidayStartYear", "fs1/HolidayEndYear"):  # as with their entities disabled
+        hub._listeners.pop(key, None)
+        hub.readings.pop(key, None)
+    note, _ = await _asked(writer, MODE_1, 1)
+    assert "Holiday start year: 26, Holiday end year: 27" in note
+    hub.readings.pop("fs1/HolidayEndYear")
+    with patch.object(hub, "async_refresh", AsyncMock()):  # no answer in time: the question comes all the same
+        note, _ = await _asked(writer, MODE_1, 1)
+    assert "Holiday start year: 26, Holiday end year: -" in note
+
+
+async def test_nothing_more_is_read_for_a_setting_without_a_note(hass, fake, log):
+    _prepare(hass, fake)
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    with patch.object(entry.runtime_data, "async_read_now", AsyncMock()) as read:
+        for key, value in ((MODE_M3, 1), (MODE_KA, 1), ("ka/BlockingTime", 2)):
+            await _asked(writer, key, value)
+    read.assert_not_awaited()
+
+
+async def test_what_the_device_changed_is_read_after_the_write(hass, fake, log, monkeypatch):
+    """The years after Standby, on the room unit and on the one that repeats them; the slope after a change of type."""
+    monkeypatch.setattr(writer_module, "SIDE_EFFECT_DELAY", 0.0)
+    _prepare(hass, fake)
+    years = ("fs1/HolidayStartYear", "fs1/HolidayEndYear", "fs2/HolidayStartYear", "fs2/HolidayEndYear")
+    fake.reads |= {MODE_1: "HeatingProgram1", "fs3/GradientCurve": "21.0"} | dict.fromkeys(years, "26")
+    entry, writer = await writing(hass, fake, log)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    _, standby = await _asked(writer, MODE_1, 1)
+    note, circuit_type = await _asked(writer, "fs3/HeatingCircuitType", 5)
+    assert "21.0" in note and "°C" in note and "only if you go back to the former type" in note
+    fake.reads |= dict.fromkeys(years, "0") | {"fs3/GradientCurve": "12.5"}
+    await writer.async_confirm(standby, None)
+    await wait_until(lambda: all(hub.reading(key) == ("0",) for key in years))
+    assert hub.reading("fs3/GradientCurve") == ("21.0",)
+    await writer.async_confirm(circuit_type, None)
+    await wait_until(lambda: hub.reading("fs3/GradientCurve") == ("12.5",))
+    assert len(fake.writes) == 2  # nothing is written back
+
+
+async def test_what_the_device_changed_is_read_after_the_write_through_the_bridge(hass, monkeypatch):
+    monkeypatch.setattr(writer_module, "SIDE_EFFECT_DELAY", 0.0)
+    _prepare(hass)
+    entry, bus, patches = await _mqtt(hass, "4.9.0", ["ka", "fs1", "fs2", "broadcast"])
+    try:
+        hub, writer = entry.runtime_data, entry.runtime_data.writer
+        writer.set_switch(True)
+        bus.emit("weishaupt/fs1/state", {"HolidayStartYear": 26, "HolidayEndYear": 27, "OperatingMode": "Standby"})
+        await hass.async_block_till_done()
+        with patch.object(hub, "async_refresh", AsyncMock()) as refresh, patch.object(
+                writer, "_check_room_unit", AsyncMock()), patch.object(
+                writer, "_publish_and_wait", AsyncMock(return_value={"status": "ok"})):
+            note, pending = await _asked(writer, MODE_1, 11)
+            assert "Holiday start year: 26" in note
+            refresh.reset_mock()
+            await writer.async_confirm(pending, None)
+            await wait_until(lambda: refresh.await_count == 1)
+            assert list(refresh.await_args.args[0]) == ["fs1/HolidayEndYear", "fs1/HolidayStartYear",
+                                                        "fs2/HolidayEndYear", "fs2/HolidayStartYear"]
+    finally:
+        await _close(hass, entry, patches)
 
 
 async def test_the_confirmation_says_what_the_definitions_say_of_the_setting(hass, fake, log):

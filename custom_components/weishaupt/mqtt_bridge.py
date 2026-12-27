@@ -6,7 +6,7 @@ import json
 import logging
 import time
 import uuid
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Iterable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -983,6 +983,10 @@ class MqttHub(Hub):
 
     # ---- reads on demand: `refresh` of the bridge -------------------------------------------------------------------
 
+    async def async_read_now(self, keys: Iterable[str]) -> None:
+        """The bridge reads what it is asked, whether an entity listens to it or not."""
+        await self.async_refresh(keys)
+
     def _refreshable(self, key: str) -> bool:
         """Whether `refresh` can read this message: one the bridge reads, published in `<circuit>/state`, and that
         means something without the messages it cannot read."""
@@ -1399,7 +1403,7 @@ class MqttWriter(Writer):
                           confirmed: bool = False) -> dict[str, Any]:
         spec = self._check_static(self.specs.get(key), key, value)
         if self.needs_confirmation(spec) and not confirmed:
-            return self._create_pending(spec, value, user_id)  # raises ConfirmationPending
+            return await self._ask(spec, value, user_id)  # raises ConfirmationPending
         await self._check_room_unit(spec.circuit, key)
 
         # A register the device holds no value for is not written over, nor a bound taken from one, as over ebusd: a
@@ -1472,6 +1476,8 @@ class MqttWriter(Writer):
         self._trace(spec, entry)
 
         if status in ("ok", "unchanged"):
+            if status == "ok":
+                self._read_again(spec, value, before_raw if before_raw is None else spec.value_of(before_raw))
             return entry
         if status in ("refused", "confirmation_required"):
             raise _refusal(key, res)

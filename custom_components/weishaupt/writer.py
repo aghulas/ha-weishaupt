@@ -67,10 +67,13 @@ from .ebusd import NOT_SENT, EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
 from .model import MODULE_REASON, ROOM_OR_MODULE, Message, in_language, language_of, signed_values, single_setting
-from .writes import LinkedSetting, TimeSpec, WriteSpec, capability, linked, side_effects, write_specs
+from .writes import (LinkedSetting, TimeSpec, WriteSpec, capability, concerned_by, linked, side_effects,
+                     write_specs)
 
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
+# Before what a device changed by itself is read again: the test sessions of the definitions read it after that long.
+SIDE_EFFECT_DELAY = 10.0
 CLOCK_KEY = "broadcast/Datetime"
 VERSION_MAX_AGE = 300.0  # seconds the version of a room unit, read from the device, counts for the writes to it
 CLOCK_REGISTER = "fe:0700"  # key of the rate limit of the clock broadcast
@@ -206,22 +209,28 @@ NOTE = {
     "en": {"OperatingMode": "Standby and back clears the holiday period of this room unit: the two years read 0 "
                             "afterwards. Note them ({held}) and enter them again once the unit has left Standby.",
            "HeatingCircuitType": "A change of the type can also change other settings of this heating circuit. Note them "
-                                 "({held}), check them afterwards and set them again if needed."},
+                                 "({held}) and check them afterwards. Set them again only if you go back to the former "
+                                 "type: for another type, set values that fit it (floor heating: 50 °C at most)."},
     "fr": {"OperatingMode": "Passer en Standby puis en revenir efface la période de vacances de cet appareil "
                             "d'ambiance : les deux années valent ensuite 0. Notez-les ({held}) et saisissez-les de "
                             "nouveau une fois l'appareil sorti de Standby.",
            "HeatingCircuitType": "Changer le type peut aussi changer d'autres réglages de ce circuit de chauffage. "
-                                 "Notez-les ({held}), vérifiez-les ensuite et remettez-les si besoin."},
+                                 "Notez-les ({held}) et vérifiez-les ensuite. Ne les remettez que si vous revenez au type "
+                                 "précédent : pour un autre type, réglez des valeurs qui lui conviennent (plancher "
+                                 "chauffant : 50 °C au plus)."},
     "de": {"OperatingMode": "Standby und zurück löscht den Urlaubszeitraum dieses Raumgeräts: Die beiden Jahre stehen "
                             "danach auf 0. Notieren Sie sie ({held}) und geben Sie sie erneut ein, sobald das Gerät "
                             "Standby verlassen hat.",
            "HeatingCircuitType": "Eine Änderung des Typs kann auch andere Einstellungen dieses Heizkreises ändern. "
-                                 "Notieren Sie sie ({held}), prüfen Sie sie danach und stellen Sie sie bei Bedarf wieder "
-                                 "ein."},
+                                 "Notieren Sie sie ({held}) und prüfen Sie sie danach. Stellen Sie sie nur wieder ein, "
+                                 "wenn Sie zum vorherigen Typ zurückkehren: Für einen anderen Typ stellen Sie passende "
+                                 "Werte ein (Fußbodenheizung: höchstens 50 °C)."},
     "nl": {"OperatingMode": "Standby en terug wist de vakantieperiode van dit ruimtetoestel: beide jaren staan daarna op "
                             "0. Noteer ze ({held}) en voer ze opnieuw in zodra het toestel Standby heeft verlaten.",
            "HeatingCircuitType": "Een wijziging van het type kan ook andere instellingen van deze stookkring wijzigen. "
-                                 "Noteer ze ({held}), controleer ze daarna en stel ze zo nodig opnieuw in."},
+                                 "Noteer ze ({held}) en controleer ze daarna. Stel ze alleen opnieuw in als u naar het "
+                                 "vorige type terugkeert: stel voor een ander type passende waarden in (vloerverwarming: "
+                                 "hoogstens 50 °C)."},
 }
 # What the clock is set to, in the confirmation of the clock.
 CLOCK_TIME = {
@@ -571,12 +580,43 @@ class Writer:
         await self._check_room_unit(spec.circuit, key)
         if not self.needs_confirmation(spec):
             return await self.async_write(key, value, user_id)
-        return self._create_pending(spec, value, user_id, inline, language)
+        return await self._ask(spec, value, user_id, inline, language)
 
     def needs_confirmation(self, spec: WriteSpec) -> bool:
         """A regulation setting, or one the bridge takes on its installer topic only (a bridge on other definitions
         than this entry's: 3.9 holds the holiday dates installer, 4.0 user): confirmed before it is written."""
         return spec.risk != "comfort" or self.hub.installer_topic(spec)
+
+    async def _ask(self, spec: WriteSpec, value: float, user_id: str | None, inline: bool = False,
+                   language: str | None = None) -> None:
+        """Create the confirmation. What the device may change by itself is read from it first, since the user is told to
+        note it and a setting is otherwise read every few hours only; without an answer in time, the last reading."""
+        if concerned_by(spec, self.hub.model):
+            if not side_effects(spec, value, self.hub.model):  # it depends on what the setting holds now
+                await self.hub.async_read_now((spec.key,))
+            if concerned := side_effects(spec, value, self.hub.model, self._held(spec)):
+                await self.hub.async_read_now(m.key for m in concerned)
+        self._create_pending(spec, value, user_id, inline, language)
+
+    def _held(self, spec: WriteSpec) -> float | None:
+        """The value the setting has as last read, None when it is not known."""
+        reading = self.hub.reading(spec.key)
+        raw = spec.raw_of_values(reading) if reading else None
+        return None if raw is None else spec.value_of(raw)
+
+    def _read_again(self, spec: WriteSpec, value: float, before: float | None) -> None:
+        """After a write: what the device may have changed with it is read again, and shown, a little later; the devices
+        that repeat those values (`shared_with`) too. Nothing is written back."""
+        keys = {m.key for m in side_effects(spec, value, self.hub.model, before)}
+        if not keys:
+            return
+        keys |= {m.key for m in self.hub.model.messages.values() if m.shared_with in keys}
+
+        async def read() -> None:
+            await asyncio.sleep(SIDE_EFFECT_DELAY)
+            await self.hub.async_read_now(sorted(keys))
+
+        self.hub.entry.async_create_background_task(self.hass, read(), f"weishaupt read after {spec.key}")
 
     def _create_pending(self, spec: WriteSpec, value: float, user_id: str | None, inline: bool = False,
                         language: str | None = None) -> None:
@@ -628,10 +668,16 @@ class Writer:
     def _note(self, spec: WriteSpec, value: float, language: str) -> str:
         """What else the device changes with this value, with what it holds there as last read (`-`: not read); empty for
         a change without such a record."""
-        concerned = side_effects(spec, value, self.hub.model)
+        concerned = side_effects(spec, value, self.hub.model, self._held(spec))
         if not concerned:
             return ""
-        held = ", ".join(f"{in_language(m.label, language)}: {(self.hub.reading(m.key) or ('-',))[0]}" for m in concerned)
+
+        def shown(message: Message) -> str:
+            text = (self.hub.reading(message.key) or ("-",))[0]
+            unit = message.fields[0].unit
+            return f"{text} {unit}" if unit and text != "-" else text
+
+        held = ", ".join(f"{in_language(m.label, language)}: {shown(m)}" for m in concerned)
         return NOTE[language][spec.name].format(held=held)
 
     @staticmethod
@@ -723,7 +769,7 @@ class Writer:
                           confirmed: bool = False) -> dict[str, Any]:
         spec = self._check_static(self.specs.get(key), key, value)
         if self.needs_confirmation(spec) and not confirmed:
-            return self._create_pending(spec, value, user_id)  # raises
+            return await self._ask(spec, value, user_id)  # raises
         await self._check_room_unit(spec.circuit, key)
         try:
             _, before = await self._read(spec)
@@ -742,7 +788,10 @@ class Writer:
             service_tool = await self.hass.async_add_executor_job(read_service_tool_state, self.telegram_db)
         self.guard.check(spec.register_id, value, low, high, source, service_tool)
 
-        return await self._send(spec, value, before, user_id, confirmed)
+        entry = await self._send(spec, value, before, user_id, confirmed)
+        if entry["result"] == "ok":
+            self._read_again(spec, value, spec.value_of(before))
+        return entry
 
     async def _send(self, spec: WriteSpec, value: float, before: int, user_id: str | None,
                     confirmed: bool) -> dict[str, Any]:

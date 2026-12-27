@@ -392,7 +392,8 @@ def linked(spec: WriteSpec, model: Model) -> tuple[LinkedSetting | None, LinkedS
 
 # What else a device changes when a setting is written, for the confirmation. The metadata has no key for it (contract,
 # "Write conditions"): each case is one of the evidence records write-tests-2 and write-tests-3 of 2026-12-27. Setting ->
-# (the ebusd name of the entry it takes, None for any; the settings concerned, on the same circuit). It counts where the
+# (the ebusd name of the entry it takes or leaves, None for any; the settings concerned, on the same circuit). Whether a
+# room unit clears the years on entering Standby or on leaving it is not known: both count. It counts where the
 # definitions have such a setting: a heating module and the system manager have an operating mode and no holiday dates.
 SIDE_EFFECTS: dict[str, tuple[str | None, tuple[str, ...]]] = {
     "OperatingMode": ("Standby", ("HolidayStartYear", "HolidayEndYear")),
@@ -400,11 +401,19 @@ SIDE_EFFECTS: dict[str, tuple[str | None, tuple[str, ...]]] = {
 }
 
 
-def side_effects(spec: WriteSpec, value: float, model: Model) -> tuple[Message, ...]:
-    """The settings the device may change by itself when `value` is written to this one."""
-    entry, names = SIDE_EFFECTS.get(spec.name, (None, ()))
-    if entry is not None and (spec.values or {}).get(int(value)) != entry:
+def side_effects(spec: WriteSpec, value: float, model: Model, before: float | None = None) -> tuple[Message, ...]:
+    """The settings the device may change by itself when `value` is written to this one, which holds `before` (None: not
+    known)."""
+    entry, _ = SIDE_EFFECTS.get(spec.name, (None, ()))
+    if entry is not None and not any(
+            (spec.read_values or {}).get(int(v)) == entry for v in (value, before) if v is not None):
         return ()
+    return concerned_by(spec, model)
+
+
+def concerned_by(spec: WriteSpec, model: Model) -> tuple[Message, ...]:
+    """The settings of `SIDE_EFFECTS` its circuit has, whatever is written."""
+    _, names = SIDE_EFFECTS.get(spec.name, (None, ()))
     found = (model.messages.get(f"{spec.circuit}/{name}") for name in names)
     return tuple(message for message in found if message is not None)
 

@@ -867,6 +867,13 @@ class Hub:
             self._serve_refresh()
             await asyncio.wait(waits, timeout=REFRESH_WAIT)
 
+    async def async_read_now(self, keys: Iterable[str]) -> None:
+        """`async_refresh`, also for messages no enabled entity listens to, which the reader does not read by itself."""
+        keys = tuple(keys)
+        if self.available:
+            self._once.update(key for key in keys if self._refreshable(key) and key not in self._listeners)
+        await self.async_refresh(keys)
+
     @callback
     def _serve_refresh(self) -> None:
         self._wake.set()

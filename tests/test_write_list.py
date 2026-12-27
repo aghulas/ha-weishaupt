@@ -222,6 +222,7 @@ async def test_a_change_through_the_bridge(hass):
     entry, bus, patches = await _bridge(hass, _levels())
     try:
         writer = entry.runtime_data.writer
+        entry.runtime_data.async_read_now = AsyncMock()  # the read before the question (`test_installer_choices`)
         bus.emit("weishaupt/fs1/state", {"OperatingMode": "BoilerStandby"})
         bus.emit("weishaupt/ka/state", {"DHWLoadingPriority": "Sliding"})
         await hass.async_block_till_done()
@@ -251,6 +252,7 @@ async def test_a_bridge_that_does_not_take_the_setting(hass):
     entry, bus, patches = await _bridge(hass)
     try:
         writer = entry.runtime_data.writer
+        entry.runtime_data.async_read_now = AsyncMock()  # the read before the question (`test_installer_choices`)
         with pytest.raises(ConfirmationPending) as pending:
             await writer.async_request(MODE, 3, None, inline=True)
         bus.emit("weishaupt/bridge/metadata", {"messages": {

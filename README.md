@@ -1451,7 +1451,8 @@ The release notes on GitHub give each version in full; here only what changed wh
 - 2.19.0 (not released; there is no 2.18.0): **two settings of a boiler can be changed**, the minimum and maximum pump speed (P42, P43)
   of a gas boiler WTC-A of software 03.15, through the bridge 0.8.0 with the definitions 4.10.0 and its option
   `boiler_writes_enabled`, off by default (see [What is writable](#what-is-writable)). Every other boiler and setting, and
-  every boiler over your own ebusd, stays read only.
+  every boiler over your own ebusd, stays read only. The outcome goes to the journal also when Home Assistant was restarted
+  during the three minutes of a write.
   **What a device clears by itself is put back**, once you confirmed it (see
   [What is writable](#what-is-writable)). Before, the confirmation only asked you to note the values.
   *Holiday period*: when you take a room unit out of *Standby* in Home Assistant, the two years that Standby cleared are

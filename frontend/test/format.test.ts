@@ -481,7 +481,7 @@ test("a fault number in place of the operating phase is shown with its meaning",
 
 test("a write that failed: \"not written\" only before an error that does not say itself whether it was sent", () => {
   const unknown = "It is not certain whether em2/RoomNormalTemp was written (timeout). Check the value before trying again.";
-  for (const code of ["write_failed", "write_unknown", "no_read_back"]) {
+  for (const code of ["write_failed", "write_unknown", "no_read_back", "boiler_doubtful", "boiler_busy"]) {
     assert.equal(failureText("en", code, unknown), unknown);
     assert.equal(failureText("en", code, unknown, "Monday"), `Monday: ${unknown}`);
   }

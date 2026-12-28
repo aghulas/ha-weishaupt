@@ -12,7 +12,8 @@ import { label, languageOf, localeOf, t, LABEL_ONLY_LANGUAGES, STRINGS, WEEKDAYS
 export { label, languageOf, localeOf, t, LABEL_ONLY_LANGUAGES, STRINGS, WEEKDAYS };
 
 /** The errors of a write that say themselves whether it was sent: "not written" before one would repeat it, or deny it. */
-const SAYS_ITSELF = ["write_failed", "write_unknown", "no_read_back"];
+const SAYS_ITSELF = ["write_failed", "write_unknown", "no_read_back", "boiler_doubtful", "boiler_state_unreadable",
+  "boiler_write_running", "boiler_busy", "boiler_fault", "boiler_dhw", "boiler_status_unknown", "boiler_check_byte", "boiler_store_differs"];
 
 /** The words of a write that failed, for a setting, a program or (`day`) one day of a program. */
 export function failureText(lang: string, code: string | undefined, message: string, day?: string): string {

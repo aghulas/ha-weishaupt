@@ -39,7 +39,7 @@ from .programs import (
     format_day,
     parse_day,
 )
-from .writer import DAY_NAMES, WriteFailed, Writer, _text, async_load_changes
+from .writer import DAY_NAMES, WriteFailed, Writer, _text, async_load_boiler_open, async_load_changes
 from .writes import (BOILER_REASON, NOT_PART, RISKS, TIME_RANGE, TYPES, WriteSpec, boiler_addresses, default_step, linked,
                      time_spec, value_lists)
 
@@ -1288,6 +1288,7 @@ class MqttWriter(Writer):
             self.follow_bridge_limit(writes["max_per_hour"])
         self._watch_versions()
         await self.put_back.async_setup()
+        self.boiler.restore(await async_load_boiler_open(self.hass, self.hub.entry.entry_id))
 
     def read_since(self, key: str, asked: float) -> bool:
         """Every state of a circuit repeats its values: only the result of a `refresh` says that one was read, and the

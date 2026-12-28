@@ -313,6 +313,11 @@ def journal_store(hass: HomeAssistant, entry_id: str) -> Store:
     return Store(hass, 1, f"{DOMAIN}.{entry_id}.journal")
 
 
+async def async_load_boiler_open(hass: HomeAssistant, entry_id: str) -> Any:
+    data = await journal_store(hass, entry_id).async_load()
+    return data.get("boiler_open") if isinstance(data, dict) else None
+
+
 async def async_load_changes(hass: HomeAssistant, entry_id: str) -> list[dict[str, Any]]:
     """The changes of the write journal of an entry, newest last; none from a missing or malformed store."""
     data = await journal_store(hass, entry_id).async_load()
@@ -1095,8 +1100,7 @@ class Writer:
         self.changes.append({"time": round(time.time(), 3), "key": key, "day": day, "before": before, "after": after,
                              "frames": list(frames), "read_back": read_back, "result": result, "user_id": user_id})
         del self.changes[:-JOURNAL_KEEP]
-        self._journal_unsaved = True
-        self._journal_store.async_delay_save(self._journal_data, JOURNAL_SAVE_DELAY)
+        self.mark_journal()
         language = self._language()
         words = RESULT_TEXT[language]
         text = after if before is None else f"{before} → {after}"
@@ -1106,9 +1110,15 @@ class Writer:
             "entry_id": self.hub.entry.entry_id, "entity_id": self.entity_ids.get(target),
             "message": f"{text}: {words.get(result, result)}"})
 
+    def mark_journal(self) -> None:
+        self._journal_unsaved = True
+        self._journal_store.async_delay_save(self._journal_data, JOURNAL_SAVE_DELAY)
+
     def _journal_data(self) -> dict[str, Any]:
         self._journal_unsaved = False
-        return {"changes": self.changes}
+        # `boiler_open`: the boiler settings sent whose outcome the bridge did not tell yet (`BoilerSettings.open`)
+        waiting = dict(self.boiler.open) if self.boiler is not None else {}
+        return {"changes": self.changes} | ({"boiler_open": waiting} if waiting else {})
 
     async def async_save_journal(self) -> None:
         """Save the journal now, cancelling the delayed save: when the entry unloads (a reload, a removal), so that

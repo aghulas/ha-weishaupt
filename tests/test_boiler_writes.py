@@ -6,11 +6,14 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
+from datetime import timedelta
 
 import pytest
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.util import dt as dt_util
 
+from custom_components.weishaupt import boiler_writes
 from custom_components.weishaupt.boiler_writes import follow_block, issue_id
 from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.guard import WriteRefused
@@ -19,6 +22,7 @@ from custom_components.weishaupt.repairs import async_create_fix_flow
 from custom_components.weishaupt.writer import ConfirmationPending, WriteFailed
 from defs471 import bundled, install
 from ha_common import make_entry, setup
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from test_definitions_3_0 import _close, _mqtt
 
 KEY, SET = "ga315/PumpSpeedMin", "weishaupt/ga315/boiler/set"
@@ -204,7 +208,108 @@ async def test_a_reload_ends_the_wait_and_keeps_the_journal(hass):
     with pytest.raises(WriteFailed) as told:
         await task
     assert told.value.code == "write_unknown" and writer.changes[-1]["result"] == "unknown"
-    assert not writer._journal_unsaved
+    assert not writer._journal_unsaved and len(writer.boiler.open) == 1
+
+
+def _state(cid: str, **result) -> dict:
+    return {"state": "idle", "write": None, "last": {"correlation_id": cid, **result}}
+
+
+async def test_an_outcome_after_the_wait_completes_the_journal(hass, monkeypatch):
+    """The first answer was lost: told as unknown, and the outcome is journalled when it comes."""
+    monkeypatch.setattr(boiler_writes, "STARTED_TIMEOUT", 0.01)
+    entry, bus, patches = await _entry(hass)
+    try:
+        writer = entry.runtime_data.writer
+        task = await _confirm(writer)
+        command = await _command(bus)
+        with pytest.raises(WriteFailed) as told:
+            await task
+        assert told.value.code == "write_unknown"
+        _answer(bus, command, status="in_progress")
+        assert [c["result"] for c in writer.changes] == ["unknown"]
+        for _ in range(2):  # once
+            bus.emit("weishaupt/bridge/boiler_write", _state(command["correlation_id"], status="ok", after=41))
+        assert [c["result"] for c in writer.changes] == ["unknown", "ok"]
+        assert (writer.changes[-1]["user_id"], writer.changes[-1]["read_back"]) == ("user", "41 %")
+        assert writer.boiler.open == {}
+    finally:
+        await _close(hass, entry, patches)
+
+
+@pytest.mark.parametrize(("state", "results"), [
+    ({"status": "ok", "after": 41}, ["ok"]),
+    ({"status": "doubtful", "after": 41}, ["doubtful"]),
+    ("blocked", ["doubtful"]),
+    (None, ["unknown"]),
+])
+async def test_home_assistant_stops_during_a_write(hass, state, results):
+    """The task of the panel is cancelled, nothing unloads: the write is in the store, and its outcome is found later."""
+    entry, bus, patches = await _entry(hass)
+    try:
+        writer = entry.runtime_data.writer
+        task = await _confirm(writer)
+        command = await _command(bus)
+        cid = command["correlation_id"]
+        stored = (await writer._journal_store.async_load())["boiler_open"]
+        assert stored[cid]["value"] == 41 and stored[cid]["expected"] == 40
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert writer.changes == []
+        await writer.boiler.async_stop()  # its timer only: nobody waits any more
+        # the next start
+        later = boiler_writes.BoilerSettings(entry.runtime_data, writer)
+        writer.boiler = later
+        entry.runtime_data.bridge_boiler = {}  # not offered again yet
+        later.restore(json.loads(json.dumps(stored)))
+        if state == "blocked":
+            later.take_state({"state": "blocked", "last": None, "write": {"circuit": "ga315", "setting": "PumpSpeedMin"}})
+        elif state is not None:
+            later.take_state(_state(cid, **state))
+        else:
+            later.take_state(_state("another", status="ok"))
+            assert writer.changes == []
+            later.open[cid]["time"] -= boiler_writes.OUTCOME_KEPT
+            async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=boiler_writes.OUTCOME_KEPT + 1))
+            await hass.async_block_till_done()
+        assert [c["result"] for c in writer.changes] == results and later.open == {}
+        await later.async_stop()
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_a_read_on_demand_goes_first(hass):
+    entry, bus, patches = await _entry(hass)
+    try:
+        hub = entry.runtime_data
+        async with hub.refreshing:
+            task = await _confirm(hub.writer)
+            for _ in range(20):
+                await asyncio.sleep(0)
+            assert SET not in {topic for topic, *_ in bus.published} and hub.writer.waiting
+        _answer(bus, await _command(bus), status="ok", after=41)
+        assert (await task)["result"] == "ok"
+        async with hub.refreshing:  # turned off while it waits
+            bus.published.clear()
+            bus.emit("weishaupt/ga315/state", {"PumpSpeedMin": 40})
+            task = await _confirm(hub.writer)
+            await asyncio.sleep(0)
+            hub.writer.set_switch(False)
+        with pytest.raises(WriteRefused) as refused:
+            await task
+        assert refused.value.code == "switch_off" and SET not in {topic for topic, *_ in bus.published}
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_the_repair_goes_with_the_entry(hass):
+    entry, bus, patches = await _entry(hass)
+    bus.emit("weishaupt/bridge/boiler_write", {"state": "blocked"})
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry.entry_id))
+    await _close(hass, entry, patches)
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry.entry_id)) is None
 
 
 async def test_a_block_is_a_repair_until_the_bridge_agrees(hass):

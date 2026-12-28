@@ -413,7 +413,7 @@
       "message": "De bridge schrijft naar geen enkele ketel meer sinds een schrijfactie die niet kon worden bevestigd. Zie Instellingen → Reparaties."
     },
     "boiler_state_unreadable": {
-      "message": "Er is niets geschreven: de MQTT-broker laat de bridge de toestand van de ketelschrijfacties niet teruglezen."
+      "message": "Er is niets geschreven: de bridge kan de toestand van het schrijven naar de ketel niet bewaren. De map daarvoor ontbreekt, of de MQTT-broker laat haar die niet teruglezen."
     },
     "boiler_write_running": {
       "message": "Er is niets geschreven: een andere instelling van een ketel wordt nu geschreven. Wacht tot dat klaar is."

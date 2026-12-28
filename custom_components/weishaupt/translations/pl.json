@@ -413,7 +413,7 @@
       "message": "The bridge writes to no boiler since a write it could not confirm. See Settings → Repairs."
     },
     "boiler_state_unreadable": {
-      "message": "Nothing was written: the MQTT broker does not let the bridge read back the state of the boiler writes."
+      "message": "Nothing was written: the bridge cannot keep the state of the boiler writes. Its folder for it is missing, or the MQTT broker does not let it read it back."
     },
     "boiler_write_running": {
       "message": "Nothing was written: another setting of a boiler is being written. Wait until it is done."

@@ -413,7 +413,7 @@
       "message": "Le pont n'écrit plus vers aucune chaudière depuis une écriture qu'il n'a pas pu confirmer. Voir Paramètres → Réparations."
     },
     "boiler_state_unreadable": {
-      "message": "Rien n'a été écrit : le broker MQTT ne laisse pas le pont relire l'état des écritures de chaudière."
+      "message": "Rien n'a été écrit : le pont ne peut pas conserver l'état des écritures vers la chaudière. Le dossier prévu manque, ou le courtier MQTT ne le laisse pas relire cet état."
     },
     "boiler_write_running": {
       "message": "Rien n'a été écrit : un autre réglage de chaudière est en cours d'écriture. Attendez la fin."

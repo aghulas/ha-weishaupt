@@ -413,7 +413,7 @@
       "message": "Die Bridge schreibt an keinen Kessel mehr, seit sie einen Schreibvorgang nicht bestätigen konnte. Siehe Einstellungen → Reparaturen."
     },
     "boiler_state_unreadable": {
-      "message": "Es wurde nichts geschrieben: Der MQTT-Broker lässt die Bridge den Zustand der Kessel-Schreibvorgänge nicht zurücklesen."
+      "message": "Es wurde nichts geschrieben: Die Bridge kann den Zustand der Kesselschreibvorgänge nicht aufbewahren. Der Ordner dafür fehlt, oder der MQTT-Broker lässt sie ihn nicht zurücklesen."
     },
     "boiler_write_running": {
       "message": "Es wurde nichts geschrieben: Eine andere Einstellung eines Kessels wird gerade geschrieben. Warten Sie, bis das beendet ist."

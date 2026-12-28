@@ -961,7 +961,8 @@ programs).
 
 1. write switch on; the setting writable; ebusd able to send the write — it computes the run-time
    checksum, or the target is a non-boiler controller and *Allow writes on a stock ebusd* is on (a
-   boiler automat is always refused, whatever carries the write, and so is an `unknown` build); ebusd
+   boiler automat is always refused this way, and so is an `unknown` build; the two settings of a boiler go
+   through the bridge's own sequence, see [What is writable](#what-is-writable)); ebusd
    reachable; for the settings proven written from ebusd's own address `31` (the flow limits of the
    heating modules), ebusd's address is `31`; the value in the range and on a step;
 2. the setting read from the device, and the setting it is linked to: setback room temperature at
@@ -1195,7 +1196,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.19 | 4.9.1 (the Weishaupt2MQTT bridge 0.7.0 has 4.9.0: nothing is lost); settings of a boiler: the bridge 0.8.0 with 4.10.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
+| 2.19 | 4.9.1 (the Weishaupt2MQTT bridge 0.7.0 has 4.9.0: nothing is lost); settings of a boiler: not before the integration ships 4.10.0 too, with the bridge 0.8.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.17 | 4.9.0, as the Weishaupt2MQTT bridge 0.7.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.16 | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.15 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 and 0.6.6 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |

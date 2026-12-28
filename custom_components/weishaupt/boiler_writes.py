@@ -7,18 +7,22 @@ is made for it, so that no automation can set one: a person confirms each value 
 
 The bridge does the write as a sequence of about three minutes (its contract, "Settings of a boiler") and answers twice:
 `in_progress`, then the outcome. The outcome is also in the retained `bridge/boiler_write`, which gives it after a lost
-connection. After a doubtful write the bridge blocks: a repair names the value to set at the panel of the boiler."""
+connection. A write is stored before it is sent (`open`) and stays there until the bridge told its outcome: the journal gets
+it also when nobody waits for it any more, after a timeout, a reload or a restart of Home Assistant. After a doubtful write
+the bridge blocks: a repair names the value to set at the panel of the boiler."""
 from __future__ import annotations
 
 import asyncio
 import logging
 import time
 import uuid
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.event import async_call_later
 
 from .const import DOMAIN
 from .guard import WriteRefused
@@ -33,6 +37,7 @@ _LOGGER = logging.getLogger(__name__)
 RISK = "boiler"  # the risk class and the level of the definitions
 STARTED_TIMEOUT = 30.0  # seconds for the first answer of the bridge
 DONE_TIMEOUT = 420.0  # for the outcome: up to 75 s until the burner's state is known, reads, two minutes, reads
+OUTCOME_KEPT = 900.0  # an outcome that did not come by then is not coming any more
 # the refusals of the bridge with a text of their own; any other is told with its detail
 REFUSALS = frozenset({"boiler_writes_disabled", "boiler_writes_blocked", "boiler_state_unreadable", "boiler_write_running",
                       "boiler_busy", "boiler_fault", "boiler_dhw", "boiler_status_unknown", "boiler_check_byte",
@@ -56,6 +61,10 @@ NOTE = {
 }
 
 
+def _seconds(value: Any) -> float:
+    return float(value) if isinstance(value, (int, float)) else 0.0
+
+
 class BoilerSettings:
     def __init__(self, hub: MqttHub, writer: MqttWriter) -> None:
         self.hub, self.writer = hub, writer
@@ -64,38 +73,88 @@ class BoilerSettings:
         self._started: dict[str, asyncio.Event] = {}
         self._active = 0  # writes under way here
         self._stopped = False
+        # correlation id -> a write sent whose outcome the bridge did not tell yet, kept with the journal
+        self.open: dict[str, dict[str, Any]] = {}
+        self._give_up: Callable[[], None] | None = None
+
+    # ---- the writes without an outcome ------------------------------------------------------------------------------
+
+    @callback
+    def restore(self, stored: Any) -> None:
+        """The writes an earlier load left without an outcome. The retained state may name one at once; what is not named
+        by the time any write is over is told as unknown."""
+        if isinstance(stored, dict):
+            self.open = {str(cid): sent for cid, sent in stored.items() if isinstance(sent, dict)}
+        if self.hub.boiler_state:
+            self.take_state(self.hub.boiler_state)
+        self._watch_open()
+
+    @callback
+    def _watch_open(self) -> None:
+        if self._give_up is not None or self._stopped or not self.open:
+            return
+
+        @callback
+        def over(_: Any) -> None:
+            self._give_up = None
+            for cid, sent in list(self.open.items()):
+                if cid not in self._waiting and not 0 <= time.time() - _seconds(sent.get("time")) < OUTCOME_KEPT:
+                    self._close(cid, {"status": "unknown"})
+            self._watch_open()
+        self._give_up = async_call_later(self.hub.hass, OUTCOME_KEPT, over)
+
+    @callback
+    def _close(self, cid: str, result: dict[str, Any]) -> bool:
+        """The outcome of a write nobody waits for: one line more in the journal. Returns whether there was one."""
+        sent = self.open.pop(cid, None)
+        if sent is None:
+            return False
+        self.writer.mark_journal()
+        offer = sent.get("offer")
+        spec = self._spec(str(sent.get("key")), offer if isinstance(offer, dict) else {})
+        if spec is None or (result["status"] == "unknown" and sent.get("told")):
+            return True
+        try:
+            value, expected = float(sent["value"]), float(sent["expected"])
+        except (KeyError, TypeError, ValueError):
+            return True
+        self._trace(spec, value, expected, sent.get("user_id"), str(sent.get("topic")), result)
+        return True
 
     @property
     def specs(self) -> dict[str, WriteSpec]:
         """The settings the bridge names, as the definitions here know them."""
-        specs = {}
-        for key, offer in self.hub.bridge_boiler.items():
-            message = self.hub.model.messages.get(key)
-            fld = single_setting(message) if message is not None else None
-            if message is None or fld is None or message.write is None or message.write.risk != RISK \
-                    or message.write.level != RISK or message.circuit not in self.hub.circuits or key not in self.hub.usable:
-                continue
-            values = labels = None
-            if fld.values:
-                names = offer.get("values")
-                values = {int(raw): name for raw, name in fld.values.items() if isinstance(names, list) and name in names}
-                labels = {int(raw): label for raw, label in (fld.value_labels or {}).items()}
-                low, high, step = 0.0, 0.0, 1.0
-                if not values:
-                    continue
-            else:
-                try:
-                    low, high, step = (float(offer[name]) for name in ("min", "max", "step"))
-                except (KeyError, TypeError, ValueError):
-                    continue
-                if not (low < high and step > 0):
-                    continue
-            specs[key] = WriteSpec(
-                key, message.circuit, message.name, message.address.lower(), message.name, fld.type, fld.divisor or 1,
-                low, high, step, fld.unit, message.write.source, RISK, message.write.proof, tuple(message.write.open),
-                "definitions", values=values, value_labels=labels, below=message.write.below, above=message.write.above,
-                installer=True, read_values=None if fld.values is None else {int(r): n for r, n in fld.values.items()})
-        return specs
+        offered = {key: self._spec(key, offer) for key, offer in self.hub.bridge_boiler.items()}
+        return {key: spec for key, spec in offered.items()
+                if spec is not None and spec.circuit in self.hub.circuits and key in self.hub.usable}
+
+    def _spec(self, key: str, offer: dict[str, Any]) -> WriteSpec | None:
+        """A setting as the bridge offers it; None for one the definitions here do not class `boiler`, or without a range."""
+        message = self.hub.model.messages.get(key)
+        fld = single_setting(message) if message is not None else None
+        if message is None or fld is None or message.write is None or message.write.risk != RISK \
+                or message.write.level != RISK:
+            return None
+        values = labels = None
+        low, high, step = 0.0, 0.0, 1.0
+        if fld.values:
+            names = offer.get("values")
+            values = {int(raw): name for raw, name in fld.values.items() if isinstance(names, list) and name in names}
+            labels = {int(raw): label for raw, label in (fld.value_labels or {}).items()}
+            if not values:
+                return None
+        else:
+            try:
+                low, high, step = (float(offer[name]) for name in ("min", "max", "step"))
+            except (KeyError, TypeError, ValueError):
+                return None
+            if not (low < high and step > 0):
+                return None
+        return WriteSpec(
+            key, message.circuit, message.name, message.address.lower(), message.name, fld.type, fld.divisor or 1,
+            low, high, step, fld.unit, message.write.source, RISK, message.write.proof, tuple(message.write.open),
+            "definitions", values=values, value_labels=labels, below=message.write.below, above=message.write.above,
+            installer=True, read_values=None if fld.values is None else {int(r): n for r, n in fld.values.items()})
 
     def why_not(self) -> str | None:
         """Why no setting of a boiler can be written now, None when one can."""
@@ -150,6 +209,16 @@ class BoilerSettings:
         if not confirmed or expected is None:
             raise WriteRefused("boiler_never_written", setting=key)
         writer = self.writer
+        hub = self.hub
+        # as the other writes: the bridge handles one command at a time, a read on demand goes first
+        writer._queued += 1
+        try:
+            async with hub.refreshing:
+                spec = self._check(key, value)  # the switch may have been turned off meanwhile
+        finally:
+            writer._queued -= 1
+        if self._stopped:  # reloaded meanwhile: the journal is the next load's
+            raise WriteFailed("write_failed", setting=key, reason="the integration is being reloaded")
         writer.guard.check(spec.register_id, value, spec.minimum, spec.maximum, None, None)
         writer.guard.record(spec.register_id, None)
         await writer._save_guard()
@@ -161,26 +230,49 @@ class BoilerSettings:
 
         topic = f"{self.hub.base_topic}/{spec.circuit}/boiler/set"
         payload = {"setting": spec.name, "value": sent(value), "expected": sent(expected), "confirm": True}
+        cid = uuid.uuid4().hex[:12]
         self._active += 1
         try:
-            return self._told(spec, value, expected, user_id, topic, await self._publish_and_wait(topic, payload))
+            self.open[cid] = {"key": key, "offer": hub.bridge_boiler[key], "value": value, "expected": expected,
+                              "user_id": user_id, "topic": topic, "time": time.time()}
+            writer.mark_journal()
+            await writer.async_save_journal()
+            self._watch_open()
+            try:
+                result = await self._publish_and_wait(topic, payload, cid)
+            except WriteFailed:  # nothing was sent
+                del self.open[cid]
+                writer.mark_journal()
+                raise
+            if result.pop("no_outcome", False):
+                self.open[cid]["told"] = True  # as unknown; the outcome may still come (`_close`)
+            else:
+                del self.open[cid]
+            writer.mark_journal()
+            return self._told(spec, value, expected, user_id, topic, result)
         finally:
             self._active -= 1
 
-    def _told(self, spec: WriteSpec, value: float, expected: float, user_id: str | None, topic: str,
-              result: dict[str, Any]) -> dict[str, Any]:
-        """The journal entry of an outcome; raises for one that is not the value written."""
-        writer, key = self.writer, spec.key
+    def _trace(self, spec: WriteSpec, value: float, expected: float, user_id: str | None, topic: str,
+               result: dict[str, Any]) -> None:
+        """The journal entry of an outcome."""
         status = str(result.get("status", "error"))
-        after = result.get("after")
         # in the words of the journal (`RESULT_TEXT`)
         shown = {"not_taken": "not taken", "refused": "not sent"}.get(status, status)
         if status == "error" and result.get("reason") == "not_sent":
             shown = "not sent"
-        writer._trace(spec, {
-            "time": time.time(), "key": key, "register": spec.register_id, "source": spec.source, "risk": spec.risk,
+        self.writer._trace(spec, {
+            "time": time.time(), "key": spec.key, "register": spec.register_id, "source": spec.source, "risk": spec.risk,
             "confirmed": True, "user_id": user_id, "before": spec.shown(expected), "requested": spec.shown(value),
-            "telegram": f"mqtt:{topic}", "read_back": self._number(spec, after), "result": shown, "frame": f"mqtt:{topic}"})
+            "telegram": f"mqtt:{topic}", "read_back": self._number(spec, result.get("after")), "result": shown,
+            "frame": f"mqtt:{topic}"})
+
+    def _told(self, spec: WriteSpec, value: float, expected: float, user_id: str | None, topic: str,
+              result: dict[str, Any]) -> dict[str, Any]:
+        """Journals an outcome and returns the entry; raises for one that is not the value written."""
+        self._trace(spec, value, expected, user_id, topic, result)
+        writer, key = self.writer, spec.key
+        status, after = str(result.get("status", "error")), result.get("after")
         entry = writer.journal[-1]
         if status in ("ok", "unchanged"):
             return entry
@@ -211,8 +303,8 @@ class BoilerSettings:
 
     # ---- the answers of the bridge ----------------------------------------------------------------------------------
 
-    async def _publish_and_wait(self, topic: str, payload: dict[str, Any]) -> dict[str, Any]:
-        cid = uuid.uuid4().hex[:12]
+    async def _publish_and_wait(self, topic: str, payload: dict[str, Any], cid: str) -> dict[str, Any]:
+        """The outcome; `no_outcome` in it when the bridge told none. WriteFailed when nothing was sent."""
         outcome: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
         started = asyncio.Event()
         self._waiting[cid], self._started[cid] = outcome, started
@@ -225,14 +317,14 @@ class BoilerSettings:
                 from .mqtt_bridge import NotSent
                 if isinstance(err, NotSent):
                     raise WriteFailed("write_failed", setting=topic, reason=err) from err
-                return {"status": "unknown", "detail": str(err)}
+                return {"status": "unknown", "detail": str(err), "no_outcome": True}
             try:
                 async with asyncio.timeout(STARTED_TIMEOUT):
                     await started.wait()
                 async with asyncio.timeout(DONE_TIMEOUT):
                     return await outcome
             except TimeoutError:
-                return {"status": "unknown", "detail": "no outcome from the bridge in time"}
+                return {"status": "unknown", "detail": "no outcome from the bridge in time", "no_outcome": True}
         finally:
             self._waiting.pop(cid, None)
             self._started.pop(cid, None)
@@ -247,15 +339,23 @@ class BoilerSettings:
                 if not waiting.done():
                     self._started[cid].set()
                     waiting.set_result({"status": "doubtful", "reason": "interrupted"})
+            write = state.get("write")
+            name = (write.get("circuit"), write.get("setting")) if isinstance(write, dict) else None
+            for cid, sent in list(self.open.items()):  # one nobody waits for: the block is the last write's
+                if cid not in self._waiting and name is not None and sent.get("key") == f"{name[0]}/{name[1]}":
+                    self._close(cid, {"status": "doubtful"})
 
     async def async_stop(self) -> None:
         """The entry unloads: a write under way goes on in the bridge, and is told as unknown here, before the journal is
         saved."""
         self._stopped = True
+        if self._give_up is not None:
+            self._give_up()
+            self._give_up = None
         for cid, waiting in self._waiting.items():
             self._started[cid].set()
             if not waiting.done():
-                waiting.set_result({"status": "unknown", "detail": "the integration was reloaded"})
+                waiting.set_result({"status": "unknown", "detail": "the integration was reloaded", "no_outcome": True})
         for _ in range(100):
             if not self._active:
                 return
@@ -263,11 +363,13 @@ class BoilerSettings:
 
     @callback
     def take_result(self, data: Any) -> bool:
-        """A result of the bridge, or the last one of its retained state. Returns whether a write waited for it."""
+        """A result of the bridge, or the last one of its retained state. Returns whether it is of a write sent from here."""
         cid = data.get("correlation_id") if isinstance(data, dict) else None
-        waiting = self._waiting.get(cid) if isinstance(cid, str) else None
-        if waiting is None:
+        if not isinstance(cid, str):
             return False
+        waiting = self._waiting.get(cid)
+        if waiting is None:
+            return cid in self.open and (data.get("status") == "in_progress" or self._close(cid, data))
         self._started[cid].set()
         if data.get("status") != "in_progress" and not waiting.done():
             waiting.set_result(data)

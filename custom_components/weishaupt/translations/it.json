@@ -266,7 +266,7 @@
         "step": {
           "confirm": {
             "title": "{device}: from {former} to {type}",
-            "description": "The type of the heating circuit of {device} was changed from {former} to {type}. Before → after the change:\n\n**{values}**\n\nHome Assistant did not write these settings. Set values that fit the type {type}. For floor heating the maximum flow temperature is 50 °C at most: a higher one can damage the floor."
+            "description": "The type of the heating circuit of {device} was changed from {former} to {type}. Before → after the change:\n\n**{values}**\n\nHome Assistant did not write these settings. Set values that fit the type {type}. For floor heating the maximum flow temperature is 50 °C at most."
           }
         }
       }

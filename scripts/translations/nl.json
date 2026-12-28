@@ -266,7 +266,7 @@
         "step": {
           "confirm": {
             "title": "{device}: van {former} naar {type}",
-            "description": "Het type van de stookkring van {device} werd gewijzigd van {former} naar {type}. Voor → na de wijziging:\n\n**{values}**\n\nHome Assistant heeft deze instellingen niet geschreven. Stel waarden in die bij het type {type} passen. Voor vloerverwarming is de maximale aanvoertemperatuur hoogstens 50 °C: een hogere kan de vloer beschadigen."
+            "description": "Het type van de stookkring van {device} werd gewijzigd van {former} naar {type}. Voor → na de wijziging:\n\n**{values}**\n\nHome Assistant heeft deze instellingen niet geschreven. Stel waarden in die bij het type {type} passen. Voor vloerverwarming is de maximale aanvoertemperatuur hoogstens 50 °C."
           }
         }
       }

@@ -266,7 +266,7 @@
         "step": {
           "confirm": {
             "title": "{device} : de {former} à {type}",
-            "description": "Le type du circuit de chauffage de {device} est passé de {former} à {type}. Avant → après le changement :\n\n**{values}**\n\nHome Assistant n'a pas écrit ces réglages. Réglez des valeurs qui conviennent au type {type}. Pour un plancher chauffant, la température de départ maximale est de 50 °C au plus : une valeur plus élevée peut abîmer le sol."
+            "description": "Le type du circuit de chauffage de {device} est passé de {former} à {type}. Avant → après le changement :\n\n**{values}**\n\nHome Assistant n'a pas écrit ces réglages. Réglez des valeurs qui conviennent au type {type}. Pour un plancher chauffant, la température de départ maximale est de 50 °C au plus."
           }
         }
       }

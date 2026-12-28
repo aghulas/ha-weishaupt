@@ -266,7 +266,7 @@
         "step": {
           "confirm": {
             "title": "{device}: von {former} auf {type}",
-            "description": "Der Typ des Heizkreises von {device} wurde von {former} auf {type} geändert. Vor → nach der Änderung:\n\n**{values}**\n\nHome Assistant hat diese Einstellungen nicht geschrieben. Stellen Sie Werte ein, die zum Typ {type} passen. Bei Fußbodenheizung beträgt die maximale Vorlauftemperatur höchstens 50 °C: Eine höhere kann den Boden beschädigen."
+            "description": "Der Typ des Heizkreises von {device} wurde von {former} auf {type} geändert. Vor → nach der Änderung:\n\n**{values}**\n\nHome Assistant hat diese Einstellungen nicht geschrieben. Stellen Sie Werte ein, die zum Typ {type} passen. Bei Fußbodenheizung beträgt die maximale Vorlauftemperatur höchstens 50 °C."
           }
         }
       }

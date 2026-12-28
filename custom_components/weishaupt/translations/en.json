@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{setting}",
-            "description": "The bridge could not confirm a write to the boiler, so it writes to no boiler any more.\n\n1. Look at **{setting}** at the panel of the boiler.\n2. Set it to **{value}** there, the value before the write. If it is shown already, change it and set it back, so that the boiler stores its settings again.\n3. Confirm here.\n\nThe bridge then reads the stored settings again. Nothing is written.",
+            "description": "The bridge could not confirm a write to the boiler, so it writes to no boiler any more. Do not switch the boiler off before step 2: with stored settings that do not fit together it may lock with fault 51.\n\n1. Look at **{setting}** at the panel of the boiler.\n2. Set it to **{value}** there, the value before the write. If it is shown already, change it and set it back, so that the boiler stores its settings again.\n3. Confirm here.\n\nThe bridge then reads the stored settings again. Nothing is written.",
             "submit": "I have set the value at the boiler"
           }
         },

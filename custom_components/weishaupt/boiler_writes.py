@@ -45,21 +45,29 @@ REFUSALS = frozenset({"boiler_writes_disabled", "boiler_writes_blocked", "boiler
                       "boiler_busy", "boiler_fault", "boiler_dhw", "boiler_status_unknown", "boiler_check_byte",
                       "boiler_store_differs", "value_changed"})
 NOTE = {
-    "en": "This is a setting of the boiler. The bridge writes it only while the burner is off and no hot water is being"
-          " heated, otherwise it refuses: try again later. It checks the value after two minutes: allow about three "
-          "minutes. If the check fails, a repair says which value to set at the panel of the boiler.",
-    "fr": "C'est un réglage de la chaudière. Le pont ne l'écrit que si le brûleur est éteint et sans charge d'eau "
-          "chaude, sinon il refuse : réessayez plus tard. Il contrôle la valeur après deux minutes : comptez environ "
-          "trois minutes. Si le contrôle échoue, une réparation indique la valeur à remettre au panneau de la "
-          "chaudière.",
-    "de": "Dies ist eine Einstellung des Kessels. Die Bridge schreibt sie nur bei ausgeschaltetem Brenner und ohne "
-          "Warmwasserladung, sonst lehnt sie ab: später erneut versuchen. Sie prüft den Wert nach zwei Minuten: Das "
-          "dauert etwa drei Minuten. Schlägt die Prüfung fehl, nennt eine Reparatur den Wert, der am Bedienfeld des "
-          "Kessels einzustellen ist.",
-    "nl": "Dit is een instelling van de ketel. De bridge schrijft die alleen als de brander uit is en er geen warm "
-          "water wordt geladen, anders weigert ze: probeer het later opnieuw. Ze controleert de waarde na twee minuten:"
-          " reken op ongeveer drie minuten. Mislukt de controle, dan noemt een reparatie de waarde die op het "
-          "bedieningspaneel van de ketel moet worden ingesteld.",
+    "en": "This is a setting of the boiler. This write was not tried on a real boiler by this project: one owner reports that "
+          "it works. If the boiler does not renew the check byte of its settings, it may lock with fault 51, at once or at "
+          "its next start. Note all its settings first and stay at the boiler. The bridge writes only while the burner is "
+          "off and no hot water is being heated, and checks after two minutes: allow about three. If the check fails, do "
+          "not switch the boiler off: a repair says which value to set at its panel.",
+    "fr": "C'est un réglage de la chaudière. Cette écriture n'a pas été essayée par ce projet sur une vraie chaudière : un "
+          "propriétaire rapporte qu'elle fonctionne. Si la chaudière ne renouvelle pas l'octet de contrôle de ses réglages, "
+          "elle peut se bloquer en défaut 51, tout de suite ou au prochain démarrage. Notez d'abord tous ses réglages et "
+          "restez près d'elle. Le pont n'écrit que brûleur éteint et sans charge d'eau chaude, puis contrôle après deux "
+          "minutes : comptez-en trois. Si le contrôle échoue, n'éteignez pas la chaudière : une réparation indique la "
+          "valeur à remettre à son panneau.",
+    "de": "Dies ist eine Einstellung des Kessels. Dieses Projekt hat diesen Schreibvorgang an keinem echten Kessel erprobt: "
+          "Ein Besitzer berichtet, dass er funktioniert. Erneuert der Kessel das Prüfbyte seiner Einstellungen nicht, kann "
+          "er mit Störung 51 verriegeln, sofort oder beim nächsten Start. Notieren Sie zuerst alle Einstellungen und "
+          "bleiben Sie am Kessel. Die Bridge schreibt nur bei ausgeschaltetem Brenner und ohne Warmwasserladung und prüft "
+          "nach zwei Minuten: Das dauert etwa drei. Schlägt die Prüfung fehl, schalten Sie den Kessel nicht aus: Eine "
+          "Reparatur nennt den Wert, der an seinem Bedienfeld einzustellen ist.",
+    "nl": "Dit is een instelling van de ketel. Dit project heeft deze schrijfactie niet op een echte ketel geprobeerd: één "
+          "eigenaar meldt dat ze werkt. Vernieuwt de ketel de controlebyte van zijn instellingen niet, dan kan hij "
+          "vergrendelen met storing 51, meteen of bij de volgende start. Noteer eerst alle instellingen en blijf bij de "
+          "ketel. De bridge schrijft alleen als de brander uit is en er geen warm water wordt geladen, en controleert na "
+          "twee minuten: reken op ongeveer drie. Mislukt de controle, schakel de ketel dan niet uit: een reparatie noemt "
+          "de waarde die op het bedieningspaneel moet worden ingesteld.",
 }
 
 

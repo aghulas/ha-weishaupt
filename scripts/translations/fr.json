@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{setting}",
-            "description": "Le pont n'a pas pu confirmer une écriture vers la chaudière ; il n'écrit donc plus vers aucune chaudière.\n\n1. Contrôlez **{setting}** au panneau de la chaudière.\n2. Réglez-y **{value}**, la valeur d'avant l'écriture. Si elle est déjà affichée, changez-la puis remettez-la, pour que la chaudière enregistre de nouveau ses réglages.\n3. Confirmez ici.\n\nLe pont relit ensuite les réglages enregistrés. Rien n'est écrit.",
+            "description": "Le pont n'a pas pu confirmer une écriture vers la chaudière ; il n'écrit donc plus vers aucune chaudière. N'éteignez pas la chaudière avant l'étape 2 : si ses réglages enregistrés ne sont plus cohérents, elle peut se bloquer en défaut 51.\n\n1. Contrôlez **{setting}** au panneau de la chaudière.\n2. Réglez-y **{value}**, la valeur d'avant l'écriture. Si elle est déjà affichée, changez-la puis remettez-la, pour que la chaudière enregistre de nouveau ses réglages.\n3. Confirmez ici.\n\nLe pont relit ensuite les réglages enregistrés. Rien n'est écrit.",
             "submit": "J'ai réglé la valeur sur la chaudière"
           }
         },

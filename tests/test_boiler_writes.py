@@ -40,7 +40,7 @@ def _document(risk: str = "boiler") -> dict:
         "circuit": "ga315", "name": "PumpSpeedMin", "address": "08", "device": device, "menu": other["menu"],
         "kind": "setting", "label": {"en": "Setting: minimum pump speed (P42)", "fr": "Réglage : vitesse mini pompe (P42)"},
         "read": True, "passive": False, "poll": "on_demand",
-        "write": {"source": "31", "runtime_checksum": False, "risk": risk, "proof": "captured", "open": [],
+        "write": {"source": "31", "runtime_checksum": False, "risk": risk, "proof": "reported", "open": ["check-byte"],
                   "level": "boiler", "min": 20, "max": 99, "step": 1, "below": "PumpSpeedMax",
                   "stored": {"address": 32}},
         "fields": [{"name": "value", "type": "UCH", "unit": "%"}]}

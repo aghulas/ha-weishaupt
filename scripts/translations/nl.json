@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{setting}",
-            "description": "De bridge kon een schrijfactie naar de ketel niet bevestigen en schrijft daarom naar geen enkele ketel meer.\n\n1. Controleer **{setting}** op het bedieningspaneel van de ketel.\n2. Stel daar **{value}** in, de waarde van vóór het schrijven. Wordt die al getoond, wijzig die dan en zet die terug, zodat de ketel zijn instellingen opnieuw opslaat.\n3. Bevestig hier.\n\nDaarna leest de bridge de opgeslagen instellingen opnieuw. Er wordt niets geschreven.",
+            "description": "De bridge kon een schrijfactie naar de ketel niet bevestigen en schrijft daarom naar geen enkele ketel meer. Schakel de ketel niet uit vóór stap 2: als de opgeslagen instellingen niet kloppen, kan hij vergrendelen met storing 51.\n\n1. Controleer **{setting}** op het bedieningspaneel van de ketel.\n2. Stel daar **{value}** in, de waarde van vóór het schrijven. Wordt die al getoond, wijzig die dan en zet die terug, zodat de ketel zijn instellingen opnieuw opslaat.\n3. Bevestig hier.\n\nDaarna leest de bridge de opgeslagen instellingen opnieuw. Er wordt niets geschreven.",
             "submit": "Ik heb de waarde op de ketel ingesteld"
           }
         },

@@ -751,13 +751,15 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
 - **A write acknowledged is not always a value taken.** A device can acknowledge a write and keep its value, for
   example when it comes from another source address than the one the definitions give: the read-back shows it, and
   the integration reports *not taken over*.
-- **Boilers: two settings of one automat, through the bridge only.** The minimum and maximum pump speed (P42, P43) of a gas
+- **Boilers: one setting of one automat, through the bridge only.** The minimum pump speed (P42) of a gas
   boiler WTC-A of software 03.15, with the bridge 0.8.0, the definitions 4.10.0 and the bridge's option
-  `boiler_writes_enabled` (off by default, on top of its two other switches). They are changed in the panel only, one at a
-  time, after a confirmation: no entity, no action, no automation. The bridge writes only while the burner is off and no hot
+  `boiler_writes_enabled` (off by default, on top of its two other switches). It is changed in the panel only,
+  after a confirmation: no entity, no action, no automation. The bridge writes only while the burner is off and no hot
   water is being heated, and refuses otherwise and beside a system manager; it checks the value and the boiler's stored
   settings again after two minutes. If it cannot confirm the write, it writes to no boiler any more, and a repair names the
-  value to set at the panel of the boiler. With your own ebusd, and for every other boiler and setting, nothing is sent to the
+  value to set at the panel of the boiler. **This write was not tried on a real boiler by this project**: one owner reports it and its
+  read-back, without the raw answers, and nobody has seen whether the boiler renews the check byte of its stored settings. If not, it may lock
+  with fault 51 (settings not valid), at once or at its next start. Note all its settings first, and stay at the boiler. With your own ebusd, and for every other boiler and setting, nothing is sent to the
   address of a boiler (`08`, `18`, `38`, `78`, `f8`), whatever the definitions say: a write asked for is refused.
 - **Not offered, on purpose**: anything a device keeps in another device's store (room unit 2's setback and frost
   protection temperatures, its weekly programs, from definitions 4.0.0 its holiday dates, and from 4.9.0 eleven more:
@@ -961,7 +963,7 @@ programs).
 
 1. write switch on; the setting writable; ebusd able to send the write — it computes the run-time
    checksum, or the target is a non-boiler controller and *Allow writes on a stock ebusd* is on (a
-   boiler automat is always refused this way, and so is an `unknown` build; the two settings of a boiler go
+   boiler automat is always refused this way, and so is an `unknown` build; the setting of a boiler goes
    through the bridge's own sequence, see [What is writable](#what-is-writable)); ebusd
    reachable; for the settings proven written from ebusd's own address `31` (the flow limits of the
    heating modules), ebusd's address is `31`; the value in the range and on a step;
@@ -1448,9 +1450,9 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.19.0 (not released; there is no 2.18.0): **two settings of a boiler can be changed**, the minimum and maximum pump speed (P42, P43)
+- 2.19.0 (not released; there is no 2.18.0): **one setting of a boiler can be changed**, the minimum pump speed (P42)
   of a gas boiler WTC-A of software 03.15, through the bridge 0.8.0 with the definitions 4.10.0 and its option
-  `boiler_writes_enabled`, off by default (see [What is writable](#what-is-writable)). Every other boiler and setting, and
+  `boiler_writes_enabled`, off by default. **Not tried on a real boiler: read the warning in [What is writable](#what-is-writable) first.** Every other boiler and setting, and
   every boiler over your own ebusd, stays read only. The outcome goes to the journal also when Home Assistant was restarted
   during the three minutes of a write.
   **What a device clears by itself is put back**, once you confirmed it (see

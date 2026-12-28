@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{setting}",
-            "description": "Die Bridge konnte einen Schreibvorgang an den Kessel nicht bestätigen und schreibt deshalb an keinen Kessel mehr.\n\n1. Prüfen Sie **{setting}** am Bedienfeld des Kessels.\n2. Stellen Sie dort **{value}** ein, den Wert vor dem Schreiben. Wird er schon angezeigt, ändern Sie ihn und stellen Sie ihn zurück, damit der Kessel seine Einstellungen neu speichert.\n3. Bestätigen Sie hier.\n\nDie Bridge liest danach die gespeicherten Einstellungen erneut. Es wird nichts geschrieben.",
+            "description": "Die Bridge konnte einen Schreibvorgang an den Kessel nicht bestätigen und schreibt deshalb an keinen Kessel mehr. Schalten Sie den Kessel vor Schritt 2 nicht aus: Passen seine gespeicherten Einstellungen nicht zusammen, kann er mit Störung 51 verriegeln.\n\n1. Prüfen Sie **{setting}** am Bedienfeld des Kessels.\n2. Stellen Sie dort **{value}** ein, den Wert vor dem Schreiben. Wird er schon angezeigt, ändern Sie ihn und stellen Sie ihn zurück, damit der Kessel seine Einstellungen neu speichert.\n3. Bestätigen Sie hier.\n\nDie Bridge liest danach die gespeicherten Einstellungen erneut. Es wird nichts geschrieben.",
             "submit": "Ich habe den Wert am Kessel eingestellt"
           }
         },

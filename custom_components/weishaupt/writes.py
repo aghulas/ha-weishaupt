@@ -121,6 +121,14 @@ class WriteSpec:
         """Key of the rate limit: the device register, whatever circuit name it is reached through."""
         return f"{self.zz}:{self.register}"
 
+    @property
+    def shown_register(self) -> str:
+        """The register as a person reads it: "2500" as "25 00"; through a bridge it is the name of the message, kept
+        whole."""
+        if len(self.register) == 4 and all(c in "0123456789abcdefABCDEF" for c in self.register):
+            return f"{self.register[:2]} {self.register[2:]}"
+        return self.register
+
     def shown(self, value: float) -> float | str:
         """A value as the journal, the events and the bridge take it: the number itself, but for a time of day."""
         return value

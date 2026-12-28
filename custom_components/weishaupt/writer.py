@@ -635,7 +635,7 @@ class Writer:
             "minimum": _text(spec, spec.minimum, language), "maximum": _text(spec, spec.maximum, language),
             "allowed": self._allowed(spec, language),
             "step": self._step(spec, language),
-            "address": spec.zz, "register": f"{spec.register[:2]} {spec.register[2:]}",
+            "address": spec.zz, "register": spec.shown_register,
             "source": spec.source, "source_text": SOURCE_TEXT[language][spec.source],
             "minutes": str(PENDING_TTL // 60),
             "about": self._about(message, language), "note": self._note(spec, value, language),

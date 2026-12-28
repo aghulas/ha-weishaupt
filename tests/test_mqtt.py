@@ -219,6 +219,9 @@ async def test_mqtt_level1_and_level2_writes_and_program(hass: HomeAssistant) ->
         assert bus.published == []  # nothing sent before confirmation
 
         reply_task = asyncio.create_task(_reply_next("em2", "ok", 74.0))
+        # the bridge has no register number: the name of the message, in one piece
+        pending = writer.pending[exc_info.value.pending_id]
+        assert pending.placeholders["register"] == pending.key.split("/")[1]
         res2 = await writer.async_confirm(exc_info.value.pending_id, "user-1")
         await reply_task
         assert res2["result"] == "ok"

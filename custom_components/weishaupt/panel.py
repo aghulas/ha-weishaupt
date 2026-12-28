@@ -611,7 +611,7 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
         "offered": spec is not None,
         # a code the panel has words for, else the reason in English
         "why_not": None if spec is not None else "heating_module" if hub.heating_module(message.circuit) else why_not,
-        "register": f"{spec.register[:2]} {spec.register[2:]}" if spec else None,
+        "register": spec.shown_register if spec else None,
         "address": spec.zz if spec else None,
         "minimum": ranged.minimum if ranged else None, "maximum": ranged.maximum if ranged else None,
         "step": ranged.step if ranged else None,

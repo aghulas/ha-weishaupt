@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+from dataclasses import replace
 
 from custom_components.weishaupt.model import METADATA_FILE, Model
 from custom_components.weishaupt.mqtt_bridge import (_decode_mqtt_message, _mqtt_program_specs,
@@ -62,6 +63,14 @@ def test_settings_offered_for_writing():
     wide = _model(lambda d: d["messages"][SETTING]["fields"][0].update(type="ULG"))
     specs, refused = _mqtt_write_specs(wide, _circuits(wide), _all(wide))
     assert refused[SETTING] == "not one 16-bit number"
+
+
+def test_register_shown_to_a_person():
+    """Over ebusd a register number is shown in two pairs; through a bridge the message name is kept whole."""
+    model = _model()
+    specs, _ = _mqtt_write_specs(model, _circuits(model), _all(model))
+    assert {key: spec.shown_register for key, spec in specs.items()} == {key: key.split("/")[1] for key in specs}
+    assert replace(specs[SETTING], register="25fd").shown_register == "25 fd"
 
 
 def test_programs_offered_for_writing():

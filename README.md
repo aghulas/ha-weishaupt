@@ -743,7 +743,7 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
 
 - **Note the value first.** The integration reads the setting from the device before writing and reads it back
   after; the logbook of the entity keeps *before → after*. To undo, set the former value the same way.
-- **One installation.** Every write was proven on one installation (two WTC boilers in cascade, a system manager,
+- **One installation.** Every write but that of the boiler setting (below) was proven on one installation (two WTC boilers in cascade, a system manager,
   two heating modules, room units at three addresses); another model or software version may answer differently.
 - **Two copies of a setting.** A room unit and its heating module answer the same setting registers with different
   values, and which copy the regulation uses is not established (definitions notice): a change may show no effect
@@ -1452,7 +1452,7 @@ The release notes on GitHub give each version in full; here only what changed wh
 
 - 2.19.0 (not released; there is no 2.18.0): **one setting of a boiler can be changed**, the minimum pump speed (P42)
   of a gas boiler WTC-A of software 03.15, through the bridge 0.8.0 with the definitions 4.10.0 and its option
-  `boiler_writes_enabled`, off by default. **Not tried on a real boiler: read the warning in [What is writable](#what-is-writable) first.** Every other boiler and setting, and
+  `boiler_writes_enabled`, off by default. **Not tried on a real boiler by this project: read the warning in [What is writable](#what-is-writable) first.** Every other boiler and setting, and
   every boiler over your own ebusd, stays read only. The outcome goes to the journal also when Home Assistant was restarted
   during the three minutes of a write.
   **What a device clears by itself is put back**, once you confirmed it (see

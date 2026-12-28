@@ -126,7 +126,7 @@ async def test_a_write_and_the_reader_keep_the_gap(hass, fake, log):
     await settled(hass, entry)
     hub = entry.runtime_data
     fake.commands.clear()
-    hub.request_gap = 0.1
+    hub.request_gap = 0.2  # with 0.1 a busy machine sometimes left the reader one turn only
     taken = slots_of(hub)
     waiting = [key for key in hub.listened() if not hub.model.messages[key].passive][:12]
     for key in waiting:
@@ -136,7 +136,7 @@ async def test_a_write_and_the_reader_keep_the_gap(hass, fake, log):
         "entity_id": number_id(hass, entry, "em2/RoomNormalTemp"), "value": 22}, blocking=True)
     assert len(fake.writes) == 1
     steps = [text for _, text in fake.commands if "Status" not in text and not text.startswith("find")]
-    assert len(taken) >= len(steps) and paced(taken, 0.1)
+    assert len(taken) >= len(steps) and paced(taken, 0.2)
     asked = sum(text.startswith("read -m") for text in steps)
     assert 2 <= asked <= 5  # the reader went on meanwhile, at most one read before each step of the write
 

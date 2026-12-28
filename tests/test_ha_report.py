@@ -104,9 +104,9 @@ async def test_paced_by_the_request_gap(hass, fake, monkeypatch):
     those at which each request takes its slot, just before it is sent: the times at which the simulated ebusd
     receives them carry the jitter of the socket, a few milliseconds either way, which made the test fail now and
     then though the requests were paced."""
-    monkeypatch.setattr(report_module, "REPORT_GAP", 0.1)
+    monkeypatch.setattr(report_module, "REPORT_GAP", 0.03)
     fake.hex_enabled = True
-    entry = make_entry(hass, fake, gap=0.05)
+    entry = make_entry(hass, fake, gap=0.01)
     await setup(hass, entry)
     hub = entry.runtime_data
     taken: list[float] = []
@@ -121,7 +121,7 @@ async def test_paced_by_the_request_gap(hass, fake, monkeypatch):
     await async_prepare_report(hass, entry, notify=False)
     sent = [c for _, c in fake.commands if c.startswith(("hex ", "read -f "))]
     gaps = [b - a for a, b in zip(taken, taken[1:])]
-    assert len(sent) > 10 and len(taken) >= len(sent) and min(gaps) >= 0.1 - 1e-3
+    assert len(sent) > 10 and len(taken) >= len(sent) and min(gaps) >= 0.03 - 1e-3
 
 
 async def test_button_action_and_download(hass, fake, hass_client):

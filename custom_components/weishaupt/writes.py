@@ -39,7 +39,7 @@ _TIME = re.compile(r"(\d{1,2}):(\d{2})")
 NOT_PART = "the entries it may take are not part of its value list"
 TIME_RANGE = "a time of day with a range, which this version does not know"
 RISKS = ("comfort", "regulation")  # any other class of the metadata is not written
-BOILER_REASON = "it is addressed to a boiler, and a boiler is never written"
+BOILER_REASON = "it is addressed to a boiler, and nothing but the bridge's own sequence writes to a boiler"
 
 
 def boiler_addresses(model: Model) -> frozenset[str]:

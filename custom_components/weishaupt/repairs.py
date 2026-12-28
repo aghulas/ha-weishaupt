@@ -26,6 +26,8 @@ async def async_create_fix_flow(hass: HomeAssistant, issue_id: str, data: dict[s
         return RemoveAbsentDeviceFlow(data or {})
     if (data or {}).get("kind") == "ebusd_choice":
         return EbusdChoiceFlow(data or {})
+    if (data or {}).get("kind") == "boiler_blocked":
+        return BoilerBlockedFlow(data or {})
     if (data or {}).get("kind") == "notice":
         return ConfirmRepairFlow()  # what was not put back (put_back.py), with the values: read, then closed
     return ConfirmWriteFlow(data or {})
@@ -66,6 +68,37 @@ class EbusdChoiceFlow(RepairsFlow):
             selector.SelectSelectorConfig(options=options, translation_key="ebusd_choice"))})
         return self.async_show_form(step_id="choose", data_schema=schema,
                                     description_placeholders={"label": in_use.label})
+
+
+class BoilerBlockedFlow(RepairsFlow):
+    """The bridge writes to no boiler since a write it could not confirm. The user sets the value at the panel of the
+    boiler, then says so here: the bridge reads the stored settings again and decides. Nothing is written."""
+
+    def __init__(self, data: dict[str, Any]) -> None:
+        self._entry_id = data.get("entry_id")
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        from homeassistant.helpers import issue_registry as ir
+
+        from .boiler_writes import async_unblock, issue_id
+        from .const import DOMAIN
+        entry = self.hass.config_entries.async_get_entry(self._entry_id) if self._entry_id else None
+        hub = getattr(entry, "runtime_data", None) if entry is not None else None
+        if hub is None or not hasattr(hub, "boiler_state"):
+            return self.async_abort(reason="no_entry")
+        if user_input is None:
+            issue = ir.async_get(self.hass).async_get_issue(DOMAIN, issue_id(entry.entry_id))
+            return self.async_show_form(step_id="confirm", data_schema=vol.Schema({}),
+                                        description_placeholders=dict(issue.translation_placeholders or {}) if issue else {
+                                            "setting": "?", "value": "?"})
+        answer = await async_unblock(hub)
+        if answer.get("status") != "ok":
+            return self.async_abort(reason="still_blocked", description_placeholders={
+                "reason": str(answer.get("detail") or answer.get("reason") or "?")})
+        return self.async_create_entry(data={}, description="unblocked")
 
 
 class RemoveAbsentDeviceFlow(RepairsFlow):

@@ -238,6 +238,25 @@
         }
       }
     },
+    "boiler_blocked": {
+      "title": "Un réglage de la chaudière est à contrôler : {setting}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{setting}",
+            "description": "Le pont n'a pas pu confirmer une écriture vers la chaudière ; il n'écrit donc plus vers aucune chaudière.\n\n1. Contrôlez **{setting}** au panneau de la chaudière.\n2. Réglez-y **{value}**, la valeur d'avant l'écriture. Si elle est déjà affichée, changez-la puis remettez-la, pour que la chaudière enregistre de nouveau ses réglages.\n3. Confirmez ici.\n\nLe pont relit ensuite les réglages enregistrés. Rien n'est écrit.",
+            "submit": "J'ai réglé la valeur sur la chaudière"
+          }
+        },
+        "abort": {
+          "no_entry": "L'entrée de l'intégration n'est pas chargée : rien n'a été fait.",
+          "still_blocked": "Le pont n'écrit toujours vers aucune chaudière : {reason}"
+        },
+        "create_entry": {
+          "unblocked": "Les réglages enregistrés de la chaudière sont de nouveau cohérents. Le pont peut écrire vers elle."
+        }
+      }
+    },
     "holiday_not_put_back": {
       "title": "{device} : période de vacances non remise après Standby",
       "fix_flow": {
@@ -385,7 +404,43 @@
       "message": "{value} est hors de la plage autorisée {minimum} à {maximum}."
     },
     "boiler_never_written": {
-      "message": "{setting} n'est pas écrit : ce réglage est celui d'une chaudière, et cette intégration n'écrit jamais vers une chaudière."
+      "message": "{setting} n'est pas écrit : ce réglage appartient à une chaudière et ne peut pas être écrit de cette façon."
+    },
+    "boiler_writes_disabled": {
+      "message": "Le pont n'écrit pas vers les chaudières : l'option correspondante est désactivée. Elle est distincte des autres écritures et ne s'active que dans la configuration du pont."
+    },
+    "boiler_writes_blocked": {
+      "message": "Le pont n'écrit plus vers aucune chaudière depuis une écriture qu'il n'a pas pu confirmer. Voir Paramètres → Réparations."
+    },
+    "boiler_state_unreadable": {
+      "message": "Rien n'a été écrit : le broker MQTT ne laisse pas le pont relire l'état des écritures de chaudière."
+    },
+    "boiler_write_running": {
+      "message": "Rien n'a été écrit : un autre réglage de chaudière est en cours d'écriture. Attendez la fin."
+    },
+    "boiler_busy": {
+      "message": "Rien n'a été écrit : le brûleur est allumé ou démarre. Réessayez quand il sera éteint."
+    },
+    "boiler_fault": {
+      "message": "Rien n'a été écrit : la chaudière signale un défaut."
+    },
+    "boiler_dhw": {
+      "message": "Rien n'a été écrit : la chaudière produit de l'eau chaude sanitaire. Réessayez ensuite."
+    },
+    "boiler_status_unknown": {
+      "message": "Rien n'a été écrit : l'état de la chaudière n'est pas connu ({reason})."
+    },
+    "boiler_check_byte": {
+      "message": "Rien n'a été écrit : l'octet de contrôle des réglages enregistrés par la chaudière ne leur correspond pas."
+    },
+    "boiler_store_differs": {
+      "message": "Rien n'a été écrit : la chaudière affiche pour {setting} une autre valeur que celle qu'elle a enregistrée."
+    },
+    "value_changed": {
+      "message": "Rien n'a été écrit : {setting} vaut maintenant {current}, et non la valeur que vous avez confirmée."
+    },
+    "boiler_doubtful": {
+      "message": "L'écriture de {setting} n'a pas pu être confirmée. Allez au panneau de la chaudière et réglez-y {value}. Le pont n'écrit plus vers aucune chaudière tant que vous ne l'avez pas confirmé dans Paramètres → Réparations."
     },
     "heating_module": {
       "message": "{setting} n'est pas écrit : un module d'extension répond à cette adresse, pas une commande à distance. Modifiez-le sur le circuit de chauffage du module."

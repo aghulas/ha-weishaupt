@@ -209,7 +209,7 @@ export class WeishauptPanel extends LitElement {
   declare _draft: string;
   declare _rowResult: Record<string, { text: string; error: boolean }>;
   declare _busy: boolean;
-  declare _dialog: { answer: WriteAnswer; target: string } | undefined; // a confirmation asked by the writer
+  declare _dialog: { answer: WriteAnswer; target: string; boiler?: boolean } | undefined; // a confirmation asked by the writer
   declare _weekDraft: Record<string, Record<string, string>>; // program -> day -> text being edited
   declare _weekResult: Record<string, { text: string; error: boolean }>;
   declare _faults: FaultTable[] | undefined;
@@ -932,7 +932,7 @@ export class WeishauptPanel extends LitElement {
         : nothing}
       ${this._followBar()}
       ${this._tree ? this._body(this._tree) : html`<div class="message">${t(lang, "loading")}</div>`}
-      ${this._dialog ? this._confirmDialog(this._dialog.answer) : nothing}
+      ${this._dialog ? this._confirmDialog(this._dialog.answer, this._dialog.boiler) : nothing}
     `;
   }
 
@@ -1088,8 +1088,8 @@ export class WeishauptPanel extends LitElement {
     };
   }
 
-  private _writing(target: string): void {
-    this._rowResult = { ...this._rowResult, [target]: { text: t(this._lang, "writing"), error: false } };
+  private _writing(target: string, boiler = false): void {
+    this._rowResult = { ...this._rowResult, [target]: { text: t(this._lang, boiler ? "writing_boiler" : "writing"), error: false } };
   }
 
   private async _writeRow(row: Row): Promise<void> {
@@ -1104,7 +1104,8 @@ export class WeishauptPanel extends LitElement {
   private _handle(answer: WriteAnswer, target: string): void {
     if (answer.status === "confirm") {
       this._dismissRowResult(target); // the "writing…" of the request: nothing is sent before the confirmation
-      this._dialog = { answer, target };
+      const boiler = this._rowByKey(target)?.writable?.risk === "boiler";
+      this._dialog = { answer, target, boiler };
       return;
     }
     this._rowResult = { ...this._rowResult, [target]: this._resultText(answer) };
@@ -1118,7 +1119,7 @@ export class WeishauptPanel extends LitElement {
   private async _confirmed(): Promise<void> {
     const dialog = this._dialog!;
     this._dialog = undefined;
-    this._writing(dialog.target);
+    this._writing(dialog.target, dialog.boiler);
     const answer = await this._call({ type: "weishaupt/panel/confirm", pending_id: dialog.answer.pending_id });
     this._rowResult = { ...this._rowResult, [dialog.target]: this._resultText(answer) };
   }
@@ -1150,7 +1151,7 @@ export class WeishauptPanel extends LitElement {
     }
   }
 
-  private _confirmDialog(answer: WriteAnswer): TemplateResult {
+  private _confirmDialog(answer: WriteAnswer, boiler = false): TemplateResult {
     const lang = this._lang;
     const p = answer.placeholders ?? {};
     const clock = answer.kind === "clock";
@@ -1179,12 +1180,12 @@ export class WeishauptPanel extends LitElement {
               </dl>
               ${p.about ? html`<p>${p.about}</p>` : nothing}
               ${p.note ? html`<p class="message warning">${p.note}</p>` : nothing}
-              <p class="secondary">${t(lang, "regulation_note")}</p>
+              ${boiler ? nothing : html`<p class="secondary">${t(lang, "regulation_note")}</p>`}
               ${this._technical(t(lang, "path", p))}`}
         <div class="actions">
           <button class="link cancel" @click=${() => this._withdrawn()}>${t(lang, "cancel")}</button>
           <button class="primary" @click=${() => this._confirmed()}>
-            ${t(lang, clock ? "confirm_clock" : "confirm")}
+            ${t(lang, clock ? "confirm_clock" : boiler ? "confirm_boiler" : "confirm")}
           </button>
         </div>
       </div>
@@ -1221,6 +1222,8 @@ export class WeishauptPanel extends LitElement {
           ? t(lang, "not_offered_writes_disabled")
           : writable.why_not === "boiler"
             ? t(lang, "boiler_never_written")
+          : writable.why_not === "boiler_writes_disabled" || writable.why_not === "boiler_writes_blocked"
+            ? t(lang, "not_offered", { reason: t(lang, writable.why_not) })
           : writable.why_not === "heating_module"
             ? t(lang, "not_offered", { reason: t(lang, "module_reason") })
           : writable.why_not && writable.why_not !== "not_offered"
@@ -1282,7 +1285,7 @@ export class WeishauptPanel extends LitElement {
           ${t(lang, "current")}${lang === "fr" ? " " : ""}: ${formatValue(row, reading, lang) ?? "-"}
         </div>
         ${this._curvePreviewLine(row)}
-        <div class="secondary">${t(lang, writable.risk === "comfort" ? "comfort_note" : "regulation_note")}</div>
+        <div class="secondary">${t(lang, writable.risk === "comfort" ? "comfort_note" : writable.risk === "boiler" ? "boiler_note" : "regulation_note")}</div>
         ${this._technical(t(lang, "path_short", {
           address: writable.address ?? "", register: writable.register ?? "", source: writable.source,
         }))}

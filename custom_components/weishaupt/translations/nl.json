@@ -238,6 +238,25 @@
         }
       }
     },
+    "boiler_blocked": {
+      "title": "Een instelling van de ketel moet worden gecontroleerd: {setting}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{setting}",
+            "description": "De bridge kon een schrijfactie naar de ketel niet bevestigen en schrijft daarom naar geen enkele ketel meer.\n\n1. Controleer **{setting}** op het bedieningspaneel van de ketel.\n2. Stel daar **{value}** in, de waarde van vóór het schrijven. Wordt die al getoond, wijzig die dan en zet die terug, zodat de ketel zijn instellingen opnieuw opslaat.\n3. Bevestig hier.\n\nDaarna leest de bridge de opgeslagen instellingen opnieuw. Er wordt niets geschreven.",
+            "submit": "Ik heb de waarde op de ketel ingesteld"
+          }
+        },
+        "abort": {
+          "no_entry": "De vermelding van de integratie is niet geladen: er is niets gedaan.",
+          "still_blocked": "De bridge schrijft nog steeds naar geen enkele ketel: {reason}"
+        },
+        "create_entry": {
+          "unblocked": "De opgeslagen instellingen van de ketel kloppen weer. De bridge kan ernaar schrijven."
+        }
+      }
+    },
     "holiday_not_put_back": {
       "title": "{device}: vakantieperiode na Standby niet teruggezet",
       "fix_flow": {
@@ -385,7 +404,43 @@
       "message": "{value} ligt buiten het toegelaten bereik {minimum} tot {maximum}."
     },
     "boiler_never_written": {
-      "message": "{setting} wordt niet geschreven: de instelling hoort bij een ketel, en deze integratie schrijft nooit naar een ketel."
+      "message": "{setting} wordt niet geschreven: de instelling hoort bij een ketel en kan niet op deze manier worden geschreven."
+    },
+    "boiler_writes_disabled": {
+      "message": "De bridge schrijft niet naar ketels: de optie daarvoor staat uit. Die staat los van de andere schrijfacties en wordt alleen in de configuratie van de bridge ingeschakeld."
+    },
+    "boiler_writes_blocked": {
+      "message": "De bridge schrijft naar geen enkele ketel meer sinds een schrijfactie die niet kon worden bevestigd. Zie Instellingen → Reparaties."
+    },
+    "boiler_state_unreadable": {
+      "message": "Er is niets geschreven: de MQTT-broker laat de bridge de toestand van de ketelschrijfacties niet teruglezen."
+    },
+    "boiler_write_running": {
+      "message": "Er is niets geschreven: een andere instelling van een ketel wordt nu geschreven. Wacht tot dat klaar is."
+    },
+    "boiler_busy": {
+      "message": "Er is niets geschreven: de brander is aan of start. Probeer het opnieuw als hij uit is."
+    },
+    "boiler_fault": {
+      "message": "Er is niets geschreven: de ketel meldt een storing."
+    },
+    "boiler_dhw": {
+      "message": "Er is niets geschreven: de ketel bereidt warm water. Probeer het daarna opnieuw."
+    },
+    "boiler_status_unknown": {
+      "message": "Er is niets geschreven: de toestand van de ketel is niet bekend ({reason})."
+    },
+    "boiler_check_byte": {
+      "message": "Er is niets geschreven: de controlebyte van de in de ketel opgeslagen instellingen klopt niet."
+    },
+    "boiler_store_differs": {
+      "message": "Er is niets geschreven: de ketel toont voor {setting} een andere waarde dan hij heeft opgeslagen."
+    },
+    "value_changed": {
+      "message": "Er is niets geschreven: {setting} is nu {current}, niet de waarde die u hebt bevestigd."
+    },
+    "boiler_doubtful": {
+      "message": "Het schrijven van {setting} kon niet worden bevestigd. Stel op het bedieningspaneel van de ketel {value} in. De bridge schrijft naar geen enkele ketel totdat u dit bevestigt in Instellingen → Reparaties."
     },
     "heating_module": {
       "message": "{setting} wordt niet geschreven: op dit adres antwoordt een uitbreidingsmodule, geen afstandsbedieningseenheid. Wijzig het op de stookkring van de module."

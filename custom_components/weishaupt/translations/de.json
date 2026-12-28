@@ -238,6 +238,25 @@
         }
       }
     },
+    "boiler_blocked": {
+      "title": "Eine Einstellung des Kessels ist zu prüfen: {setting}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{setting}",
+            "description": "Die Bridge konnte einen Schreibvorgang an den Kessel nicht bestätigen und schreibt deshalb an keinen Kessel mehr.\n\n1. Prüfen Sie **{setting}** am Bedienfeld des Kessels.\n2. Stellen Sie dort **{value}** ein, den Wert vor dem Schreiben. Wird er schon angezeigt, ändern Sie ihn und stellen Sie ihn zurück, damit der Kessel seine Einstellungen neu speichert.\n3. Bestätigen Sie hier.\n\nDie Bridge liest danach die gespeicherten Einstellungen erneut. Es wird nichts geschrieben.",
+            "submit": "Ich habe den Wert am Kessel eingestellt"
+          }
+        },
+        "abort": {
+          "no_entry": "Der Eintrag der Integration ist nicht geladen: Es wurde nichts getan.",
+          "still_blocked": "Die Bridge schreibt weiterhin an keinen Kessel: {reason}"
+        },
+        "create_entry": {
+          "unblocked": "Die gespeicherten Einstellungen des Kessels sind wieder stimmig. Die Bridge kann an ihn schreiben."
+        }
+      }
+    },
     "holiday_not_put_back": {
       "title": "{device}: Urlaubszeitraum nach Standby nicht wieder eingetragen",
       "fix_flow": {
@@ -385,7 +404,43 @@
       "message": "{value} liegt außerhalb des zulässigen Bereichs {minimum} bis {maximum}."
     },
     "boiler_never_written": {
-      "message": "{setting} wird nicht geschrieben: Die Einstellung gehört zu einem Kessel, und diese Integration schreibt nie an einen Kessel."
+      "message": "{setting} wird nicht geschrieben: Die Einstellung gehört zu einem Kessel und kann auf diesem Weg nicht geschrieben werden."
+    },
+    "boiler_writes_disabled": {
+      "message": "Die Bridge schreibt nicht an Kessel: Die Option dafür ist aus. Sie ist von den anderen Schreibvorgängen getrennt und wird nur in der Konfiguration der Bridge eingeschaltet."
+    },
+    "boiler_writes_blocked": {
+      "message": "Die Bridge schreibt an keinen Kessel mehr, seit sie einen Schreibvorgang nicht bestätigen konnte. Siehe Einstellungen → Reparaturen."
+    },
+    "boiler_state_unreadable": {
+      "message": "Es wurde nichts geschrieben: Der MQTT-Broker lässt die Bridge den Zustand der Kessel-Schreibvorgänge nicht zurücklesen."
+    },
+    "boiler_write_running": {
+      "message": "Es wurde nichts geschrieben: Eine andere Einstellung eines Kessels wird gerade geschrieben. Warten Sie, bis das beendet ist."
+    },
+    "boiler_busy": {
+      "message": "Es wurde nichts geschrieben: Der Brenner ist an oder startet. Versuchen Sie es erneut, wenn er aus ist."
+    },
+    "boiler_fault": {
+      "message": "Es wurde nichts geschrieben: Der Kessel meldet eine Störung."
+    },
+    "boiler_dhw": {
+      "message": "Es wurde nichts geschrieben: Der Kessel bereitet Warmwasser. Versuchen Sie es danach erneut."
+    },
+    "boiler_status_unknown": {
+      "message": "Es wurde nichts geschrieben: Der Zustand des Kessels ist nicht bekannt ({reason})."
+    },
+    "boiler_check_byte": {
+      "message": "Es wurde nichts geschrieben: Das Prüfbyte der im Kessel gespeicherten Einstellungen passt nicht zu ihnen."
+    },
+    "boiler_store_differs": {
+      "message": "Es wurde nichts geschrieben: Der Kessel zeigt für {setting} einen anderen Wert an, als er gespeichert hat."
+    },
+    "value_changed": {
+      "message": "Es wurde nichts geschrieben: {setting} ist jetzt {current}, nicht der Wert, den Sie bestätigt haben."
+    },
+    "boiler_doubtful": {
+      "message": "Das Schreiben von {setting} konnte nicht bestätigt werden. Stellen Sie am Bedienfeld des Kessels {value} ein. Die Bridge schreibt an keinen Kessel, bis Sie das unter Einstellungen → Reparaturen bestätigen."
     },
     "heating_module": {
       "message": "{setting} wird nicht geschrieben: An dieser Adresse antwortet ein Erweiterungsmodul, keine Fernbedienstation. Ändern Sie es am Heizkreis des Moduls."

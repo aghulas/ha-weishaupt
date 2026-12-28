@@ -1019,7 +1019,8 @@ export const PANEL_CSS = `
     .badge.comfort {
       color: var(--success-color, var(--primary-color));
     }
-    .badge.regulation {
+    .badge.regulation,
+    .badge.boiler {
       color: var(--primary-text-color);
       border-color: var(--warning-color, var(--primary-color));
     }

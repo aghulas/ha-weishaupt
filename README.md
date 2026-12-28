@@ -751,9 +751,14 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
 - **A write acknowledged is not always a value taken.** A device can acknowledge a write and keep its value, for
   example when it comes from another source address than the one the definitions give: the read-back shows it, and
   the integration reports *not taken over*.
-- **Boilers are never written.** Nothing is sent to the address of a boiler (`08`, `18`, `38`, `78`, `f8`), whatever the
-  definitions say, over any ebusd and through the bridge: no entity offers it, and a write asked for is refused. The
-  definitions prove no boiler setting writable today.
+- **Boilers: two settings of one automat, through the bridge only.** The minimum and maximum pump speed (P42, P43) of a gas
+  boiler WTC-A of software 03.15, with the bridge 0.8.0, the definitions 4.10.0 and the bridge's option
+  `boiler_writes_enabled` (off by default, on top of its two other switches). They are changed in the panel only, one at a
+  time, after a confirmation: no entity, no action, no automation. The bridge writes only while the burner is off and no hot
+  water is being heated, and refuses otherwise and beside a system manager; it checks the value and the boiler's stored
+  settings again after two minutes. If it cannot confirm the write, it writes to no boiler any more, and a repair names the
+  value to set at the panel of the boiler. With your own ebusd, and for every other boiler and setting, nothing is sent to the
+  address of a boiler (`08`, `18`, `38`, `78`, `f8`), whatever the definitions say: a write asked for is refused.
 - **Not offered, on purpose**: anything a device keeps in another device's store (room unit 2's setback and frost
   protection temperatures, its weekly programs, from definitions 4.0.0 its holiday dates, and from 4.9.0 eleven more:
   the legionella protection but its start time, the dates of summer time, the boiler delay, the function of input H1;
@@ -1121,7 +1126,7 @@ register they do not describe is not shown. Limits a second installation should 
   names what ebusd did not load as described, and a diagnostics download shows what was read.
 - **Writes need the ebusd build** that computes the run-time checksum (until john30/ebusd#1825 is merged), or, for
   the non-boiler controllers only, a stock ebusd with *Allow writes on a stock ebusd* enabled (validated on site on
-  2026-11-23). The boiler automats are never written. Writes from the service tool's address also need the
+  2026-11-23). The boiler automats are never written this way. Writes from the service tool's address also need the
   telegram log. Without a usable build or the option, everything is read only.
 - **Room unit 2 reads some values from room unit 1's store** (as on the tested installation): its weekly
   programs, its setback and frost protection room temperatures, from definitions 4.0.0 its holiday start
@@ -1190,7 +1195,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.18 | 4.9.1 (the Weishaupt2MQTT bridge 0.7.0 has 4.9.0: nothing is lost) | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
+| 2.19 | 4.9.1 (the Weishaupt2MQTT bridge 0.7.0 has 4.9.0: nothing is lost); settings of a boiler: the bridge 0.8.0 with 4.10.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.17 | 4.9.0, as the Weishaupt2MQTT bridge 0.7.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.16 | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.15 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 and 0.6.6 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1442,7 +1447,11 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.18.0 (2026-12-28): **what a device clears by itself is put back**, once you confirmed it (see
+- 2.19.0 (not released; there is no 2.18.0): **two settings of a boiler can be changed**, the minimum and maximum pump speed (P42, P43)
+  of a gas boiler WTC-A of software 03.15, through the bridge 0.8.0 with the definitions 4.10.0 and its option
+  `boiler_writes_enabled`, off by default (see [What is writable](#what-is-writable)). Every other boiler and setting, and
+  every boiler over your own ebusd, stays read only.
+  **What a device clears by itself is put back**, once you confirmed it (see
   [What is writable](#what-is-writable)). Before, the confirmation only asked you to note the values.
   *Holiday period*: when you take a room unit out of *Standby* in Home Assistant, the two years that Standby cleared are
   written back. *Type of a heating circuit*: the slope and the maximum flow temperature are kept for each type, and written
@@ -1452,8 +1461,6 @@ The release notes on GitHub give each version in full; here only what changed wh
   only, never on a real one: the first time, compare the values on the device with those of the confirmation. A change
   made at the device itself is not put back. If the values cannot be read before the change, the confirmation asks you to
   note them, as before.
-  **Boilers are never written**, whatever the definitions say, over any ebusd and through the bridge. No release of the
-  definitions had a boiler setting to write: nothing you could change goes away.
   The definitions shipped are 4.9.1. A gas boiler WTC-A of software 03.15 has three new readings, created disabled: the time
   left of the burner cycle lock, the command of the changeover valve (not its position) and the hot-water demand. If you
   use the bridge's experimental reads: the sensor of the cycle lock stays, those of the valve and of the demand are replaced

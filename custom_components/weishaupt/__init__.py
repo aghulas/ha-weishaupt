@@ -515,6 +515,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) -
                                                           "heard": dict(hub.heard)}
     if entry.runtime_data.writer is not None:
         entry.runtime_data.writer.drop_all_pending()
+        if entry.runtime_data.writer.boiler is not None:
+            await entry.runtime_data.writer.boiler.async_stop()
         await entry.runtime_data.writer.async_save_journal()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 

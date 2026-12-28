@@ -30,7 +30,7 @@ ebusd (`capability == "absent"`) accepts only the checksum byte of the definitio
 non-boiler controllers (system manager, heating modules, room units) take that write end to end: validated on
 site on 2026-11-23, sources ff and 31. So with the option `allow_stock_writes` on, writes to the non-boiler
 controllers are allowed on a stock ebusd and sent with the placeholder checksum; the boiler automats are
-never written, on any ebusd nor through the bridge, and `capability == "unknown"` always refuses.
+never written by this path, on any ebusd nor through the bridge (their few settings go through `boiler_writes`), and `capability == "unknown"` always refuses.
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ from datetime import datetime, timedelta
 import uuid
 from collections import defaultdict, deque
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant, callback
@@ -69,6 +69,9 @@ from .model import MODULE_REASON, ROOM_OR_MODULE, Message, in_language, language
 from .put_back import Plan, PutBack
 from .writes import (LinkedSetting, TimeSpec, WriteSpec, boiler_addresses, capability, linked, side_effects,
                      write_specs)
+
+if TYPE_CHECKING:
+    from .boiler_writes import BoilerSettings
 
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
@@ -143,19 +146,21 @@ RESULT_TEXT = {
            "nothing to write": "unchanged, nothing sent", "not taken": "not taken over by the device",
            "different": "the device holds another value", "not sent": "not sent",
            "connection lost": "result unknown, check the value", "unknown": "result unknown, check the value",
+           "doubtful": "doubtful, see the repairs",
            "error": "result unknown, check the value",  # what a bridge says of a write that failed
            "no read-back": "sent, not read back", "sent": "sent", "given up": "given up, nothing sent"},
     "fr": {"ok": "relu correct", "read back ok": "relu correct", "unchanged": "inchangé, rien envoyé",
            "nothing to write": "inchangé, rien envoyé", "not taken": "non repris par l'appareil",
            "different": "l'appareil a une autre valeur", "not sent": "non envoyé",
            "connection lost": "résultat inconnu, vérifiez la valeur", "unknown": "résultat inconnu, vérifiez la valeur",
-           "error": "résultat inconnu, vérifiez la valeur",
+           "error": "résultat inconnu, vérifiez la valeur", "doubtful": "douteux, voir les réparations",
            "no read-back": "envoyé, non relu", "sent": "envoyé", "given up": "abandonné, rien envoyé"},
     "de": {"ok": "korrekt zurückgelesen", "read back ok": "korrekt zurückgelesen",
            "unchanged": "unverändert, nichts gesendet", "nothing to write": "unverändert, nichts gesendet",
            "not taken": "vom Gerät nicht übernommen", "different": "das Gerät hat einen anderen Wert",
            "not sent": "nicht gesendet", "connection lost": "Ergebnis unbekannt, Wert prüfen",
            "unknown": "Ergebnis unbekannt, Wert prüfen", "error": "Ergebnis unbekannt, Wert prüfen",
+           "doubtful": "zweifelhaft, siehe Reparaturen",
            "no read-back": "gesendet, nicht zurückgelesen", "sent": "gesendet",
            "given up": "abgebrochen, nichts gesendet"},
     "nl": {"ok": "teruggelezen, in orde", "read back ok": "teruggelezen, in orde",
@@ -163,6 +168,7 @@ RESULT_TEXT = {
            "not taken": "niet overgenomen door het apparaat", "different": "het apparaat heeft een andere waarde",
            "not sent": "niet verstuurd", "connection lost": "resultaat onbekend, controleer de waarde",
            "unknown": "resultaat onbekend, controleer de waarde", "error": "resultaat onbekend, controleer de waarde",
+           "doubtful": "twijfelachtig, zie de reparaties",
            "no read-back": "verstuurd, niet teruggelezen", "sent": "verstuurd",
            "given up": "opgegeven, niets verstuurd"},
 }
@@ -321,7 +327,8 @@ class Writer:
         # opt-in: writes to the non-boiler controllers no longer need the run-time checksum build (on-site
         # 2026-11-23). Off by default: a stock ebusd still refuses, as before.
         self.allow_stock_writes: bool = bool(options.get(CONF_ALLOW_STOCK_WRITES, False))
-        # bus addresses of the boiler automats: never written, whatever the metadata, the ebusd, the bridge, the options
+        # bus addresses of the boiler automats: never written from here, whatever the metadata, the ebusd,
+        # the options (`boiler_writes` hands a setting to the bridge)
         self.boiler_addresses: frozenset[str] = boiler_addresses(hub.model)
         self.switch_on = False
         try:
@@ -345,6 +352,7 @@ class Writer:
         self.changes: list[dict[str, Any]] = []  # the write journal, persisted (`JOURNAL_KEEP`)
         self._journal_unsaved = False
         self.pending: dict[str, Pending] = {}
+        self.boiler: BoilerSettings | None = None  # the settings of a boiler a bridge writes (`MqttWriter`)
         self.put_back = PutBack(self)
         self.programs: dict[str, Program] = {}  # programs whose slots the definitions prove writable
         self.last_day_writes: dict[tuple[str, int], dict[str, Any]] = {}  # (program, day) -> last write
@@ -582,6 +590,10 @@ class Writer:
     def _step(spec: WriteSpec, language: str) -> str:
         return TIME_STEP[language] if isinstance(spec, TimeSpec) else f"{spec.step:g}"
 
+    def spec_of(self, key: str) -> WriteSpec | None:
+        """The setting `key` as it can be written, one of a boiler through the bridge included."""
+        return self.specs.get(key) or (self.boiler.specs.get(key) if self.boiler is not None else None)
+
     # ---- requests from the entities -------------------------------------------------------------------------
 
     async def async_request(self, key: str, value: float, user_id: str | None, inline: bool = False,
@@ -589,6 +601,8 @@ class Writer:
         """A user set a setting. Comfort: written now. Regulation: a confirmation is created and
         ConfirmationPending raised: a repair (an entity), or `inline`, for the panel's own dialog, in the
         `language` of its user."""
+        if self.boiler is not None and key in self.boiler.specs:
+            self.boiler.ask(key, value, user_id, inline, language or self._language())  # raises
         spec = self._check_static(self.specs.get(key), key, value, language)
         await self._check_room_unit(spec.circuit, key)
         if not self.needs_confirmation(spec):

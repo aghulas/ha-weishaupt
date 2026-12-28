@@ -21,6 +21,7 @@ from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
+from .boiler_writes import BoilerSettings, follow_block
 from .const import DEFAULT_BASE_TOPIC, DOMAIN, PASSIVE_MAX_AGE
 from .devices import registered
 from .ebusd import BusAddress, EbusdInfo
@@ -427,6 +428,10 @@ class MqttHub(Hub):
         # the tier of each setting as the bridge decides it from its own definitions (`bridge/metadata`, retained,
         # each message's `mqtt_level`: user, installer or readonly), by the key of this metadata
         self.bridge_levels: dict[str, str] = {}
+        # the settings of a boiler the bridge writes (`boiler_write` there, bridge 0.8.0), and what it says of such writes
+        # (`bridge/boiler_write`, retained)
+        self.bridge_boiler: dict[str, dict[str, Any]] = {}
+        self.boiler_state: dict[str, Any] = {}
         self._refreshes: dict[str, asyncio.Future[dict[str, Any]]] = {}  # correlation id -> its `bridge/result`
         self.device_read: dict[str, float] = {}  # messages of an entity's refresh, and when the bridge said it read them
         self._refresh_lock = asyncio.Lock()  # one chunk at a time on the bridge, writes in between
@@ -463,6 +468,8 @@ class MqttHub(Hub):
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/state", self._on_bridge_state, qos=1))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/info", self._on_bridge_info, qos=1))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/metadata", self._on_bridge_metadata,
+                                                       qos=1))
+        self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/bridge/boiler_write", self._on_boiler_state,
                                                        qos=1))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/+/state", self._on_circuit_state, qos=0))
         self._unsubs.append(await mqtt.async_subscribe(self.hass, f"{base}/+/program/+", self._on_program, qos=0))
@@ -826,12 +833,26 @@ class MqttHub(Hub):
         if not isinstance(messages, dict):
             return
         levels: dict[str, str] = {}
+        self.bridge_boiler = {self._key_now(str(key)): message["boiler_write"] for key, message in messages.items()
+                              if isinstance(message, dict) and isinstance(message.get("boiler_write"), dict)}
         for key, message in messages.items():
             level = message.get("mqtt_level") if isinstance(message, dict) else None
             if level not in ("user", "installer", "readonly") or "/" not in str(key):
                 continue
             levels[self._key_now(str(key))] = level
         self.bridge_levels = levels
+
+    @callback
+    def _on_boiler_state(self, msg: mqtt.ReceiveMessage) -> None:
+        self._heard(msg)
+        try:
+            data = json.loads(msg.payload)
+        except (ValueError, TypeError):
+            data = None
+        self.boiler_state = data if isinstance(data, dict) else {}
+        follow_block(self)
+        if isinstance(self.writer, MqttWriter):
+            self.writer.boiler.take_state(self.boiler_state)
 
     def installer_topic(self, spec: WriteSpec) -> bool:
         """Whether a write of `spec` goes to `<circuit>/installer/set`: as the bridge's metadata says, else as this
@@ -1250,6 +1271,7 @@ class MqttWriter(Writer):
         self._mqtt_hub = hub
         self._inflight: dict[str, asyncio.Future[dict[str, Any]]] = {}
         self._queued = 0  # writes waiting for the chunk of a read on demand being read
+        self.boiler: BoilerSettings = BoilerSettings(hub, self)
         self._off_owed = False  # the bridge could not be told that writes are off after a start (`start_off`)
 
     async def async_setup(self) -> None:
@@ -1363,6 +1385,8 @@ class MqttWriter(Writer):
 
     @callback
     def handle_result(self, circuit: str, data: dict[str, Any]) -> None:
+        if self.boiler.take_result(data):
+            return
         cid = data.get("correlation_id")
         if cid and cid in self._inflight:
             fut = self._inflight.pop(cid)
@@ -1413,6 +1437,8 @@ class MqttWriter(Writer):
 
     async def async_write(self, key: str, value: float, user_id: str | None,
                           confirmed: bool = False) -> dict[str, Any]:
+        if key in self.boiler.specs:
+            return await self.boiler.async_write(key, value, user_id, confirmed)
         spec = self._check_static(self.specs.get(key), key, value)
         if self.needs_confirmation(spec) and not confirmed:
             return await self._ask(spec, value, user_id)  # raises ConfirmationPending

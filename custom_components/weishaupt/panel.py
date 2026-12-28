@@ -229,7 +229,7 @@ def _written(hub: Hub, entry: dict[str, Any] | None, language: str) -> dict[str,
     from .writer import RESULT_TEXT, _text
     if entry is None:
         return {"status": "written", "guard": _guard_state(hub)}
-    spec = hub.writer.specs.get(entry["key"])
+    spec = hub.writer.spec_of(entry["key"])
     words = RESULT_TEXT.get(language, RESULT_TEXT["en"])
     before = _text(spec, entry["before"], language) if spec and entry.get("before") is not None else None
     after = _text(spec, entry["requested"], language) if spec else str(entry["requested"])
@@ -268,7 +268,7 @@ async def ws_write(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None
         return
     language = _language(hass, msg)
     value = msg["value"]
-    spec = hub.writer.specs.get(msg["key"])
+    spec = hub.writer.spec_of(msg["key"])
     if spec is not None and spec.values is not None:
         value = int(value)
     try:
@@ -598,7 +598,12 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
     (writes enabled, the write definition loaded, a range), why not, the raw values of a choice that may be written.
     A time of day is such a choice, of its quarters of an hour, without a range of numbers."""
     writer = hub.writer
-    spec = writer.specs.get(message.key) if writer is not None else None
+    spec = writer.spec_of(message.key) if writer is not None else None
+    boiler = message.address.lower() in boiler_addresses(hub.model)
+    # one of the class `boiler`: offered while the bridge has its writes on and not blocked, and names it
+    boiler_why = writer.boiler.why_not() if boiler and write.risk == "boiler" and writer is not None and writer.boiler else None
+    if boiler_why is not None:
+        spec = None
     ranged = None if isinstance(spec, TimeSpec) else spec
     choices = None if spec is None else spec.values
     if isinstance(spec, TimeSpec):
@@ -611,7 +616,7 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
         "offered": spec is not None,
         # a code the panel has words for, else the reason in English
         "why_not": None if spec is not None else
-        "boiler" if message.address.lower() in boiler_addresses(hub.model) else "heating_module" if hub.heating_module(message.circuit) else why_not,
+        boiler_why or "boiler" if boiler else "heating_module" if hub.heating_module(message.circuit) else why_not,
         "register": spec.shown_register if spec else None,
         "address": spec.zz if spec else None,
         "minimum": ranged.minimum if ranged else None, "maximum": ranged.maximum if ranged else None,

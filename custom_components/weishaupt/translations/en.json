@@ -238,6 +238,25 @@
         }
       }
     },
+    "boiler_blocked": {
+      "title": "A setting of the boiler must be checked: {setting}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{setting}",
+            "description": "The bridge could not confirm a write to the boiler, so it writes to no boiler any more.\n\n1. Look at **{setting}** at the panel of the boiler.\n2. Set it to **{value}** there, the value before the write. If it is shown already, change it and set it back, so that the boiler stores its settings again.\n3. Confirm here.\n\nThe bridge then reads the stored settings again. Nothing is written.",
+            "submit": "I have set the value at the boiler"
+          }
+        },
+        "abort": {
+          "no_entry": "The integration entry is not loaded: nothing was done.",
+          "still_blocked": "The bridge still writes to no boiler: {reason}"
+        },
+        "create_entry": {
+          "unblocked": "The stored settings of the boiler fit again. The bridge can write to it."
+        }
+      }
+    },
     "holiday_not_put_back": {
       "title": "{device}: holiday period not put back after Standby",
       "fix_flow": {
@@ -385,7 +404,43 @@
       "message": "{value} is outside the allowed range {minimum} to {maximum}."
     },
     "boiler_never_written": {
-      "message": "{setting} is not written: it belongs to a boiler, and this integration never writes to a boiler."
+      "message": "{setting} is not written: it belongs to a boiler, and it cannot be written this way."
+    },
+    "boiler_writes_disabled": {
+      "message": "The bridge does not write to boilers: its option for that is off. It is separate from the other writes, and only the configuration of the bridge turns it on."
+    },
+    "boiler_writes_blocked": {
+      "message": "The bridge writes to no boiler since a write it could not confirm. See Settings → Repairs."
+    },
+    "boiler_state_unreadable": {
+      "message": "Nothing was written: the MQTT broker does not let the bridge read back the state of the boiler writes."
+    },
+    "boiler_write_running": {
+      "message": "Nothing was written: another setting of a boiler is being written. Wait until it is done."
+    },
+    "boiler_busy": {
+      "message": "Nothing was written: the burner is on or starting. Try again when it is off."
+    },
+    "boiler_fault": {
+      "message": "Nothing was written: the boiler reports a fault."
+    },
+    "boiler_dhw": {
+      "message": "Nothing was written: the boiler is heating hot water. Try again afterwards."
+    },
+    "boiler_status_unknown": {
+      "message": "Nothing was written: the state of the boiler is not known ({reason})."
+    },
+    "boiler_check_byte": {
+      "message": "Nothing was written: the check byte of the settings the boiler stores does not fit them."
+    },
+    "boiler_store_differs": {
+      "message": "Nothing was written: the boiler shows another value of {setting} than it stores."
+    },
+    "value_changed": {
+      "message": "Nothing was written: {setting} is {current} now, not the value you confirmed."
+    },
+    "boiler_doubtful": {
+      "message": "The write of {setting} could not be confirmed. Look at the panel of the boiler and set {value} there. The bridge writes to no boiler until you confirm this in Settings → Repairs."
     },
     "heating_module": {
       "message": "{setting} is not written: a heating module answers at this address, not a room unit. Change it on the heating circuit of the module."

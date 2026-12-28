@@ -13,6 +13,7 @@ the bridge blocks: a repair names the value to set at the panel of the boiler.""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import time
 import uuid
@@ -37,6 +38,7 @@ _LOGGER = logging.getLogger(__name__)
 RISK = "boiler"  # the risk class and the level of the definitions
 STARTED_TIMEOUT = 30.0  # seconds for the first answer of the bridge
 DONE_TIMEOUT = 420.0  # for the outcome: up to 75 s until the burner's state is known, reads, two minutes, reads
+STOP_TIMEOUT = 10.0  # for the journal of a write under way to reach the disk
 OUTCOME_KEPT = 900.0  # an outcome that did not come by then is not coming any more
 # the refusals of the bridge with a text of their own; any other is told with its detail
 REFUSALS = frozenset({"boiler_writes_disabled", "boiler_writes_blocked", "boiler_state_unreadable", "boiler_write_running",
@@ -72,6 +74,8 @@ class BoilerSettings:
         self._waiting: dict[str, asyncio.Future[dict[str, Any]]] = {}  # correlation id -> the outcome
         self._started: dict[str, asyncio.Event] = {}
         self._active = 0  # writes under way here
+        self._idle = asyncio.Event()  # no write under way here
+        self._idle.set()
         self._stopped = False
         # correlation id -> a write sent whose outcome the bridge did not tell yet, kept with the journal
         self.open: dict[str, dict[str, Any]] = {}
@@ -112,7 +116,7 @@ class BoilerSettings:
         self.writer.mark_journal()
         offer = sent.get("offer")
         spec = self._spec(str(sent.get("key")), offer if isinstance(offer, dict) else {})
-        if spec is None or (result["status"] == "unknown" and sent.get("told")):
+        if spec is None or (result.get("status") == "unknown" and sent.get("told")):
             return True
         try:
             value, expected = float(sent["value"]), float(sent["expected"])
@@ -205,23 +209,46 @@ class BoilerSettings:
 
     async def async_write(self, key: str, value: float, user_id: str | None, confirmed: bool) -> dict[str, Any]:
         expected = self._expected.pop(key, None)
-        spec = self._check(key, value)
+        self._check(key, value)
         if not confirmed or expected is None:
             raise WriteRefused("boiler_never_written", setting=key)
-        writer = self.writer
-        hub = self.hub
-        # as the other writes: the bridge handles one command at a time, a read on demand goes first
+        writer, hub = self.writer, self.hub
+        # as the other writes: the bridge handles one command at a time, a read on demand goes first, and none is sent
+        # until the bridge answered
         writer._queued += 1
+        turn = [1]
+
+        def begun() -> None:
+            if turn:
+                turn.pop()
+                writer._queued -= 1
         try:
             async with hub.refreshing:
-                spec = self._check(key, value)  # the switch may have been turned off meanwhile
+                pass
+            self._still(key, value)
+            self._active += 1
+            self._idle.clear()
+            try:
+                return await self._write(key, value, expected, user_id, begun)
+            finally:
+                self._active -= 1
+                if not self._active:
+                    self._idle.set()
         finally:
-            writer._queued -= 1
-        if self._stopped:  # reloaded meanwhile: the journal is the next load's
+            begun()
+
+    def _still(self, key: str, value: float) -> WriteSpec:
+        """Checked again after a wait: the switch may be off, the bridge blocked, the entry unloaded (then the journal is
+        the next load's)."""
+        if self._stopped:
             raise WriteFailed("write_failed", setting=key, reason="the integration is being reloaded")
+        return self._check(key, value)
+
+    async def _write(self, key: str, value: float, expected: float, user_id: str | None,
+                     begun: Callable[[], None]) -> dict[str, Any]:
+        writer, spec = self.writer, self._still(key, value)
         writer.guard.check(spec.register_id, value, spec.minimum, spec.maximum, None, None)
         writer.guard.record(spec.register_id, None)
-        await writer._save_guard()
 
         def sent(number: float) -> Any:
             if spec.values is not None:
@@ -231,27 +258,32 @@ class BoilerSettings:
         topic = f"{self.hub.base_topic}/{spec.circuit}/boiler/set"
         payload = {"setting": spec.name, "value": sent(value), "expected": sent(expected), "confirm": True}
         cid = uuid.uuid4().hex[:12]
-        self._active += 1
+        offer = self.hub.bridge_boiler[key]
+        await writer._save_guard()
+        outcome: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
+        self._waiting[cid], self._started[cid] = outcome, asyncio.Event()
+        self.open[cid] = {"key": key, "offer": offer, "value": value, "expected": expected, "user_id": user_id,
+                          "topic": topic, "time": time.time()}
+        result: dict[str, Any] | None = None
         try:
-            self.open[cid] = {"key": key, "offer": hub.bridge_boiler[key], "value": value, "expected": expected,
-                              "user_id": user_id, "topic": topic, "time": time.time()}
             writer.mark_journal()
             await writer.async_save_journal()
-            self._watch_open()
-            try:
-                result = await self._publish_and_wait(topic, payload, cid)
-            except WriteFailed:  # nothing was sent
-                del self.open[cid]
-                writer.mark_journal()
-                raise
-            if result.pop("no_outcome", False):
-                self.open[cid]["told"] = True  # as unknown; the outcome may still come (`_close`)
-            else:
-                del self.open[cid]
+            self._still(key, value)  # nothing is awaited between this and the command
+            result = await self._publish_and_wait(topic, payload, cid, begun)
+        except (WriteFailed, WriteRefused):  # nothing was sent
+            self.open.pop(cid, None)
             writer.mark_journal()
-            return self._told(spec, value, expected, user_id, topic, result)
+            raise
         finally:
-            self._active -= 1
+            self._waiting.pop(cid, None)
+            self._started.pop(cid, None)
+            self._watch_open()
+        if result.pop("no_outcome", False):
+            self.open[cid]["told"] = True  # as unknown; the outcome may still come (`_close`)
+        else:
+            self.open.pop(cid, None)
+        writer.mark_journal()
+        return self._told(spec, value, expected, user_id, topic, result)
 
     def _trace(self, spec: WriteSpec, value: float, expected: float, user_id: str | None, topic: str,
                result: dict[str, Any]) -> None:
@@ -303,47 +335,47 @@ class BoilerSettings:
 
     # ---- the answers of the bridge ----------------------------------------------------------------------------------
 
-    async def _publish_and_wait(self, topic: str, payload: dict[str, Any], cid: str) -> dict[str, Any]:
+    async def _publish_and_wait(self, topic: str, payload: dict[str, Any], cid: str,
+                                begun: Callable[[], None]) -> dict[str, Any]:
         """The outcome; `no_outcome` in it when the bridge told none. WriteFailed when nothing was sent."""
-        outcome: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
-        started = asyncio.Event()
-        self._waiting[cid], self._started[cid] = outcome, started
+        from .mqtt_bridge import NotSent
         try:
-            if self._stopped:
-                raise WriteFailed("write_failed", setting=topic, reason="the integration is being reloaded")
-            try:
-                await self.hub.async_command(topic, {**payload, "correlation_id": cid})
-            except HomeAssistantError as err:
-                from .mqtt_bridge import NotSent
-                if isinstance(err, NotSent):
-                    raise WriteFailed("write_failed", setting=topic, reason=err) from err
-                return {"status": "unknown", "detail": str(err), "no_outcome": True}
-            try:
-                async with asyncio.timeout(STARTED_TIMEOUT):
-                    await started.wait()
-                async with asyncio.timeout(DONE_TIMEOUT):
-                    return await outcome
-            except TimeoutError:
-                return {"status": "unknown", "detail": "no outcome from the bridge in time", "no_outcome": True}
-        finally:
-            self._waiting.pop(cid, None)
-            self._started.pop(cid, None)
+            await self.hub.async_command(topic, {**payload, "correlation_id": cid})
+        except NotSent as err:
+            raise WriteFailed("write_failed", setting=topic, reason=err) from err
+        except HomeAssistantError as err:  # handed to the MQTT client, which failed: it may have left
+            return {"status": "unknown", "detail": str(err), "no_outcome": True}
+        try:
+            async with asyncio.timeout(STARTED_TIMEOUT):
+                await self._started[cid].wait()
+            begun()
+            async with asyncio.timeout(DONE_TIMEOUT):
+                return await self._waiting[cid]
+        except TimeoutError:
+            return {"status": "unknown", "detail": "no outcome from the bridge in time", "no_outcome": True}
 
     @callback
     def take_state(self, state: dict[str, Any]) -> None:
         """The retained state: the last outcome, also of a write whose result was lost with a connection. A block that names
         none is of a bridge stopped in the middle of the write."""
-        self.take_result(state.get("last"))
-        if state.get("state") == "blocked":
-            for cid, waiting in self._waiting.items():
-                if not waiting.done():
-                    self._started[cid].set()
-                    waiting.set_result({"status": "doubtful", "reason": "interrupted"})
-            write = state.get("write")
-            name = (write.get("circuit"), write.get("setting")) if isinstance(write, dict) else None
-            for cid, sent in list(self.open.items()):  # one nobody waits for: the block is the last write's
-                if cid not in self._waiting and name is not None and sent.get("key") == f"{name[0]}/{name[1]}":
+        last, write = state.get("last"), state.get("write")
+        self.take_result(last)
+        if state.get("state") != "blocked" or (isinstance(last, dict) and last.get("status") == "doubtful"):
+            return  # a block after a doubtful result is of that write, which was just told
+        write = write if isinstance(write, dict) else {}
+        for cid, sent in list(self.open.items()):
+            circuit, _, name = str(sent.get("key")).partition("/")
+            of_it = {"circuit": circuit, "setting": name, "before": sent.get("expected"), "requested": sent.get("value")}
+            if any(isinstance(write.get(k), type(v)) and write[k] != v if isinstance(v, str)
+                   else isinstance(write.get(k), (int, float)) and write[k] != v for k, v in of_it.items()):
+                continue  # the block names another write
+            waiting = self._waiting.get(cid)
+            if waiting is None:
+                if write.get("setting"):
                     self._close(cid, {"status": "doubtful"})
+            elif not waiting.done():
+                self._started[cid].set()
+                waiting.set_result({"status": "doubtful", "reason": "interrupted"})
 
     async def async_stop(self) -> None:
         """The entry unloads: a write under way goes on in the bridge, and is told as unknown here, before the journal is
@@ -356,10 +388,9 @@ class BoilerSettings:
             self._started[cid].set()
             if not waiting.done():
                 waiting.set_result({"status": "unknown", "detail": "the integration was reloaded", "no_outcome": True})
-        for _ in range(100):
-            if not self._active:
-                return
-            await asyncio.sleep(0)
+        with contextlib.suppress(TimeoutError):
+            async with asyncio.timeout(STOP_TIMEOUT):
+                await self._idle.wait()
 
     @callback
     def take_result(self, data: Any) -> bool:

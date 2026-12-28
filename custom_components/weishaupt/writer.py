@@ -356,6 +356,7 @@ class Writer:
         self._journal_store = journal_store(hass, hub.entry.entry_id)
         self.changes: list[dict[str, Any]] = []  # the write journal, persisted (`JOURNAL_KEEP`)
         self._journal_unsaved = False
+        self._journal_closed = False
         self.pending: dict[str, Pending] = {}
         self.boiler: BoilerSettings | None = None  # the settings of a boiler a bridge writes (`MqttWriter`)
         self.put_back = PutBack(self)
@@ -1111,6 +1112,8 @@ class Writer:
             "message": f"{text}: {words.get(result, result)}"})
 
     def mark_journal(self) -> None:
+        if self._journal_closed:
+            return
         self._journal_unsaved = True
         self._journal_store.async_delay_save(self._journal_data, JOURNAL_SAVE_DELAY)
 
@@ -1125,6 +1128,12 @@ class Writer:
         the writer of the next load reads every change and no delayed save writes the file after it is removed."""
         if self._journal_unsaved:
             await self._journal_store.async_save(self._journal_data())
+
+    async def async_close_journal(self) -> None:
+        """Save it a last time: from here on the file is the next load's."""
+        while self._journal_unsaved:
+            await self.async_save_journal()
+        self._journal_closed = True
 
     def _trace(self, spec: WriteSpec, entry: dict[str, Any]) -> None:
         """A log line, an event and a line of the journal for each write attempted past the guard."""

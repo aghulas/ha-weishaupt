@@ -6,7 +6,9 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
+import time
 from datetime import timedelta
+from unittest.mock import patch
 
 import pytest
 from homeassistant.helpers import entity_registry as er
@@ -353,5 +355,133 @@ async def test_a_block_is_a_repair_until_the_bridge_agrees(hass):
         hub.boiler_state = {"state": "blocked"}  # one that names nothing
         follow_block(hub)
         assert issues.async_get_issue(DOMAIN, issue_id(entry.entry_id)).translation_placeholders["setting"] == "?"
+    finally:
+        await _close(hass, entry, patches)
+
+
+def _slow(store) -> tuple[asyncio.Event, asyncio.Event]:
+    """The next save of this store reaches the disk, and returns only once released."""
+    released, inside, write = asyncio.Event(), asyncio.Event(), store._async_write_data
+
+    async def slow(data):
+        await write(data)
+        if not inside.is_set():
+            inside.set()
+            await released.wait()
+    store._async_write_data = slow
+    return released, inside
+
+
+@pytest.mark.parametrize("which", ["_store", "_journal_store"])
+@pytest.mark.parametrize(("change", "code"), [("switch", "switch_off"), ("block", "boiler_writes_blocked")])
+async def test_what_changes_while_a_write_is_stored(hass, which, change, code):
+    """Between the last check and the command nothing is awaited: nothing is sent, and nothing is told as doubtful."""
+    entry, bus, patches = await _entry(hass)
+    try:
+        writer = entry.runtime_data.writer
+        released, inside = _slow(getattr(writer, which))
+        task = await _confirm(writer)
+        await inside.wait()
+        assert writer.waiting  # no read on demand slips in between
+        if change == "switch":
+            writer.set_switch(False)
+        else:
+            bus.emit("weishaupt/bridge/boiler_write", {"state": "blocked", "last": None, "write": {
+                "circuit": "ga315", "setting": "PumpSpeedMin"}})
+        released.set()
+        with pytest.raises(WriteRefused) as refused:
+            await task
+        assert refused.value.code == code and writer.boiler.open == {} and writer.changes == [] and not writer.waiting
+        assert SET not in {topic for topic, *_ in bus.published}
+    finally:
+        await _close(hass, entry, patches)
+
+
+@pytest.mark.parametrize("which", ["_store", "_journal_store"])
+async def test_a_reload_while_a_write_is_stored(hass, hass_storage, which):
+    entry, bus, patches = await _entry(hass)
+    old = entry.runtime_data.writer
+    released, inside = _slow(getattr(old, which))
+    task = await _confirm(old)
+    await inside.wait()
+    hass.loop.call_later(0.05, released.set)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    with pytest.raises(WriteFailed) as told:
+        await task
+    assert told.value.code == "write_failed" and SET not in {topic for topic, *_ in bus.published}
+    assert entry.runtime_data.writer is not old and entry.runtime_data.writer.boiler.open == {}
+    old.mark_journal()
+    assert old._journal_closed and not old._journal_unsaved  # the file is the next load's
+    await _close(hass, entry, patches)
+
+
+async def test_reads_go_on_during_the_three_minutes(hass):
+    entry, bus, patches = await _entry(hass)
+    try:
+        writer = entry.runtime_data.writer
+        task = await _confirm(writer)
+        command = await _command(bus)
+        assert writer.waiting
+        _answer(bus, command, status="in_progress")
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert not writer.waiting and not task.done()
+        _answer(bus, command, status="ok", after=41)
+        await task
+        assert not writer.waiting
+    finally:
+        await _close(hass, entry, patches)
+
+
+@pytest.mark.parametrize(("last", "write", "ends"), [
+    ({"correlation_id": "other", "status": "doubtful"}, {"circuit": "ga315", "setting": "PumpSpeedMin"}, False),
+    (None, {"circuit": "ga315", "setting": "PumpSpeedMax"}, False),
+    (None, {"circuit": "ga315", "setting": "PumpSpeedMin", "before": 40, "requested": 42}, False),
+    (None, {"circuit": "ga315", "setting": "PumpSpeedMin", "before": 40, "requested": 41}, True),
+    (None, None, True),
+])
+async def test_a_block_ends_only_its_own_write(hass, last, write, ends):
+    entry, bus, patches = await _entry(hass)
+    try:
+        writer = entry.runtime_data.writer
+        task = await _confirm(writer)
+        command = await _command(bus)
+        writer.boiler.open["earlier"] = {**writer.boiler.open[command["correlation_id"]], "value": 60}
+        bus.emit("weishaupt/bridge/boiler_write", {"state": "blocked", "last": last, "write": write})
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert task.done() is ends and "earlier" in writer.boiler.open
+        if not ends:
+            _answer(bus, command, status="refused", reason="boiler_writes_blocked", detail="x")
+        with pytest.raises(WriteFailed if ends else WriteRefused):
+            await task
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_a_setup_that_fails_leaves_no_timer_and_no_journal_to_save(hass):
+    entry, bus, patches = await _entry(hass)
+    await hass.config_entries.async_unload(entry.entry_id)
+    made, restore = [], boiler_writes.BoilerSettings.restore
+
+    def kept(self, stored):
+        restore(self, {"c": {"key": KEY, "offer": OFFER, "value": 41, "expected": 40, "topic": SET, "time": time.time()}})
+        made.append(self)
+    with patch.object(boiler_writes.BoilerSettings, "restore", kept), \
+            patch("custom_components.weishaupt._async_finish_entry_setup", side_effect=RuntimeError("x")):
+        await hass.config_entries.async_setup(entry.entry_id)
+    (left,) = made
+    assert left._give_up is None and left.writer._journal_closed
+    for p in patches:
+        p.stop()
+
+
+async def test_a_last_without_a_status(hass):
+    entry, bus, patches = await _entry(hass)
+    try:
+        boiler = entry.runtime_data.writer.boiler
+        boiler.open["c"] = {"key": KEY, "offer": OFFER, "value": 41, "expected": 40, "topic": SET, "time": time.time()}
+        boiler.take_state(_state("c"))
+        assert boiler.open == {}
     finally:
         await _close(hass, entry, patches)

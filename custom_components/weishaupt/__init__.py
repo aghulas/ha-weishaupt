@@ -255,6 +255,9 @@ async def _async_setup_mqtt_entry(hass: HomeAssistant, entry: WeishauptConfigEnt
         )
     except BaseException:  # an entry not set up is not unloaded: its hub would go on listening, and asking the bridge
         hub.async_close()
+        if isinstance(hub.writer, MqttWriter):
+            await hub.writer.boiler.async_stop()
+            await hub.writer.async_close_journal()
         raise
     return True
 
@@ -517,7 +520,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: WeishauptConfigEntry) -
         entry.runtime_data.writer.drop_all_pending()
         if entry.runtime_data.writer.boiler is not None:
             await entry.runtime_data.writer.boiler.async_stop()
-        await entry.runtime_data.writer.async_save_journal()
+        await entry.runtime_data.writer.async_close_journal()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 

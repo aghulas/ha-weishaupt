@@ -820,7 +820,7 @@ meanwhile, they are read once more before the change.
   years. They are written only if both read 0 and the days and months are still the same: a period entered meanwhile is
   left alone, and one that is over is forgotten. If the period is changed between the two years, the second one is not
   written and a repair tells it. Room units 1 and 2 have one period, written on room unit 1. While one of the two stands in
-  *Standby*, nothing is written: the period is kept until that one leaves it too, and offered then. If you leave
+  *Standby*, nothing is written: the period is kept until that one leaves it too. If you leave
   Standby at the unit itself, nothing is written: a repair gives you the years to enter. Whether *Standby* of the system
   manager does the same has not been tried: nothing is kept or put back there.
 - **The type of a heating circuit**: a change of the type resets the slope of the heating curve and can change the maximum

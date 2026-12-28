@@ -10,7 +10,7 @@ Not affiliated with Weishaupt or with the ebusd project. It is provided as is, w
 remain the reference.
 
 **Read only unless you enable writes.** Out of the box it sends nothing to the heating system but read requests.
-With writes enabled, it can change what a release of the definitions proves writable (with definitions 4.9.0, 184
+With writes enabled, it can change what a release of the definitions proves writable (with definitions 4.9.1, 184
 settings, 12 weekly programs and the clock; see [Writing settings](#writing-settings)) and nothing else, through
 a write guard, with a confirmation by a person for every setting that changes the regulation. Its ebusd client
 refuses every command other than `info`, `find`, `read`, one form of register write and the clock broadcast.
@@ -770,7 +770,7 @@ What is writable is decided by the definitions, not by the integration: a settin
 entity (a select for a choice, a time for a time of day) only when the metadata of the release gives it
 **write conditions** (the definitions prove the write on a bus and an evidence record names it) and ebusd loaded its write
 definition as the release has it. The others are read only.
-With the definitions 4.9.0 these are 184 settings, each changed on the bus of the test installation, read back and set
+With the definitions 4.9.1 these are 184 settings, as with 4.9.0, each changed on the bus of the test installation, read back and set
 back. 97 of them came with 4.9.0: in the table they follow *new:*. With older definitions in ebusd or in the bridge, those are
 read only.
 
@@ -915,7 +915,7 @@ definitions notice reports them taken from `ff` as well).
 The system manager's own circuit reads three registers of the system manager: the integration
 shows each register once. The maximum flow temperature, writable on both, has one number (through
 `ka`); the normal and setback room temperatures, proven written through `em1` only, have a number
-that writes through `em1`. So 129 numbers, 51 selects and 3 times for the 184 settings of the definitions 4.9.0.
+that writes through `em1`. So 129 numbers, 51 selects and 3 times for the 184 settings of the definitions 4.9.1.
 
 Ranges and steps are those of the definitions. Eleven settings cannot carry one in the CSV
 (setback room temperature of `em1`–`em3`, `fs1`, `fs3` and heating curve of `em1`–`em3`, `fs1`–`fs3`: fractional
@@ -1104,7 +1104,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 |---|---|---|---|
 | WTC gas condensing boiler (automat W-FM, one per boiler; boilers 3 and 4 from definitions 3.3.0, 5 from 4.7.0) | 08, 18, 38, 78, f8 | live values, statistics and counters, fault memory and fault counters | — |
 | WTC oil boiler WTC-OB (definitions 2.4.0 and later; from 4.7.0 also as boiler 2 to 5) | 08, 18, 38, 78, f8 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
-| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals); from 4.7.1 the total burner starts, burner hours and operating hours of 03.15, its flue gas temperature and ionisation signal; from 4.8.0 its fan speed and pump signal and, as boiler 2 to 5, its burner load; the user settings of 12.00 and 03.15 at `08` | — |
+| Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals); from 4.7.1 the total burner starts, burner hours and operating hours of 03.15, its flue gas temperature and ionisation signal; from 4.8.0 its fan speed and pump signal and, as boiler 2 to 5, its burner load; from 4.9.1 the time left of its burner cycle lock, the command of its changeover valve and its hot-water demand; the user settings of 12.00 and 03.15 at `08` | — |
 | Gas boiler WTC-A, automat software 02.16 (definitions 4.8.0 and later); its status is the status broadcast of the *Installation* device | 08 | user settings (summer/winter changeover, room, flow and hot-water setpoints), created disabled | — |
 | WCM system manager (cascade manager), and its own heating circuit | 15, 50 | live values, cascade and hot-water settings, its fault-log entry, weekly programs | settings, choices, programs proven writable, the clock |
 | WCM-EM heating module (up to two) | 51, 52 | live values, settings | settings |
@@ -1190,7 +1190,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.18 (not released) | 4.9.0, as the Weishaupt2MQTT bridge 0.7.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
+| 2.18 | 4.9.1 (the Weishaupt2MQTT bridge 0.7.0 has 4.9.0: nothing is lost) | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.17 | 4.9.0, as the Weishaupt2MQTT bridge 0.7.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.16 | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.15 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 and 0.6.6 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1217,9 +1217,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.9.0 (`weishaupt-metadata-4.9.0.json`: 3481 messages, 1050 of
+The integration ships the metadata file of definitions 4.9.1 (`weishaupt-metadata-4.9.1.json`: 3481 messages, 1035 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT bridge 0.7.0 is made for the same release) and builds everything from it. Its 125
+only; the Weishaupt2MQTT bridge 0.7.0 is made for 4.9.0) and builds everything from it. Its 128
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1253,6 +1253,11 @@ used (outside the accepted range) and a repair says so: remove it.
 
 When a message or a field is renamed, its entity keeps its entity id and history: the metadata says which name it
 had.
+
+**Definitions 4.9.1 and an ebusd or a bridge still on 4.9.0.** Only a gas boiler WTC-A of software 03.15 sees a difference,
+three new readings; everything else is the same. With an ebusd still on 4.9.0 they have no entity and a repair names them
+as missing: load 4.9.1 in ebusd and reload the integration. With a bridge still on 4.9.0 (0.7.0) their entities are there,
+disabled; enabled, they are unknown, or have a value when its experimental reads are on. No repair.
 
 **Definitions 4.9.0 and an ebusd or a bridge still on 4.8.0.** Nothing is lost, and the order of the updates does not
 matter for reading:
@@ -1437,18 +1442,29 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.18.0 (not released): **what a device clears by itself is put back**, after a confirmation that says what will be written
-  (see [What is writable](#what-is-writable)). Before, the confirmation only asked you to note the values.
+- 2.18.0 (2026-12-28): **what a device clears by itself is put back**, once you confirmed it (see
+  [What is writable](#what-is-writable)). Before, the confirmation only asked you to note the values.
   *Holiday period*: when you take a room unit out of *Standby* in Home Assistant, the two years that Standby cleared are
-  written back. *Type of a heating circuit*: slope and maximum flow temperature are kept for each type, and written back when
-  you return to it; for another type nothing is written, and a repair shows the values before and after.
-  If something stops it, a repair gives the values to enter by hand, and they are kept and offered again while it is open.
-  Three new repairs. Nothing to change when you update: no entity is new or gets another name or ID.
-  Works over ebusd and through the bridge. If the values cannot be read before the change, the confirmation asks you to
+  written back. *Type of a heating circuit*: the slope and the maximum flow temperature are kept for each type, and written
+  back when you return to it; for another type nothing is written, and a repair shows the values before and after.
+  The confirmation says beforehand what will be written. If something stops it, a repair gives the values to enter by hand.
+  **Limits**: writes stay off by default, and with writes off nothing is put back. This was tested on simulated devices
+  only, never on a real one: the first time, compare the values on the device with those of the confirmation. A change
+  made at the device itself is not put back. If the values cannot be read before the change, the confirmation asks you to
   note them, as before.
-  In the confirmation through a bridge, the name of a message is no longer cut in two.
-  Texts in French, German and Dutch: the system manager, the heating modules and the room units have the names of their
-  devices everywhere, and some terms are corrected.
+  **Boilers are never written**, whatever the definitions say, over any ebusd and through the bridge. No release of the
+  definitions had a boiler setting to write: nothing you could change goes away.
+  The definitions shipped are 4.9.1. A gas boiler WTC-A of software 03.15 has three new readings, created disabled: the time
+  left of the burner cycle lock, the command of the changeover valve (not its position) and the hot-water demand. If you
+  use the bridge's experimental reads: the sensor of the cycle lock stays, those of the valve and of the demand are replaced
+  by on/off sensors, and two others of the same message (summer/winter, chimney sweep) are gone; one you renamed stays,
+  named in a repair.
+  **What to do**: nothing has to be changed, and no other entity gets another name or ID. With a WTC-A 03.15 and your own
+  ebusd, load 4.9.1 in ebusd, or a repair names the three readings as missing. The bridge 0.7.0 has 4.9.0 and works as
+  before: the three stay without a value, unless its experimental reads are on.
+  Also: the name of a message is no longer cut in two in the confirmation through a bridge; in French, German and Dutch, the
+  system manager, the heating modules and the room units have the names of their devices everywhere, and some terms are
+  corrected.
 - 2.17.0 (2026-12-27): the definitions shipped are 4.9.0. **97 more settings can be changed**, 184 in all, 12 weekly
   programs and the clock as before ([What is writable](#what-is-writable)); 87 of the new ones are at the installer level.
   **Update the add-on or the bridge (0.7.0) first**, or load 4.9.0 in your own ebusd: until then the new settings are read
@@ -1916,7 +1932,7 @@ python3.14 -m venv .venv && .venv/bin/pip install -r requirements_test.txt && .v
   message of another device when the fields match, otherwise with neutral values.
 - The integration runs inside a Home Assistant test instance against a **simulated ebusd**
   (`tests/fake_ebusd.py`), a TCP server that replays those answers. It makes up no value.
-- **Writes.** The telegram built for each of the 184 settings of definitions 4.9.0 equals, byte for byte, the 372 write
+- **Writes.** The telegram built for each of the 184 settings of definitions 4.9.1 equals, byte for byte, the 372 write
   telegrams captured on the bus for them (changes and restores, fixtures of the release), from the
   source the capture and the metadata give (`tests/test_writes.py`). The recording also holds the
   answers of a real ebusd, the fork's build and a stock 26.1, to 1594 write commands (the checksum probes, each captured

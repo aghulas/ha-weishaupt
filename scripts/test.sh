@@ -38,5 +38,5 @@ esac
 TESTS_RECORD=$(mktemp -d)
 export TESTS_RECORD
 trap 'rm -rf "$TESTS_RECORD"' EXIT
-"$VENV/bin/python" -m pytest -n "$PARTS" --dist loadfile "$@"
+"$VENV/bin/python" -m pytest -n "$PARTS" --dist loadfile --max-worker-restart 0 "$@"
 "$VENV/bin/python" tests/parts.py check "$TESTS_RECORD"

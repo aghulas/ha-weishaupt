@@ -1457,7 +1457,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.19.0 (not released; there is no 2.18.0): **one setting of a boiler can be changed**, the minimum pump speed (P42)
+- 2.19.0 (2026-12-28; there is no 2.18.0): **one setting of a boiler can be changed**, the minimum pump speed (P42)
   of a gas boiler WTC-A of software 03.15, through the bridge 0.8.0 with the definitions 4.10.0 and its option
   `boiler_writes_enabled`, off by default. **Not tried on a real boiler by this project: read the warning in [What is writable](#what-is-writable) first.** Every other boiler and setting, and
   every boiler over your own ebusd, stays read only. A fault that shows up only after the check of the write is not seen. The outcome goes to the journal also when Home Assistant was restarted

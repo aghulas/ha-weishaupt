@@ -1219,6 +1219,8 @@ export class WeishauptPanel extends LitElement {
       action = html`<div class="secondary">
         ${writable.why_not === "writes_disabled"
           ? t(lang, "not_offered_writes_disabled")
+          : writable.why_not === "boiler"
+            ? t(lang, "boiler_never_written")
           : writable.why_not === "heating_module"
             ? t(lang, "not_offered", { reason: t(lang, "module_reason") })
           : writable.why_not && writable.why_not !== "not_offered"

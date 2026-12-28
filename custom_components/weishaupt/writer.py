@@ -29,8 +29,8 @@ On a build with the run-time checksum (`capability == "present"`) a write carrie
 ebusd (`capability == "absent"`) accepts only the checksum byte of the definition (its placeholder), and the
 non-boiler controllers (system manager, heating modules, room units) take that write end to end: validated on
 site on 2026-11-23, sources ff and 31. So with the option `allow_stock_writes` on, writes to the non-boiler
-controllers are allowed on a stock ebusd and sent with the placeholder checksum; the boiler automats (08/18) are
-never written on a stock ebusd, and `capability == "unknown"` always refuses.
+controllers are allowed on a stock ebusd and sent with the placeholder checksum; the boiler automats are
+never written, on any ebusd nor through the bridge, and `capability == "unknown"` always refuses.
 """
 from __future__ import annotations
 
@@ -51,7 +51,6 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    BOILER_DEVICE_TYPES,
     CONF_ALLOW_STOCK_WRITES,
     CONF_MAX_WRITES_PER_HOUR,
     CONF_TELEGRAM_DB,
@@ -68,7 +67,8 @@ from .programs import DayError, Program, SlotSpec, format_day, parse_day, progra
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
 from .model import MODULE_REASON, ROOM_OR_MODULE, Message, in_language, language_of, signed_values, single_setting
 from .put_back import Plan, PutBack
-from .writes import LinkedSetting, TimeSpec, WriteSpec, capability, linked, side_effects, write_specs
+from .writes import (LinkedSetting, TimeSpec, WriteSpec, boiler_addresses, capability, linked, side_effects,
+                     write_specs)
 
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
@@ -321,9 +321,8 @@ class Writer:
         # opt-in: writes to the non-boiler controllers no longer need the run-time checksum build (on-site
         # 2026-11-23). Off by default: a stock ebusd still refuses, as before.
         self.allow_stock_writes: bool = bool(options.get(CONF_ALLOW_STOCK_WRITES, False))
-        # bus addresses of the boiler automats: never written on a stock ebusd, whatever the option
-        self.boiler_addresses: set[str] = {c.address.lower() for d in hub.model.devices.values()
-                                            if d.type in BOILER_DEVICE_TYPES for c in d.circuits}
+        # bus addresses of the boiler automats: never written, whatever the metadata, the ebusd, the bridge, the options
+        self.boiler_addresses: frozenset[str] = boiler_addresses(hub.model)
         self.switch_on = False
         try:
             limit = hourly_limit(options.get(CONF_MAX_WRITES_PER_HOUR))
@@ -521,10 +520,19 @@ class Writer:
 
     def _stock_write_allowed(self, spec: WriteSpec) -> bool:
         """Whether a write may go without the run-time checksum build: only a stock ebusd (`capability ==
-        "absent"`), only with the option on, and never to a boiler automat (08/18). `capability == "unknown"` or
+        "absent"`), only with the option on. A boiler automat is refused before (`_refuse_boiler`). `capability == "unknown"` or
         "not checked" is never allowed — fail safe when the probe could not classify the build."""
-        return (self.capability == "absent" and self.allow_stock_writes
-                and spec.zz not in self.boiler_addresses)
+        return self.capability == "absent" and self.allow_stock_writes and spec.zz.lower() not in self.boiler_addresses
+
+    def _refuse_boiler(self, spec: WriteSpec | None, key: str) -> None:
+        """Nothing is written to a boiler, whatever the metadata says and whatever carries the write. No spec is built for
+        one (`write_specs`, `program_specs` and their like for the bridge): this holds should one exist all the same."""
+        message = self.hub.model.messages.get(key)
+        addresses = {spec.zz.lower()} if spec is not None else set()
+        if message is not None:
+            addresses.add(message.address.lower())
+        if addresses & self.boiler_addresses:
+            raise WriteRefused("boiler_never_written", setting=key)
 
     def _telegram(self, spec: WriteSpec, value: float) -> str:
         """The telegram to hand ebusd: the correct checksum on a build that computes it; the placeholder checksum
@@ -539,6 +547,7 @@ class Writer:
         language = language or self._language()
         if not self.switch_on:
             raise WriteRefused("switch_off")
+        self._refuse_boiler(spec, key)
         if spec is None and self.heating_module(key.partition("/")[0]) and self.not_writable.get(key) == MODULE_REASON:
             raise WriteRefused("heating_module", setting=key)
         if spec is None:
@@ -847,8 +856,11 @@ class Writer:
         return format_day(sorted(ranges))
 
     def _program(self, program_key: str) -> Program | None:
-        """The program to write, None when it is not offered; a refusal of its own on a heating module."""
+        """The program to write, None when it is not offered; a refusal of its own on a boiler and on a heating module."""
         program = self.programs.get(program_key)
+        group = self.hub.model.groups.get(program_key)
+        for key in group.members if group is not None else ():
+            self._refuse_boiler(self.slot_specs.get(key), key)
         circuit = program_key.partition("/")[0]
         if program is None and self.heating_module(circuit):
             raise WriteRefused("heating_module", setting=program_key)

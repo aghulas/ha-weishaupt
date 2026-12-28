@@ -55,6 +55,7 @@ REASONS = {
     "log_stale": "the telegram log is not being fed (no recent telegram): write from ff refused",
     "service_tool_active": "the vendor service tool seems to be connected (recent telegram from ff): write from "
                            "ff refused",
+    "boiler_never_written": "{setting} is addressed to a boiler: a boiler is never written",
     "heating_module": "{setting}: a heating module answers at this address, not a room unit: nothing is written there",
     "version_unread": "whether a room unit or a heating module answers is not known, {version} could not be read: write "
                       "refused",

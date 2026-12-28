@@ -303,7 +303,7 @@ async def test_source_31_refused_when_ebusd_has_another_address(hass, fake, log)
     ("em2/RoomNormalTemp", 21.0, "out_of_bounds"),  # below the setback temperature (21.5): linked bound
     ("em2/Adaptation", 1, "not_writable"),  # no write conditions in the metadata
     ("ka/DHWLoadingPriority", 1, "value_not_writable"),  # 4.9.0: Sliding is read, and not one of the two that are written
-    ("bc1/BurnerServiceHours", 0, "not_writable"),  # nothing on a boiler
+    ("bc1/BurnerServiceHours", 0, "boiler_never_written"),  # nothing on a boiler
 ])
 async def test_refusals(hass, fake, log, key, value, code):
     entry, writer = await writing(hass, fake, log)
@@ -395,7 +395,7 @@ async def test_stock_opt_in_never_writes_a_boiler_automat(hass, fake, log):
         assert writer._stock_write_allowed(boiler) is False, address
         with pytest.raises(WriteRefused) as err:
             writer._check_static(boiler, "bc1/Hypothetical", boiler.minimum)
-        assert err.value.code == "capability_absent"
+        assert err.value.code == "boiler_never_written"
 
 
 async def test_stock_opt_in_still_refuses_an_unknown_build(hass, fake, log, monkeypatch):

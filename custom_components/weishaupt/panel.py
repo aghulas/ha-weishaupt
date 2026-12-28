@@ -39,7 +39,7 @@ from .panel_snapshots import (
 )
 from .programs import range_of_fields
 from .sensor import phase_number
-from .writes import TimeSpec
+from .writes import TimeSpec, boiler_addresses
 
 PANEL_URL = DOMAIN  # /weishaupt
 PANEL_ELEMENT = "weishaupt-panel"
@@ -610,7 +610,8 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
         "through": through.circuit if through else None, "key": message.key,
         "offered": spec is not None,
         # a code the panel has words for, else the reason in English
-        "why_not": None if spec is not None else "heating_module" if hub.heating_module(message.circuit) else why_not,
+        "why_not": None if spec is not None else
+        "boiler" if message.address.lower() in boiler_addresses(hub.model) else "heating_module" if hub.heating_module(message.circuit) else why_not,
         "register": spec.shown_register if spec else None,
         "address": spec.zz if spec else None,
         "minimum": ranged.minimum if ranged else None, "maximum": ranged.maximum if ranged else None,

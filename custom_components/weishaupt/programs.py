@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 from .ebusd import Definition
 from .model import Model
-from .writes import PBSB, WCRC_MARKER, WriteSpec, time_text
+from .writes import BOILER_REASON, PBSB, WCRC_MARKER, WriteSpec, boiler_addresses, time_text
 
 SLOTS = 3
 UNUSED = 0x8080
@@ -168,6 +168,7 @@ def program_specs(model: Model, loaded: dict[str, list[Definition]]) -> tuple[di
     """The programs whose 21 slots all have write conditions in the metadata and a write definition ebusd loaded
     as the release has it, their slot specs, and the programs left out with the reason."""
     programs, specs, refused = {}, {}, []
+    boilers = boiler_addresses(model)
     for group in model.groups.values():
         if group.family != "program":
             continue
@@ -180,6 +181,9 @@ def program_specs(model: Model, loaded: dict[str, list[Definition]]) -> tuple[di
             continue
         if not all(m.write is not None for m in members):
             continue  # not proven on this device (room unit 2): never offered
+        if any(m.address.lower() in boilers for m in members):
+            refused.append(f"{group.key}: {BOILER_REASON}")
+            continue
         if any(m.write.risk != "comfort" for m in members):
             # a day is written at once, without a confirmation: a program of another class is not offered
             refused.append(f"{group.key}: risk class {sorted({m.write.risk for m in members})}, needs a confirmation")

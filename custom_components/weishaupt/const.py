@@ -45,8 +45,10 @@ MANUFACTURER = "Weishaupt"
 MODELS = {"boiler": "WTC", "oil_boiler": "WTC-OB", "gas_boiler_a": "WTC-A", "gas_boiler_a_early": "WTC-A",
           "manager": "WCM-KA", "module": "WCM-EM", "room": "WCM-FS", "solar": "WRSol"}
 # the boiler automats, gas (08/18; the WTC-A series at 08, definitions 3.1.0 and later, that of software 02.16 from 4.8.0) and oil (WTC-OB at 08,
-# definitions 2.4.0 and later): never written, even on a stock ebusd
+# definitions 2.4.0 and later): never written, whatever the metadata says and whatever carries the write
 BOILER_DEVICE_TYPES = frozenset({"boiler", "oil_boiler", "gas_boiler_a", "gas_boiler_a_early"})
+# the addresses of boilers 1 to 5: held also with a metadata file that gives them to a device of another type
+BOILER_ADDRESSES = frozenset({"08", "18", "38", "78", "f8"})
 DOCUMENTATION_URL = "https://github.com/aghulas/ha-weishaupt"
 
 # Writes

@@ -106,7 +106,7 @@ async def test_the_guard_refuses_from_the_panel_as_from_an_entity(hass, fake, lo
     assert (await write("em2/RoomNormalTemp", 99))["code"] == "out_of_bounds"
     assert (await write("em2/RoomNormalTemp", 21.3))["code"] == "off_step"
     unproven = await write("bc1/SupplyTemp", 21)  # a message without write conditions
-    assert unproven["code"] == "not_writable"
+    assert unproven["code"] == "boiler_never_written"
     french = await write("em2/RoomNormalTemp", 99, "fr")
     assert french["code"] == "out_of_bounds" and french["message"] != off["message"]
     assert (await write("em2/RoomSetbackTemp", 21.0))["status"] == "written"

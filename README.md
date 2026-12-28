@@ -271,7 +271,7 @@ every controller; a stock ebusd writes the non-boiler controllers once *Allow wr
 
 | ebusd | Run-time checksum | Writes |
 |---|---|---|
-| eBUSd (Weishaupt CRC), build `v26.1-weishaupt.2` | `present` | allowed, through the guard |
+| eBUSd (Weishaupt CRC), build `v26.1-weishaupt.2` | `present` | allowed, through the guard; boiler automats refused |
 | stock eBUSd 26.1 | `absent` | non-boiler controllers allowed with *Allow writes on a stock ebusd*; boiler automats refused |
 | any other answer | `unknown` | refused |
 
@@ -280,8 +280,7 @@ On-site validation on 2026-11-23 showed a stock ebusd 26.1 writes every publishe
 controllers — the system manager (`ka`, `15`), the heating modules (`em1`–`em3`) and the room units (`fs1`–`fs3`) —
 end to end, from sources `ff` and `31`; those controllers accept the placeholder checksum byte on the bus and take
 the value. This is opt-in (*Allow writes on a stock ebusd*, off by default) because it bypasses the integration's
-build check. The boiler automats (`08`/`18`) are never written on a stock ebusd: that was never tested, and today
-no boiler setting is proven writable anyway. `unknown` is always refused. The test build's other features (composite
+build check. `unknown` is always refused. The test build's other features (composite
 reads, longer message IDs) need nothing from the integration: with definitions that use them, its messages simply
 load.
 
@@ -310,7 +309,7 @@ Each ebusd has its own **telegram log** for the writes from `ff`: *Configure →
 | address | the hexadecimal address of a device on the eBUS; `fe` is a broadcast to all |
 | source address | the address a write is sent from: `31` is ebusd's own (its default), `ff` the vendor's service tool's. A device keeps some settings only when written from the source the definitions give |
 | service tool | the vendor's diagnostic software, connected to the bus by an installer; it sends from `ff` |
-| stock ebusd / ebusd with the run-time checksum | the official ebusd, which does not compute the run-time checksum (it writes the non-boiler controllers only with *Allow writes on a stock ebusd*, and never a boiler automat); the build of `aghulas/ebusd` (also called the fork's build), which computes it and writes every controller |
+| stock ebusd / ebusd with the run-time checksum | the official ebusd, which does not compute the run-time checksum (it writes the controllers only with *Allow writes on a stock ebusd*); the build of `aghulas/ebusd` (also called the fork's build), which computes it and writes every controller. A boiler automat is written with neither |
 | run-time checksum | a checksum over the register and the value that these devices require in a write; ebusd must compute it when it sends (`[WCRC]` in the definitions' comments) |
 | telegram | one exchange on the bus; the **telegram log** is the SQLite file the ebusd add-on keeps of all of them |
 | slot | one of the three time ranges of a day of a weekly program |
@@ -691,7 +690,7 @@ every write while one is missing.
    writes on a stock ebusd* for the non-boiler controllers (see *What each ebusd allows* above).
    A stock ebusd loads the write
    lines of the definitions but cannot give them a valid checksum; it then writes the non-boiler controllers with
-   the placeholder checksum of the definition (opt-in, validated on site), never a boiler automat. The build of
+   the placeholder checksum of the definition (opt-in, validated on site). The build of
    [aghulas/ebusd](https://github.com/aghulas/ebusd/releases) computes the checksum and writes every controller,
    until john30/ebusd#1825 is merged. How to run it
    is in the notice of the definitions release. For Home Assistant OS, the add-on *eBUSd (Weishaupt CRC)* is the
@@ -752,6 +751,9 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
 - **A write acknowledged is not always a value taken.** A device can acknowledge a write and keep its value, for
   example when it comes from another source address than the one the definitions give: the read-back shows it, and
   the integration reports *not taken over*.
+- **Boilers are never written.** Nothing is sent to the address of a boiler (`08`, `18`, `38`, `78`, `f8`), whatever the
+  definitions say, over any ebusd and through the bridge: no entity offers it, and a write asked for is refused. The
+  definitions prove no boiler setting writable today.
 - **Not offered, on purpose**: anything a device keeps in another device's store (room unit 2's setback and frost
   protection temperatures, its weekly programs, from definitions 4.0.0 its holiday dates, and from 4.9.0 eleven more:
   the legionella protection but its start time, the dates of summer time, the boiler delay, the function of input H1;
@@ -954,7 +956,7 @@ programs).
 
 1. write switch on; the setting writable; ebusd able to send the write — it computes the run-time
    checksum, or the target is a non-boiler controller and *Allow writes on a stock ebusd* is on (a
-   boiler automat and an `unknown` build are always refused); ebusd
+   boiler automat is always refused, whatever carries the write, and so is an `unknown` build); ebusd
    reachable; for the settings proven written from ebusd's own address `31` (the flow limits of the
    heating modules), ebusd's address is `31`; the value in the range and on a step;
 2. the setting read from the device, and the setting it is linked to: setback room temperature at
@@ -1119,7 +1121,7 @@ register they do not describe is not shown. Limits a second installation should 
   names what ebusd did not load as described, and a diagnostics download shows what was read.
 - **Writes need the ebusd build** that computes the run-time checksum (until john30/ebusd#1825 is merged), or, for
   the non-boiler controllers only, a stock ebusd with *Allow writes on a stock ebusd* enabled (validated on site on
-  2026-11-23; the boiler automats always need the build). Writes from the service tool's address also need the
+  2026-11-23). The boiler automats are never written. Writes from the service tool's address also need the
   telegram log. Without a usable build or the option, everything is read only.
 - **Room unit 2 reads some values from room unit 1's store** (as on the tested installation): its weekly
   programs, its setback and frost protection room temperatures, from definitions 4.0.0 its holiday start

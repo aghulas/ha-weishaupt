@@ -39,7 +39,8 @@ from .programs import (
     parse_day,
 )
 from .writer import DAY_NAMES, WriteFailed, Writer, _text, async_load_changes
-from .writes import NOT_PART, RISKS, TIME_RANGE, TYPES, WriteSpec, default_step, linked, time_spec, value_lists
+from .writes import (BOILER_REASON, NOT_PART, RISKS, TIME_RANGE, TYPES, WriteSpec, boiler_addresses, default_step, linked,
+                     time_spec, value_lists)
 
 _LOGGER = logging.getLogger(__name__)
 MQTT_STARTUP_TIMEOUT = 8.0
@@ -206,12 +207,16 @@ def _mqtt_write_specs(model: Model, circuits: set[str], usable: set[str], bridge
     the bridge refuses it: not offered."""
     specs: dict[str, WriteSpec] = {}
     not_writable: dict[str, str] = {}
+    boilers = boiler_addresses(model)
     # the installer tier as the bridge decides it, from its own definitions: by `write.level` from 4.0.0 (where this
     # metadata has levels), by the risk class before. A bridge on 3.x with this 4.x metadata still wants the
     # regulation settings on installer/set.
     by_level = model.write_levels and (bridge_major is None or bridge_major >= 4)
     for message in model.messages.values():
         if message.circuit not in circuits or message.write is None:
+            continue
+        if message.address.lower() in boilers:
+            not_writable[message.key] = BOILER_REASON
             continue
         if message.shared_with:
             not_writable[message.key] = f"kept by {message.shared_with}: changed there"
@@ -284,13 +289,14 @@ def _mqtt_program_specs(model: Model, circuits: set[str], usable: set[str]) -> t
     """Build writable `Program` and `SlotSpec` objects purely from metadata for circuits present on MQTT."""
     programs: dict[str, Program] = {}
     slot_specs: dict[str, SlotSpec] = {}
+    boilers = boiler_addresses(model)
     for group in model.groups.values():
         if group.family != "program" or group.circuit not in circuits:
             continue
         members = [model.messages[k] for k in group.members if k in model.messages]
         if len(members) != len(group.members):
             continue
-        if any(m.shared_with for m in members):
+        if any(m.shared_with or m.address.lower() in boilers for m in members):
             continue
         if not all(m.write is not None and m.write.risk == "comfort" for m in members):
             continue

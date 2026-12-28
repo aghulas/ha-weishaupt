@@ -143,7 +143,7 @@
           "cyclic_interval": "Hoe vaak temperaturen en andere actuele waarden gelezen worden. Instellingen en programma's worden veel minder vaak gelezen, tellers met het interval hieronder.",
           "counter_interval": "Hoe vaak de bedrijfstellers (uren, branderstarts), de foutgeheugens en de foutentellers van de ketels gelezen worden: 10 minuten tot 1 uur, standaard 1 uur. Vaker dan elke 10 minuten zouden ze de bus van de actuele waarden afnemen; minder vaak dan elk uur laat lege uren in de statistieken van Home Assistant. Alleen met ebusd: de bridge Weishaupt2MQTT leest ze zelf elk uur.",
           "writes_enabled": "Maakt een getalentiteit aan voor elke instelling die volgens een release van de definities bewezen beschrijfbaar is, en de schrijfschakelaar (uit). Standaard vereist schrijven een ebusd-build die de runtime-checksum berekent (john30/ebusd#1825), gecontroleerd zonder iets naar de bus te sturen; de optie hieronder heft dat op voor de regelaars buiten de ketels. Regelinstellingen worden pas geschreven na een bevestiging in Instellingen > Reparaties.",
-          "allow_stock_writes": "Staat schrijven naar de regelaars buiten de ketels (cascademanager, uitbreidingsmodules, afstandsbedieningseenheden) toe op een standaard-ebusd die de runtime-checksum niet berekent. Een validatie ter plaatse op 2026-11-23 toonde dat een standaard-ebusd 26.1 elke gepubliceerde instelling van deze regelaars van begin tot eind schrijft; de schrijfbewerking draagt dan de controlebyte van de definitie, die de regelaars aanvaarden. De ketelelektronica wordt nooit beschreven met een standaard-ebusd, en de build blijft daarvoor vereist. Laat uit als u de build met de runtime-checksum gebruikt (john30/ebusd#1825).",
+          "allow_stock_writes": "Staat schrijven naar de regelaars buiten de ketels (cascademanager, uitbreidingsmodules, afstandsbedieningseenheden) toe op een standaard-ebusd die de runtime-checksum niet berekent. Een validatie ter plaatse op 2026-11-23 toonde dat een standaard-ebusd 26.1 elke gepubliceerde instelling van deze regelaars van begin tot eind schrijft; de schrijfbewerking draagt dan de controlebyte van de definitie, die de regelaars aanvaarden. De ketelelektronica wordt nooit beschreven, met geen enkele ebusd. Laat uit als u de build met de runtime-checksum gebruikt (john30/ebusd#1825).",
           "max_writes_per_hour": "Schrijfbewerkingen aanvaard binnen elk glijdend uur (1 tot 200, standaard 30). De limiet beschermt het geheugen van de regelaars tegen slijtage: houd 30 aan in normale werking. Een hogere waarde is alleen voor een testcampagne onder toezicht; zet ze terug op 30 wanneer de campagne afloopt. Een wijziging herlaadt de integratie, wat de telling herstart."
         },
         "description": "Belasting van de bus, en schrijven. Schrijven staat uit tenzij het hier wordt ingeschakeld; daarna schakelt een schrijfschakelaar op het ebusd-apparaat het in en uit, en kunnen alleen de instellingen worden ingesteld die volgens de definities bewezen beschrijfbaar zijn."
@@ -367,7 +367,7 @@
       "message": "{setting} is niet beschrijfbaar: {reason}"
     },
     "capability_absent": {
-      "message": "Deze ebusd berekent de runtime-checksum niet (john30/ebusd#1825). Schakel \"Schrijven toestaan op een standaard-ebusd\" in de opties in om er de regelaars buiten de ketels mee te beschrijven; de ketelelektronica wordt nooit beschreven met een standaard-ebusd."
+      "message": "Deze ebusd berekent de runtime-checksum niet (john30/ebusd#1825). Schakel \"Schrijven toestaan op een standaard-ebusd\" in de opties in om er de regelaars buiten de ketels mee te beschrijven; de ketelelektronica wordt nooit beschreven."
     },
     "capability_unknown": {
       "message": "Of ebusd de runtime-checksum berekent, is niet bekend ({reason}): schrijven geweigerd."
@@ -383,6 +383,9 @@
     },
     "out_of_bounds": {
       "message": "{value} ligt buiten het toegelaten bereik {minimum} tot {maximum}."
+    },
+    "boiler_never_written": {
+      "message": "{setting} wordt niet geschreven: de instelling hoort bij een ketel, en deze integratie schrijft nooit naar een ketel."
     },
     "heating_module": {
       "message": "{setting} wordt niet geschreven: op dit adres antwoordt een uitbreidingsmodule, geen afstandsbedieningseenheid. Wijzig het op de stookkring van de module."

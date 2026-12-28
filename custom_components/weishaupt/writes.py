@@ -16,6 +16,7 @@ import math
 import re
 from dataclasses import dataclass
 
+from .const import BOILER_ADDRESSES, BOILER_DEVICE_TYPES
 from .ebusd import Definition
 from .model import (INSTALL_LEVEL, TIME_OF_DAY, Field, Message, Model, WriteConditions, same_number,
                     single_setting)
@@ -38,6 +39,13 @@ _TIME = re.compile(r"(\d{1,2}):(\d{2})")
 NOT_PART = "the entries it may take are not part of its value list"
 TIME_RANGE = "a time of day with a range, which this version does not know"
 RISKS = ("comfort", "regulation")  # any other class of the metadata is not written
+BOILER_REASON = "it is addressed to a boiler, and a boiler is never written"
+
+
+def boiler_addresses(model: Model) -> frozenset[str]:
+    """The bus addresses nothing is ever written to: those of boilers 1 to 5, and of every device of a boiler type."""
+    return BOILER_ADDRESSES | {c.address.lower() for d in model.devices.values() if d.type in BOILER_DEVICE_TYPES
+                               for c in d.circuits}
 
 
 def crc(data: bytes) -> int:
@@ -236,11 +244,15 @@ def write_specs(model: Model, loaded: dict[str, list[Definition]]) -> tuple[dict
     write definitions of `find -f -w`), the settings left read-only with the reason, and the checksum byte of
     each definition (the placeholder ebusd replaces when it has the run-time checksum)."""
     specs, refused, placeholders = {}, [], {}
+    boilers = boiler_addresses(model)
     # ebusd lists no write line of a level it was not granted: one that is listed shows that it has the level
     installer = any(m.write is not None and m.write.level == INSTALL_LEVEL and _loaded(m, loaded.get(m.circuit, []))
                     for m in model.messages.values())
     for message in model.messages.values():
         if message.write is None:
+            continue
+        if message.address.lower() in boilers:
+            refused.append(NotWritable(message.key, BOILER_REASON))
             continue
         if message.shared_with:
             # this device reads the value from another one's store: a write here is acknowledged and not kept

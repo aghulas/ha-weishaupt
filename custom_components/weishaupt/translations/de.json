@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{device}: Urlaubszeitraum",
-            "description": "Standby hat die beiden Jahre des Urlaubszeitraums von {device} gelöscht oder kann sie gelöscht haben. Sie wurden nicht oder nicht vollständig wieder eingetragen: {reason}.\n\nDer Zeitraum war {period}. Sehen Sie am Gerät nach und geben Sie, falls er fehlt, von Hand ein:\n\n**{values}**\n\nHome Assistant versucht es nicht erneut. Diese Meldung bleibt, bis Sie sie hier schließen."
+            "description": "Standby hat die beiden Jahre des Urlaubszeitraums von {device} gelöscht oder kann sie gelöscht haben. Sie wurden nicht oder nicht vollständig wieder eingetragen: {reason}.\n\nDer Zeitraum war {period}. Sehen Sie am Gerät nach und geben Sie, falls er fehlt, von Hand ein:\n\n**{values}**\n\nHome Assistant versucht es nicht von selbst erneut. Solange diese Meldung offen ist, merkt es sich den Zeitraum und bietet ihn wieder an, wenn die Fernbedienstation das nächste Mal in Home Assistant aus Standby genommen wird. Die Meldung verschwindet, wenn der Zeitraum wieder eingetragen oder ersetzt ist oder wenn Sie sie hier schließen."
           }
         }
       }
@@ -255,7 +255,7 @@
         "step": {
           "confirm": {
             "title": "{device}: Typ {type}",
-            "description": "Der Typ des Heizkreises von {device} wurde auf {type} gestellt. Die für diesen Typ gemerkten Werte wurden nicht oder nicht vollständig wieder eingetragen: {reason}.\n\nPrüfen Sie diese Einstellungen und geben Sie, wenn der Typ noch {type} ist, von Hand ein:\n\n**{values}**\n\nHome Assistant versucht es nicht erneut. Diese Meldung bleibt, bis Sie sie hier schließen."
+            "description": "Der Typ des Heizkreises von {device} wurde auf {type} gestellt. Die für diesen Typ gemerkten Werte wurden nicht oder nicht vollständig wieder eingetragen: {reason}.\n\nPrüfen Sie diese Einstellungen und geben Sie, wenn der Typ noch {type} ist, von Hand ein:\n\n**{values}**\n\nHome Assistant versucht es nicht von selbst erneut. Solange diese Meldung offen ist, merkt es sich diese Werte und bietet sie wieder an, wenn Sie das nächste Mal den Typ {type} einstellen. Die Meldung verschwindet, wenn die Werte wieder eingetragen oder ersetzt sind oder wenn Sie sie hier schließen."
           }
         }
       }

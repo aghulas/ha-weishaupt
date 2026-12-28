@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{device}: vakantieperiode",
-            "description": "Standby heeft de twee jaren van de vakantieperiode van {device} gewist, of kan dat hebben gedaan. Ze werden niet of niet volledig teruggezet: {reason}.\n\nDe periode was {period}. Kijk op het toestel en voer, als ze ontbreekt, met de hand in:\n\n**{values}**\n\nHome Assistant probeert het niet opnieuw. Deze melding blijft staan tot u ze hier sluit."
+            "description": "Standby heeft de twee jaren van de vakantieperiode van {device} gewist, of kan dat hebben gedaan. Ze werden niet of niet volledig teruggezet: {reason}.\n\nDe periode was {period}. Kijk op het toestel en voer, als ze ontbreekt, met de hand in:\n\n**{values}**\n\nHome Assistant probeert het niet vanzelf opnieuw. Zolang deze melding openstaat, bewaart het de periode en stelt het ze opnieuw voor wanneer de afstandsbedieningseenheid de volgende keer in Home Assistant uit Standby gaat. De melding verdwijnt wanneer de periode is teruggezet of vervangen, of wanneer u ze hier sluit."
           }
         }
       }
@@ -255,7 +255,7 @@
         "step": {
           "confirm": {
             "title": "{device}: type {type}",
-            "description": "Het type van de stookkring van {device} werd op {type} gezet. De waarden die voor dit type zijn bewaard, werden niet of niet volledig teruggezet: {reason}.\n\nControleer deze instellingen en voer, als het type nog {type} is, met de hand in:\n\n**{values}**\n\nHome Assistant probeert het niet opnieuw. Deze melding blijft staan tot u ze hier sluit."
+            "description": "Het type van de stookkring van {device} werd op {type} gezet. De waarden die voor dit type zijn bewaard, werden niet of niet volledig teruggezet: {reason}.\n\nControleer deze instellingen en voer, als het type nog {type} is, met de hand in:\n\n**{values}**\n\nHome Assistant probeert het niet vanzelf opnieuw. Zolang deze melding openstaat, bewaart het deze waarden en stelt het ze opnieuw voor wanneer u de volgende keer het type {type} instelt. De melding verdwijnt wanneer de waarden zijn teruggezet of vervangen, of wanneer u ze hier sluit."
           }
         }
       }

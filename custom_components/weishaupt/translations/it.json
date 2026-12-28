@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{device}: holiday period",
-            "description": "Standby cleared, or may have cleared, the two years of the holiday period of {device}. They were not put back, or not completely: {reason}.\n\nThe period was {period}. Look at the period on the device and, if it is missing, enter by hand:\n\n**{values}**\n\nHome Assistant does not try again. This message stays until you close it here."
+            "description": "Standby cleared, or may have cleared, the two years of the holiday period of {device}. They were not put back, or not completely: {reason}.\n\nThe period was {period}. Look at the period on the device and, if it is missing, enter by hand:\n\n**{values}**\n\nHome Assistant does not try again by itself. While this message is open, it keeps the period and offers it again the next time the unit leaves Standby in Home Assistant. The message goes away when the period is put back or replaced, or when you close it here."
           }
         }
       }
@@ -255,7 +255,7 @@
         "step": {
           "confirm": {
             "title": "{device}: type {type}",
-            "description": "The type of the heating circuit of {device} was set to {type}. The values kept for this type were not put back, or not completely: {reason}.\n\nCheck these settings and, if the type is still {type}, enter by hand:\n\n**{values}**\n\nHome Assistant does not try again. This message stays until you close it here."
+            "description": "The type of the heating circuit of {device} was set to {type}. The values kept for this type were not put back, or not completely: {reason}.\n\nCheck these settings and, if the type is still {type}, enter by hand:\n\n**{values}**\n\nHome Assistant does not try again by itself. While this message is open, it keeps these values and offers them again the next time you set the type {type}. The message goes away when the values are put back or replaced, or when you close it here."
           }
         }
       }

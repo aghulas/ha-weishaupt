@@ -225,7 +225,7 @@ async def test_a_restart_before_the_years_are_back(hass, fake, log, monkeypatch)
     assert len(fake.writes) == sent
     told = _issues(hass)["holiday_not_put_back"]
     assert "restarted" in told["reason"] and f"Holiday end year: {YEAR}" in told["values"]
-    assert (await _stored(hass, entry))["periods"] == {}
+    assert (await _stored(hass, entry))["periods"]["fs1"]["phase"] == "told"
 
 
 @pytest.mark.parametrize("other", [
@@ -412,17 +412,230 @@ async def test_a_change_whose_result_is_not_known(hass, fake, log):
 
 
 async def test_two_units_with_one_store(hass, fake, log):
-    """Standby of room unit 2, whose dates are those of room unit 1: written there, once."""
-    _, writer = await _start(hass, fake, log, dates() | dates("fs2"))
+    """One period for both, kept by room unit 1: written there, once, and not while one of them stands in Standby."""
+    entry, writer = await _start(hass, fake, log, dates() | dates("fs2"))
     note = await _change(writer, MODE_2, STANDBY)
     assert "writes nothing of it now" in note
     # the other unit follows it into Standby, and finds the years cleared: the period from before is kept
-    await _change(writer, MODE_1, STANDBY)
-    await _change(writer, MODE_1, PROGRAM_1)
-    assert _keys(writer) == [MODE_2, MODE_1, MODE_1, "fs1/HolidayStartYear", "fs1/HolidayEndYear"]
-    assert years(fake.reads, "fs2") == (str(YEAR),) * 2
+    assert "writes nothing of it now" in await _change(writer, MODE_1, STANDBY)
+    note = await _change(writer, MODE_1, PROGRAM_1)
+    assert "heating circuit 2 has the same holiday period and stands in Standby" in note
+    assert _keys(writer) == [MODE_2, MODE_1, MODE_1] and _issues(hass) == {}
+    assert (await _stored(hass, entry))["periods"]["fs1"] | {"unit": "fs2", "phase": "standby"} \
+        == (await _stored(hass, entry))["periods"]["fs1"]
     note = await _change(writer, MODE_2, PROGRAM_1)
-    assert _keys(writer)[5:] == [MODE_2] and _issues(hass) == {}
+    assert "stands in Standby" not in note
+    assert _keys(writer)[3:] == [MODE_2, "fs1/HolidayStartYear", "fs1/HolidayEndYear"]
+    assert years(fake.reads) == years(fake.reads, "fs2") == (str(YEAR),) * 2
+    assert _issues(hass) == {} and (await _stored(hass, entry))["periods"] == {}
+
+
+async def test_the_other_unit_leaves_standby_by_itself(hass, fake, log):
+    """Put in Standby at the unit, unknown here: seen before the years are written, and told when it leaves."""
+    entry, writer = await _start(hass, fake, log, dates() | dates("fs2"), clears_on="leaving")
+    await _change(writer, MODE_1, STANDBY)
+    fake.reads[MODE_2] = "Standby"
+    await _change(writer, MODE_1, PROGRAM_1)
+    assert _keys(writer) == [MODE_1, MODE_1] and _issues(hass) == {}
+    fake.reads |= {MODE_2: "HeatingProgram1"}
+    await entry.runtime_data.async_read_now([MODE_2])
+    await wait_until(lambda: "holiday_not_put_back" in _issues(hass))
+    assert "heating circuit 2" in _issues(hass)["holiday_not_put_back"]["device"] and _keys(writer) == [MODE_1, MODE_1]
+
+
+def _then(writer, key: str, act) -> object:
+    """`act` right after the put-back wrote this setting; without what `act` itself writes."""
+    send = writer.async_write
+
+    async def write(written, *args, **kwargs):
+        entry = await send(written, *args, **kwargs)
+        if written == key:
+            writer.async_write = send
+            _unhurried(writer)
+            await act(send)
+        return entry
+
+    return patch.object(writer, "async_write", write)
+
+
+START, END = "fs1/HolidayStartYear", "fs1/HolidayEndYear"
+
+
+@pytest.mark.parametrize("where", ["at the unit", "only the days", "in Home Assistant", "Standby of the other unit"])
+async def test_the_period_changed_between_the_two_years(hass, fake, log, where):
+    """The end year of the old period is not written into another one, and what was written is told."""
+    entry, writer = await _start(hass, fake, log, dates() | dates("fs2"))
+    await _change(writer, MODE_1, STANDBY)
+
+    async def act(send):
+        if where == "at the unit":
+            fake.reads |= dates(HolidayStartDay="20", HolidayStartMonth="12", HolidayEndDay="3", HolidayEndMonth="1",
+                                HolidayEndYear=str(YEAR + 1))
+        elif where == "only the days":
+            fake.reads["fs1/HolidayStartDay"] = "11"
+        elif where == "in Home Assistant":
+            await send(START, YEAR + 1, None, confirmed=True)
+        else:
+            fake.reads[MODE_2] = "Standby"
+
+    with _then(writer, START, act):
+        await _change(writer, MODE_1, PROGRAM_1)
+    assert END not in _keys(writer)
+    told = _issues(hass)["holiday_not_put_back"]
+    if where == "Standby of the other unit":
+        assert "set to Standby again" in told["reason"] and told["values"] == f"Holiday end year: {YEAR}"
+        assert (await _stored(hass, entry))["periods"]["fs1"]["unit"] == "fs2"
+    else:
+        assert "period was changed" in told["reason"] and "Holiday start year" in told["values"]
+
+
+async def test_the_period_changed_after_both_years(hass, fake, log):
+    _, writer = await _start(hass, fake, log, dates())
+    await _change(writer, MODE_1, STANDBY)
+
+    async def act(send):
+        fake.reads["fs1/HolidayEndDay"] = "3"
+
+    with _then(writer, END, act):
+        await _change(writer, MODE_1, PROGRAM_1)
+    assert "period was changed" in _issues(hass)["holiday_not_put_back"]["reason"]
+
+
+@pytest.mark.parametrize("year,taken", [(0, True), (YEAR + 1, False), (YEAR + 1, True)], ids=["0", "not taken", "taken"])
+async def test_a_year_set_here_during_the_wait(hass, fake, log, monkeypatch, year, taken):
+    """Neither year is written then: never an end without its start."""
+    _, writer = await _start(hass, fake, log, dates())
+    await _change(writer, MODE_1, STANDBY)
+    gate = _hold(writer, monkeypatch)
+    await _change(writer, MODE_1, PROGRAM_1, wait=False)
+    if not taken:
+        fake.not_taken.add(START)
+    try:
+        await writer.async_write(START, year, None, confirmed=True)
+    except WriteFailed:
+        assert not taken
+    fake.not_taken.clear()
+    held, count = dict(fake.reads), len(fake.writes)
+    gate.set()
+    await _followed(writer)
+    assert len(fake.writes) == count and fake.reads == held
+    assert _issues(hass)["holiday_not_put_back"]["values"] == f"Holiday start year: {YEAR}, Holiday end year: {YEAR}"
+
+
+async def test_a_period_over_only_at_the_put_back(hass, fake, log, monkeypatch):
+    entry, writer = await _start(hass, fake, log, dates())
+    await _change(writer, MODE_1, STANDBY)
+    gate = _hold(writer, monkeypatch)
+    await _change(writer, MODE_1, PROGRAM_1, wait=False)
+    with patch.object(Period, "over", lambda self: True):
+        gate.set()
+        await _followed(writer)
+    assert _keys(writer) == [MODE_1, MODE_1] and _issues(hass) == {}
+    assert (await _stored(hass, entry))["periods"] == {}
+
+
+async def test_standby_left_at_the_unit_that_does_not_answer(hass, fake, log):
+    """The period is not forgotten: looked at again at a later reading of the mode."""
+    entry, writer = await _start(hass, fake, log, dates())
+    await _change(writer, MODE_1, STANDBY)
+    fake.reads |= {MODE_1: "HeatingProgram2", "fs1/HolidayEndDay": "ERR: read timeout"}
+    await entry.runtime_data.async_read_now([MODE_1])
+    await wait_until(lambda: ("OperatingMode", "fs1") in writer.put_back._tasks and _done(writer))
+    assert _issues(hass) == {} and writer.put_back.periods["fs1"]["phase"] == "standby"
+    fake.reads["fs1/HolidayEndDay"] = PERIOD["HolidayEndDay"]
+    writer.put_back._asked_left.clear()  # ten minutes later
+    await entry.runtime_data.async_read_now([MODE_1])
+    await wait_until(lambda: "holiday_not_put_back" in _issues(hass))
+
+
+def _done(writer) -> bool:
+    return all(task.done() for task in writer.put_back._tasks.values())
+
+
+async def _not_put_back(writer, monkeypatch) -> None:
+    """Out of Standby with the writes switched off before the years are back."""
+    with monkeypatch.context() as held:
+        gate = _hold(writer, held)
+        await _change(writer, MODE_1, PROGRAM_1, wait=False)
+        writer.set_switch(False)
+        gate.set()
+        await _followed(writer)
+    writer.set_switch(True)
+
+
+@pytest.mark.parametrize("closed", [False, True], ids=["open", "closed"])
+async def test_standby_again_while_the_repair_is_open(hass, fake, log, monkeypatch, closed):
+    """The years only the repair has are kept, and offered again, until the user closes it."""
+    entry, writer = await _start(hass, fake, log, dates())
+    await _change(writer, MODE_1, STANDBY)
+    await _not_put_back(writer, monkeypatch)
+    assert "holiday_not_put_back" in _issues(hass)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await settled(hass, entry)
+    writer = entry.runtime_data.writer
+    writer.set_switch(True)
+    if closed:
+        ir.async_delete_issue(hass, DOMAIN, writer.put_back._issue_id("holiday_not_put_back", "fs1"))
+        assert await _change(writer, MODE_1, STANDBY) == ""
+        assert await _change(writer, MODE_1, PROGRAM_1) == ""
+        assert years(fake.reads) == ("0", "0")
+        return
+    assert f"Holiday start year: {YEAR}" in await _change(writer, MODE_1, STANDBY)
+    assert "holiday_not_put_back" in _issues(hass)
+    assert f"Holiday start year: {YEAR}" in await _change(writer, MODE_1, PROGRAM_1)
+    assert years(fake.reads) == (str(YEAR),) * 2 and _issues(hass) == {}
+    assert (await _stored(hass, entry))["periods"] == {}
+
+
+async def test_another_period_replaces_the_one_told(hass, fake, log, monkeypatch):
+    _, writer = await _start(hass, fake, log, dates())
+    await _change(writer, MODE_1, STANDBY)
+    await _not_put_back(writer, monkeypatch)
+    fake.reads |= dates(HolidayEndDay="28")
+    assert f"20{YEAR}-08-28" in await _change(writer, MODE_1, STANDBY)
+    assert _issues(hass) == {}
+    await _change(writer, MODE_1, PROGRAM_1)
+    assert years(fake.reads) == (str(YEAR),) * 2 and _issues(hass) == {}
+
+
+async def test_the_age_of_a_plan_counts_from_the_end_of_the_reading(hass, fake, log):
+    """Six dates at the pace of the bus take longer than ten seconds: a confirmation given at once reads nothing again."""
+    entry, writer = await _start(hass, fake, log, dates())
+    _, pending = await _ask(writer, MODE_1, STANDBY)
+    plan = writer.pending[pending].plan
+    assert plan.asked <= entry.runtime_data.readings[START].read <= plan.read and put_back.PLAN_MAX_AGE > 30
+    with patch.object(writer.put_back, "_read_again", AsyncMock()) as again:
+        await writer.async_confirm(pending, None)
+    assert not again.called
+
+
+@pytest.mark.parametrize("key,value", [(MODE_1, PROGRAM_1), (TYPE_3, RADIATOR_70)], ids=["mode", "type"])
+async def test_reloaded_while_the_change_is_written(hass, fake, log, key, value):
+    """The instance that was unloaded touches neither the repairs nor the store of the new one, and writes nothing."""
+    entry, writer = await _start(hass, fake, log, dates())
+    await _change(writer, key, STANDBY if key == MODE_1 else UNIVERSAL)
+    _unhurried(writer)
+    _, pending = await _ask(writer, key, value)
+    send, sent, go = writer.async_write, asyncio.Event(), asyncio.Event()
+
+    async def slow(*args, **kwargs):
+        written = await send(*args, **kwargs)
+        sent.set()
+        await go.wait()
+        return written
+
+    with patch.object(writer, "async_write", slow):
+        confirming = asyncio.create_task(writer.async_confirm(pending, None))
+        await sent.wait()
+        await hass.config_entries.async_reload(entry.entry_id)
+        await settled(hass, entry)
+        await _followed(entry.runtime_data.writer)
+        told, stored, count = _issues(hass), await _stored(hass, entry), len(fake.writes)
+        assert "restarted" in told["holiday_not_put_back" if key == MODE_1 else "curve_not_put_back"]["reason"]
+        go.set()
+        await confirming
+    await _followed(writer)
+    assert _issues(hass) == told and await _stored(hass, entry) == stored and len(fake.writes) == count
 
 
 async def test_the_period_is_read_again_when_the_confirmation_waited(hass, fake, log, monkeypatch):
@@ -620,7 +833,163 @@ async def test_the_same_type(hass, fake, log):
     note, pending = await _ask(writer, TYPE_3, RADIATOR_70)
     assert note == ""
     await writer.async_confirm(pending, None)
-    assert fake.writes == [] and writer.put_back.curves == {}
+    await _followed(writer)
+    assert fake.writes == [] and writer.put_back.curves == {} and _issues(hass) == {}
+
+
+@pytest.mark.parametrize("waited", [False, True])
+async def test_the_same_type_changed_at_the_unit_before_the_confirmation(hass, fake, log, monkeypatch, waited):
+    """The write changes the type after all, and the device resets the slope: told, nothing written."""
+    _, writer = await _start(hass, fake, log, {})
+    if waited:
+        monkeypatch.setattr(put_back, "PLAN_MAX_AGE", 0.0)
+    _, pending = await _ask(writer, TYPE_3, RADIATOR_70)
+    fake.reads |= {TYPE_3: "FloorHeating", SLOPE: "5.0", MAXIMUM: "50.0"}
+    await writer.async_confirm(pending, None)
+    await _followed(writer)
+    told = _issues(hass)["circuit_type_changed"]
+    assert f"{'5.0' if waited else '21.0'} → 12.5" in told["values"] and _keys(writer) == [TYPE_3]
+    assert "loor" in told["former"] if waited else told["former"] == "-"
+
+
+async def test_the_type_changed_at_the_unit_before_the_confirmation(hass, fake, log, monkeypatch):
+    """What is read then is not kept for the type the confirmation named; what was read under it is."""
+    _, writer = await _start(hass, fake, log, {})
+    monkeypatch.setattr(put_back, "PLAN_MAX_AGE", 0.0)
+    _, pending = await _ask(writer, TYPE_3, UNIVERSAL)
+    fake.reads |= {TYPE_3: "FloorHeating", SLOPE: "5.0", MAXIMUM: "50.0"}
+    await writer.async_confirm(pending, None)
+    await _followed(writer)
+    curves = writer.put_back.curves["fs3"]
+    assert set(curves) == {str(RADIATOR_70)}
+    assert curves[str(RADIATOR_70)]["values"] == {"GradientCurve": 21.0, "SupplyMaxTemp": 70.0}
+    assert "5.0 → 10.0" in _issues(hass)["circuit_type_changed"]["values"]
+
+
+@pytest.mark.parametrize("silent", [SLOPE, TYPE_3])
+async def test_no_answer_when_the_confirmation_waited(hass, fake, log, monkeypatch, silent):
+    """The confirmation said that these values are kept: the ones it read are."""
+    _, writer = await _start(hass, fake, log, {})
+    monkeypatch.setattr(put_back, "PLAN_MAX_AGE", 0.0)
+    note, pending = await _ask(writer, TYPE_3, UNIVERSAL)
+    assert "Heating curve gradient: 21.0" in note
+    read = writer.put_back._read
+
+    async def one_missing(circuit, names):
+        return await read(circuit, names) | ({silent.partition("/")[2]: None})
+
+    with patch.object(writer.put_back, "_read", one_missing):
+        plan = writer.pending[pending].plan
+        await writer.put_back._read_again(plan)
+    monkeypatch.setattr(put_back, "PLAN_MAX_AGE", 60.0)
+    plan.read = time.time()
+    await writer.async_confirm(pending, None)
+    await _followed(writer)
+    assert writer.put_back.curves["fs3"][str(RADIATOR_70)]["values"] == {"GradientCurve": 21.0, "SupplyMaxTemp": 70.0}
+    assert "21.0 → 10.0" in _issues(hass)["circuit_type_changed"]["values"]
+
+
+async def test_a_value_set_here_between_the_question_and_the_answer(hass, fake, log):
+    _, writer = await _start(hass, fake, log, {})
+    _, pending = await _ask(writer, TYPE_3, UNIVERSAL)
+    await writer.async_write(SLOPE, 15.0, None, confirmed=True)
+    await writer.async_confirm(pending, None)
+    await _followed(writer)
+    assert writer.put_back.curves["fs3"][str(RADIATOR_70)]["values"]["GradientCurve"] == 15.0
+    assert "15.0 → 10.0" in _issues(hass)["circuit_type_changed"]["values"]
+
+
+@pytest.mark.parametrize("result", ["ok", "not taken", "unknown"])
+async def test_the_slope_set_here_during_the_wait(hass, fake, log, monkeypatch, result):
+    """The user's own value stays; one the device did not take is none, and one that is not known is told."""
+    _, writer = await _start(hass, fake, log, {})
+    await _change(writer, TYPE_3, UNIVERSAL)
+    gate = _hold(writer, monkeypatch)
+    await _change(writer, TYPE_3, RADIATOR_70, wait=False)
+    if result == "not taken":
+        fake.not_taken.add(SLOPE)
+    try:
+        await writer.async_write(SLOPE, 15.0, None, confirmed=True)
+    except WriteFailed:
+        assert result == "not taken"
+    fake.not_taken.clear()
+    if result == "unknown":
+        writer.changes[-1]["result"] = "no read-back"
+    _unhurried(writer)
+    gate.set()
+    await _followed(writer)
+    assert fake.reads[SLOPE] == ("21.0" if result == "not taken" else "15.0")
+    if result == "unknown":
+        told = _issues(hass)["curve_not_put_back"]
+        assert "result is not known" in told["reason"] and "21.0" in told["values"]
+    else:
+        assert _issues(hass) == {}
+
+
+async def test_the_type_is_not_read_between_the_two_writes(hass, fake, log):
+    """Not said to be changed again."""
+    _, writer = await _start(hass, fake, log, {})
+    await _change(writer, TYPE_3, UNIVERSAL)
+    fake.reads[MAXIMUM] = "60.0"
+
+    async def act(send):
+        fake.reads[TYPE_3] = "ERR: read timeout"
+
+    with _then(writer, SLOPE, act):
+        await _change(writer, TYPE_3, RADIATOR_70)
+    assert "could not be read" in _issues(hass)["curve_not_put_back"]["reason"]
+
+
+async def _slope_not_taken(writer, fake) -> None:
+    """Back to radiators, with the slope of the factory left in the device and its repair open."""
+    await _change(writer, TYPE_3, UNIVERSAL)
+    fake.not_taken.add(SLOPE)
+    await _change(writer, TYPE_3, RADIATOR_70)
+    fake.not_taken.clear()
+    assert fake.reads[SLOPE] == "12.5"
+
+
+async def test_the_type_changed_again_while_the_repair_is_open(hass, fake, log):
+    """The slope the device was left with does not replace the user's."""
+    entry, writer = await _start(hass, fake, log, {})
+    await _slope_not_taken(writer, fake)
+    note = await _change(writer, TYPE_3, UNIVERSAL)
+    assert "Still kept for the type" in note and "21.0" in note and "12.5" not in note
+    assert "curve_not_put_back" in _issues(hass)
+    assert "Heating curve gradient: 21.0" in await _change(writer, TYPE_3, RADIATOR_70)
+    assert fake.reads[SLOPE] == "21.0" and _issues(hass) == {}
+    assert "open" not in (await _stored(hass, entry))["curves"]["fs3"][str(RADIATOR_70)]
+
+
+@pytest.mark.parametrize("how", ["closed", "set"])
+async def test_the_slope_that_was_told_is_replaced(hass, fake, log, how):
+    """By the value of the device once the user closed the repair, or set another one."""
+    _, writer = await _start(hass, fake, log, {})
+    await _slope_not_taken(writer, fake)
+    if how == "closed":
+        ir.async_delete_issue(hass, DOMAIN, writer.put_back._issue_id("curve_not_put_back", f"fs3_{RADIATOR_70}"))
+    else:
+        fake.reads[SLOPE] = "18.0"
+    note = await _change(writer, TYPE_3, UNIVERSAL)
+    assert "Still kept" not in note and "curve_not_put_back" not in _issues(hass)
+    assert writer.put_back.curves["fs3"][str(RADIATOR_70)]["values"]["GradientCurve"] == (12.5 if how == "closed" else 18.0)
+
+
+async def test_a_slope_outside_the_range_of_a_radiator_type(hass, fake, log):
+    """The device held it under this type: kept, and put back. The ranges are for floors."""
+    _, writer = await _start(hass, fake, log, {TYPE_3: "Radiator60"})
+    assert "Heating curve gradient: 21.0" in await _change(writer, TYPE_3, UNIVERSAL)
+    await _change(writer, TYPE_3, RADIATOR_60)
+    assert fake.reads[SLOPE] == "21.0"
+
+
+async def test_what_is_not_kept_of_a_floor_is_named(hass, fake, log):
+    _, writer = await _start(hass, fake, log, {MAXIMUM: "45.0"}, lowers_maximum=False)
+    await _change(writer, TYPE_3, FLOOR)
+    fake.reads[SLOPE] = "21.0"
+    note = await _change(writer, TYPE_3, RADIATOR_60)
+    assert "Not kept: " in note and "21.0 (does not fit this type)" in note
+    assert "45.0 °C (came along from the type before)" in note
 
 
 # ---- repairs, store, texts -------------------------------------------------------------------------------------------
@@ -728,8 +1097,8 @@ class Bridge(_FakeMqttBus):
 @pytest.fixture
 async def bridged(hass, monkeypatch):
     install(hass, _metadata())
-    reads = dates() | dates("fs2") | {MODE_1: "HeatingProgram1", TYPE_3: "Radiator70", SLOPE: "21.0", MAXIMUM: "70.0",
-                                      "fs3/SupplyMinTemp": "8.0"}
+    reads = dates() | dates("fs2") | {MODE_1: "HeatingProgram1", MODE_2: "HeatingProgram1", TYPE_3: "Radiator70",
+                                      SLOPE: "21.0", MAXIMUM: "70.0", "fs3/SupplyMinTemp": "8.0"}
     bus = Bridge(reads)
     monkeypatch.setattr(test_definitions_3_0, "_FakeMqttBus", lambda: bus)
     levels = {key: "user" if values else "installer" for key, values in OPEN.items()} | {MAXIMUM: "installer"}

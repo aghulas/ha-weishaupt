@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{device} : période de vacances",
-            "description": "Standby a effacé, ou a pu effacer, les deux années de la période de vacances de {device}. Elles n'ont pas été remises, ou pas entièrement : {reason}.\n\nLa période était {period}. Regardez la période sur l'appareil et, si elle manque, saisissez à la main :\n\n**{values}**\n\nHome Assistant ne réessaie pas. Ce message reste jusqu'à ce que vous le fermiez ici."
+            "description": "Standby a effacé, ou a pu effacer, les deux années de la période de vacances de {device}. Elles n'ont pas été remises, ou pas entièrement : {reason}.\n\nLa période était {period}. Regardez la période sur l'appareil et, si elle manque, saisissez à la main :\n\n**{values}**\n\nHome Assistant ne réessaie pas de lui-même. Tant que ce message est ouvert, il garde la période et la propose de nouveau la prochaine fois que la commande à distance sort de Standby dans Home Assistant. Le message disparaît quand la période est remise ou remplacée, ou quand vous le fermez ici."
           }
         }
       }
@@ -255,7 +255,7 @@
         "step": {
           "confirm": {
             "title": "{device} : type {type}",
-            "description": "Le type du circuit de chauffage de {device} a été réglé sur {type}. Les valeurs gardées pour ce type n'ont pas été remises, ou pas entièrement : {reason}.\n\nVérifiez ces réglages et, si le type est toujours {type}, saisissez à la main :\n\n**{values}**\n\nHome Assistant ne réessaie pas. Ce message reste jusqu'à ce que vous le fermiez ici."
+            "description": "Le type du circuit de chauffage de {device} a été réglé sur {type}. Les valeurs gardées pour ce type n'ont pas été remises, ou pas entièrement : {reason}.\n\nVérifiez ces réglages et, si le type est toujours {type}, saisissez à la main :\n\n**{values}**\n\nHome Assistant ne réessaie pas de lui-même. Tant que ce message est ouvert, il garde ces valeurs et les propose de nouveau la prochaine fois que vous réglez le type {type}. Le message disparaît quand les valeurs sont remises ou remplacées, ou quand vous le fermez ici."
           }
         }
       }

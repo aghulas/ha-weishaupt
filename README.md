@@ -808,27 +808,37 @@ clears or resets, and puts it back when that is safe. The confirmation says exac
 with the values, read from the device just before; nothing is written that it did not say. About 10 seconds after the
 change the integration reads the device again, writes what is missing and reads each value back. These are writes like any
 other: the write switch must be on, the ranges and the limits hold, and they are in the write journal. They work over ebusd
-and through the bridge.
+and through the bridge. At the usual pace of ebusd (one request every 2 s) the confirmation appears after up to about 20
+seconds, since the values are read first, and the holiday years are back a minute or two after the change: the period is
+read again before each of them. If you confirm more than a minute later, or changed one of the values in Home Assistant
+meanwhile, they are read once more before the change.
 
 - **The operating mode of a room unit set to *Standby*, or from *Standby* to another one**: after Standby and back, the
   two years of its holiday period read 0, so no period is set any more (seen on two room units; days and months stay;
   which of the two changes does it is not known). The integration keeps the period from before Standby, also across a
   restart of Home Assistant. When you take the unit out of Standby in Home Assistant, the confirmation offers the two
   years. They are written only if both read 0 and the days and months are still the same: a period entered meanwhile is
-  left alone, and one that is over is forgotten. Room units 1 and 2 have one period, written on room unit 1. If you leave
+  left alone, and one that is over is forgotten. If the period is changed between the two years, the second one is not
+  written and a repair tells it. Room units 1 and 2 have one period, written on room unit 1. While one of the two stands in
+  *Standby*, nothing is written: the period is kept until that one leaves it too, and offered then. If you leave
   Standby at the unit itself, nothing is written: a repair gives you the years to enter. Whether *Standby* of the system
   manager does the same has not been tried: nothing is kept or put back there.
 - **The type of a heating circuit**: a change of the type resets the slope of the heating curve and can change the maximum
   flow temperature. The integration keeps both for each circuit and each type, as read just before the type is left. When
   you go back to a type with kept values, the confirmation offers them. **For any other type nothing is written**: a repair
-  shows the values before and after, and you set values that fit the new type. What was set for radiators is never
-  written to a floor circuit: for a floor type, a slope outside the range the manual gives, a maximum above 50 °C, or a
-  value that stayed the same through the change to that type is neither kept nor written. The maximum flow temperature needs
+  shows the values before and after, and you set values that fit the new type. For a floor type, a slope outside the range
+  the manual gives, a maximum above 50 °C, or a value that stayed the same through the change to that type is neither kept
+  nor written, and the confirmation names it: what was set for radiators must not reach a floor. The last of the three is
+  known only of a change made in Home Assistant. If you set a floor type at the unit, check the maximum flow temperature: a
+  maximum of the radiators that is 50 °C or less is then kept as a value of the floor. The maximum flow temperature needs
   the installer level; without it, the confirmation says that it is not written.
 
 If something stops it (writes switched off, no answer, a refusal, a restart in between), nothing more is written and a repair
-says why, with the values to enter by hand. The integration does not try again. If the values cannot be read before the
-change, the confirmation shows the last known ones for you to note, as before 2.18.
+says why, with the values to enter by hand. The integration does not try again by itself. While the repair is open it keeps
+these values, also when you set *Standby* or the type again, and offers them the next time the unit leaves *Standby* or the
+circuit gets that type. The repair goes away when the values are back, when the device holds others, or when you close it:
+from then on, what the device holds counts. If the values cannot be read before the change, the confirmation shows the last known
+ones for you to note, as before 2.18.
 
 A setting that becomes writable keeps its sensor, with the same entity ID and its history; the entity that changes it is
 a second one, named like it with "(setting)".
@@ -1430,8 +1440,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   *Holiday period*: when you take a room unit out of *Standby* in Home Assistant, the two years that Standby cleared are
   written back. *Type of a heating circuit*: slope and maximum flow temperature are kept for each type, and written back when
   you return to it; for another type nothing is written, and a repair shows the values before and after.
-  If something stops it, a repair gives the values to enter by hand. Three new repairs; you close them when you have read
-  them. Nothing to change when you update: no entity is new or gets another name or ID.
+  If something stops it, a repair gives the values to enter by hand, and they are kept and offered again while it is open.
+  Three new repairs. Nothing to change when you update: no entity is new or gets another name or ID.
   Works over ebusd and through the bridge. If the values cannot be read before the change, the confirmation asks you to
   note them, as before.
   In the confirmation through a bridge, the name of a message is no longer cut in two.

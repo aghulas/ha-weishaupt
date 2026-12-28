@@ -227,7 +227,7 @@ async def test_the_panel_offers_the_quarters(hass, fake, log, hass_ws_client):
 
 async def test_a_time_through_the_bridge(hass):
     prepare(hass)
-    entry, bus, patches = await _mqtt(hass, "4.9.1", CIRCUITS, levels=_levels())
+    entry, bus, patches = await _mqtt(hass, "4.10.0", CIRCUITS, levels=_levels())
     try:
         writer = entry.runtime_data.writer
         writer.set_switch(True)

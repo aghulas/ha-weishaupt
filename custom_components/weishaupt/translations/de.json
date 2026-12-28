@@ -1592,6 +1592,9 @@
           }
         }
       },
+      "room_dhwswitchdiff": {
+        "name": "Warmwasser-Schaltdifferenz (Einstellung)"
+      },
       "room_frostprotectionlimittemp": {
         "name": "Frostgrenze (Einstellung)",
         "state_attributes": {
@@ -6669,6 +6672,12 @@
       },
       "gas_boiler_a_powerdemand_status": {
         "name": "Anforderungsstatus"
+      },
+      "gas_boiler_a_pumpspeedmax": {
+        "name": "Einstellung: maximale Pumpendrehzahl (P43)"
+      },
+      "gas_boiler_a_pumpspeedmin": {
+        "name": "Einstellung: minimale Pumpendrehzahl (P42)"
       },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Warmwassertemperatur"

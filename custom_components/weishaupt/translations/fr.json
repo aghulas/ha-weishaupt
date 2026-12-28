@@ -1592,6 +1592,9 @@
           }
         }
       },
+      "room_dhwswitchdiff": {
+        "name": "Différentiel de commutation ECS (réglage)"
+      },
       "room_frostprotectionlimittemp": {
         "name": "Température limite hors-gel (réglage)",
         "state_attributes": {
@@ -6669,6 +6672,12 @@
       },
       "gas_boiler_a_powerdemand_status": {
         "name": "État de la demande"
+      },
+      "gas_boiler_a_pumpspeedmax": {
+        "name": "Réglage : vitesse maxi pompe (P43)"
+      },
+      "gas_boiler_a_pumpspeedmin": {
+        "name": "Réglage : vitesse mini pompe (P42)"
       },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Température ECS"

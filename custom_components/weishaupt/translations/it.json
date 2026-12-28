@@ -1592,6 +1592,9 @@
           }
         }
       },
+      "room_dhwswitchdiff": {
+        "name": "Differenziale di commutazione ACS (setting)"
+      },
       "room_frostprotectionlimittemp": {
         "name": "Limite antigelo (setting)",
         "state_attributes": {
@@ -6669,6 +6672,12 @@
       },
       "gas_boiler_a_powerdemand_status": {
         "name": "Stato della richiesta"
+      },
+      "gas_boiler_a_pumpspeedmax": {
+        "name": "Impostazione: velocità massima pompa (P43)"
+      },
+      "gas_boiler_a_pumpspeedmin": {
+        "name": "Impostazione: velocità minima pompa (P42)"
       },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Temperatura acqua calda sanitaria"

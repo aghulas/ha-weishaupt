@@ -48,7 +48,7 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert release_of(model.version) == "4.9.1" and model.write_levels
+    assert release_of(model.version) == "4.10.0" and model.write_levels
     assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
     # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
@@ -81,10 +81,10 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     assert {i for i, c in memory.items() if c.startswith("ga")} == {
         f"h{n:03}" for n in (*range(31, 56), *range(444, 480), *range(498, 516), 524, 525, *range(527, 531),
                              *range(533, 539), *range(579, 625))} - confirmed
-    # the installer level: 128 settings (41 up to 4.8.0), among them the system manager's hot-water setpoint; the holiday dates are
+    # the installer level: 130 settings (41 up to 4.8.0, 128 up to 4.9.2), among them the system manager's hot-water setpoint; the holiday dates are
     # user settings (comfort) from 4.0.0
     levels = {k: m.write.level for k, m in model.messages.items() if m.write is not None}
-    assert sum(1 for level in levels.values() if level == INSTALL_LEVEL) == 128
+    assert sum(1 for level in levels.values() if level == INSTALL_LEVEL) == 130
     assert model.messages["ka/DHWSetpoint"].write.level == INSTALL_LEVEL
     assert model.messages["fs1/HolidayStartDay"].write.risk == "comfort"
     assert model.messages["em2/GradientCurve"].write.risk == "regulation"

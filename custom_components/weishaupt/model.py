@@ -1291,11 +1291,12 @@ def single_setting(message: Message) -> Field | None:
 def _setting_entities(model: Model) -> tuple[NumberDescription, ...]:
     """One entity per writable register of a device. A writable message that reads the same register as another
     message of its device (`same_as`, e.g. the system manager's own circuit `em1` and `ka`) gets none when the
-    other one is writable too, and otherwise takes the name of the other one's sensor, which is the one shown."""
+    other one is writable too, and otherwise takes the name of the other one's sensor, which is the one shown.
+    A setting of a boiler gets none: it is changed in the panel only, through the bridge (`boiler_writes`)."""
     shown = {e.message.key: e for e in model.value_entities}
     numbers = []
     for message in model.messages.values():
-        if single_setting(message) is None:
+        if single_setting(message) is None or (message.write is not None and message.write.risk == "boiler"):
             continue
         if message.same_as:
             if model.messages[message.same_as].writable:

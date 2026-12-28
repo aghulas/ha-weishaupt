@@ -64,7 +64,7 @@ class Bridge:
 
     def info(self) -> tuple[str, str, bool]:
         return "bridge/info", json.dumps(_bridge_info(["ga315", "fs1", "broadcast"])
-                                         | {"definitions_version": "4.9.1", "run": self.run}), True
+                                         | {"definitions_version": "4.10.0", "run": self.run}), True
 
     def start(self) -> list[tuple[str, str, bool]]:
         status = {"Status": {"status1": 1, "operatingphase": "BurnerOff", "supplytemp": 56.0}} if self.held else {}

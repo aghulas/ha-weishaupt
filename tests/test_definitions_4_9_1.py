@@ -76,7 +76,7 @@ async def _start(hass, fake):
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.9.1" and model.commit == "0de63b7"
+    assert release_of(model.version) == "4.10.0" and model.commit == "484f886"
     keys = {f"{c}/{key.split('/')[1]}" for c in CIRCUITS for key in (LOCK, VALVE, DEMAND)}
     assert keys <= set(model.messages) and not keys & set(model.hypotheses)
     assert not any(model.messages[key].write for key in keys)
@@ -149,20 +149,20 @@ async def test_an_ebusd_on_4_9_0(hass, fake, before, entity_registry_enabled_by_
     assert list(ir.async_get(hass).issues) == [(DOMAIN, f"definitions_mismatch_{entry.entry_id}")]
 
 
-@pytest.mark.parametrize("bridge", ["4.9.0", "4.9.1"])
+@pytest.mark.parametrize("bridge", ["4.9.0", "4.10.0"])
 @pytest.mark.parametrize("experimental", [False, True])
 async def test_through_the_bridge(hass, bridge, experimental, entity_registry_enabled_by_default):
     """A bridge on 4.9.0 gives none of the three, or gives them as hypotheses with its experimental reads on: the demand is
-    taken by its name among the fields of before. One on 4.9.1 gives them."""
+    taken by its name among the fields of before. One on 4.9.1 or later gives them."""
     entry, bus, patches = await _mqtt(hass, bridge, ["ga315", "broadcast"],
                                       info_extra={"experimental_reads": {"enabled": experimental, "listed": 0}})
     try:
         assert not ir.async_get(hass).issues
         state = {"AutomatFlueGasTemp": 45.0}
-        given = bridge == "4.9.1" or experimental
+        given = bridge == "4.10.0" or experimental
         if given:
             state |= {"AutomatCycleLock": 4.52, "AutomatChangeoverValve": "on",
-                      "AutomatDemandBits": "on" if bridge == "4.9.1" else
+                      "AutomatDemandBits": "on" if bridge == "4.10.0" else
                       {"dhwdemand": "on", "wintersummer": "on", "chimneysweep": "off"}}
         bus.emit("weishaupt/ga315/state", state)
         await hass.async_block_till_done()
@@ -224,7 +224,7 @@ async def test_an_ebusd_granted_service_lists_it(hass, fake, entity_registry_ena
 
 
 async def test_a_bridge_with_it_in_its_metadata(hass):
-    entry, bus, patches = await _mqtt(hass, "4.9.1", ["bc1", "ka", "fs1", "broadcast"],
+    entry, bus, patches = await _mqtt(hass, "4.10.0", ["bc1", "ka", "fs1", "broadcast"],
                                       levels={"fs1/RoomNormalTemp": "user"})
     try:
         payload = json.loads(bus.retained["weishaupt/bridge/metadata"])

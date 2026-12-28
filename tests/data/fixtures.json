@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.9.1",
-  "commit": "0de63b7",
-  "messages": 3609
+  "version": "4.10.0",
+  "commit": "484f886",
+  "messages": 3614
  },
  "verified": {
   "by": "ebusd",
@@ -11,9 +11,9 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 3609,
-  "covered": 940,
-  "readings": 1952,
+  "messages": 3614,
+  "covered": 945,
+  "readings": 1962,
   "by_kind": {
    "live": {
     "messages": 253,
@@ -24,12 +24,12 @@
     "covered": 44
    },
    "setting": {
-    "messages": 886,
-    "covered": 273
+    "messages": 888,
+    "covered": 277
    },
    "diagnostic": {
-    "messages": 935,
-    "covered": 121
+    "messages": 938,
+    "covered": 122
    },
    "state": {
     "messages": 92,
@@ -46,8 +46,8 @@
     "covered": 45
    },
    "gas-boiler-a": {
-    "messages": 120,
-    "covered": 33
+    "messages": 122,
+    "covered": 35
    },
    "gas-boiler-a-early": {
     "messages": 45,
@@ -82,8 +82,8 @@
     "covered": 0
    },
    "room1": {
-    "messages": 341,
-    "covered": 177
+    "messages": 342,
+    "covered": 179
    },
    "boiler3": {
     "messages": 51,
@@ -130,7 +130,7 @@
     "covered": 0
    },
    "room2": {
-    "messages": 335,
+    "messages": 336,
     "covered": 166
    },
    "boiler4": {
@@ -150,8 +150,8 @@
     "covered": 0
    },
    "room3": {
-    "messages": 189,
-    "covered": 168
+    "messages": 190,
+    "covered": 169
    },
    "boiler5": {
     "messages": 49,
@@ -1003,7 +1003,6 @@
    "fs8/CircProgramSun2",
    "fs8/CircProgramSun3",
    "fs8/RoomSensorConfig",
-   "fs1/DHWSwitchDiff",
    "fs1/SolarYieldDHW",
    "fs1/SolarYieldDHWCondition",
    "fs1/ScreedStartTemp",
@@ -1744,6 +1743,7 @@
    "fs2/ReducedOperation",
    "fs2/DHWSwitchDiff",
    "fs2/SystemTime",
+   "fs2/BoilerSupplyTemp",
    "fs2/SolarYieldDHW",
    "fs2/SolarYieldDHWCondition",
    "fs2/ScreedStartTemp",
@@ -2369,8 +2369,8 @@
    "fs6/CircProgramSun2",
    "fs6/CircProgramSun3",
    "fs6/RoomSensorConfig",
-   "fs3/DHWSwitchDiff",
    "fs3/SystemTime",
+   "fs3/BoilerSupplyTemp",
    "fs3/SolarYieldDHW",
    "fs3/SolarYieldDHWCondition",
    "fs3/ScreedStartTemp",
@@ -14644,6 +14644,90 @@
    "text": "21.0",
    "evidence": "write-tests-3-2026-12-27",
    "date": "2026-12-27"
+  },
+  {
+   "circuit": "fs1",
+   "message": "DHWSwitchDiff",
+   "type": "write",
+   "qq": "ff",
+   "zz": "35",
+   "pbsb": "5023",
+   "master": "eb 40 01 dd ff",
+   "slave": "",
+   "telegram": "ff35502305eb4001ddff/00",
+   "device": "room1",
+   "expect": {
+    "value": -3.5
+   },
+   "decoded": {
+    "value": -3.5
+   },
+   "text": "-3.5",
+   "evidence": "write-tests-4-2026-12-28",
+   "date": "2026-12-28"
+  },
+  {
+   "circuit": "fs1",
+   "message": "DHWSwitchDiff",
+   "type": "write",
+   "qq": "ff",
+   "zz": "35",
+   "pbsb": "5023",
+   "master": "f7 40 01 e2 ff",
+   "slave": "",
+   "telegram": "ff35502305f74001e2ff/00",
+   "device": "room1",
+   "expect": {
+    "value": -3.0
+   },
+   "decoded": {
+    "value": -3.0
+   },
+   "text": "-3.0",
+   "evidence": "write-tests-4-2026-12-28",
+   "date": "2026-12-28"
+  },
+  {
+   "circuit": "fs3",
+   "message": "DHWSwitchDiff",
+   "type": "write",
+   "qq": "ff",
+   "zz": "f5",
+   "pbsb": "5023",
+   "master": "eb 40 01 dd ff",
+   "slave": "",
+   "telegram": "fff5502305eb4001ddff/00",
+   "device": "room3",
+   "expect": {
+    "value": -3.5
+   },
+   "decoded": {
+    "value": -3.5
+   },
+   "text": "-3.5",
+   "evidence": "write-tests-4-2026-12-28",
+   "date": "2026-12-28"
+  },
+  {
+   "circuit": "fs3",
+   "message": "DHWSwitchDiff",
+   "type": "write",
+   "qq": "ff",
+   "zz": "f5",
+   "pbsb": "5023",
+   "master": "f7 40 01 e2 ff",
+   "slave": "",
+   "telegram": "fff5502305f74001e2ff/00",
+   "device": "room3",
+   "expect": {
+    "value": -3.0
+   },
+   "decoded": {
+    "value": -3.0
+   },
+   "text": "-3.0",
+   "evidence": "write-tests-4-2026-12-28",
+   "date": "2026-12-28"
   },
   {
    "circuit": "ka",
@@ -45235,6 +45319,28 @@
   },
   {
    "circuit": "ga315",
+   "message": "PumpSpeedMin",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5003",
+   "master": "2a",
+   "slave": "35 3c 29 2b 14 14",
+   "telegram": "31085003012a/06353c292b1414",
+   "device": "gas-boiler-a",
+   "expect": {
+    "value": 60
+   },
+   "decoded": {
+    "value": 60
+   },
+   "text": "60",
+   "evidence": "second-installation-ebus2mqtt",
+   "date": "2026-11-23",
+   "note": "P42 60 %, as on the display"
+  },
+  {
+   "circuit": "ga315",
    "message": "Status",
    "type": "passive",
    "qq": "f1",
@@ -51678,6 +51784,91 @@
   },
   {
    "circuit": "fs1",
+   "message": "BoilerSupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "28 0d 00",
+   "slave": "4a 01",
+   "telegram": "3135502203280d00/024a01",
+   "device": "room1",
+   "expect": {
+    "value": 33.0
+   },
+   "decoded": {
+    "value": 33.0
+   },
+   "text": "33.0",
+   "evidence": "room-unit-boiler-flow-register",
+   "date": "2026-12-27"
+  },
+  {
+   "circuit": "fs1",
+   "message": "BoilerSupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "28 0d 00",
+   "slave": "40 01",
+   "telegram": "3135502203280d00/024001",
+   "device": "room1",
+   "expect": {
+    "value": 32.0
+   },
+   "decoded": {
+    "value": 32.0
+   },
+   "text": "32.0",
+   "evidence": "room-unit-boiler-flow-register",
+   "date": "2026-12-27"
+  },
+  {
+   "circuit": "fs1",
+   "message": "BoilerSupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "28 0d 00",
+   "slave": "44 02",
+   "telegram": "3135502203280d00/024402",
+   "device": "room1",
+   "expect": {
+    "value": 58.0
+   },
+   "decoded": {
+    "value": 58.0
+   },
+   "text": "58.0",
+   "evidence": "room-unit-boiler-flow-register",
+   "date": "2026-12-27"
+  },
+  {
+   "circuit": "fs1",
+   "message": "BoilerSupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "28 0d 00",
+   "slave": "ae 01",
+   "telegram": "3135502203280d00/02ae01",
+   "device": "room1",
+   "expect": {
+    "value": 43.0
+   },
+   "decoded": {
+    "value": 43.0
+   },
+   "text": "43.0",
+   "evidence": "room-unit-boiler-flow-register",
+   "date": "2026-12-27",
+   "note": "the boiler's own sensor gave 37"
+  },
+  {
+   "circuit": "fs1",
    "message": "PowerDemand",
    "type": "passive",
    "qq": "30",
@@ -51707,6 +51898,28 @@
    "without": [
     "ka"
    ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "PumpSpeedMax",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5003",
+   "master": "2b",
+   "slave": "35 46 2a 2d 28 28",
+   "telegram": "31085003012b/0635462a2d2828",
+   "device": "gas-boiler-a",
+   "expect": {
+    "value": 70
+   },
+   "decoded": {
+    "value": 70
+   },
+   "text": "70",
+   "evidence": "wtc25a-sw0315-pump-and-load",
+   "date": "2026-12-26",
+   "note": "P43 70 %, P42 40 %"
   }
  ]
 }

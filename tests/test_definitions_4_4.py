@@ -18,7 +18,7 @@ HYPOTHESES = {"wrsol/ErrorBits"}  # 4.5.0 made the other one of 4.4.0, Collector
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.9.1"
+    assert release_of(model.version) == "4.10.0"
     (entity,) = [e for e in model.value_entities if e.message.key == KEY]
     assert not entity.enabled_default and model.messages[KEY].writable  # 4.9.0
     assert HYPOTHESES <= set(model.hypotheses)

@@ -36,11 +36,12 @@ GONE = {f"bc{b}/ManufacturerSettings" for b in range(1, 5)} | {"ga12/AutomatPump
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.9.1" and model.commit == "0de63b7"
+    assert release_of(model.version) == "4.10.0" and model.commit == "484f886"
     assert ADDED <= set(model.messages) and not ADDED & set(model.hypotheses)
     assert AGAIN <= set(model.hypotheses)
     assert not GONE & set(model.messages)  # all six were hypotheses
-    assert {key for key in ADDED if model.messages[key].writable} == {  # 4.9.0
+    assert {key for key in ADDED if model.messages[key].writable} == {  # 4.9.0; 4.9.3: DHWSwitchDiff of fs1 and fs3
+        "fs1/DHWSwitchDiff", "fs3/DHWSwitchDiff",
         "em2/DHWSwitchDiff", "em3/DHWSwitchDiff", "em2/MaxDHWChargingTime", "em3/MaxDHWChargingTime",
         "fs1/LegionellaStartTime", "fs3/LegionellaStartTime"}
     entities = [e for e in model.value_entities if e.message.key in ADDED]

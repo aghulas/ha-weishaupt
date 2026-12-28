@@ -11,7 +11,7 @@ from fake_ebusd import FakeEbusd
 from weishaupt_core.ebusd import Definition, FieldDefinition, parse_definitions
 from weishaupt_core.model import Model
 from weishaupt_core.model import single_setting
-from weishaupt_core.writes import TimeSpec, capability, crc, default_step, linked, round_half_away, write_specs
+from weishaupt_core.writes import BOILER_REASON, TimeSpec, capability, crc, default_step, linked, round_half_away, write_specs
 
 
 @pytest.fixture(scope="module")
@@ -29,7 +29,8 @@ def specs(model, loaded):
     specs, refused, placeholders = write_specs(model, loaded)
     # settings the definitions give no range: read only. From 3.0.0 ControlVariation is a value list (a select);
     # from 3.9.0 the holiday years have the range 0 to 99: no setting is left without one
-    assert [(r.key, r.reason) for r in refused if r.exposed] == []
+    # 4.10.0: P42 of a boiler is written by the bridge's own sequence, never from here
+    assert [(r.key, r.reason) for r in refused if r.exposed] == [("ga315/PumpSpeedMin", BOILER_REASON)]
     assert specs["fs1/ControlVariation"].values == {0: "ConstantFlow", 1: "Outside", 2: "OutsideAndRoom", 3: "Room"}
     # program slots and the date and time broadcast: writable in the definitions, not offered here
     assert len([r for r in refused if not r.exposed]) == 253
@@ -57,7 +58,7 @@ CHOICES = {f"{circuit}/{name}" for name, circuits in {
 
 
 def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
-    """184 settings of one value: 130 numbers, 51 choices and 3 times of day. 87 up to definitions 4.8.0; 4.9.0 opens 97
+    """186 settings of one value: 132 numbers, 51 choices and 3 times of day. 87 up to definitions 4.8.0; 4.9.0 opens 97
     more, every one tried on an installation (test_definitions_4_9.py). The six holiday
     years were marked writable without a range up to 3.8.0 (read only); from 3.9.0 they take 0 to 99. From definitions 0.6.0 the setback and frost protection temperatures of room unit 2
     have no write line (the room unit shares the store of em1). The program slots and the date and time broadcast
@@ -65,8 +66,8 @@ def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
     manager (`ka/DeCoupleMaxTemp`, parameter 553) is writable too. From 4.0.0-rc.2 the six holiday dates of room
     unit 2 are read from room unit 1 (`shared_with`, no write line): not offered."""
     marked = {key for key, message in model.messages.items() if single_setting(message) is not None}
-    assert set(specs) == marked
-    assert len(specs) == 184 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
+    assert set(specs) == marked - {"ga315/PumpSpeedMin"}  # 4.10.0: a boiler's, by the bridge only
+    assert len(specs) == 186 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
     assert {key for key, spec in specs.items() if spec.values} == CHOICES
     assert {key for key, spec in specs.items() if isinstance(spec, TimeSpec)} == {
         "ka/LegionellaStartTime", "fs1/LegionellaStartTime", "fs3/LegionellaStartTime"}
@@ -76,13 +77,13 @@ def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
     # regulation, at the ebusd level `install` with 40 other settings; 17 regulation settings of the user level
     # (heating curves, frost protection, summer/winter change-over) stay confirmed here. 4.9.0: 97 more regulation
     # settings, 87 of them at the level `install`; the ten of the user level (the operating modes among them) are
-    # confirmed too
-    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 155, "comfort": 29}
+    # confirmed too. 4.9.3: 2 more, at the level `install`
+    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 157, "comfort": 29}
     assert {key.split("/")[1] for key, spec in specs.items() if spec.risk == "comfort"} == {
         "RoomNormalTemp", "RoomSetbackTemp", "DHWSetpoint", "HolidayStartDay", "HolidayStartMonth",
         "HolidayStartYear", "HolidayEndDay", "HolidayEndMonth", "HolidayEndYear", "HolidayTempLevel"}
     levels = Counter((spec.risk, model.messages[key].write.level) for key, spec in specs.items())
-    assert levels == {("regulation", "install"): 128, ("comfort", None): 29, ("regulation", None): 27}
+    assert levels == {("regulation", "install"): 130, ("comfort", None): 29, ("regulation", None): 27}
     assert model.messages["ka/DHWSetpoint"].write.level == "install"
     for key, spec in specs.items():
         assert spec.risk == model.messages[key].write.risk, key
@@ -147,7 +148,7 @@ def test_every_captured_write_telegram_is_built_byte_for_byte(specs, captured):
     assert covered == set(specs)
     # from 3.0.0 the six captured writes of the control variation too, by the name of the entry; from 3.1.0 the two
     # of the de-couple maximum
-    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 372  # 4.9.0: 217 more; 3.2.1: the write test of the de-couple minimum; 3.9.0: the 12 of the holiday years (24, then 0); 4.0.0-rc.2: not the 12 of room unit 2's holiday dates
+    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 376  # 4.9.3: 4 more; 4.9.0: 217 more; 3.2.1: the write test of the de-couple minimum; 3.9.0: the 12 of the holiday years (24, then 0); 4.0.0-rc.2: not the 12 of room unit 2's holiday dates
 
 
 def test_the_changes_of_the_telegram_log(specs):
@@ -230,7 +231,7 @@ def test_what_the_definitions_do_not_open_is_not_offered(model, specs):
 
 @pytest.mark.parametrize("build", ["fork", "stock"])
 def test_the_simulation_answers_writes_as_the_real_ebusd(golden, build):
-    """1594 write commands asked of the real ebusd without a bus (scripts/capture_ebusd.py): the simulated ebusd
+    """1610 write commands asked of the real ebusd without a bus (scripts/capture_ebusd.py): the simulated ebusd
     gives the same answer to each, for the fork's build and for a stock one. Without a bus a matched telegram ends
     in `no signal`: it would have been sent."""
     fake = FakeEbusd(golden)
@@ -239,7 +240,7 @@ def test_the_simulation_answers_writes_as_the_real_ebusd(golden, build):
     recorded = golden["writes"][build]
     # 3.1.0: 8 more, the four forms of the two writes of the de-couple maximum; 3.2.1: 4 of the minimum;
     # 4.9.0: 820 more, four forms of each of the 205 different telegrams its write tests add
-    assert len(recorded) == 1594
+    assert len(recorded) == 1610
     for command, answer in recorded.items():
         assert fake.answer(command) == answer, command
     assert fake.writes == []

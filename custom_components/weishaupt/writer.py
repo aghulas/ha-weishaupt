@@ -67,7 +67,7 @@ from .programs import DayError, Program, SlotSpec, format_day, parse_day, progra
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
 from .model import MODULE_REASON, ROOM_OR_MODULE, Message, in_language, language_of, signed_values, single_setting
 from .put_back import Plan, PutBack
-from .writes import (LinkedSetting, TimeSpec, WriteSpec, boiler_addresses, capability, linked, side_effects,
+from .writes import (BOILER_REASON, LinkedSetting, TimeSpec, WriteSpec, boiler_addresses, capability, linked, side_effects,
                      write_specs)
 
 if TYPE_CHECKING:
@@ -385,7 +385,8 @@ class Writer:
                   for circuit in _write_circuits(self.hub)}
         specs, refused, self.placeholders = write_specs(self.hub.model, loaded)
         self.specs = {key: spec for key, spec in specs.items() if key in self.hub.usable}
-        self.not_writable = {r.key: r.reason for r in refused}
+        # a setting of a boiler that is not on this bus is no setting left read only
+        self.not_writable = {r.key: r.reason for r in refused if r.reason != BOILER_REASON or r.key in self.hub.usable}
         for key in specs.keys() - self.specs.keys():
             self.not_writable[key] = "its read definition differs from the metadata"
         # the file ebusd loaded for the device holds part of its circuit (`subset_files`): it leaves these
@@ -400,9 +401,9 @@ class Writer:
         for key, reason in self.not_writable.items():
             if key in not_offered:
                 continue
-            # a setting the definitions give no range (its meaning is open): read-only as intended, not a problem;
+            # a setting the definitions give no range (its meaning is open), or one of a boiler: read-only as intended, not a problem;
             # it is listed in the diagnostics and on the panel's definitions page
-            log = _LOGGER.debug if reason == "no range" or key in quiet else _LOGGER.warning
+            log = _LOGGER.debug if reason in ("no range", BOILER_REASON) or key in quiet else _LOGGER.warning
             log("%s stays read-only: %s", key, reason)
         programs, slots, refused_programs = program_specs(self.hub.model, loaded)
         self.programs = {key: program for key, program in programs.items()

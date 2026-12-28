@@ -1592,6 +1592,9 @@
           }
         }
       },
+      "room_dhwswitchdiff": {
+        "name": "Warmwater-schakeldifferentieel (instelling)"
+      },
       "room_frostprotectionlimittemp": {
         "name": "Vorstgrens (instelling)",
         "state_attributes": {
@@ -6669,6 +6672,12 @@
       },
       "gas_boiler_a_powerdemand_status": {
         "name": "Aanvraagstatus"
+      },
+      "gas_boiler_a_pumpspeedmax": {
+        "name": "Instelling: maximaal pomptoerental (P43)"
+      },
+      "gas_boiler_a_pumpspeedmin": {
+        "name": "Instelling: minimaal pomptoerental (P42)"
       },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Warmwatertemperatuur"

@@ -1592,6 +1592,9 @@
           }
         }
       },
+      "room_dhwswitchdiff": {
+        "name": "Histereza CWU (setting)"
+      },
       "room_frostprotectionlimittemp": {
         "name": "Granica ochrony przed zamarzaniem (setting)",
         "state_attributes": {
@@ -6669,6 +6672,12 @@
       },
       "gas_boiler_a_powerdemand_status": {
         "name": "Stan żądania"
+      },
+      "gas_boiler_a_pumpspeedmax": {
+        "name": "Ustawienie: maksymalna prędkość pompy (P43)"
+      },
+      "gas_boiler_a_pumpspeedmin": {
+        "name": "Ustawienie: minimalna prędkość pompy (P42)"
       },
       "gas_boiler_a_status_dhwtemp": {
         "name": "Temperatura CWU"

@@ -1,6 +1,6 @@
 """Nothing is ever written to a boiler, whatever the metadata says: with an ebusd that computes the run-time checksum, with a
-stock one and its option on, and through the bridge. No release of the definitions has a writable setting of a boiler: here
-the metadata calls room unit 1, which has settings and weekly programs, a boiler. Simulated, nothing goes to a bus."""
+stock one and its option on, and through the bridge's ordinary topics. One release has one writable setting of a boiler (4.10.0, P42 of
+the WTC-A 03.15): only the bridge's own sequence writes it (test_boiler_writes.py), nothing here does. For the other cases the metadata calls room unit 1, which has settings and weekly programs, a boiler. Simulated, nothing goes to a bus."""
 from __future__ import annotations
 
 import copy
@@ -144,8 +144,13 @@ def test_no_spec_is_built_for_the_address_of_a_boiler(golden, address):
     assert f"{PROGRAM}: {BOILER_REASON}" in refused_programs
 
 
-def test_the_release_has_no_writable_message_at_a_boiler():
-    """The rule takes nothing away from what is written today."""
+def test_one_message_of_the_release_is_writable_at_a_boiler():
+    """P42 of the automat 03.15, of the risk `boiler`; and no spec is made of it on a direct connection."""
     model = Model.load()
     assert boiler_addresses(model) == BOILER_ADDRESSES
-    assert not [key for key, m in model.messages.items() if m.write and m.address.lower() in BOILER_ADDRESSES]
+    written = {key: m.write.risk for key, m in model.messages.items() if m.write and m.address.lower() in BOILER_ADDRESSES}
+    assert written == {"ga315/PumpSpeedMin": "boiler"}
+    key, message = "ga315/PumpSpeedMin", model.messages["ga315/PumpSpeedMin"]
+    line = "w,ga315,PumpSpeedMin,,,03,5004,2a,value,m,UCH,,%,"
+    specs, refused, _ = write_specs(model, {"ga315": parse_definitions(line)})
+    assert specs == {} and f"{key}: {BOILER_REASON}" in {f"{r.key}: {r.reason}" for r in refused} and message.writable

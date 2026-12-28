@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "4.9.1",
-  "commit": "0de63b7",
-  "messages": 3609,
-  "csv_lines": 4073,
-  "loaded_by_ebusd": 4144,
-  "sidecar_sha256": "7229ec415fcc154518207f6baea630f1d2d85a3edfbacb31f101ff1a5efc3fc4"
+  "version": "4.10.0",
+  "commit": "484f886",
+  "messages": 3614,
+  "csv_lines": 4081,
+  "loaded_by_ebusd": 4152,
+  "sidecar_sha256": "9aa22a6f70c28880ec9eaa0b21180e37688f7a632171b4b96dfa1ca6d5c8fc0e"
  },
  "languages": [
   "en",
@@ -11909,6 +11909,60 @@
     ]
    }
   },
+  "fs1/BoilerSupplyTemp": {
+   "circuit": "fs1",
+   "name": "BoilerSupplyTemp",
+   "address": "35",
+   "device": "room1",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Boiler flow temperature",
+    "fr": "Température de départ de la chaudière",
+    "de": "Kessel-Vorlauftemperatur",
+    "nl": "Vertrektemperatuur ketel",
+    "pl": "Temperatura zasilania kotła",
+    "it": "Temperatura di mandata caldaia"
+   },
+   "description": {
+    "en": "flow temperature of the boiler as the room unit holds it, on a unit without a system manager; Status SupplyTemp of the boiler",
+    "fr": "température de départ de la chaudière telle que la commande à distance la garde, sur une commande sans manager de cascade ; Status SupplyTemp de la chaudière",
+    "de": "Vorlauftemperatur des Kessels, wie die Fernbedienstation sie führt, an einer Station ohne Kaskadenmanager; Status SupplyTemp des Kessels",
+    "nl": "vertrektemperatuur van de ketel zoals de afstandsbedieningseenheid die bewaart, op een eenheid zonder cascademanager; Status SupplyTemp van de ketel",
+    "pl": "temperatura zasilania kotła przechowywana w module pokojowym, na module bez menedżera kaskady; Status SupplyTemp kotła",
+    "it": "temperatura di mandata della caldaia come la conserva l'unità ambiente, su un'unità senza gestore di cascata; Status SupplyTemp della caldaia"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "room-unit-boiler-flow-register",
+    "wtc25a-sw0315-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "SIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur",
+      "pl": "temperatura",
+      "it": "temperatura"
+     }
+    }
+   ],
+   "level": "service",
+   "alternate": {
+    "message": "ga315/Status",
+    "part": "whole",
+    "field": "supplytemp"
+   }
+  },
   "fs1/DHWSetValue": {
    "circuit": "fs1",
    "name": "DHWSetValue",
@@ -12922,6 +12976,60 @@
     ]
    }
   },
+  "fs2/BoilerSupplyTemp": {
+   "circuit": "fs2",
+   "name": "BoilerSupplyTemp",
+   "address": "75",
+   "device": "room2",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Boiler flow temperature",
+    "fr": "Température de départ de la chaudière",
+    "de": "Kessel-Vorlauftemperatur",
+    "nl": "Vertrektemperatuur ketel",
+    "pl": "Temperatura zasilania kotła",
+    "it": "Temperatura di mandata caldaia"
+   },
+   "description": {
+    "en": "flow temperature of the boiler as the room unit holds it, on a unit without a system manager; Status SupplyTemp of the boiler",
+    "fr": "température de départ de la chaudière telle que la commande à distance la garde, sur une commande sans manager de cascade ; Status SupplyTemp de la chaudière",
+    "de": "Vorlauftemperatur des Kessels, wie die Fernbedienstation sie führt, an einer Station ohne Kaskadenmanager; Status SupplyTemp des Kessels",
+    "nl": "vertrektemperatuur van de ketel zoals de afstandsbedieningseenheid die bewaart, op een eenheid zonder cascademanager; Status SupplyTemp van de ketel",
+    "pl": "temperatura zasilania kotła przechowywana w module pokojowym, na module bez menedżera kaskady; Status SupplyTemp kotła",
+    "it": "temperatura di mandata della caldaia come la conserva l'unità ambiente, su un'unità senza gestore di cascata; Status SupplyTemp della caldaia"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "room-unit-boiler-flow-register",
+    "wtc25a-sw0315-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "SIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur",
+      "pl": "temperatura",
+      "it": "temperatura"
+     }
+    }
+   ],
+   "level": "service",
+   "alternate": {
+    "message": "ga315/Status",
+    "part": "whole",
+    "field": "supplytemp"
+   }
+  },
   "fs2/DHWSetValue": {
    "circuit": "fs2",
    "name": "DHWSetValue",
@@ -13933,6 +14041,60 @@
       "field": "value"
      }
     ]
+   }
+  },
+  "fs3/BoilerSupplyTemp": {
+   "circuit": "fs3",
+   "name": "BoilerSupplyTemp",
+   "address": "f5",
+   "device": "room3",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Boiler flow temperature",
+    "fr": "Température de départ de la chaudière",
+    "de": "Kessel-Vorlauftemperatur",
+    "nl": "Vertrektemperatuur ketel",
+    "pl": "Temperatura zasilania kotła",
+    "it": "Temperatura di mandata caldaia"
+   },
+   "description": {
+    "en": "flow temperature of the boiler as the room unit holds it, on a unit without a system manager; Status SupplyTemp of the boiler",
+    "fr": "température de départ de la chaudière telle que la commande à distance la garde, sur une commande sans manager de cascade ; Status SupplyTemp de la chaudière",
+    "de": "Vorlauftemperatur des Kessels, wie die Fernbedienstation sie führt, an einer Station ohne Kaskadenmanager; Status SupplyTemp des Kessels",
+    "nl": "vertrektemperatuur van de ketel zoals de afstandsbedieningseenheid die bewaart, op een eenheid zonder cascademanager; Status SupplyTemp van de ketel",
+    "pl": "temperatura zasilania kotła przechowywana w module pokojowym, na module bez menedżera kaskady; Status SupplyTemp kotła",
+    "it": "temperatura di mandata della caldaia come la conserva l'unità ambiente, su un'unità senza gestore di cascata; Status SupplyTemp della caldaia"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "room-unit-boiler-flow-register",
+    "wtc25a-sw0315-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "SIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur",
+      "pl": "temperatura",
+      "it": "temperatura"
+     }
+    }
+   ],
+   "level": "service",
+   "alternate": {
+    "message": "ga315/Status",
+    "part": "whole",
+    "field": "supplytemp"
    }
   },
   "fs3/DHWSetValue": {
@@ -80429,6 +80591,104 @@
       "it": "Setpoint ambiente, ridotto"
      },
      "kind": "setting"
+    }
+   ]
+  },
+  "ga315/PumpSpeedMin": {
+   "circuit": "ga315",
+   "name": "PumpSpeedMin",
+   "address": "08",
+   "device": "gas-boiler-a",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: minimum pump speed (P42)",
+    "fr": "Réglage : vitesse mini pompe (P42)",
+    "de": "Einstellung: minimale Pumpendrehzahl (P42)",
+    "nl": "Instelling: minimaal pomptoerental (P42)",
+    "pl": "Ustawienie: minimalna prędkość pompy (P42)",
+    "it": "Impostazione: velocità minima pompa (P42)"
+   },
+   "description": {
+    "en": "minimum pump rating (parameter P42)",
+    "fr": "vitesse minimale du circulateur (paramètre P42)",
+    "de": "minimale Pumpendrehzahl (Parameter P42)",
+    "nl": "minimaal pomptoerental (parameter P42)",
+    "pl": "minimalna moc pompy (parametr P42)",
+    "it": "potenza minima pompa (parametro P42)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-a-slot-writes",
+    "second-installation-ebus2mqtt"
+   ],
+   "write": {
+    "source": "31",
+    "runtime_checksum": false,
+    "risk": "boiler",
+    "proof": "reported",
+    "open": [
+     "check-byte"
+    ],
+    "level": "boiler",
+    "min": 20,
+    "max": 99,
+    "step": 1,
+    "range_source": "automat-firmware-tables, parameters P42 and P43 of the manual 83053005 (p. 43)",
+    "below": "PumpSpeedMax",
+    "stored": {
+     "address": 32,
+     "copy": "AutomatPumpSignalRange",
+     "copy_field": "lowest"
+    }
+   },
+   "fields": [
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%"
+    }
+   ]
+  },
+  "ga315/PumpSpeedMax": {
+   "circuit": "ga315",
+   "name": "PumpSpeedMax",
+   "address": "08",
+   "device": "gas-boiler-a",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: maximum pump speed (P43)",
+    "fr": "Réglage : vitesse maxi pompe (P43)",
+    "de": "Einstellung: maximale Pumpendrehzahl (P43)",
+    "nl": "Instelling: maximaal pomptoerental (P43)",
+    "pl": "Ustawienie: maksymalna prędkość pompy (P43)",
+    "it": "Impostazione: velocità massima pompa (P43)"
+   },
+   "description": {
+    "en": "maximum pump rating (parameter P43)",
+    "fr": "vitesse maximale du circulateur (paramètre P43)",
+    "de": "maximale Pumpendrehzahl (Parameter P43)",
+    "nl": "maximaal pomptoerental (parameter P43)",
+    "pl": "maksymalna moc pompy (parametr P43)",
+    "it": "potenza massima pompa (parametro P43)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-a-slot-writes",
+    "second-installation-ebus2mqtt"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%"
     }
    ]
   },
@@ -238134,14 +238394,26 @@
    "poll_basis": "default",
    "evidence": [
     "module-hot-water-settings",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-4-2026-12-28"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": -10,
+     "max": -1,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -394629,8 +394901,11 @@
    "poll_basis": "default",
    "evidence": [
     "boiler-room-readings-2026-12-23",
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "room-units-shared-store",
+    "write-tests-4-2026-12-28"
    ],
+   "shared_with": "fs1/SwitchOnAdvance",
    "vendor_codes": [
     {
      "code": "P161",
@@ -409235,8 +409510,11 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "room-units-shared-store",
+    "write-tests-4-2026-12-28"
    ],
+   "shared_with": "fs1/ReducedOperation",
    "fields": [
     {
      "name": "value",
@@ -409912,8 +410190,11 @@
    "poll_basis": "default",
    "evidence": [
     "module-hot-water-settings",
-    "register-survey-findings"
+    "register-survey-findings",
+    "room-units-shared-store",
+    "write-tests-4-2026-12-28"
    ],
+   "shared_with": "fs1/DHWSwitchDiff",
    "fields": [
     {
      "name": "value",
@@ -409960,8 +410241,11 @@
    "poll_basis": "default",
    "evidence": [
     "legionella-start-time-room-units",
-    "register-survey-findings"
+    "register-survey-findings",
+    "room-units-shared-store",
+    "client-writes-2026-12-28"
    ],
+   "shared_with": "fs1/LegionellaStartTime",
    "fields": [
     {
      "name": "value",
@@ -411862,8 +412146,11 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "room-units-shared-store",
+    "write-tests-4-2026-12-28",
     "vendor-codes"
    ],
+   "shared_with": "fs1/DHWSetbackTemp",
    "vendor_codes": [
     {
      "code": "P133",
@@ -411917,8 +412204,11 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "room-units-shared-store",
+    "write-tests-4-2026-12-28",
     "vendor-codes"
    ],
+   "shared_with": "fs1/DHWMaxTemp",
    "vendor_codes": [
     {
      "code": "P601",
@@ -528612,14 +528902,26 @@
    "poll_basis": "default",
    "evidence": [
     "module-hot-water-settings",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-4-2026-12-28"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": -10,
+     "max": -1,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",

@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 import types
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -36,7 +38,46 @@ except ImportError:
     HAVE_HA = False
     collect_ignore_glob = ["test_ha_*.py"]
 
+import parts  # noqa: E402
 from fake_ebusd import FakeEbusd  # noqa: E402
+
+
+class Part:
+    """One process of a run in parts: it keeps the files of its part (`TESTS_PART`) and records what it collected
+    and ran (`TESTS_RECORD`), see `parts.py`."""
+
+    def __init__(self) -> None:
+        self.others: list[str] = []
+        self.collected: list[str] = []
+        self.ran: Counter[str] = Counter()
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_collection_modifyitems(self, config, items):
+        if not (part := os.environ.get("TESTS_PART")):
+            return
+        mine = parts.files_of(*parts.parse(part))
+        others = [item for item in items if item.path.name not in mine]
+        items[:] = [item for item in items if item.path.name in mine]
+        self.others = [item.nodeid for item in others]
+        config.hook.pytest_deselected(items=others)
+
+    def pytest_collection_finish(self, session):
+        self.collected = [item.nodeid for item in session.items] + self.others
+
+    def pytest_runtest_logreport(self, report):
+        self.ran[report.nodeid] += report.duration
+
+    def pytest_sessionfinish(self):
+        if folder := os.environ.get("TESTS_RECORD"):
+            Path(folder).mkdir(parents=True, exist_ok=True)
+            (Path(folder) / f"record-{os.getpid()}.json").write_text(
+                json.dumps({"collected": self.collected, "ran": self.ran}), encoding="utf-8")
+
+
+def pytest_configure(config):
+    # with -n the tests run in the workers, the process that starts them has nothing to record
+    if hasattr(config, "workerinput") or not config.getoption("numprocesses", None):
+        config.pluginmanager.register(Part())
 
 
 @pytest.fixture(scope="session")
@@ -54,23 +95,18 @@ async def fake(golden, socket_enabled):
 
 
 if HAVE_HA:
+    @pytest.fixture
+    def hass_config_dir(tmp_path_factory):
+        """An empty configuration folder for each test. The one of the test package is among its installed files:
+        shared by every process that uses the environment, two runs at a time emptied it under each other."""
+        import shutil
+        folder = tmp_path_factory.mktemp("configuration")
+        yield str(folder)
+        shutil.rmtree(folder, ignore_errors=True)  # a definitions file is 15 MB, and pytest keeps its folders
+
     @pytest.fixture(autouse=True)
     def _custom_integrations(enable_custom_integrations):
         yield
-
-    @pytest.fixture(autouse=True)
-    def _no_metadata_file(request):
-        """The folder of definitions files beside the configuration is the test package's, shared by every test
-        that runs Home Assistant: empty before and after each one."""
-        import shutil
-        if "hass" not in request.fixturenames:
-            yield
-            return
-        import pytest_homeassistant_custom_component as package
-        folder = Path(package.__file__).parent / "testing_config" / "weishaupt"
-        shutil.rmtree(folder, ignore_errors=True)
-        yield
-        shutil.rmtree(folder, ignore_errors=True)
 
     @pytest.fixture
     def entity_registry_enabled_by_default():

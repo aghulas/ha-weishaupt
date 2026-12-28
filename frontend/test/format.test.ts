@@ -288,7 +288,7 @@ test("read on demand through the bridge: what it read now, and what it could not
   // requests the bridge did not answer in time are said, and not counted as unexplained
   const late = { ...old, read: 2, no_answer: 10 };
   assert.equal(jobText(late, "de"),
-    "Jetzt von der Brücke gelesen: 2 von 12 mit einem Wert. Die Brücke hat für 10 davon nicht rechtzeitig geantwortet.");
+    "Jetzt von der Bridge gelesen: 2 von 12 mit einem Wert. Die Bridge hat für 10 davon nicht rechtzeitig geantwortet.");
   assert.deepEqual(notReadLines(late, labelOf, "en"), []);
 });
 

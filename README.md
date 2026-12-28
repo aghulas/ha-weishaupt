@@ -1445,6 +1445,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   Works over ebusd and through the bridge. If the values cannot be read before the change, the confirmation asks you to
   note them, as before.
   In the confirmation through a bridge, the name of a message is no longer cut in two.
+  Texts in French, German and Dutch: the system manager, the heating modules and the room units have the names of their
+  devices everywhere, and some terms are corrected.
 - 2.17.0 (2026-12-27): the definitions shipped are 4.9.0. **97 more settings can be changed**, 184 in all, 12 weekly
   programs and the clock as before ([What is writable](#what-is-writable)); 87 of the new ones are at the installer level.
   **Update the add-on or the bridge (0.7.0) first**, or load 4.9.0 in your own ebusd: until then the new settings are read

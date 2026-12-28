@@ -143,7 +143,7 @@
           "cyclic_interval": "Fréquence de lecture des températures et des autres valeurs instantanées. Les réglages et les programmes sont lus bien moins souvent, les compteurs à l'intervalle ci-dessous.",
           "counter_interval": "Fréquence de lecture des compteurs de fonctionnement (heures, démarrages du brûleur), des mémoires de défauts et des compteurs de défauts des chaudières : de 10 minutes à 1 heure, 1 heure par défaut. Plus souvent que toutes les 10 minutes, ils prendraient le bus aux valeurs instantanées ; moins souvent qu'une fois par heure, les statistiques de Home Assistant auraient des heures vides. Avec ebusd seulement : le pont Weishaupt2MQTT les lit de lui-même toutes les heures.",
           "writes_enabled": "Crée une entité nombre pour chaque réglage qu'une version des définitions prouve inscriptible, et l'interrupteur d'écriture (éteint). Par défaut une écriture nécessite un ebusd qui calcule le checksum à l'exécution (john30/ebusd#1825), vérifié sans rien envoyer sur le bus ; l'option ci-dessous lève cette condition pour les régulateurs hors chaudière. Les réglages de régulation ne sont écrits qu'après une confirmation dans Paramètres > Réparations.",
-          "allow_stock_writes": "Autorise l'écriture des régulateurs hors chaudière (gestionnaire de système, modules de chauffe, unités d'ambiance) avec un ebusd standard qui ne calcule pas le checksum à l'exécution. La validation sur site du 23/11/2026 a montré qu'un ebusd 26.1 standard écrit de bout en bout chaque réglage publié de ces régulateurs ; l'écriture porte alors l'octet de checksum de la définition, que les régulateurs acceptent. Les automates de chaudière ne sont jamais écrits avec un ebusd standard, et le build reste requis pour eux. Laissez décoché si vous utilisez le build qui calcule le checksum à l'exécution (john30/ebusd#1825).",
+          "allow_stock_writes": "Autorise l'écriture des régulateurs hors chaudière (manager de cascade, modules d'extension, commandes à distance) avec un ebusd standard qui ne calcule pas le checksum à l'exécution. La validation sur site du 23/11/2026 a montré qu'un ebusd 26.1 standard écrit de bout en bout chaque réglage publié de ces régulateurs ; l'écriture porte alors l'octet de checksum de la définition, que les régulateurs acceptent. Les automates de chaudière ne sont jamais écrits avec un ebusd standard, et le build reste requis pour eux. Laissez décoché si vous utilisez le build qui calcule le checksum à l'exécution (john30/ebusd#1825).",
           "max_writes_per_hour": "Écritures acceptées sur toute heure glissante (1 à 200, 30 par défaut). La limite protège la mémoire des régulateurs de l'usure : gardez 30 en service normal. Une valeur plus haute est réservée à une campagne d'essais surveillée ; remettez 30 à la fin de la campagne. La modifier recharge l'intégration, ce qui remet le compte à zéro."
         },
         "description": "Charge sur le bus, et écritures. Les écritures sont désactivées sauf si elles sont activées ici ; un interrupteur d'écriture sur l'appareil ebusd les active et les coupe ensuite, et seuls les réglages que les définitions prouvent inscriptibles peuvent être modifiés."
@@ -189,8 +189,8 @@
       "description": "ebusd répond, mais il n'a chargé aucun fichier des définitions Weishaupt à l'adresse {address}, où un automate Weishaupt est sur le bus. Autres adresses vues : {addresses}.\n\nebusd ne charge un fichier que pour une adresse qu'il scanne à son démarrage, et il ne scanne une adresse qu'une fois qu'un autre participant du bus s'est adressé à elle. Une chaudière seule sur son bus, sans manager de cascade, ne reçoit jamais de message à son adresse 08 : `--scanconfig` seul n'y charge rien. Démarrez ebusd avec `{setting}` à la place de `--scanconfig` (module ebusd : dans l'option Additional ebusd options), puis rechargez l'intégration."
     },
     "status_not_established": {
-      "title": "Un gestionnaire de système et une chaudière qui décode elle-même l'état diffusé",
-      "description": "ebusd décode l'état que diffuse le gestionnaire de système avec le fichier de la chaudière ({messages}), avec le sens qu'il a pour la chaudière, et ne charge pas l'état propre du gestionnaire. Ce qu'il signifie avec cette combinaison n'est pas établi : aucun des deux états n'est affiché. Les autres valeurs des deux appareils sont lues comme d'habitude. Avec les définitions 3.2.0 ou ultérieures dans ebusd (le module complémentaire Weishaupt2MQTT 0.4.0 ou ultérieur), ebusd le décode comme l'état du gestionnaire de système, qui est alors affiché, et ce problème disparaît."
+      "title": "Un manager de cascade et une chaudière qui décode elle-même l'état diffusé",
+      "description": "ebusd décode l'état que diffuse le manager de cascade avec le fichier de la chaudière ({messages}), avec le sens qu'il a pour la chaudière, et ne charge pas l'état propre du manager. Ce qu'il signifie avec cette combinaison n'est pas établi : aucun des deux états n'est affiché. Les autres valeurs des deux appareils sont lues comme d'habitude. Avec les définitions 3.2.0 ou ultérieures dans ebusd (le module complémentaire Weishaupt2MQTT 0.4.0 ou ultérieur), ebusd le décode comme l'état du manager de cascade, qui est alors affiché, et ce problème disparaît."
     },
     "confirm_write": {
       "title": "À confirmer : {setting} de {device} à {requested}",
@@ -222,7 +222,7 @@
         "step": {
           "confirm": {
             "title": "Régler l'horloge — {device}",
-            "description": "- Maître d'horloge actuellement : {current} par rapport à l'horloge de l'hôte d'ebusd\n- Enverra **{send_at}** à {send_at} exactement ({requested}, à la seconde 00 de la minute). S'il reste moins de {lead} s environ quand vous confirmez, c'est la minute suivante qui est utilisée\n- Diffusé à l'adresse de bus `{address}`, commande `{register}`, depuis l'adresse source `{source}` ({source_text})\n\nTous les régulateurs reprennent l'heure, secondes comprises. Si le bus n'est pas libre dans les {late} s suivant la seconde 00, rien n'est envoyé.",
+            "description": "- Horloge maîtresse actuellement : {current} par rapport à l'horloge de l'hôte d'ebusd\n- Enverra **{send_at}** à {send_at} exactement ({requested}, à la seconde 00 de la minute). S'il reste moins de {lead} s environ quand vous confirmez, c'est la minute suivante qui est utilisée\n- Diffusé à l'adresse de bus `{address}`, commande `{register}`, depuis l'adresse source `{source}` ({source_text})\n\nTous les régulateurs reprennent l'heure, secondes comprises. Si le bus n'est pas libre dans les {late} s suivant la seconde 00, rien n'est envoyé.",
             "submit": "Envoyer l'heure"
           }
         },
@@ -234,7 +234,7 @@
           "clock_late": "La liaison avec ebusd n'était pas libre dans les {late} s suivant la seconde 00 : l'heure n'a pas été envoyée, plutôt que de l'envoyer en retard."
         },
         "create_entry": {
-          "sent": "C'est fait. L'heure {sent} a été diffusée à la seconde 00 ({late_ms} ms après). Télégramme `{telegram}`. Le capteur d'écart montre le résultat après la diffusion suivante du maître d'horloge."
+          "sent": "C'est fait. L'heure {sent} a été diffusée à la seconde 00 ({late_ms} ms après). Télégramme `{telegram}`. Le capteur d'écart montre le résultat après la diffusion suivante de l'horloge maîtresse."
         }
       }
     },
@@ -540,8 +540,8 @@
         "heating3": "Programme de chauffe 3",
         "dhw_stored": "Programme d'eau chaude",
         "circulation_stored": "Programme de circulation",
-        "dhw": "Programme d'eau chaude (gestionnaire de système)",
-        "circulation": "Programme de circulation (gestionnaire de système)"
+        "dhw": "Programme d'eau chaude (manager de cascade)",
+        "circulation": "Programme de circulation (manager de cascade)"
       }
     },
     "ebusd_choice": {

@@ -213,22 +213,22 @@ NOTE = {
            "HeatingCircuitType": "A change of the type can also change other settings of this heating circuit. Note them "
                                  "({held}) and check them afterwards. Set them again only if you go back to the former "
                                  "type: for another type, set values that fit it (floor heating: 50 °C at most)."},
-    "fr": {"OperatingMode": "Passer en Standby puis en revenir efface la période de vacances de cet appareil "
-                            "d'ambiance : les deux années valent ensuite 0. Notez-les ({held}) et saisissez-les de "
-                            "nouveau une fois l'appareil sorti de Standby.",
+    "fr": {"OperatingMode": "Passer en Standby puis en revenir efface la période de vacances de cette commande "
+                            "à distance : les deux années valent ensuite 0. Notez-les ({held}) et saisissez-les de "
+                            "nouveau une fois la commande sortie de Standby.",
            "HeatingCircuitType": "Changer le type peut aussi changer d'autres réglages de ce circuit de chauffage. "
                                  "Notez-les ({held}) et vérifiez-les ensuite. Ne les remettez que si vous revenez au type "
                                  "précédent : pour un autre type, réglez des valeurs qui lui conviennent (plancher "
                                  "chauffant : 50 °C au plus)."},
-    "de": {"OperatingMode": "Standby und zurück löscht den Urlaubszeitraum dieses Raumgeräts: Die beiden Jahre stehen "
-                            "danach auf 0. Notieren Sie sie ({held}) und geben Sie sie erneut ein, sobald das Gerät "
+    "de": {"OperatingMode": "Standby und zurück löscht den Urlaubszeitraum dieser Fernbedienstation: Die beiden Jahre "
+                            "stehen danach auf 0. Notieren Sie sie ({held}) und geben Sie sie erneut ein, sobald sie "
                             "Standby verlassen hat.",
            "HeatingCircuitType": "Eine Änderung des Typs kann auch andere Einstellungen dieses Heizkreises ändern. "
                                  "Notieren Sie sie ({held}) und prüfen Sie sie danach. Stellen Sie sie nur wieder ein, "
                                  "wenn Sie zum vorherigen Typ zurückkehren: Für einen anderen Typ stellen Sie passende "
                                  "Werte ein (Fußbodenheizung: höchstens 50 °C)."},
-    "nl": {"OperatingMode": "Standby en terug wist de vakantieperiode van dit ruimtetoestel: beide jaren staan daarna op "
-                            "0. Noteer ze ({held}) en voer ze opnieuw in zodra het toestel Standby heeft verlaten.",
+    "nl": {"OperatingMode": "Standby en terug wist de vakantieperiode van deze afstandsbedieningseenheid: beide jaren "
+                            "staan daarna op 0. Noteer ze ({held}) en voer ze opnieuw in zodra deze Standby heeft verlaten.",
            "HeatingCircuitType": "Een wijziging van het type kan ook andere instellingen van deze stookkring wijzigen. "
                                  "Noteer ze ({held}) en controleer ze daarna. Stel ze alleen opnieuw in als u naar het "
                                  "vorige type terugkeert: stel voor een ander type passende waarden in (vloerverwarming: "

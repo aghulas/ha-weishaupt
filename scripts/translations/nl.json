@@ -189,8 +189,8 @@
       "description": "ebusd antwoordt, maar heeft op het adres {address}, waar een Weishaupt-branderautomaat op de bus zit, geen bestand van de Weishaupt-definities geladen. Andere geziene adressen: {addresses}.\n\nebusd laadt een bestand alleen voor een adres dat het bij het starten scant, en het scant een adres pas nadat een andere deelnemer op de bus het heeft aangesproken. Een ketel alleen op zijn bus, zonder cascademanager, wordt op zijn adres 08 nooit aangesproken; `--scanconfig` alleen laadt daar niets. Start ebusd met `{setting}` in plaats van `--scanconfig` (ebusd-add-on: in de optie Additional ebusd options) en herlaad dan de integratie."
     },
     "status_not_established": {
-      "title": "Een systeemmanager en een ketel die de verzonden status zelf decodeert",
-      "description": "ebusd decodeert de status die de systeemmanager verzendt met het bestand van de ketel ({messages}), met de betekenis voor de ketel, en laadt de eigen status van de systeemmanager niet. Wat hij in deze combinatie betekent, is niet vastgesteld: geen van beide statussen wordt getoond. De overige waarden van beide apparaten worden zoals gewoonlijk gelezen. Met de definities 3.2.0 of nieuwer in ebusd (de add-on Weishaupt2MQTT 0.4.0 of nieuwer) decodeert ebusd hem als de status van de systeemmanager, die dan wordt getoond, en dit probleem verdwijnt."
+      "title": "Een cascademanager en een ketel die de verzonden status zelf decodeert",
+      "description": "ebusd decodeert de status die de cascademanager verzendt met het bestand van de ketel ({messages}), met de betekenis voor de ketel, en laadt de eigen status van de cascademanager niet. Wat hij in deze combinatie betekent, is niet vastgesteld: geen van beide statussen wordt getoond. De overige waarden van beide apparaten worden zoals gewoonlijk gelezen. Met de definities 3.2.0 of nieuwer in ebusd (de add-on Weishaupt2MQTT 0.4.0 of nieuwer) decodeert ebusd hem als de status van de cascademanager, die dan wordt getoond, en dit probleem verdwijnt."
     },
     "confirm_write": {
       "title": "Bevestigen: {setting} van {device} op {requested}",
@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{device}: vakantieperiode",
-            "description": "Standby heeft de twee jaren van de vakantieperiode van {device} gewist, of kan dat hebben gedaan. Ze werden niet of niet volledig teruggezet: {reason}.\n\nDe periode was {period}. Kijk op het toestel en voer, als ze ontbreekt, met de hand in:\n\n**{values}**\n\nHome Assistant probeert het niet vanzelf opnieuw. Zolang deze melding openstaat, bewaart het de periode en stelt het ze opnieuw voor wanneer de afstandsbedieningseenheid de volgende keer in Home Assistant uit Standby gaat. De melding verdwijnt wanneer de periode is teruggezet of vervangen, of wanneer u ze hier sluit."
+            "description": "Standby heeft de twee jaren van de vakantieperiode van {device} gewist, of kan dat hebben gedaan. Ze werden niet of niet volledig teruggezet: {reason}.\n\nDe periode was {period}. Kijk op het apparaat en voer, als ze ontbreekt, met de hand in:\n\n**{values}**\n\nHome Assistant probeert het niet vanzelf opnieuw. Zolang deze melding openstaat, bewaart het de periode en stelt het ze opnieuw voor wanneer de afstandsbedieningseenheid de volgende keer in Home Assistant uit Standby gaat. De melding verdwijnt wanneer de periode is teruggezet of vervangen, of wanneer u ze hier sluit."
           }
         }
       }
@@ -266,7 +266,7 @@
         "step": {
           "confirm": {
             "title": "{device}: van {former} naar {type}",
-            "description": "Het type van de stookkring van {device} werd gewijzigd van {former} naar {type}. Voor → na de wijziging:\n\n**{values}**\n\nHome Assistant heeft deze instellingen niet geschreven. Stel waarden in die bij het type {type} passen. Voor vloerverwarming is de maximale aanvoertemperatuur hoogstens 50 °C."
+            "description": "Het type van de stookkring van {device} werd gewijzigd van {former} naar {type}. Voor → na de wijziging:\n\n**{values}**\n\nHome Assistant heeft deze instellingen niet geschreven. Stel waarden in die bij het type {type} passen. Voor vloerverwarming is de maximale vertrektemperatuur hoogstens 50 °C."
           }
         }
       }

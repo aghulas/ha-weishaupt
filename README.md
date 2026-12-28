@@ -756,7 +756,7 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
   `boiler_writes_enabled` (off by default, on top of its two other switches). It is changed in the panel only,
   after a confirmation: no entity, no action, no automation. The bridge writes only while the burner is off and no hot
   water is being heated, and refuses otherwise and beside a system manager; it checks the value and the boiler's stored
-  settings again after two minutes. If it cannot confirm the write, it writes to no boiler any more, and a repair names the
+  settings again after two minutes, and that the boiler reports no fault. If it cannot confirm the write, it writes to no boiler any more, and a repair names the
   value to set at the panel of the boiler. **This write was not tried on a real boiler by this project**: one owner reports it and its
   read-back, without the raw answers, and nobody has seen whether the boiler renews the check byte of its stored settings. If not, it may lock
   with fault 51 (settings not valid), at once or at its next start. Note all its settings first, and stay at the boiler. With your own ebusd, and for every other boiler and setting, nothing is sent to the

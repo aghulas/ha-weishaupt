@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{setting}",
-            "description": "Le pont n'a pas pu confirmer une écriture vers la chaudière ; il n'écrit donc plus vers aucune chaudière. N'éteignez pas la chaudière avant l'étape 2 : si ses réglages enregistrés ne sont plus cohérents, elle peut se bloquer en défaut 51.\n\n1. Contrôlez **{setting}** au panneau de la chaudière.\n2. Réglez-y **{value}**, la valeur d'avant l'écriture. Si elle est déjà affichée, changez-la puis remettez-la, pour que la chaudière enregistre de nouveau ses réglages.\n3. Confirmez ici.\n\nLe pont relit ensuite les réglages enregistrés. Rien n'est écrit.",
+            "description": "Le pont n'a pas pu confirmer une écriture vers la chaudière ; il n'écrit donc plus vers aucune chaudière. N'éteignez pas la chaudière avant l'étape 2 : si ses réglages enregistrés ne sont plus cohérents, elle peut se bloquer en défaut 51.\n\n1. Regardez au panneau de la chaudière si elle affiche un défaut, et notez son numéro. Contrôlez-y **{setting}**.\n2. Réglez-y **{value}**, la valeur d'avant l'écriture. Si elle est déjà affichée, changez-la puis remettez-la, pour que la chaudière enregistre de nouveau ses réglages.\n3. Vérifiez qu'elle marche et n'affiche plus de défaut, puis confirmez ici.\n\nLe pont relit ensuite les réglages enregistrés, et refuse tant qu'un défaut est signalé. Rien n'est écrit.",
             "submit": "J'ai réglé la valeur sur la chaudière"
           }
         },
@@ -438,6 +438,12 @@
     },
     "value_changed": {
       "message": "Rien n'a été écrit : {setting} vaut maintenant {current}, et non la valeur que vous avez confirmée."
+    },
+    "boiler_fault_after": {
+      "message": "La chaudière signale le défaut {fault} depuis l'écriture de {setting}. N'éteignez pas la chaudière. Allez à son panneau et réglez-y {value}. Le pont n'écrit plus vers aucune chaudière tant que vous ne l'avez pas confirmé dans Paramètres → Réparations."
+    },
+    "boiler_status_lost": {
+      "message": "L'état de la chaudière n'a plus été reçu après l'écriture de {setting} : on ne sait pas si elle est en défaut. N'éteignez pas la chaudière. Allez à son panneau et réglez-y {value}. Le pont n'écrit plus vers aucune chaudière tant que vous ne l'avez pas confirmé dans Paramètres → Réparations."
     },
     "boiler_doubtful": {
       "message": "L'écriture de {setting} n'a pas pu être confirmée. Allez au panneau de la chaudière et réglez-y {value}. Le pont n'écrit plus vers aucune chaudière tant que vous ne l'avez pas confirmé dans Paramètres → Réparations."

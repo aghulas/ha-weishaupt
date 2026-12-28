@@ -115,6 +115,8 @@ async def test_a_confirmed_value_is_written_and_read_back(hass):
     ({"status": "error", "reason": "not_sent", "detail": "x"}, WriteFailed, "write_failed", "not sent"),
     ({"status": "not_taken", "after": 40}, WriteFailed, "not_taken", "not taken"),
     ({"status": "doubtful", "reason": "check_byte_wrong", "after": 41}, WriteFailed, "boiler_doubtful", "doubtful"),
+    ({"status": "doubtful", "reason": "fault_after_write", "fault": 51, "after": 41}, WriteFailed, "boiler_fault_after", "doubtful"),
+    ({"status": "doubtful", "reason": "status_lost", "after": 41}, WriteFailed, "boiler_status_lost", "doubtful"),
 ])
 async def test_any_other_outcome_is_told(hass, result, error, code, journal):
     entry, bus, patches = await _entry(hass)
@@ -126,8 +128,9 @@ async def test_any_other_outcome_is_told(hass, result, error, code, journal):
             await task
         assert told.value.code == code and writer.changes[-1]["result"] == journal
         assert (writer.changes[-1]["frames"] == []) == (journal == "not sent")
-        if code == "boiler_doubtful":
+        if journal == "doubtful":
             assert told.value.placeholders["value"] == "40 %"
+            assert told.value.placeholders.get("fault", "None") == str(result.get("fault"))
     finally:
         await _close(hass, entry, patches)
 

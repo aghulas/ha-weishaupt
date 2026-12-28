@@ -37,7 +37,8 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 RISK = "boiler"  # the risk class and the level of the definitions
 STARTED_TIMEOUT = 30.0  # seconds for the first answer of the bridge
-DONE_TIMEOUT = 420.0  # for the outcome: up to 75 s until the burner's state is known, reads, two minutes, reads
+DONE_TIMEOUT = 480.0  # for the outcome: up to 75 s for a status, reads, two minutes, reads, up to 75 s for a status
+UNBLOCK_TIMEOUT = 150.0  # the bridge waits for a status of the boiler (up to 75 s) and reads
 STOP_TIMEOUT = 10.0  # for the journal of a write under way to reach the disk
 OUTCOME_KEPT = 900.0  # an outcome that did not come by then is not coming any more
 # the refusals of the bridge with a text of their own; any other is told with its detail
@@ -331,7 +332,10 @@ class BoilerSettings:
             raise WriteFailed("not_taken", setting=key, requested=_text(spec, value, language),
                               read_back=_text(spec, back, language))
         if status == "doubtful":
-            raise WriteFailed("boiler_doubtful", setting=key, value=_text(spec, expected, language))
+            told = {"setting": key, "value": _text(spec, expected, language)}
+            if result.get("fault") is not None:
+                raise WriteFailed("boiler_fault_after", fault=result["fault"], **told)
+            raise WriteFailed("boiler_status_lost" if result.get("reason") == "status_lost" else "boiler_doubtful", **told)
         if status == "error" and result.get("reason") == "not_sent":
             raise WriteFailed("write_failed", setting=key, reason=result.get("detail") or "not sent")
         raise WriteFailed("write_unknown", setting=key, reason=result.get("detail") or result.get("reason") or status)
@@ -453,7 +457,7 @@ async def async_unblock(hub: MqttHub) -> dict[str, Any]:
     hub._refreshes[cid] = answer
     try:
         await hub.async_command(f"{hub.base_topic}/bridge/config/set", {"boiler_unblock": True, "correlation_id": cid})
-        async with asyncio.timeout(STARTED_TIMEOUT):
+        async with asyncio.timeout(UNBLOCK_TIMEOUT):
             return await answer
     except (HomeAssistantError, TimeoutError) as err:
         return {"status": "unknown", "detail": str(err) or "no answer from the bridge"}

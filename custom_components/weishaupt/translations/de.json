@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{setting}",
-            "description": "Die Bridge konnte einen Schreibvorgang an den Kessel nicht bestätigen und schreibt deshalb an keinen Kessel mehr. Schalten Sie den Kessel vor Schritt 2 nicht aus: Passen seine gespeicherten Einstellungen nicht zusammen, kann er mit Störung 51 verriegeln.\n\n1. Prüfen Sie **{setting}** am Bedienfeld des Kessels.\n2. Stellen Sie dort **{value}** ein, den Wert vor dem Schreiben. Wird er schon angezeigt, ändern Sie ihn und stellen Sie ihn zurück, damit der Kessel seine Einstellungen neu speichert.\n3. Bestätigen Sie hier.\n\nDie Bridge liest danach die gespeicherten Einstellungen erneut. Es wird nichts geschrieben.",
+            "description": "Die Bridge konnte einen Schreibvorgang an den Kessel nicht bestätigen und schreibt deshalb an keinen Kessel mehr. Schalten Sie den Kessel vor Schritt 2 nicht aus: Passen seine gespeicherten Einstellungen nicht zusammen, kann er mit Störung 51 verriegeln.\n\n1. Sehen Sie am Bedienfeld des Kessels nach, ob er eine Störung anzeigt, und notieren Sie ihre Nummer. Prüfen Sie dort **{setting}**.\n2. Stellen Sie dort **{value}** ein, den Wert vor dem Schreiben. Wird er schon angezeigt, ändern Sie ihn und stellen Sie ihn zurück, damit der Kessel seine Einstellungen neu speichert.\n3. Prüfen Sie, dass er läuft und keine Störung mehr anzeigt, und bestätigen Sie dann hier.\n\nDie Bridge liest danach die gespeicherten Einstellungen erneut und lehnt ab, solange eine Störung gemeldet wird. Es wird nichts geschrieben.",
             "submit": "Ich habe den Wert am Kessel eingestellt"
           }
         },
@@ -438,6 +438,12 @@
     },
     "value_changed": {
       "message": "Es wurde nichts geschrieben: {setting} ist jetzt {current}, nicht der Wert, den Sie bestätigt haben."
+    },
+    "boiler_fault_after": {
+      "message": "Der Kessel meldet seit dem Schreiben von {setting} die Störung {fault}. Schalten Sie den Kessel nicht aus. Gehen Sie an sein Bedienfeld und stellen Sie dort {value} ein. Die Bridge schreibt an keinen Kessel, bis Sie das unter Einstellungen → Reparaturen bestätigen."
+    },
+    "boiler_status_lost": {
+      "message": "Nach dem Schreiben von {setting} wurde kein Status des Kessels mehr empfangen: Ob er eine Störung hat, ist nicht bekannt. Schalten Sie den Kessel nicht aus. Gehen Sie an sein Bedienfeld und stellen Sie dort {value} ein. Die Bridge schreibt an keinen Kessel, bis Sie das unter Einstellungen → Reparaturen bestätigen."
     },
     "boiler_doubtful": {
       "message": "Das Schreiben von {setting} konnte nicht bestätigt werden. Stellen Sie am Bedienfeld des Kessels {value} ein. Die Bridge schreibt an keinen Kessel, bis Sie das unter Einstellungen → Reparaturen bestätigen."

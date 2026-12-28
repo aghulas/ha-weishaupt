@@ -29,11 +29,10 @@ Do the steps in this order. Nothing here writes to the heating system.
   **If you mean to write settings later, install the add-on *eBUSd (Weishaupt CRC)* from the start** (see
   [What writing needs](#what-writing-needs)): it reads the same way, and changing add-on later means copying the
   definitions again, setting its options again and adding it to the entry ([Which ebusd](#which-ebusd)).
-- **Definitions 0.6.0 or a later 0.6.x** loaded by that ebusd, started with `--scanconfig`: take a release tagged
-  `weishaupt-…` from <https://github.com/aghulas/ebusd-configuration/releases>, the latest 0.6.x, and follow its
-  notice. 0.6.0 is flagged *pre-release* on GitHub; from 0.6.1 the releases are normal ones. The figures of this
-  README are those of the metadata 0.6.0 the integration ships; 0.6.1 has the same messages and the same counts. These definitions are not
-  part of the official ebusd configuration yet: with a local `--configpath`, ebusd no longer uses the official
+- **The Weishaupt definitions** loaded by that ebusd, started with `--scanconfig`: take a release tagged
+  `weishaupt-…` from <https://github.com/aghulas/ebusd-configuration/releases>, best the one the integration ships (see
+  [Compatibility](#compatibility); any from 0.6.0 is accepted), and follow its notice. Some figures of this README were
+  counted with an older release: it is named beside them. These definitions are not part of the official ebusd configuration yet: with a local `--configpath`, ebusd no longer uses the official
   online files.
 - A boiler alone on its bus (no system manager): ebusd scans an address only once another participant has
   addressed it, and nothing addresses the boiler at `08`. Start ebusd with `--scanconfig=08` in place of
@@ -459,7 +458,7 @@ no name and no entity id; values without a code, and definitions before 1.4.0, h
 The interface is in English, French, German and Dutch (German and Dutch since 2.0.0, proposed translations not yet
 reviewed by native speakers), English for any other language of Home Assistant. Names of devices and entities come
 from the metadata of the definitions (`translations/*.json` are generated, see [Development](#development)). The
-definitions shipped (3.0.1) label them in all four languages, German and Dutch as proposed translations; a label
+definitions shipped label them in all four languages (from 3.0.1), German and Dutch as proposed translations; a label
 the definitions lack in a language is shown in English. On a server already set up, the names follow the new language but entity ids do not
 change.
 
@@ -804,17 +803,32 @@ with `--accesslevel=install`; through the bridge they need its installer writes,
 The confirmation also shows what the definitions say of the setting, when that is more than its name: what it acts on, what
 to check afterwards.
 
-**What a device changes by itself.** With two settings, a device changes others too, and the confirmation says so, with the
-values of the settings concerned, read just before (without an answer within 9 seconds, those last read). Note them: the
-integration does not put them back. It reads them again about 10 seconds after the write.
+**What a device changes by itself.** With two settings, a device changes others too. The integration keeps what the device
+clears or resets, and puts it back when that is safe. The confirmation says exactly what will be written after the change,
+with the values, read from the device just before; nothing is written that it did not say. About 10 seconds after the
+change the integration reads the device again, writes what is missing and reads each value back. These are writes like any
+other: the write switch must be on, the ranges and the limits hold, and they are in the write journal. They work over ebusd
+and through the bridge.
 
 - **The operating mode of a room unit set to *Standby*, or from *Standby* to another one**: after Standby and back, the
   two years of its holiday period read 0, so no period is set any more (seen on two room units; days and months stay;
-  which of the two changes does it is not known). Enter the years once the unit has left Standby. Whether *Standby* of
-  the system manager does the same has not been tried: this warning is not shown there.
-- **The type of a heating circuit**: after a change of the type and back, the slope of the
-  heating curve was another one on three circuits, and the maximum flow temperature on one of them. Set the old values
-  again only when you go back to the former type; for another type, set values that fit it (a floor type: 50 °C at most).
+  which of the two changes does it is not known). The integration keeps the period from before Standby, also across a
+  restart of Home Assistant. When you take the unit out of Standby in Home Assistant, the confirmation offers the two
+  years. They are written only if both read 0 and the days and months are still the same: a period entered meanwhile is
+  left alone, and one that is over is forgotten. Room units 1 and 2 have one period, written on room unit 1. If you leave
+  Standby at the unit itself, nothing is written: a repair gives you the years to enter. Whether *Standby* of the system
+  manager does the same has not been tried: nothing is kept or put back there.
+- **The type of a heating circuit**: a change of the type resets the slope of the heating curve and can change the maximum
+  flow temperature. The integration keeps both for each circuit and each type, as read just before the type is left. When
+  you go back to a type with kept values, the confirmation offers them. **For any other type nothing is written**: a repair
+  shows the values before and after, and you set values that fit the new type. What was set for radiators is never
+  written to a floor circuit: for a floor type, a slope outside the range the manual gives, a maximum above 50 °C, or a
+  value that stayed the same through the change to that type is neither kept nor written. The maximum flow temperature needs
+  the installer level; without it, the confirmation says that it is not written.
+
+If something stops it (writes switched off, no answer, a refusal, a restart in between), nothing more is written and a repair
+says why, with the values to enter by hand. The integration does not try again. If the values cannot be read before the
+change, the confirmation shows the last known ones for you to note, as before 2.18.
 
 A setting that becomes writable keeps its sensor, with the same entity ID and its history; the entity that changes it is
 a second one, named like it with "(setting)".
@@ -1126,7 +1140,7 @@ register they do not describe is not shown. Limits a second installation should 
 - **Oil boiler WTC-OB**: read only, never written (no number, select or button for it, and the writer refuses
   its address). Not tested on an installation with one yet: built from the definitions 2.4.0 and 2.5.0 and readings
   published by another owner. The value of the fault code (register 1) while a fault is pending is not established
-  yet. Its entities take their names from the definitions shipped (English, French); its fault codes take the labels of the oil automat's own list from 3.8.0
+  yet. Its entities take their names from the definitions shipped; its fault codes take the labels of the oil automat's own list from 3.8.0
   (`wtc-ob-faults`; never the gas boilers' list), and a sensor it does not have reads −40.0 °C as a number (the definitions do not mark that value on
   its fields yet; the panel shows "no sensor").
 - **Solar controller WRSol**: read only, from one installation's reads compared with the controller's display
@@ -1164,6 +1178,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.18 (not released) | 4.9.0, as the Weishaupt2MQTT bridge 0.7.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.17 | 4.9.0, as the Weishaupt2MQTT bridge 0.7.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.16 | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.15 | 4.7.1, as the Weishaupt2MQTT bridge 0.6.5 and 0.6.6 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1218,9 +1233,8 @@ The counts of messages differ by what is counted: ebusd counts 1073 messages in 
 device's file, write definitions included); the metadata describes 669 (one per message
 name and device); the fixtures of the release hold 949 telegrams captured on a bus for 617 of them.
 
-**Why 0.6.x.** The definitions notice says that from 0.6.0 on, message and field names change only with a new first
-number. This version accepts 0.6.x and a later release of the integration accepts a newer one once it has been
-checked against it. 0.6.0 itself renamed or retyped four messages against 0.5.x: with 0.5.x still in ebusd, the
+**Why from 0.6.0.** The definitions notice says that from 0.6.0 on, message and field names change only with a new first
+number. The table says up to which first number each version accepts them. 0.6.0 itself renamed or retyped four messages against 0.5.x: with 0.5.x still in ebusd, the
 two mixer pumps of the heating modules, the legionella start time and the hot-water excess temperature have no
 entity and one repair names them; everything else works. A metadata file 0.5.x beside the configuration is not
 used (outside the accepted range) and a repair says so: remove it.
@@ -1411,6 +1425,16 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.18.0 (not released): **what a device clears by itself is put back**, after a confirmation that says what will be written
+  (see [What is writable](#what-is-writable)). Before, the confirmation only asked you to note the values.
+  *Holiday period*: when you take a room unit out of *Standby* in Home Assistant, the two years that Standby cleared are
+  written back. *Type of a heating circuit*: slope and maximum flow temperature are kept for each type, and written back when
+  you return to it; for another type nothing is written, and a repair shows the values before and after.
+  If something stops it, a repair gives the values to enter by hand. Three new repairs; you close them when you have read
+  them. Nothing to change when you update: no entity is new or gets another name or ID.
+  Works over ebusd and through the bridge. If the values cannot be read before the change, the confirmation asks you to
+  note them, as before.
+  In the confirmation through a bridge, the name of a message is no longer cut in two.
 - 2.17.0 (2026-12-27): the definitions shipped are 4.9.0. **97 more settings can be changed**, 184 in all, 12 weekly
   programs and the clock as before ([What is writable](#what-is-writable)); 87 of the new ones are at the installer level.
   **Update the add-on or the bridge (0.7.0) first**, or load 4.9.0 in your own ebusd: until then the new settings are read

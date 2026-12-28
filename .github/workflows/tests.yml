@@ -9,9 +9,38 @@ on:
 permissions:
   contents: read
 
+# A release pushes main and its tag, the same commit, together, and either run can come first: the second one waits
+# here for the end of the first, then finds its result (job `before`).
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.sha }}
+
 jobs:
-  pytest:
-    name: pytest (Home Assistant pinned by requirements_test.txt)
+  before:
+    name: has this commit already passed?
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      # Only for a push, only on a successful run of this workflow for a push of the very same commit, and never when
+      # the run is started again by hand. When in doubt (no answer, a failed run), the tests run.
+      - id: look
+        if: github.event_name == 'push' && github.run_attempt == 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" \
+                --jq '.workflow_runs[0].html_url // empty') || url=""
+          if [ -n "$url" ]; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            echo "This commit passed in $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  checks:
+    name: ruff, translations
+    needs: before
+    if: needs.before.outputs.passed != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +51,70 @@ jobs:
           cache-dependency-path: requirements_test.txt
       - run: pip install -r requirements_test.txt
       - run: ruff check custom_components/weishaupt
-      - run: pytest --cov=custom_components/weishaupt --cov-report=term-missing --cov-fail-under=95
       - name: Translations are those generated from the metadata
         run: python scripts/vendor_metadata.py --check
+
+  part:
+    name: part ${{ matrix.part }} of ${{ strategy.job-total }}
+    needs: before
+    if: needs.before.outputs.passed != 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]  # another number of parts: this list alone
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: pip install -r requirements_test.txt
+      - run: pytest --cov=custom_components/weishaupt --cov-report=
+        env:
+          TESTS_PART: ${{ matrix.part }}/${{ strategy.job-total }}
+          TESTS_RECORD: result
+          COVERAGE_FILE: result/coverage-${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: result
+          if-no-files-found: error
+          retention-days: 7
+
+  # The result of the whole: the one check to look at, or to require.
+  pytest:
+    name: pytest (Home Assistant pinned by requirements_test.txt)
+    needs: [before, checks, part]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job before this one passed, or the commit had passed already
+        env:
+          PASSED: ${{ needs.before.outputs.passed }}
+          RESULTS: ${{ needs.before.result }} ${{ needs.checks.result }} ${{ needs.part.result }}
+        run: |
+          echo "before, checks, parts: $RESULTS; passed already: ${PASSED:-false}"
+          [ "$RESULTS" = "success success success" ] || { [ "$PASSED" = "true" ] && [ "$RESULTS" = "success skipped skipped" ]; }
+      - if: needs.before.outputs.passed != 'true'
+        uses: actions/checkout@v4
+      - if: needs.before.outputs.passed != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - if: needs.before.outputs.passed != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          path: results
+      - name: The parts together ran every test exactly once
+        if: needs.before.outputs.passed != 'true'
+        run: |
+          python tests/parts.py check results
+          python tests/parts.py slowest results >> "$GITHUB_STEP_SUMMARY"
+      - name: Coverage of the parts together
+        if: needs.before.outputs.passed != 'true'
+        run: |
+          pip install coverage
+          coverage combine results/*/coverage-*
+          coverage report --show-missing --fail-under=95

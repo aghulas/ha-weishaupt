@@ -1098,10 +1098,13 @@ class Writer:
         change goes to the write journal, kept across restarts: before -> after, the frames, the value read back,
         the result, the time and the user (by id)."""
         key, day = target if isinstance(target, tuple) else (target, None)
-        self.changes.append({"time": round(time.time(), 3), "key": key, "day": day, "before": before, "after": after,
+        writer = self
+        if self._journal_closed:  # a write under way when the entry was reloaded: the journal is the new writer's
+            writer = getattr(getattr(self.hub.entry, "runtime_data", None), "writer", None) or self
+        writer.changes.append({"time": round(time.time(), 3), "key": key, "day": day, "before": before, "after": after,
                              "frames": list(frames), "read_back": read_back, "result": result, "user_id": user_id})
-        del self.changes[:-JOURNAL_KEEP]
-        self.mark_journal()
+        del writer.changes[:-JOURNAL_KEEP]
+        writer.mark_journal()
         language = self._language()
         words = RESULT_TEXT[language]
         text = after if before is None else f"{before} → {after}"

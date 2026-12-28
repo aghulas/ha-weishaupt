@@ -438,6 +438,7 @@ async def test_reads_go_on_during_the_three_minutes(hass):
     (None, {"circuit": "ga315", "setting": "PumpSpeedMax"}, False),
     (None, {"circuit": "ga315", "setting": "PumpSpeedMin", "before": 40, "requested": 42}, False),
     (None, {"circuit": "ga315", "setting": "PumpSpeedMin", "before": 40, "requested": 41}, True),
+    (None, {"circuit": "ga315", "setting": "PumpSpeedMin", "before": 40, "requested": 41, "correlation_id": None}, False),
     (None, None, True),
 ])
 async def test_a_block_ends_only_its_own_write(hass, last, write, ends):
@@ -446,7 +447,9 @@ async def test_a_block_ends_only_its_own_write(hass, last, write, ends):
         writer = entry.runtime_data.writer
         task = await _confirm(writer)
         command = await _command(bus)
-        writer.boiler.open["earlier"] = {**writer.boiler.open[command["correlation_id"]], "value": 60}
+        # an earlier one with the same values, whose outcome was lost
+        sent = writer.boiler.open.pop(command["correlation_id"])
+        writer.boiler.open.update({"earlier": dict(sent), command["correlation_id"]: sent})
         bus.emit("weishaupt/bridge/boiler_write", {"state": "blocked", "last": last, "write": write})
         for _ in range(5):
             await asyncio.sleep(0)
@@ -485,3 +488,40 @@ async def test_a_last_without_a_status(hass):
         assert boiler.open == {}
     finally:
         await _close(hass, entry, patches)
+
+
+async def test_a_block_that_names_an_earlier_write(hass):
+    entry, bus, patches = await _entry(hass)
+    try:
+        writer = entry.runtime_data.writer
+        sent = {"key": KEY, "offer": OFFER, "value": 41, "expected": 40, "topic": SET, "time": time.time()}
+        writer.boiler.open.update({"a": dict(sent), "b": dict(sent)})
+        bus.emit("weishaupt/bridge/boiler_write", {"state": "blocked", "last": None, "write": {
+            "circuit": "ga315", "setting": "PumpSpeedMin", "before": 40, "requested": 41, "correlation_id": "a"}})
+        assert list(writer.boiler.open) == ["b"] and [c["result"] for c in writer.changes] == ["doubtful"]
+    finally:
+        await _close(hass, entry, patches)
+
+
+@pytest.mark.parametrize("after", [float("nan"), float("inf")])
+async def test_an_outcome_with_a_value_that_is_no_number(hass, after):
+    entry, bus, patches = await _entry(hass)
+    try:
+        writer = entry.runtime_data.writer
+        task = await _confirm(writer)
+        _answer(bus, await _command(bus), status="ok", after=after)
+        assert (await task)["read_back"] is None and [c["result"] for c in writer.changes] == ["ok"]
+    finally:
+        await _close(hass, entry, patches)
+
+
+async def test_a_change_told_after_a_reload_goes_to_the_new_journal(hass):
+    """An ordinary write that was under way."""
+    entry, bus, patches = await _entry(hass)
+    old = entry.runtime_data.writer
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    new = entry.runtime_data.writer
+    old._change("em2/SupplyMaxTemp", "70", "71", [], "ok")
+    assert new is not old and new.changes[-1]["key"] == "em2/SupplyMaxTemp" and new._journal_unsaved
+    assert not old._journal_unsaved
+    await _close(hass, entry, patches)

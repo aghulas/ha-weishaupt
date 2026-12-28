@@ -363,7 +363,9 @@ class BoilerSettings:
         if state.get("state") != "blocked" or (isinstance(last, dict) and last.get("status") == "doubtful"):
             return  # a block after a doubtful result is of that write, which was just told
         write = write if isinstance(write, dict) else {}
-        for cid, sent in list(self.open.items()):
+        for cid, sent in reversed(list(self.open.items())):  # the last one sent first
+            if write.get("correlation_id", cid) != cid:
+                continue
             circuit, _, name = str(sent.get("key")).partition("/")
             of_it = {"circuit": circuit, "setting": name, "before": sent.get("expected"), "requested": sent.get("value")}
             if any(isinstance(write.get(k), type(v)) and write[k] != v if isinstance(v, str)
@@ -373,9 +375,11 @@ class BoilerSettings:
             if waiting is None:
                 if write.get("setting"):
                     self._close(cid, {"status": "doubtful"})
+                    return
             elif not waiting.done():
                 self._started[cid].set()
                 waiting.set_result({"status": "doubtful", "reason": "interrupted"})
+                return
 
     async def async_stop(self) -> None:
         """The entry unloads: a write under way goes on in the bridge, and is told as unknown here, before the journal is

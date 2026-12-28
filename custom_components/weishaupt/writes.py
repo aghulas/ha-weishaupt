@@ -171,6 +171,8 @@ class WriteSpec:
             number = float(text)
         except ValueError:
             return None
+        if not math.isfinite(number):
+            return None
         if self.divisor < 0:  # what ebusd shows is the register times N
             return round_half_away(number / -self.divisor)
         return round_half_away(number * self.divisor)

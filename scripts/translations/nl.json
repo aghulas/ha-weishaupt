@@ -238,6 +238,39 @@
         }
       }
     },
+    "holiday_not_put_back": {
+      "title": "{device}: vakantieperiode na Standby niet teruggezet",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device}: vakantieperiode",
+            "description": "Standby heeft de twee jaren van de vakantieperiode van {device} gewist, of kan dat hebben gedaan. Ze werden niet of niet volledig teruggezet: {reason}.\n\nDe periode was {period}. Kijk op het toestel en voer, als ze ontbreekt, met de hand in:\n\n**{values}**\n\nHome Assistant probeert het niet opnieuw. Deze melding blijft staan tot u ze hier sluit."
+          }
+        }
+      }
+    },
+    "curve_not_put_back": {
+      "title": "{device}: instellingen van de stookkring niet teruggezet",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device}: type {type}",
+            "description": "Het type van de stookkring van {device} werd op {type} gezet. De waarden die voor dit type zijn bewaard, werden niet of niet volledig teruggezet: {reason}.\n\nControleer deze instellingen en voer, als het type nog {type} is, met de hand in:\n\n**{values}**\n\nHome Assistant probeert het niet opnieuw. Deze melding blijft staan tot u ze hier sluit."
+          }
+        }
+      }
+    },
+    "circuit_type_changed": {
+      "title": "{device}: controleer de instellingen voor het type {type}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device}: van {former} naar {type}",
+            "description": "Het type van de stookkring van {device} werd gewijzigd van {former} naar {type}. Voor → na de wijziging:\n\n**{values}**\n\nHome Assistant heeft deze instellingen niet geschreven. Stel waarden in die bij het type {type} passen. Voor vloerverwarming is de maximale aanvoertemperatuur hoogstens 50 °C: een hogere kan de vloer beschadigen."
+          }
+        }
+      }
+    },
     "stale_entities": {
       "title": "Entiteiten die niet meer in de definities staan",
       "description": "De gebruikte definities ({version}) bevatten deze entiteiten niet meer: {entities}.\n\nZe werden behouden omdat u ze gewijzigd hebt (naam, pictogram, ruimte, labels, aliassen, verborgen of uitgeschakeld, weergaveopties). Ze krijgen geen waarden meer. Verwijder ze in Instellingen → Apparaten & diensten → Entiteiten wanneer u ze niet meer nodig hebt; deze reparatie verdwijnt dan bij de volgende herlading."

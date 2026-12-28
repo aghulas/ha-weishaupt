@@ -48,6 +48,7 @@ from .report import async_register_view
 from .sensor import EXPERIMENTAL_SUFFIX
 from .services import async_register_services
 from .supervisor import addon_states
+from .put_back import async_forget
 from .writer import Writer, async_probe_build
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.NUMBER, Platform.SELECT, Platform.SENSOR,
@@ -525,6 +526,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.devices").async_remove()
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.journal").async_remove()
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.snapshots").async_remove()
+    await async_forget(hass, entry.entry_id)
     for issue in ("no_devices", "definitions_mismatch", "definitions_file", "stale_entities", "old_entities",
                   "ebusd_not_running", "ebusd_several", "status_not_established"):
         ir.async_delete_issue(hass, DOMAIN, f"{issue}_{entry.entry_id}")

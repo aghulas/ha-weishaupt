@@ -37,7 +37,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
 import uuid
 from collections import defaultdict, deque
@@ -67,8 +67,8 @@ from .ebusd import NOT_SENT, EbusdConnectionError, EbusdError, EbusdLate
 from .programs import DayError, Program, SlotSpec, format_day, parse_day, program_specs, range_of_raw, raws_of_day
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
 from .model import MODULE_REASON, ROOM_OR_MODULE, Message, in_language, language_of, signed_values, single_setting
-from .writes import (LinkedSetting, TimeSpec, WriteSpec, capability, concerned_by, linked, side_effects,
-                     write_specs)
+from .put_back import Plan, PutBack
+from .writes import LinkedSetting, TimeSpec, WriteSpec, capability, linked, side_effects, write_specs
 
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
@@ -118,6 +118,7 @@ class Pending:
     user_id: str | None
     created: float
     placeholders: dict[str, str] = field(default_factory=dict)
+    plan: Plan | None = None  # what the confirmation says is written after the change
 
 
 def _text(spec: WriteSpec, value: float | str | None, language: str = "en") -> str:
@@ -204,7 +205,8 @@ TIME_STEP = {"en": "15 minutes", "fr": "15 minutes", "de": "15 Minuten", "nl": "
 # The current value of a setting that reads its "off" (definitions 3.9.0 and later: the frost protection limit's 1.0),
 # in the confirmation.
 OFF_TEXT = {"en": "off", "fr": "arrêt", "de": "aus", "nl": "uit"}
-# What else the device changes with a setting (`side_effects`), in the confirmation: by the name of the setting.
+# What else the device changes with a setting (`side_effects`), by the name of the setting: in the confirmation, when it
+# could not be read, or may not be written, so that `put_back.py` cannot put it back.
 NOTE = {
     "en": {"OperatingMode": "Standby and back clears the holiday period of this room unit: the two years read 0 "
                             "afterwards. Note them ({held}) and enter them again once the unit has left Standby.",
@@ -344,6 +346,7 @@ class Writer:
         self.changes: list[dict[str, Any]] = []  # the write journal, persisted (`JOURNAL_KEEP`)
         self._journal_unsaved = False
         self.pending: dict[str, Pending] = {}
+        self.put_back = PutBack(self)
         self.programs: dict[str, Program] = {}  # programs whose slots the definitions prove writable
         self.last_day_writes: dict[tuple[str, int], dict[str, Any]] = {}  # (program, day) -> last write
         # entity of each setting key, (program, day) and the clock, for the logbook entry of a change
@@ -421,6 +424,7 @@ class Writer:
             if self._offers(circuit) and (self.hub.reading(version) is None or version in self.hub.restored):
                 await self._read_version(circuit, starting=True)
         self._watch_versions()
+        await self.put_back.async_setup()
 
     async def async_probe(self) -> str:
         self.capability, self.probe_answers = await probe_checksum(self.hub.client, self.specs, self.placeholders)
@@ -589,40 +593,42 @@ class Writer:
 
     async def _ask(self, spec: WriteSpec, value: float, user_id: str | None, inline: bool = False,
                    language: str | None = None) -> None:
-        """Create the confirmation. What the device may change by itself is read from it first, since the user is told to
-        note it and a setting is otherwise read every few hours only; without an answer in time, the last reading."""
-        if concerned_by(spec, self.hub.model):
-            if not side_effects(spec, value, self.hub.model):  # it depends on what the setting holds now
-                await self.hub.async_read_now((spec.key,))
-            if concerned := side_effects(spec, value, self.hub.model, self._held(spec)):
-                await self.hub.async_read_now(m.key for m in concerned)
-        self._create_pending(spec, value, user_id, inline, language)
+        """Create the confirmation. What the device may change by itself is read from it first, since what is put back
+        after the change is stated there (`put_back.py`), and a setting is otherwise read every few hours only."""
+        plan, note = await self.put_back.async_plan(spec, value, language or self._language())
+        self._create_pending(spec, value, user_id, inline, language, plan, note)
 
-    def _held(self, spec: WriteSpec) -> float | None:
-        """The value the setting has as last read, None when it is not known."""
-        reading = self.hub.reading(spec.key)
-        raw = spec.raw_of_values(reading) if reading else None
-        return None if raw is None else spec.value_of(raw)
+    def read_since(self, key: str, asked: float) -> bool:
+        """Whether the device itself answered this message after `asked` (time.time())."""
+        held = self.hub.readings.get(key)
+        return held is not None and held.read >= asked
+
+    async def settle(self) -> None:
+        """Wait until the device has changed what it changes by itself."""
+        await asyncio.sleep(SIDE_EFFECT_DELAY)
 
     def _read_again(self, spec: WriteSpec, value: float, before: float | None) -> None:
         """After a write: what the device may have changed with it is read again, and shown, a little later; the devices
-        that repeat those values (`shared_with`) too. Nothing is written back."""
+        that repeat those values (`shared_with`) too. Nothing is written back here: a confirmed change whose
+        confirmation states what follows is followed by `put_back.py`."""
+        if self.put_back.follows(spec.key):
+            return
         keys = {m.key for m in side_effects(spec, value, self.hub.model, before)}
         if not keys:
             return
         keys |= {m.key for m in self.hub.model.messages.values() if m.shared_with in keys}
 
         async def read() -> None:
-            await asyncio.sleep(SIDE_EFFECT_DELAY)
+            await self.settle()
             await self.hub.async_read_now(sorted(keys))
 
         self.hub.entry.async_create_background_task(self.hass, read(), f"weishaupt read after {spec.key}")
 
     def _create_pending(self, spec: WriteSpec, value: float, user_id: str | None, inline: bool = False,
-                        language: str | None = None) -> None:
+                        language: str | None = None, plan: Plan | None = None, note: str = "") -> None:
         for old in [p for p in self.pending.values() if p.key == spec.key]:
             self._drop_pending(old.id)
-        pending = Pending(uuid.uuid4().hex[:12], spec.key, value, user_id, time.time())
+        pending = Pending(uuid.uuid4().hex[:12], spec.key, value, user_id, time.time(), plan=plan)
         reading = self.hub.reading(spec.key)
         message = self.hub.model.messages[spec.key]
         language = language or self._language()
@@ -638,7 +644,7 @@ class Writer:
             "address": spec.zz, "register": spec.shown_register,
             "source": spec.source, "source_text": SOURCE_TEXT[language][spec.source],
             "minutes": str(PENDING_TTL // 60),
-            "about": self._about(message, language), "note": self._note(spec, value, language),
+            "about": self._about(message, language), "note": note,
         }
         self.pending[pending.id] = pending
         if inline:  # the panel asks in its own dialog, then calls async_confirm: no repair, no notification
@@ -664,21 +670,6 @@ class Writer:
         if not text or text.casefold() == in_language(message.label, language).strip().casefold():
             return ""
         return text[0].upper() + text[1:] + ("" if text.endswith((".", "!", "?")) else ".")
-
-    def _note(self, spec: WriteSpec, value: float, language: str) -> str:
-        """What else the device changes with this value, with what it holds there as last read (`-`: not read); empty for
-        a change without such a record."""
-        concerned = side_effects(spec, value, self.hub.model, self._held(spec))
-        if not concerned:
-            return ""
-
-        def shown(message: Message) -> str:
-            text = (self.hub.reading(message.key) or ("-",))[0]
-            unit = message.fields[0].unit
-            return f"{text} {unit}" if unit and text != "-" else text
-
-        held = ", ".join(f"{in_language(m.label, language)}: {shown(m)}" for m in concerned)
-        return NOTE[language][spec.name].format(held=held)
 
     @staticmethod
     def _current(spec: WriteSpec, reading: tuple[str, ...] | None, language: str,
@@ -738,7 +729,12 @@ class Writer:
             raise WriteFailed("expired", minutes=PENDING_TTL // 60)
         if pending.key == CLOCK_KEY:
             return await self.async_set_clock(user_id or pending.user_id)
-        return await self.async_write(pending.key, pending.value, user_id or pending.user_id, confirmed=True)
+        user_id = user_id or pending.user_id
+
+        def write() -> Awaitable[dict[str, Any]]:
+            return self.async_write(pending.key, pending.value, user_id, confirmed=True)
+
+        return await (write() if pending.plan is None else self.put_back.async_change(pending.plan, write, user_id))
 
     # ---- the write ------------------------------------------------------------------------------------------
 

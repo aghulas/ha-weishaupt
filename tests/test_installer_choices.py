@@ -210,9 +210,11 @@ def test_where_a_note_applies():
 
 async def test_the_note_of_standby(hass, fake, log, hass_ws_client):
     """In the repair and in the dialog of the panel, in the language of each, with the years last read; none for another
-    mode, for a module, or for a setting without such a record."""
+    mode, for a module, or for a setting without such a record. Here the dates make no period, which leaves nothing to put
+    back (`test_put_back`): the years are noted by hand."""
     _prepare(hass, fake)
-    fake.reads |= {MODE_1: "HeatingProgram1", "fs1/HolidayStartYear": "26", "fs1/HolidayEndYear": "27"}
+    fake.reads |= {MODE_1: "HeatingProgram1", "fs1/HolidayStartYear": "26", "fs1/HolidayEndYear": "27",
+                   "fs1/HolidayStartMonth": "0"}
     entry, writer = await writing(hass, fake, log)
     await settled(hass, entry)
     # hours old here, and never read: both are read from the device before the question; one without an answer stays so
@@ -240,7 +242,7 @@ async def test_the_note_of_standby(hass, fake, log, hass_ws_client):
     assert "löscht den Urlaubszeitraum" in notes[MODE_1, 1, "de"]
     assert "wist de vakantieperiode" in notes[MODE_1, 1, "nl"]
     assert all("26" in notes[MODE_1, 1, language] for language in ("fr", "de", "nl"))
-    assert "can also change other settings" in notes["fs3/HeatingCircuitType", 1, "en"]
+    assert "resets the slope of the heating curve" in notes["fs3/HeatingCircuitType", 1, "en"]
     assert {key for (key, value, _), note in notes.items() if not note} == {MODE_1, MODE_M3, MODE_KA, "ka/BlockingTime"}
     assert notes[MODE_1, 3, "en"] == ""
     assert fake.writes == []
@@ -298,13 +300,14 @@ async def test_what_the_device_changed_is_read_after_the_write(hass, fake, log, 
     monkeypatch.setattr(writer_module, "SIDE_EFFECT_DELAY", 0.0)
     _prepare(hass, fake)
     years = ("fs1/HolidayStartYear", "fs1/HolidayEndYear", "fs2/HolidayStartYear", "fs2/HolidayEndYear")
-    fake.reads |= {MODE_1: "HeatingProgram1", "fs3/GradientCurve": "21.0"} | dict.fromkeys(years, "26")
+    fake.reads |= {MODE_1: "HeatingProgram1", "fs3/GradientCurve": "21.0",
+                   "fs3/HeatingCircuitType": "Radiator70"} | dict.fromkeys(years, "26")
     entry, writer = await writing(hass, fake, log)
     await settled(hass, entry)
     hub = entry.runtime_data
     _, standby = await _asked(writer, MODE_1, 1)
     note, circuit_type = await _asked(writer, "fs3/HeatingCircuitType", 5)
-    assert "21.0" in note and "°C" in note and "only if you go back to the former type" in note
+    assert "21.0" in note and "°C" in note and "Home Assistant writes nothing more" in note
     fake.reads |= dict.fromkeys(years, "0") | {"fs3/GradientCurve": "12.5"}
     await writer.async_confirm(standby, None)
     await wait_until(lambda: all(hub.reading(key) == ("0",) for key in years))
@@ -330,9 +333,9 @@ async def test_what_the_device_changed_is_read_after_the_write_through_the_bridg
             assert "Holiday start year: 26" in note
             refresh.reset_mock()
             await writer.async_confirm(pending, None)
-            await wait_until(lambda: refresh.await_count == 1)
-            assert list(refresh.await_args.args[0]) == ["fs1/HolidayEndYear", "fs1/HolidayStartYear",
-                                                        "fs2/HolidayEndYear", "fs2/HolidayStartYear"]
+            await wait_until(lambda: refresh.await_count == 2)
+            assert {key for call in refresh.await_args_list for key in call.args[0]} == {
+                "fs1/HolidayEndYear", "fs1/HolidayStartYear", "fs2/HolidayEndYear", "fs2/HolidayStartYear"}
     finally:
         await _close(hass, entry, patches)
 

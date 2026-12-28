@@ -238,6 +238,39 @@
         }
       }
     },
+    "holiday_not_put_back": {
+      "title": "{device} : période de vacances non remise après Standby",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device} : période de vacances",
+            "description": "Standby a effacé, ou a pu effacer, les deux années de la période de vacances de {device}. Elles n'ont pas été remises, ou pas entièrement : {reason}.\n\nLa période était {period}. Regardez la période sur l'appareil et, si elle manque, saisissez à la main :\n\n**{values}**\n\nHome Assistant ne réessaie pas. Ce message reste jusqu'à ce que vous le fermiez ici."
+          }
+        }
+      }
+    },
+    "curve_not_put_back": {
+      "title": "{device} : réglages du circuit de chauffage non remis",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device} : type {type}",
+            "description": "Le type du circuit de chauffage de {device} a été réglé sur {type}. Les valeurs gardées pour ce type n'ont pas été remises, ou pas entièrement : {reason}.\n\nVérifiez ces réglages et, si le type est toujours {type}, saisissez à la main :\n\n**{values}**\n\nHome Assistant ne réessaie pas. Ce message reste jusqu'à ce que vous le fermiez ici."
+          }
+        }
+      }
+    },
+    "circuit_type_changed": {
+      "title": "{device} : vérifiez les réglages pour le type {type}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device} : de {former} à {type}",
+            "description": "Le type du circuit de chauffage de {device} est passé de {former} à {type}. Avant → après le changement :\n\n**{values}**\n\nHome Assistant n'a pas écrit ces réglages. Réglez des valeurs qui conviennent au type {type}. Pour un plancher chauffant, la température de départ maximale est de 50 °C au plus : une valeur plus élevée peut abîmer le sol."
+          }
+        }
+      }
+    },
     "stale_entities": {
       "title": "Entités qui ne sont plus dans les définitions",
       "description": "Les définitions utilisées ({version}) n'ont plus ces entités : {entities}.\n\nElles ont été gardées parce que vous les avez modifiées (nom, icône, pièce, étiquettes, alias, masquées ou désactivées, options d'affichage). Elles n'auront plus de valeur. Supprimez-les dans Paramètres → Appareils et services → Entités quand vous n'en avez plus besoin ; cette réparation disparaît alors au rechargement suivant."

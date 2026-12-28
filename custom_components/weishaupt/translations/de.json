@@ -238,6 +238,39 @@
         }
       }
     },
+    "holiday_not_put_back": {
+      "title": "{device}: Urlaubszeitraum nach Standby nicht wieder eingetragen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device}: Urlaubszeitraum",
+            "description": "Standby hat die beiden Jahre des Urlaubszeitraums von {device} gelöscht oder kann sie gelöscht haben. Sie wurden nicht oder nicht vollständig wieder eingetragen: {reason}.\n\nDer Zeitraum war {period}. Sehen Sie am Gerät nach und geben Sie, falls er fehlt, von Hand ein:\n\n**{values}**\n\nHome Assistant versucht es nicht erneut. Diese Meldung bleibt, bis Sie sie hier schließen."
+          }
+        }
+      }
+    },
+    "curve_not_put_back": {
+      "title": "{device}: Einstellungen des Heizkreises nicht wieder eingetragen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device}: Typ {type}",
+            "description": "Der Typ des Heizkreises von {device} wurde auf {type} gestellt. Die für diesen Typ gemerkten Werte wurden nicht oder nicht vollständig wieder eingetragen: {reason}.\n\nPrüfen Sie diese Einstellungen und geben Sie, wenn der Typ noch {type} ist, von Hand ein:\n\n**{values}**\n\nHome Assistant versucht es nicht erneut. Diese Meldung bleibt, bis Sie sie hier schließen."
+          }
+        }
+      }
+    },
+    "circuit_type_changed": {
+      "title": "{device}: Einstellungen für den Typ {type} prüfen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device}: von {former} auf {type}",
+            "description": "Der Typ des Heizkreises von {device} wurde von {former} auf {type} geändert. Vor → nach der Änderung:\n\n**{values}**\n\nHome Assistant hat diese Einstellungen nicht geschrieben. Stellen Sie Werte ein, die zum Typ {type} passen. Bei Fußbodenheizung beträgt die maximale Vorlauftemperatur höchstens 50 °C: Eine höhere kann den Boden beschädigen."
+          }
+        }
+      }
+    },
     "stale_entities": {
       "title": "Entitäten, die nicht mehr in den Definitionen stehen",
       "description": "Die genutzten Definitionen ({version}) enthalten diese Entitäten nicht mehr: {entities}.\n\nSie wurden behalten, weil Sie sie geändert haben (Name, Symbol, Bereich, Labels, Aliasse, ausgeblendet oder deaktiviert, Anzeigeoptionen). Sie erhalten keine Werte mehr. Entfernen Sie sie unter Einstellungen → Geräte & Dienste → Entitäten, wenn Sie sie nicht mehr brauchen; diese Reparatur verschwindet dann beim nächsten Neuladen."

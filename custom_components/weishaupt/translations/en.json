@@ -238,6 +238,39 @@
         }
       }
     },
+    "holiday_not_put_back": {
+      "title": "{device}: holiday period not put back after Standby",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device}: holiday period",
+            "description": "Standby cleared, or may have cleared, the two years of the holiday period of {device}. They were not put back, or not completely: {reason}.\n\nThe period was {period}. Look at the period on the device and, if it is missing, enter by hand:\n\n**{values}**\n\nHome Assistant does not try again. This message stays until you close it here."
+          }
+        }
+      }
+    },
+    "curve_not_put_back": {
+      "title": "{device}: settings of the heating circuit not put back",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device}: type {type}",
+            "description": "The type of the heating circuit of {device} was set to {type}. The values kept for this type were not put back, or not completely: {reason}.\n\nCheck these settings and, if the type is still {type}, enter by hand:\n\n**{values}**\n\nHome Assistant does not try again. This message stays until you close it here."
+          }
+        }
+      }
+    },
+    "circuit_type_changed": {
+      "title": "{device}: check the settings for the type {type}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{device}: from {former} to {type}",
+            "description": "The type of the heating circuit of {device} was changed from {former} to {type}. Before → after the change:\n\n**{values}**\n\nHome Assistant did not write these settings. Set values that fit the type {type}. For floor heating the maximum flow temperature is 50 °C at most: a higher one can damage the floor."
+          }
+        }
+      }
+    },
     "stale_entities": {
       "title": "Entities no longer in the definitions",
       "description": "The definitions in use ({version}) no longer have these entities: {entities}.\n\nThey were kept because you changed them (name, icon, area, labels, aliases, hidden or disabled, display options). They will not get values again. Remove them in Settings → Devices & services → Entities when you no longer need them; this repair then goes away at the next reload."

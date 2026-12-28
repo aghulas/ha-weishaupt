@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.components.repairs import RepairsFlow
+from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import entity_registry as er
@@ -26,6 +26,8 @@ async def async_create_fix_flow(hass: HomeAssistant, issue_id: str, data: dict[s
         return RemoveAbsentDeviceFlow(data or {})
     if (data or {}).get("kind") == "ebusd_choice":
         return EbusdChoiceFlow(data or {})
+    if (data or {}).get("kind") == "notice":
+        return ConfirmRepairFlow()  # what was not put back (put_back.py), with the values: read, then closed
     return ConfirmWriteFlow(data or {})
 
 

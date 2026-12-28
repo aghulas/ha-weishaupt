@@ -1259,6 +1259,13 @@ class MqttWriter(Writer):
         if isinstance(writes, dict) and "max_per_hour" in writes:
             self.follow_bridge_limit(writes["max_per_hour"])
         self._watch_versions()
+        await self.put_back.async_setup()
+
+    def read_since(self, key: str, asked: float) -> bool:
+        """Every state of a circuit repeats its values: only the result of a `refresh` says that one was read, and the
+        state after it holds the value read. A write is read back by the bridge."""
+        read, held = self._mqtt_hub.device_read.get(key, 0.0), self.hub.readings.get(key)
+        return read >= asked and held is not None and held.when >= read
 
     async def _read_version(self, circuit: str, starting: bool = False) -> None:
         """Ask the bridge to read the version from the device, twice when it is busy, as long as a write would wait for
@@ -1266,8 +1273,7 @@ class MqttWriter(Writer):
         version, asked = ROOM_OR_MODULE[circuit], time.time()
         for _ in range(2):
             await self.hub.async_refresh([version])
-            read, held = self._mqtt_hub.device_read.get(version, 0.0), self.hub.readings.get(version)
-            if read >= asked and held is not None and held.when >= read:
+            if self.read_since(version, asked):
                 self._version_read[circuit] = time.monotonic()
                 return
 

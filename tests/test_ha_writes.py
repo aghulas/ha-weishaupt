@@ -5,7 +5,6 @@ import json
 import sqlite3
 import time
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -13,6 +12,7 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from pytest_homeassistant_custom_component.common import async_capture_events
 
 from custom_components.weishaupt.const import DOMAIN, EVENT_CHANGE, EVENT_WRITE
+from custom_components.weishaupt.ebusd import EbusdClient
 from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.writer import ConfirmationPending, WriteFailed
 from ha_common import make_entry, paced, settled, setup, slots_of, state_of
@@ -472,7 +472,7 @@ async def test_a_write_that_failed_says_only_what_is_known(hass, fake, log, monk
     if isinstance(what, str) and what.startswith("ERR"):
         monkeypatch.setattr(fake, "_write", lambda source, circuit, text: what)
     else:
-        send, connections = client.write_register, []
+        connections = []
 
         async def answer(reader, stream):
             connections.append((reader, stream))
@@ -486,11 +486,10 @@ async def test_a_write_that_failed_says_only_what_is_known(hass, fake, log, monk
         if what == "no connection":
             server.close()
 
-        async def send_there(*args):
-            with patch.object(client, "port", port), patch.object(client, "timeout", 0.05):
-                return await send(*args)
-
-        monkeypatch.setattr(client, "write_register", send_there)
+        # a client of its own for the write: the reader goes on with the other one, and must not be sent there, where its
+        # request would fail and ebusd count as away. The timeout is also that of the connection: a second, for a busy machine
+        there = EbusdClient("127.0.0.1", port, timeout=1.0)
+        monkeypatch.setattr(client, "write_register", there.write_register)
     with pytest.raises(WriteFailed) as err:
         await writer.async_write("em2/RoomSetbackTemp", 21.0, None)
     assert err.value.code == code

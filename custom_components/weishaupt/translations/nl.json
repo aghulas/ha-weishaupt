@@ -707,6 +707,12 @@
       "boiler_outputs_mfa1": {
         "name": "Uitgang MFA1"
       },
+      "gas_boiler_a_automatchangeovervalve": {
+        "name": "Aansturing omschakelklep (automaat)"
+      },
+      "gas_boiler_a_automatdemandbits": {
+        "name": "Warmwateraanvraag (automaat)"
+      },
       "gas_boiler_a_installerparameters0_ebussupply": {
         "name": "eBus-voeding (P71)"
       },
@@ -2925,6 +2931,9 @@
       },
       "clock_offset": {
         "name": "Klokafwijking van de installatie"
+      },
+      "gas_boiler_a_automatcyclelock": {
+        "name": "Branderblokkering tegen pendelen (automaat)"
       },
       "gas_boiler_a_automatdhwtemp": {
         "name": "Warmwatertemperatuur (automaat)"

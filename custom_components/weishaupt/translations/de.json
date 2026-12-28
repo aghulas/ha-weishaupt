@@ -707,6 +707,12 @@
       "boiler_outputs_mfa1": {
         "name": "Ausgang MFA1"
       },
+      "gas_boiler_a_automatchangeovervalve": {
+        "name": "Ansteuerung Umschaltventil (Automat)"
+      },
+      "gas_boiler_a_automatdemandbits": {
+        "name": "Warmwasseranforderung (Automat)"
+      },
       "gas_boiler_a_installerparameters0_ebussupply": {
         "name": "eBUS-Speisung (P71)"
       },
@@ -2925,6 +2931,9 @@
       },
       "clock_offset": {
         "name": "Uhrzeitabweichung der Anlage"
+      },
+      "gas_boiler_a_automatcyclelock": {
+        "name": "Brennertaktsperre (Automat)"
       },
       "gas_boiler_a_automatdhwtemp": {
         "name": "Warmwassertemperatur (Automat)"

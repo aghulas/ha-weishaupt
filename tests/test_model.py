@@ -28,7 +28,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.9.0"
+    assert release_of(model.version) == "4.9.1"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -49,7 +49,7 @@ def test_model_of_the_release(model):
     # 124 more hypotheses of the manager and the room units
     # 4.9.0: the hot-water setpoint in force of the WTC-GB (5 hypotheses) is an alternate, or gone on boiler E; one more of
     # the WRSol. Nothing public is added or removed: 97 more settings are written
-    assert len(model.messages) == 3481 and len(model.hypotheses) == 1050
+    assert len(model.messages) == 3481 and len(model.hypotheses) == 1035
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
                                      *(f"gas-boiler-a-{n}" for n in range(2, 6)), "gas-boiler-a-early", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
@@ -271,11 +271,11 @@ def test_fixtures_of_the_release(model, golden):
     fixtures = json.loads((DATA / "fixtures.json").read_text())
     assert fixtures["schema"] == 2 and fixtures["definitions"]["version"] == model.version
     # 4.1.0: the fixtures also hold readings of the alternates (the level `service`, not in `messages`, ignored by
-    # the integration): 76 of 63 alternates (4.7.1: 4 of the 3 of ga315; 4.8.0: 6; 4.9.0: 4 more of two programs of ka), checked against the alternates' own fields below
+    # the integration): 78 of 64 alternates (4.7.1: 4 of the 3 of ga315; 4.8.0: 6; 4.9.0: 4 more of two programs of ka; 4.9.1: 2 of the clock of fs1), checked against the alternates' own fields below
     metadata = json.loads((ROOT / "custom_components" / "weishaupt" / "metadata.json").read_text(encoding="utf-8"))
     alternates = {key: _message(key, a) for key, a in metadata["alternates"].items()}
     of_alternates = [r for r in fixtures["readings"] if f"{r['circuit']}/{r['message']}" in alternates]
-    assert len(of_alternates) == 76 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
+    assert len(of_alternates) == 78 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
         key for key in alternates if not key.startswith("ob_")  # 4.7.0: no oil boiler 2 to 5 was read
         and not key.endswith("/AutomatDHWSetpoint")  # 4.9.0: read inside longer requests only
         and (not key.startswith("fs") or key.startswith("fs1/"))}  # 4.8.0: read on one room unit at 35
@@ -312,7 +312,8 @@ def test_fixtures_of_the_release(model, golden):
     # 4.8.0: 8 more: 7 of the three messages of ga315 it makes public (fan speed, pump signal and its range), one of
     # fs1/SupplyMinTemp
     # 4.9.0: 505 more, 395 of them the changes and read-backs of the 97 settings it opens; 51 more messages have a telegram
-    assert len(readings) == 1850 and len(captured) == 873
+    # 4.9.1: 13 more: 9 of the three messages of ga315 it makes public, 3 of its status, a heat demand
+    assert len(readings) == 1863 and len(captured) == 876
     # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was

@@ -707,6 +707,12 @@
       "boiler_outputs_mfa1": {
         "name": "Sortie MFA1"
       },
+      "gas_boiler_a_automatchangeovervalve": {
+        "name": "Commande de la vanne d'inversion (automate)"
+      },
+      "gas_boiler_a_automatdemandbits": {
+        "name": "Demande d'eau chaude (automate)"
+      },
       "gas_boiler_a_installerparameters0_ebussupply": {
         "name": "Alimentation eBUS (P71)"
       },
@@ -2925,6 +2931,9 @@
       },
       "clock_offset": {
         "name": "Écart de l'horloge de l'installation"
+      },
+      "gas_boiler_a_automatcyclelock": {
+        "name": "Anti-court-cycle du brûleur (automate)"
       },
       "gas_boiler_a_automatdhwtemp": {
         "name": "Température d'eau chaude (automate)"

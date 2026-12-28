@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.9.0",
-  "commit": "0107c47",
-  "messages": 3606
+  "version": "4.9.1",
+  "commit": "0de63b7",
+  "messages": 3609
  },
  "verified": {
   "by": "ebusd",
@@ -11,9 +11,9 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 3606,
-  "covered": 936,
-  "readings": 1937,
+  "messages": 3609,
+  "covered": 940,
+  "readings": 1952,
   "by_kind": {
    "live": {
     "messages": 253,
@@ -28,8 +28,8 @@
     "covered": 273
    },
    "diagnostic": {
-    "messages": 932,
-    "covered": 117
+    "messages": 935,
+    "covered": 121
    },
    "state": {
     "messages": 92,
@@ -47,7 +47,7 @@
    },
    "gas-boiler-a": {
     "messages": 120,
-    "covered": 30
+    "covered": 33
    },
    "gas-boiler-a-early": {
     "messages": 45,
@@ -82,8 +82,8 @@
     "covered": 0
    },
    "room1": {
-    "messages": 340,
-    "covered": 176
+    "messages": 341,
+    "covered": 177
    },
    "boiler3": {
     "messages": 51,
@@ -130,7 +130,7 @@
     "covered": 0
    },
    "room2": {
-    "messages": 334,
+    "messages": 335,
     "covered": 166
    },
    "boiler4": {
@@ -150,7 +150,7 @@
     "covered": 0
    },
    "room3": {
-    "messages": 188,
+    "messages": 189,
     "covered": 168
    },
    "boiler5": {
@@ -291,10 +291,8 @@
    "ga315/PowerDemand",
    "ga315/UserSettings",
    "ga315/AutomatStandby",
-   "ga315/AutomatDemandBits",
    "ga315/AutomatReleaseBits",
    "ga315/AutomatInputs",
-   "ga315/AutomatChangeoverValve",
    "ga315/AutomatOutputs",
    "ga315/AutomatIgnition",
    "ga315/AutomatSeparatorByte",
@@ -322,7 +320,6 @@
    "ga315/FaultHistoryEntry6",
    "ga315/ManufacturerSettings1",
    "ga315/ManufacturerSettings2",
-   "ga315/AutomatCycleLock",
    "ga315/AutomatIonisationSetpoint",
    "ob/PowerDemand",
    "ob/FaultHistoryEntry1",
@@ -490,11 +487,12 @@
    "ga315_2/TotalCounters",
    "ga315_2/AutomatPumpSignalRange",
    "ga315_2/AutomatPumpSignal",
-   "ga315_2/AutomatStandby",
    "ga315_2/AutomatDemandBits",
+   "ga315_2/AutomatChangeoverValve",
+   "ga315_2/AutomatCycleLock",
+   "ga315_2/AutomatStandby",
    "ga315_2/AutomatReleaseBits",
    "ga315_2/AutomatInputs",
-   "ga315_2/AutomatChangeoverValve",
    "ga315_2/AutomatOutputs",
    "ga315_2/AutomatIgnition",
    "ga315_2/AutomatSeparatorByte",
@@ -522,7 +520,6 @@
    "ga315_2/FaultHistoryEntry6",
    "ga315_2/ManufacturerSettings1",
    "ga315_2/ManufacturerSettings2",
-   "ga315_2/AutomatCycleLock",
    "ga315_2/AutomatIonisationSetpoint",
    "ga315_2/UserSettings",
    "ga315_2/AutomatOutsideTemp",
@@ -1291,11 +1288,12 @@
    "ga315_3/TotalCounters",
    "ga315_3/AutomatPumpSignalRange",
    "ga315_3/AutomatPumpSignal",
-   "ga315_3/AutomatStandby",
    "ga315_3/AutomatDemandBits",
+   "ga315_3/AutomatChangeoverValve",
+   "ga315_3/AutomatCycleLock",
+   "ga315_3/AutomatStandby",
    "ga315_3/AutomatReleaseBits",
    "ga315_3/AutomatInputs",
-   "ga315_3/AutomatChangeoverValve",
    "ga315_3/AutomatOutputs",
    "ga315_3/AutomatIgnition",
    "ga315_3/AutomatSeparatorByte",
@@ -1323,7 +1321,6 @@
    "ga315_3/FaultHistoryEntry6",
    "ga315_3/ManufacturerSettings1",
    "ga315_3/ManufacturerSettings2",
-   "ga315_3/AutomatCycleLock",
    "ga315_3/AutomatIonisationSetpoint",
    "ga315_3/UserSettings",
    "ga315_3/AutomatOutsideTemp",
@@ -1746,6 +1743,7 @@
    "fs2/SwitchOnAdvance",
    "fs2/ReducedOperation",
    "fs2/DHWSwitchDiff",
+   "fs2/SystemTime",
    "fs2/SolarYieldDHW",
    "fs2/SolarYieldDHWCondition",
    "fs2/ScreedStartTemp",
@@ -2032,11 +2030,12 @@
    "ga315_4/TotalCounters",
    "ga315_4/AutomatPumpSignalRange",
    "ga315_4/AutomatPumpSignal",
-   "ga315_4/AutomatStandby",
    "ga315_4/AutomatDemandBits",
+   "ga315_4/AutomatChangeoverValve",
+   "ga315_4/AutomatCycleLock",
+   "ga315_4/AutomatStandby",
    "ga315_4/AutomatReleaseBits",
    "ga315_4/AutomatInputs",
-   "ga315_4/AutomatChangeoverValve",
    "ga315_4/AutomatOutputs",
    "ga315_4/AutomatIgnition",
    "ga315_4/AutomatSeparatorByte",
@@ -2064,7 +2063,6 @@
    "ga315_4/FaultHistoryEntry6",
    "ga315_4/ManufacturerSettings1",
    "ga315_4/ManufacturerSettings2",
-   "ga315_4/AutomatCycleLock",
    "ga315_4/AutomatIonisationSetpoint",
    "ga315_4/UserSettings",
    "ga315_4/AutomatOutsideTemp",
@@ -2372,6 +2370,7 @@
    "fs6/CircProgramSun3",
    "fs6/RoomSensorConfig",
    "fs3/DHWSwitchDiff",
+   "fs3/SystemTime",
    "fs3/SolarYieldDHW",
    "fs3/SolarYieldDHWCondition",
    "fs3/ScreedStartTemp",
@@ -2508,11 +2507,12 @@
    "ga315_5/TotalCounters",
    "ga315_5/AutomatPumpSignalRange",
    "ga315_5/AutomatPumpSignal",
-   "ga315_5/AutomatStandby",
    "ga315_5/AutomatDemandBits",
+   "ga315_5/AutomatChangeoverValve",
+   "ga315_5/AutomatCycleLock",
+   "ga315_5/AutomatStandby",
    "ga315_5/AutomatReleaseBits",
    "ga315_5/AutomatInputs",
-   "ga315_5/AutomatChangeoverValve",
    "ga315_5/AutomatOutputs",
    "ga315_5/AutomatIgnition",
    "ga315_5/AutomatSeparatorByte",
@@ -2540,7 +2540,6 @@
    "ga315_5/FaultHistoryEntry6",
    "ga315_5/ManufacturerSettings1",
    "ga315_5/ManufacturerSettings2",
-   "ga315_5/AutomatCycleLock",
    "ga315_5/AutomatIonisationSetpoint",
    "ga315_5/UserSettings",
    "ga315_5/AutomatOutsideTemp",
@@ -51255,6 +51254,459 @@
    "evidence": "ww-push-room-unit",
    "date": "2026-12-26",
    "note": "circulation run of the push"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatCycleLock",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "5c 13 08",
+   "slave": "00 01 2c",
+   "telegram": "31085000035c1308/0300012c",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "value": 5.0
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 5.0
+   },
+   "text": "0;5.00",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "heating run, P34 5 min"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatCycleLock",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "5c 13 08",
+   "slave": "00 01 0f",
+   "telegram": "31085000035c1308/0300010f",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "value": 4.52
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 4.52
+   },
+   "text": "0;4.52",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "271 s left, 29 s after the burner stopped"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatCycleLock",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "5c 13 08",
+   "slave": "00 00 10",
+   "telegram": "31085000035c1308/03000010",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "value": 0.27
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 0.27
+   },
+   "text": "0;0.27",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "16 s left"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatCycleLock",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "5c 13 08",
+   "slave": "00 00 00",
+   "telegram": "31085000035c1308/03000000",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "value": 0.0
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 0.0
+   },
+   "text": "0;0.00",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "no lock"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatChangeoverValve",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "74 01 28",
+   "slave": "00 14",
+   "telegram": "3108500003740128/020014",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "changeovervalvedhw": "off"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "changeovervalvedhw": "off"
+   },
+   "text": "0;off",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "heating run"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatChangeoverValve",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "74 01 28",
+   "slave": "00 5c",
+   "telegram": "3108500003740128/02005c",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "changeovervalvedhw": "on"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "changeovervalvedhw": "on"
+   },
+   "text": "0;on",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "hot water, burner on"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatChangeoverValve",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "74 01 28",
+   "slave": "00 58",
+   "telegram": "3108500003740128/020058",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "changeovervalvedhw": "on"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "changeovervalvedhw": "on"
+   },
+   "text": "0;on",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "hot water, pump run-on"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatDemandBits",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "7d 01 21",
+   "slave": "00 f6",
+   "telegram": "31085000037d0121/0200f6",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "dhwdemand": "on"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "dhwdemand": "on"
+   },
+   "text": "0;on",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "hot water, burner on"
+  },
+  {
+   "circuit": "ga315",
+   "message": "AutomatDemandBits",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "7d 01 21",
+   "slave": "00 f4",
+   "telegram": "31085000037d0121/0200f4",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "dhwdemand": "off"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "dhwdemand": "off"
+   },
+   "text": "0;off",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "tank at its setpoint, pump run-on"
+  },
+  {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 07 77 42 4f 52 ff 64 00 08 05 08 32",
+   "telegram": "f1fe500a0d010777424f52ff640008050832/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "flame": "off",
+    "burnerrunning": "on",
+    "load": 79,
+    "supplytemp": 41.0,
+    "dhwtemp": 50.0,
+    "supplysettemp": 50
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "GasValve1Check",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "off",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 0,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "on",
+    "ukn3_8": 0,
+    "load": 79,
+    "supplytemp": 41.0,
+    "storagetemp": null,
+    "dhwtemp": 50.0,
+    "outsidetemp": 8.0,
+    "outsideweightedtemp": 8.02,
+    "supplysettemp": 50
+   },
+   "text": "1;GasValve1Check;1;1;1;off;on;on;on;0;0;1;0;0;0;0;on;0;79;41.0;-;50.0;8.000;8.020;50",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "start of a heating run, no flame yet",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 42 22 5c ff 64 00 08 05 08 32",
+   "telegram": "f1fe500a0d01067f42225cff640008050832/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "operatingphase": "BurnerInOperation",
+    "flame": "on",
+    "burnerrunning": "on",
+    "load": 34,
+    "supplytemp": 46.0
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 0,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "on",
+    "ukn3_8": 0,
+    "load": 34,
+    "supplytemp": 46.0,
+    "storagetemp": null,
+    "dhwtemp": 50.0,
+    "outsidetemp": 8.0,
+    "outsideweightedtemp": 8.02,
+    "supplysettemp": 50
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;0;0;0;on;0;34;46.0;-;50.0;8.000;8.020;50",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "heating run",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ga315",
+   "message": "Status",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 82 3b 8e ff 50 00 08 05 08 32",
+   "telegram": "f1fe500a0d01067f823b8eff500008050832/",
+   "device": "gas-boiler-a",
+   "expect": {
+    "operatingphase": "BurnerInOperation",
+    "flame": "on",
+    "burnerrunning": "off",
+    "load": 59,
+    "supplytemp": 71.0,
+    "dhwtemp": 40.0
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "ukn2_8": 0,
+    "ukn3_1": 0,
+    "ukn3_2": 1,
+    "ukn3_3": 0,
+    "ukn3_4": 0,
+    "ukn3_5": 0,
+    "ukn3_6": 0,
+    "burnerrunning": "off",
+    "ukn3_8": 1,
+    "load": 59,
+    "supplytemp": 71.0,
+    "storagetemp": null,
+    "dhwtemp": 40.0,
+    "outsidetemp": 8.0,
+    "outsideweightedtemp": 8.02,
+    "supplysettemp": 50
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;0;0;1;0;0;0;0;off;1;59;71.0;-;40.0;8.000;8.020;50",
+   "evidence": "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+   "date": "2026-12-27",
+   "note": "hot water: the bit is off with the flame on",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "fs1",
+   "message": "SystemTime",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "04 09 00",
+   "slave": "16 18",
+   "telegram": "3135502203040900/021618",
+   "device": "room1",
+   "expect": {
+    "hour": 22,
+    "minute": 24
+   },
+   "decoded": {
+    "hour": 22,
+    "minute": 24
+   },
+   "text": "22;24",
+   "evidence": "room-unit-time-register",
+   "date": "2026-12-27",
+   "note": "SystemHour and SystemMinute gave the same"
+  },
+  {
+   "circuit": "fs1",
+   "message": "SystemTime",
+   "type": "read",
+   "qq": "31",
+   "zz": "35",
+   "pbsb": "5022",
+   "master": "04 09 00",
+   "slave": "16 2a",
+   "telegram": "3135502203040900/02162a",
+   "device": "room1",
+   "expect": {
+    "hour": 22,
+    "minute": 42
+   },
+   "decoded": {
+    "hour": 22,
+    "minute": 42
+   },
+   "text": "22;42",
+   "evidence": "room-unit-time-register",
+   "date": "2026-12-27"
+  },
+  {
+   "circuit": "fs1",
+   "message": "PowerDemand",
+   "type": "passive",
+   "qq": "30",
+   "zz": "f1",
+   "pbsb": "0507",
+   "master": "bb 04 20 03 00 80 ff 50 ff",
+   "telegram": "30f1050709bb0420030080ff50ff/",
+   "device": "room1",
+   "expect": {
+    "status": 187,
+    "ukn2": 4,
+    "heatdemandtemp": 50.0,
+    "dhwsettemp": 40.0
+   },
+   "decoded": {
+    "status": 187,
+    "ukn2": 4,
+    "heatdemandtemp": 50.0,
+    "ukn5": "00 80",
+    "modulation": null,
+    "dhwsettemp": 40.0,
+    "ukn9": null
+   },
+   "text": "187;4;50.00;00 80;-;40.0;-",
+   "evidence": "ww-push-room-unit",
+   "date": "2026-12-27",
+   "without": [
+    "ka"
+   ]
   }
  ]
 }

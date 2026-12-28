@@ -163,7 +163,7 @@ async def test_a_change_waiting_for_its_confirmation_is_withdrawn(hass, fake, lo
 
 async def test_over_the_bridge(hass, entity_registry_enabled_by_default):
     """The bridge publishes the version with the values of the circuit."""
-    entry, bus, patches = await _mqtt(hass, "4.9.0", CIRCUITS)
+    entry, bus, patches = await _mqtt(hass, "4.9.1", CIRCUITS)
     try:
         writer = entry.runtime_data.writer
         writer.set_switch(True)
@@ -188,7 +188,7 @@ async def test_over_the_bridge(hass, entity_registry_enabled_by_default):
 async def test_over_the_bridge_the_version_is_asked_before_the_write(hass, answer, held,
                                                                      entity_registry_enabled_by_default):
     """Also when one is held: every state of the circuit repeats it, however long ago the device gave it."""
-    entry, bus, patches = await _mqtt(hass, "4.9.0", CIRCUITS)
+    entry, bus, patches = await _mqtt(hass, "4.9.1", CIRCUITS)
     try:
         hub = entry.runtime_data
         if held is not None:

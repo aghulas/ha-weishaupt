@@ -45,7 +45,7 @@ def model(data):
 def _grouped_as_hypotheses(data: dict) -> dict:
     """A copy of the metadata with the three grouped reads back among the hypotheses, as 4.1.0 released them."""
     copied = copy.deepcopy(data)
-    copied["definitions"]["version"] = "4.9.1"
+    copied["definitions"]["version"] = "4.9.2"
     for key, (ident, registers, _) in PAIRS.items():
         message = copied["alternates"].pop(key)
         del message["alternate"]
@@ -63,24 +63,24 @@ def _entity_keys(model: Model) -> set[str]:
 
 
 def test_the_bundled_release(model):
-    assert release_of(model.version) == "4.9.0" and model.commit == "0107c47"
+    assert release_of(model.version) == "4.9.1" and model.commit == "0de63b7"
     # 4.0.0: 1329 messages, 326 hypotheses; 4.1.0: 47 more hypotheses, nothing else added, removed or renamed;
     # 4.2.0: test_definitions_4_2.py
-    assert len(model.messages) == 3481 and len(model.hypotheses) == 1050
+    assert len(model.messages) == 3481 and len(model.hypotheses) == 1035
     assert {m.level for m in model.hypotheses.values()} == {HYPOTHESIS_LEVEL}
 
 
 def test_the_alternates_are_ignored(data, model):
-    """125 alternates (ka 42, ob 13, bc1 and bc2 2, bc3 and bc4 1; 4.9.0: the hot-water setpoint in force of the four WTC-GB; 4.8.0: 2 of each room unit and the load of ga315; 4.7.1: 3 temperatures of ga315; 4.7.0: 11 on each of ob_2 to ob_5; 4.1.0: 54, ob 10), all at the level `service`, each naming its twin in `messages`.
+    """128 alternates (4.9.1: the clock of fs1 to fs3 in one register; ka 42, ob 13, bc1 and bc2 2, bc3 and bc4 1; 4.9.0: the hot-water setpoint in force of the four WTC-GB; 4.8.0: 2 of each room unit and the load of ga315; 4.7.1: 3 temperatures of ga315; 4.7.0: 11 on each of ob_2 to ob_5; 4.1.0: 54, ob 10), all at the level `service`, each naming its twin in `messages`.
     None is a message of the model, none an entity, none a member of a group; the model is the same without the
     key."""
     alternates = data["alternates"]
-    assert len(alternates) == 125
+    assert len(alternates) == 128
     by_circuit: dict[str, int] = {}
     for key in alternates:
         by_circuit[key.split("/")[0]] = by_circuit.get(key.split("/")[0], 0) + 1
     assert by_circuit == {"ka": 42, "ob": 13, "bc1": 2, "bc2": 2, "bc3": 1, "bc4": 1, "ga315": 4, **{f"ob_{n}": 11 for n in range(2, 6)},
-                          **{f"fs{n}": 2 for n in range(1, 9)}}
+                          **{f"fs{n}": 3 if n <= 3 else 2 for n in range(1, 9)}}
     assert {a["level"] for a in alternates.values()} == {"service"}
     assert all(a["alternate"]["message"] in model.messages for a in alternates.values())
     assert not set(alternates) & set(model.messages)
@@ -117,7 +117,7 @@ async def test_ebusd_granted_service_lists_alternates(hass, fake, entity_registr
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert release_of(hub.model.version) == "4.9.0" and hub.mismatches == []
+    assert release_of(hub.model.version) == "4.9.1" and hub.mismatches == []
     assert not ir.async_get(hass).issues
     assert not [t for _, t in fake.reads_of() if "BurnerHoursRegister" in t or "-c ka DHWProgramMon1" in t]
     ids = [e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)]
@@ -147,8 +147,8 @@ async def test_the_bridge_reads_the_grouped_hypotheses(hass, data):
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     text = json.dumps(_grouped_as_hypotheses(data)).encode()
-    (folder / "weishaupt-metadata-4.9.1.json").write_bytes(text)
-    (folder / "sha256sums-4.9.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.9.1.json\n")
+    (folder / "weishaupt-metadata-4.9.2.json").write_bytes(text)
+    (folder / "sha256sums-4.9.2.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.9.2.json\n")
     entry, bus, patches = await _mqtt(hass, "4.1.0", ["ob", "ka", "broadcast"], info_extra=EXPERIMENTAL_ON)
     registry = er.async_get(hass)
     try:

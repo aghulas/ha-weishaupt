@@ -713,11 +713,12 @@ outputs:                            # mfa1, mfa2, va, circulation: the outputs w
 An output of the system manager is drawn only once you give its place, as a pump on a header (`boilers_flow`,
 `boilers_return`, `circuits_flow`, `circuits_return`) or on a circulation loop at the tank (`hot_water`): its
 function setting tells what it is set to, not what is wired to it. The editor shows that setting beside each
-output when its sensor is enabled (it is not at first), the separation as detected, and marks what was set by hand. Without a name an output bears what it is set
-to.
+output when its sensor is enabled (it is not at first), the separation as detected, and marks what was set by hand.
+Without a name an output bears what it is set to, or its own (*MFA 1*). A choice taken back leaves the drawing as
+detected.
 
-Still not drawn: a buffer tank, a solar circuit, the outputs of the boilers. A value whose entity is disabled is left out; enable the entity to
-see it. On a wide card the headers lie across; on a narrow one (a phone) the same diagram stands upright. In a
+Still not drawn: a buffer tank, a solar circuit, the outputs of the boilers. A value whose entity is disabled is left
+out; enable the entity to see it. On a wide card the headers lie across; on a narrow one (a phone) the same diagram stands upright. In a
 sections view the card takes the width of its section. The three pipe colours follow the theme variables
 `--weishaupt-flow-supply-color`, `--weishaupt-flow-return-color` and `--weishaupt-flow-hot-water-color` when a theme
 sets them. With several installations, use a card for each.
@@ -1265,6 +1266,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.21 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.20 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.20 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.19 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.19 | 4.10.0 (the Weishaupt2MQTT bridge 0.7.0 has 4.9.0: nothing is lost); the setting of a boiler: with the bridge 0.8.0 only | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.17 | 4.9.0, as the Weishaupt2MQTT bridge 0.7.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1519,6 +1521,12 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.21.0 (2026-12-30): **the flow chart card can be corrected in its editor** (see
+  [Dashboard card: the flow chart](#dashboard-card-the-flow-chart)): a name and radiators or floor for a circuit, another
+  separation than the one detected, a circuit or the hot water left out when it is not connected, and the place of a pump
+  on an output of the system manager (a desludging or circulation pump, for example). It changes the drawing only: nothing
+  is sent to the installation. A card without corrections draws what it drew. Tried in a Home Assistant 2026.10.4 with a
+  simulated bus. The definitions stay 4.10.0. No entity changes, and nothing has to be done.
 - 2.20.1 (2026-12-30): **a new icon**, with the Weishaupt wordmark, of the same family as the one of the app
   Weishaupt2MQTT. The integration stays unofficial. The flow chart of 2.20.0 was since seen on an installation, at a
   standstill: two boilers, a plate heat exchanger, three circuits and hot water, drawn without a setting. Nothing else

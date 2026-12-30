@@ -1499,7 +1499,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.20.0 (not released): **a flow chart of the installation as a dashboard card** (see
+- 2.20.0 (2026-12-30): **a flow chart of the installation as a dashboard card** (see
   [Dashboard card: the flow chart](#dashboard-card-the-flow-chart)): boilers, plate heat exchanger or low-loss header,
   heating circuits and hot water, with their live values. It is drawn from what the installation has, reads only, and is
   there for every user. Tried in a Home Assistant 2026.10.4 with a simulated bus, not yet on an installation.

@@ -690,6 +690,11 @@ The drawing is worked out from the installation, nothing is placed by hand:
 | a direct circuit | the manager's own circuit, a module without a flow sensor, or a room unit alone |
 | the hot-water tank | a hot-water sensor answering, on the manager or on the boiler |
 
+A circuit is called *Circuit 1*, *Circuit 2* and so on until you give its device a name in Home Assistant. After a
+start through your own ebusd, the drawing is complete once the values have been read, a few minutes: until then a
+separation can be missing or shown as the other kind. The sensor of P43 is disabled when created: enable it when the
+kind drawn is not yours.
+
 What the bus does not tell is not drawn: an output used for something else than its function setting says, a
 circulation pump, a buffer tank, a solar circuit. A value whose entity is disabled is left out; enable the entity to
 see it. On a wide card the headers lie across; on a narrow one (a phone) the same diagram stands upright. In a
@@ -1240,6 +1245,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.20 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.19 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.19 | 4.10.0 (the Weishaupt2MQTT bridge 0.7.0 has 4.9.0: nothing is lost); the setting of a boiler: with the bridge 0.8.0 only | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.17 | 4.9.0, as the Weishaupt2MQTT bridge 0.7.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.16 | 4.8.0, as the Weishaupt2MQTT bridge 0.6.9 | 0.6.0 to 4.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1493,6 +1499,13 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.20.0 (not released): **a flow chart of the installation as a dashboard card** (see
+  [Dashboard card: the flow chart](#dashboard-card-the-flow-chart)): boilers, plate heat exchanger or low-loss header,
+  heating circuits and hot water, with their live values. It is drawn from what the installation has, reads only, and is
+  there for every user. Tried in a Home Assistant 2026.10.4 with a simulated bus, not yet on an installation.
+  **A dashboard no longer shows "Custom element doesn't exist" for the cards of this integration**: when the browser
+  had their file ready before Home Assistant's own, they were forgotten until the page was loaded again.
+  The definitions stay 4.10.0. No entity changes, and nothing has to be done.
 - 2.19.0 (2026-12-28; there is no 2.18.0): **one setting of a boiler can be changed**, the minimum pump speed (P42)
   of a gas boiler WTC-A of software 03.15, through the bridge 0.8.0 with the definitions 4.10.0 and its option
   `boiler_writes_enabled`, off by default. **Not tried on a real boiler by this project: read the warning in [What is writable](#what-is-writable) first.** Every other boiler and setting, and
@@ -1948,7 +1961,7 @@ The release notes on GitHub give each version in full; here only what changed wh
 - `frontend/src/weishaupt-card.ts` is the dashboard card of one weekly program; the week grid is shared with the
   panel (`src/week-grid.ts`). Both bundles are built by `npm run build`.
   The installation card (`src/installation-card.ts`) and the flow chart card (`src/flow-card.ts`, its detection
-  in `src/flow.ts`) ride in the same bundle.
+  in `src/flow.ts`) ride in the same bundle. The cards are registered through `src/register.ts`, which says why.
 - `brand/` holds the images Home Assistant and HACS show; they are drawn by `scripts/make_brand.py`
   (an own mark, no vendor logo).
 

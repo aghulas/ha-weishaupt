@@ -34,6 +34,11 @@ const OUTPUT_NAMES: Record<OutputKey, string> = { mfa1: "MFA 1", mfa2: "MFA 2", 
 /** The outputs drawn on the headers of one side of the separation. */
 const onHeaders = (flow: Flow, side: "boilers" | "circuits"): FlowOutput[] =>
   flow.outputs.filter((o) => o.place === `${side}_flow` || o.place === `${side}_return`);
+/** The rooms they need along the headers: one on the flow and one on the return share a room. */
+const rooms = (outputs: FlowOutput[]): number => {
+  const supply = outputs.filter((o) => o.place!.endsWith("_flow")).length;
+  return Math.max(supply, outputs.length - supply);
+};
 const isSaid = (fact: Fact): boolean => !["unknown", "unavailable", ""].includes(fact.state.state);
 const circulating = (flow: Flow): FlowOutput[] => (flow.water ? flow.outputs.filter((o) => o.place === "hot_water") : []);
 
@@ -45,9 +50,12 @@ export function ladder(flow: Flow, wide: boolean) {
   const first = 64;
   const slot = wide ? 136 : 62; // the room of an output on a header
   const sourceEnd = first + sources * step - step / 2 + (gap ? (wide ? 34 : 10) : 0); // where the boilers' side ends
-  const separation = sourceEnd + onHeaders(flow, "boilers").length * slot + gap / 2;
+  // across, the first room begins in what the last boiler, and the first circuit, leave free beside them
+  const spare = wide && gap ? 44 : 0;
+  const sourceRooms = rooms(onHeaders(flow, "boilers")), userRooms = rooms(onHeaders(flow, "circuits"));
+  const separation = sourceEnd + (sourceRooms ? sourceRooms * slot - spare : 0) + gap / 2;
   const userStart = gap ? separation + gap / 2 + (wide ? 10 : 44) : separation;
-  const usersSlots = onHeaders(flow, "circuits").length * slot;
+  const usersSlots = userRooms ? userRooms * slot - spare : 0;
   const firstUser = userStart + usersSlots + step / 2;
   const loop = circulating(flow).length ? (wide ? 80 : 44) : 0; // the circulation loop beyond the tank
   const end = firstUser + Math.max(users - 1, 0) * step + (users ? (wide ? 176 : 156) + loop : sources ? 0 : 60)
@@ -55,7 +63,7 @@ export function ladder(flow: Flow, wide: boolean) {
   const top = wide ? 78 : 44; // where the flow header lies
   const across = top + SPAN + (wide ? 60 : 34);
   return {
-    step, gap, first, slot, sourceEnd, userStart, separation, firstUser, end, top,
+    step, gap, first, slot, spare, sourceEnd, userStart, separation, firstUser, end, top,
     width: wide ? end : across, height: wide ? across : end,
   };
 }
@@ -126,7 +134,9 @@ export class WeishauptFlowCard extends LitElement {
     const empty = !flow.boilers.length && !flow.circuits.length && !flow.water;
     const gone = Boolean(config.installation) && !installationsOf(this.hass).some((i) => i.entry_id === config.installation);
     // wide when the drawing with its headers across keeps its text readable in the room the card has
-    const wide = (this._width ?? 0) >= ladder(flow, true).width * 0.8;
+    // (a little smaller with outputs placed: one of them alone does not turn the drawing)
+    const placed = onHeaders(flow, "boilers").length + onHeaders(flow, "circuits").length + circulating(flow).length;
+    const wide = (this._width ?? 0) >= ladder(flow, true).width * (placed ? 0.75 : 0.8);
     const deviceName = (entityId: string): string => {
       const entry = this.hass.entities?.[entityId];
       const device = entry?.device_id ? this.hass.devices?.[entry.device_id] : undefined;
@@ -235,7 +245,7 @@ export class WeishauptFlowCard extends LitElement {
 
     // the headers, as far as the last rung or the last output drawn on them
     const upstream = onHeaders(flow, "boilers"), downstream = onHeaders(flow, "circuits");
-    const usersEnd = users ? lastUser : size.userStart + downstream.length * size.slot;
+    const usersEnd = users ? lastUser : size.userStart + rooms(downstream) * size.slot;
     const header = (from: number, to: number, on: boolean | null): void => {
       pipe([[from, 0], [to, 0]], "supply", on);
       pipe([[from, SPAN], [to, SPAN]], "return", on);
@@ -265,8 +275,11 @@ export class WeishauptFlowCard extends LitElement {
         value(x + (supply ? 22 : -22), y + 15, output.state, supply ? "start" : "end");
       }
     };
-    upstream.forEach((output, i) => placed(output, size.sourceEnd + (i + 0.5) * size.slot));
-    downstream.forEach((output, i) => placed(output, size.userStart + (i + 0.5) * size.slot));
+    for (const [outputs, start] of [[upstream, size.sourceEnd - size.spare], [downstream, size.userStart]] as const) {
+      for (const way of ["_flow", "_return"]) {
+        outputs.filter((o) => o.place!.endsWith(way)).forEach((o, i) => placed(o, start + (i + 0.5) * size.slot));
+      }
+    }
 
     // the separation spans both headers
     if (size.gap) {
@@ -394,6 +407,7 @@ export class WeishauptFlowCard extends LitElement {
         beside(far, SPAN * 0.62, [{ note: nameOf(loop) }, { fact: loop.state }], "below");
       }
       if (wide && !loop) text(x + 45, y - 6, t(lang, "ov_hot_water"), "n");
+      else if (wide) text(x + 12, y - 50, t(lang, "ov_hot_water"), "n"); // the loop takes the place beside the tank
       else text(x, y - 50, t(lang, "ov_hot_water"), "n", "middle");
     }
 

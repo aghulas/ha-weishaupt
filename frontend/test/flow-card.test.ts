@@ -138,6 +138,20 @@ test("the corrections of the configuration are drawn, and the drawing grows by w
   assert.throws(() => c.setConfig({ type: "x", circuits: [1] }));
 });
 
+test("one output placed does not turn the drawing of a wide card; one on the flow and one on the return share a room", () => {
+  const rung = {} as never;
+  const plant = (...places: string[]) => ({
+    boilers: [rung, rung], circuits: [rung, rung, rung], water: rung, separation: "plate_exchanger",
+    outputs: places.map((place) => ({ place })),
+  }) as unknown as Parameters<typeof ladder>[0];
+  const bare = ladder(plant(), true).width;
+  for (const place of ["boilers_return", "circuits_flow", "hot_water"]) {
+    assert.ok(ladder(plant(place), true).width * 0.75 <= bare * 0.8 + 1, place);
+  }
+  assert.equal(ladder(plant("boilers_flow", "boilers_return"), true).width, ladder(plant("boilers_return"), true).width);
+  assert.ok(ladder(plant("boilers_return", "boilers_return"), true).width > ladder(plant("boilers_return"), true).width);
+});
+
 test("the editor: what is detected, what is set by hand, and a configuration without leftovers", () => {
   const editor = new (customElements.get("weishaupt-flow-card-editor") as unknown as { new (): any })();
   editor.scheduleUpdate = () => undefined;

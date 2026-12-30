@@ -713,7 +713,7 @@ outputs:                            # mfa1, mfa2, va, circulation: the outputs w
 An output of the system manager is drawn only once you give its place, as a pump on a header (`boilers_flow`,
 `boilers_return`, `circuits_flow`, `circuits_return`) or on a circulation loop at the tank (`hot_water`): its
 function setting tells what it is set to, not what is wired to it. The editor shows that setting beside each
-output, the separation as detected, and marks what was set by hand. Without a name an output bears what it is set
+output when its sensor is enabled (it is not at first), the separation as detected, and marks what was set by hand. Without a name an output bears what it is set
 to.
 
 Still not drawn: a buffer tank, a solar circuit, the outputs of the boilers. A value whose entity is disabled is left out; enable the entity to

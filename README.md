@@ -970,6 +970,9 @@ seconds the clock master is ahead of the clock of ebusd's host (negative: behind
 and time broadcast, which ebusd keeps: no request to the bus, read every minute. It is unknown when
 the last broadcast came from ebusd itself, and when ebusd's host does not agree with Home Assistant
 on the time within two minutes (another time zone or clock): the figure would then mean nothing.
+Without a system manager the room unit is the clock master, and it sends no second: the offset is then
+exact to the minute only. Through the Weishaupt2MQTT bridge the sensor stays unknown: the bridge does
+not say when the broadcast came.
 
 With writes enabled, a button **Set the clock from Home Assistant** (same device). Regulation
 class: pressing it opens a confirmation in *Repairs* with the current offset. Confirmed, the
@@ -1526,6 +1529,11 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.22.1 (2026-12-30): **the clock offset is known on an installation without a system manager.** There the room unit
+  (WCM-FS) sends the date and time without a second, which was taken for no broadcast: the offset stayed unknown, and
+  *Set the clock* sent 0 °C as outside temperature instead of the one last heard. Found by
+  [raedically](https://github.com/raedically) in the Weishaupt2MQTT bridge. For a direct connection to ebusd; through the
+  bridge nothing changes. The definitions stay 4.10.0. No entity changes, and nothing has to be done.
 - 2.22.0 (2026-12-30): **the panel shows the flow chart** in its installation overview, under the tiles, with no card to
   add. It is drawn as detected, without the corrections of a card. Where it stands upright (a phone, a small window) it is
   folded under its title, and a click opens it. The dashboard card does not change. Tried in a Home Assistant 2026.10.4

@@ -1270,6 +1270,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2.22 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.21 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.21 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.20 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.20 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.19 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.19 | 4.10.0 (the Weishaupt2MQTT bridge 0.7.0 has 4.9.0: nothing is lost); the setting of a boiler: with the bridge 0.8.0 only | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1525,6 +1526,10 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.22.0 (2026-12-30): **the panel shows the flow chart** in its installation overview, under the tiles, with no card to
+  add. It is drawn as detected, without the corrections of a card. Where it stands upright (a phone, a small window) it is
+  folded under its title, and a click opens it. The dashboard card does not change. Tried in a Home Assistant 2026.10.4
+  with a simulated bus. The definitions stay 4.10.0. No entity changes, and nothing has to be done.
 - 2.21.0 (2026-12-30): **the flow chart card can be corrected in its editor** (see
   [Dashboard card: the flow chart](#dashboard-card-the-flow-chart)): a name and radiators or floor for a circuit, another
   separation than the one detected, a circuit or the hot water left out when it is not connected, and the place of a pump

@@ -661,6 +661,42 @@ value or a fault opens its entity. The visual editor sets the title, the boxes, 
 there are several, the installation. With several installations, use a card for each: a single card for all of them
 has one box for the system, one for hot water and one per boiler number, whichever installation the values are from.
 
+## Dashboard card: the flow chart
+
+*Add card → Weishaupt flow chart*, or
+
+```yaml
+type: custom:weishaupt-flow-card
+title: Boiler room                  # optional
+installation: 01JABCDEF…            # optional, with several installations: the config entry shown, all by default
+```
+
+The installation drawn as a hydraulic diagram, with its live values where they are measured: each boiler between
+the return and the flow header (flame, load, flow and return temperature, pump), the hydraulic separation when there
+is one (plate heat exchanger or low-loss header, with its sensors), each heating circuit (pump, mixing valve, flow
+temperature and setpoint, room temperature) and the hot-water tank (temperature, setpoint, loading pump). A pipe is
+faded while what drives it is off and moves while it runs. For every user who sees the dashboard: like the
+installation card it reads only the states of the integration's entities already in the browser, calls no command,
+asks nothing from the bus and writes nothing. A value or a fault opens its entity.
+
+The drawing is worked out from the installation, nothing is placed by hand:
+
+| Drawn | From |
+|---|---|
+| a boiler | the boilers the system manager reports, or the boiler alone |
+| a plate heat exchanger | the boilers' pump control mode (P43), else the manager's primary sensor B24 answering |
+| a low-loss header | P43, else the sensor B22 of the manager or the header sensor of a boiler answering |
+| a circuit with a mixing valve | an extension module whose flow sensor answers |
+| a direct circuit | the manager's own circuit, a module without a flow sensor, or a room unit alone |
+| the hot-water tank | a hot-water sensor answering, on the manager or on the boiler |
+
+What the bus does not tell is not drawn: an output used for something else than its function setting says, a
+circulation pump, a buffer tank, a solar circuit. A value whose entity is disabled is left out; enable the entity to
+see it. On a wide card the headers lie across; on a narrow one (a phone) the same diagram stands upright. In a
+sections view the card takes the width of its section. The three pipe colours follow the theme variables
+`--weishaupt-flow-supply-color`, `--weishaupt-flow-return-color` and `--weishaupt-flow-hot-water-color` when a theme
+sets them. With several installations, use a card for each.
+
 ## Dashboard card: one weekly program
 
 The integration adds a card to the dashboards (nothing to install): *Add card → Weishaupt weekly program*, or
@@ -1911,6 +1947,8 @@ The release notes on GitHub give each version in full; here only what changed wh
   build); the workflow *Frontend* rebuilds it and fails when it differs. It needs Node 24 or later.
 - `frontend/src/weishaupt-card.ts` is the dashboard card of one weekly program; the week grid is shared with the
   panel (`src/week-grid.ts`). Both bundles are built by `npm run build`.
+  The installation card (`src/installation-card.ts`) and the flow chart card (`src/flow-card.ts`, its detection
+  in `src/flow.ts`) ride in the same bundle.
 - `brand/` holds the images Home Assistant and HACS show; they are drawn by `scripts/make_brand.py`
   (an own mark, no vendor logo).
 

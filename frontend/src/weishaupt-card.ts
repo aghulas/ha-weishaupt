@@ -8,6 +8,7 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import "./week-grid.ts";
 import "./installation-card.ts"; // the installation card rides in the same module, loaded on every dashboard
+import "./flow-card.ts"; // and so does the flow chart card
 import {
   addDragged, clockText, dayTextEntities, dragRange, failureText, formatDay, isoWeekday, isProgramSensor, languageOf, minutesNow, parseDay,
   t, weekFromAttributes, WEEKDAYS, writeSwitch,

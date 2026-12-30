@@ -108,7 +108,7 @@ export function boilerNumber(id: string | null | undefined): number | null {
 }
 
 /** The id in the definitions of the device of an entity, from its identifier (`<entry>_oil-boiler-2`). */
-function definedDevice(hass: Hass, deviceId: string | null | undefined): string | null {
+export function definedDevice(hass: Hass, deviceId: string | null | undefined): string | null {
   const found = deviceId ? hass.devices?.[deviceId]?.identifiers?.find(([domain]) => domain === "weishaupt") : undefined;
   return found ? found[1].slice(found[1].indexOf("_") + 1) : null;
 }

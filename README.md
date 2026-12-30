@@ -1273,7 +1273,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2.22 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.21 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
+| 2.22 | 4.10.1 from 2.22.2, as the Weishaupt2MQTT bridge 0.8.2; 4.10.0 before, as the bridge 0.8.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.21 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.20 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.20 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.19 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.19 | 4.10.0 (the Weishaupt2MQTT bridge 0.7.0 has 4.9.0: nothing is lost); the setting of a boiler: with the bridge 0.8.0 only | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1303,9 +1303,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.10.0 (`weishaupt-metadata-4.10.0.json`: 3483 messages, 1035 of
+The integration ships the metadata file of definitions 4.10.1 (`weishaupt-metadata-4.10.1.json`: 3483 messages, 1035 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT bridge 0.8.0 is made for 4.10.0) and builds everything from it. Its 131
+only; the Weishaupt2MQTT bridge 0.8.2 is made for 4.10.1) and builds everything from it. Its 131
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1339,6 +1339,8 @@ used (outside the accepted range) and a repair says so: remove it.
 
 When a message or a field is renamed, its entity keeps its entity id and history: the metadata says which name it
 had.
+
+**Definitions 4.10.1 and an ebusd or a bridge still on 4.10.0.** No difference: the files ebusd loads are the same in both.
 
 **Definitions 4.10.0 and an ebusd or a bridge still on 4.9.0.** The hot-water switching differential of the room units 1 and 3 is
 read only until both are on 4.9.3 or later. Otherwise only a gas boiler WTC-A of software 03.15 sees a difference, five new
@@ -1529,6 +1531,12 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.22.2 (not released): **a missing sensor is no longer shown as a temperature** in four more readings, with the definitions 4.10.1:
+  the room temperature and the outside temperature of a room unit (-100 °C), the hot-water temperature of an oil boiler
+  WTC-OB (-40 °C) and the one kept with each fault in its history (-60, -50 or -40 °C). The sensors read unknown with the
+  attribute `no_sensor`, the panel says "no sensor", and the fault history gives no value. Seen on two oil boilers by
+  [raedically](https://github.com/raedically). ebusd and the bridge need no update for it. No entity changes, and nothing
+  has to be done; the values Home Assistant recorded before stay in its history.
 - 2.22.1 (2026-12-30): **the clock offset is known on an installation without a system manager.** There the room unit
   (WCM-FS) sends the date and time without a second, which was taken for no broadcast: the offset stayed unknown, and
   *Set the clock* sent 0 °C as outside temperature instead of the one last heard. Found by

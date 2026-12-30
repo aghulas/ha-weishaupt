@@ -139,3 +139,11 @@ def test_the_last_broadcast_as_ebusd_gives_it(golden):
     assert offset(broadcast, "f1", received) is None  # sent by ebusd itself
     stale = received.replace(hour=(received.hour + 1) % 24)
     assert offset(broadcast, "31", stale) is None  # another clock or time zone, or old
+
+
+def test_a_room_unit_that_is_the_clock_master_sends_no_second():
+    """`30 fe 0700` `00 09 ff 14 23 06 01 01 25`, a WCM-FS without a system manager: 9.0 °C, 23:14, 6 January 2025."""
+    broadcast = parse_find("broadcast Datetime = 30fe0700090009ff142306010125 / - [lastup=2025-01-06 23:16:00, active read]")
+    assert (broadcast.source, broadcast.carried, broadcast.outside) == ("30", datetime(2025, 1, 6, 23, 14), 9.0)
+    assert offset(broadcast, "31", broadcast.received) == -120.0
+    assert parse_find("broadcast Datetime = 30fe0700090009ffff2306010125 / - [lastup=2025-01-06 23:16:00, active read]") is None

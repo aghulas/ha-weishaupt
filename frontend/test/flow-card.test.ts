@@ -185,6 +185,13 @@ test("in the panel: the drawing alone, of the entities the panel gives, and noth
   const shown = markup(c.render());
   assert.match(shown, /<svg/);
   assert.doesNotMatch(shown, /<h2|class="fault"/);
+  assert.doesNotMatch(shown, /1 of 2/); // the tiles of the page say it
+  c._width = 600; // upright it is longer than a screen: folded, until the reader opens it
+  assert.doesNotMatch(markup(c.render()), /<svg/);
+  c._unfolded = true;
+  assert.match(markup(c.render()), /<svg/);
+  c._unfolded = undefined;
+  c._width = 1400;
   c.only = new Set(["sensor.b1_supply", "binary_sensor.b1_flame"]);
   const one = markup(c.render());
   assert.match(one, /class="v"[^>]*>68</);

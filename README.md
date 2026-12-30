@@ -724,7 +724,8 @@ sections view the card takes the width of its section. The three pipe colours fo
 sets them. With several installations, use a card for each.
 
 The panel shows the same drawing in its installation overview, under the tiles, as detected: the corrections of a
-card's configuration belong to that card and are not applied there.
+card's configuration belong to that card and are not applied there. Where the room makes it stand upright (a phone, a
+small window), it is folded under its title: click the title to open it.
 
 ## Dashboard card: one weekly program
 

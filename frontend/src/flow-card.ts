@@ -71,7 +71,7 @@ export function ladder(flow: Flow, wide: boolean) {
 export class WeishauptFlowCard extends LitElement {
   static properties = {
     hass: { attribute: false }, only: { attribute: false }, embedded: { type: Boolean },
-    _config: { state: true }, _width: { state: true },
+    _config: { state: true }, _width: { state: true }, _unfolded: { state: true },
   };
 
   declare hass: Hass;
@@ -79,6 +79,7 @@ export class WeishauptFlowCard extends LitElement {
   declare embedded: boolean; // in the panel: the drawing alone, the page around it has the title, the faults and the banner
   declare _config: FlowCardConfig;
   declare _width: number | undefined; // of the card, once measured
+  declare _unfolded: boolean | undefined; // in the panel: what the reader chose, else the upright drawing is folded
   private _observer?: ResizeObserver;
 
   setConfig(config: FlowCardConfig): void {
@@ -148,14 +149,22 @@ export class WeishauptFlowCard extends LitElement {
       const device = entry?.device_id ? this.hass.devices?.[entry.device_id] : undefined;
       return device?.name_by_user ?? device?.name ?? entityId;
     };
-    const running = flow.boilers.filter((b) => b.running).length;
-    const line = (label: string, fact: Fact | null): TemplateResult | typeof nothing => (fact
-      ? html`<span>${label} <button class="value" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></span>`
-      : nothing);
     if (this.embedded && (empty || flow.away)) return html``; // the page says it, and keeps the last values in its boxes
-    return html`<div class="card ${this.embedded ? "embedded" : ""}">
-      ${this.embedded ? nothing : html`<h2>${title}</h2>`}
-      ${flow.faults.length && !this.embedded
+    if (this.embedded) {
+      // upright, the drawing is longer than a screen: folded, it leaves the tables of the page in sight
+      const shown = this._unfolded ?? wide;
+      const turn = (event: Event): void => {
+        event.preventDefault();
+        this._unfolded = !shown;
+      };
+      return html`<details class="embedded" ?open=${shown}>
+        <summary @click=${turn}>${title}</summary>
+        ${shown ? this._body(flow, wide, lang) : nothing}
+      </details>`;
+    }
+    return html`<div class="card">
+      <h2>${title}</h2>
+      ${flow.faults.length
         ? html`<div class="faults" role="alert">
             ${flow.faults.map(
               (f) => html`<button class="fault" @click=${() => this._open(f.entity_id)}>
@@ -167,19 +176,28 @@ export class WeishauptFlowCard extends LitElement {
       ${flow.away ? html`<p class="message away" role="status">${t(lang, "inst_card_unavailable")}</p>` : nothing}
       ${empty
         ? html`<p class="message">${t(lang, gone ? "inst_card_gone" : "inst_card_empty")}</p>`
-        : html`<p class="mode">
-              ${flow.boilers.length > 1
-                ? html`<span>${t(lang, "flow_boilers")} <b>${t(lang, "ov_running_of", { n: running, total: flow.boilers.length })}</b></span>`
-                : nothing}
-              ${line(t(lang, "ov_flow_set"), flow.demand)} ${wide ? nothing : line(t(lang, "ov_outside"), flow.outside)}
-            </p>
-            ${this._drawing(flow, wide, lang)}
-            <p class="legend">
-              <span><i class="supply"></i>${t(lang, "flow_supply")}</span> <span><i class="return"></i>${t(lang, "flow_return")}</span>
-              ${flow.water ? html`<span><i class="dhw"></i>${t(lang, "ov_hot_water")}</span>` : nothing}
-              <span><i class="idle"></i>${t(lang, "flow_legend_idle")}</span>
-            </p>`}
+        : this._body(flow, wide, lang)}
     </div>`;
+  }
+
+  /** The line above the drawing, the drawing and its legend. In the panel the tiles above say the rest. */
+  private _body(flow: Flow, wide: boolean, lang: string): TemplateResult {
+    const running = flow.boilers.filter((b) => b.running).length;
+    const line = (label: string, fact: Fact | null): TemplateResult | typeof nothing => (fact
+      ? html`<span>${label} <button class="value" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></span>`
+      : nothing);
+    return html`<p class="mode">
+          ${flow.boilers.length > 1 && !this.embedded
+            ? html`<span>${t(lang, "flow_boilers")} <b>${t(lang, "ov_running_of", { n: running, total: flow.boilers.length })}</b></span>`
+            : nothing}
+          ${line(t(lang, "ov_flow_set"), flow.demand)} ${wide || this.embedded ? nothing : line(t(lang, "ov_outside"), flow.outside)}
+        </p>
+        ${this._drawing(flow, wide, lang)}
+        <p class="legend">
+          <span><i class="supply"></i>${t(lang, "flow_supply")}</span> <span><i class="return"></i>${t(lang, "flow_return")}</span>
+          ${flow.water ? html`<span><i class="dhw"></i>${t(lang, "ov_hot_water")}</span>` : nothing}
+          <span><i class="idle"></i>${t(lang, "flow_legend_idle")}</span>
+        </p>`;
   }
 
   /** The diagram. `u` runs along the headers and `v` across them, from the flow header (0) to the return (SPAN). */
@@ -445,11 +463,10 @@ export class WeishauptFlowCard extends LitElement {
       box-shadow: var(--ha-card-box-shadow, none);
       padding: 12px 16px 16px;
     }
-    .card.embedded {
-      background: none;
-      border: none;
-      box-shadow: none;
-      padding: 0;
+    .embedded summary {
+      cursor: pointer;
+      font-weight: 500;
+      padding: 4px 0;
     }
     h2 {
       font-size: var(--ha-card-header-font-size, 20px);

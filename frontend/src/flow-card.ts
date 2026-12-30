@@ -10,6 +10,7 @@ import { LitElement, css, html, nothing, svg, type TemplateResult } from "lit";
 import { languageOf, t } from "./format.ts";
 import { flowOf, isOn, valveOf, type Flow, type FlowBoiler, type FlowCircuit } from "./flow.ts";
 import { entitiesOf, factName, installationsOf, stateText, unitTitle, type Fact } from "./installation.ts";
+import { register } from "./register.ts";
 import type { Hass } from "./types.ts";
 
 export interface FlowCardConfig {
@@ -170,12 +171,12 @@ export class WeishauptFlowCard extends LitElement {
       const kept = lines.filter((l) => l.note !== undefined || l.fact);
       kept.forEach((l, i) => {
         const dx = wide ? 17 : 0;
-        const dy = wide ? 5 + i * 17 : side === "below" ? 26 + i * 16 : -14 - (kept.length - 1 - i) * 16;
+        const dy = wide ? 5 + i * 17 : side === "below" ? 26 + i * 16 : -21 - (kept.length - 1 - i) * 16;
         if (l.note !== undefined) text(x + dx, y + dy, l.note, "s", wide ? "start" : "middle");
         else value(x + dx, y + dy, l.fact!, wide ? "start" : "middle", l.words);
       });
     };
-    const short = (name: string): string => (name.length > 18 ? `${name.slice(0, 17)}…` : name);
+    const short = (name: string, most = 18): string => (name.length > most ? `${name.slice(0, most - 1)}…` : name);
 
     // the symbols, drawn here
     const pump = (u: number, v: number, on: boolean | null, forward: boolean): void => {
@@ -266,7 +267,7 @@ export class WeishauptFlowCard extends LitElement {
           class=${on ? "fire" : "line"}></path>`);
       beside(u, SPAN * 0.14, [{ fact: boiler.supply }, { note: boiler.supply ? t(lang, "flow_supply") : undefined }]);
       const title = short(unitTitle(this.hass, boiler.unit, lang));
-      const phase = boiler.phase ? short(stateText(this.hass, boiler.phase.state)) : "";
+      const phase = boiler.phase ? short(stateText(this.hass, boiler.phase.state), 21) : "";
       if (wide) {
         text(x + 42, y - 16, title, "n");
         value(x + 42, y + 3, boiler.load);
@@ -280,7 +281,7 @@ export class WeishauptFlowCard extends LitElement {
         pump(u, SPAN * 0.76, isOn(boiler.pump), false);
         beside(u, SPAN * 0.76, [{ fact: boiler.pump }]);
       }
-      beside(u, wide ? SPAN * 0.89 : SPAN * 0.93, [{ fact: boiler.ret }, { note: boiler.ret ? t(lang, "flow_return") : undefined }], "below");
+      beside(u, wide ? SPAN * 0.89 : SPAN * 0.87, [{ fact: boiler.ret }, { note: boiler.ret ? t(lang, "flow_return") : undefined }], "below");
     });
 
     // the circuits: from the flow header down to the return header
@@ -296,7 +297,8 @@ export class WeishauptFlowCard extends LitElement {
       symbols.push(svg`<rect x=${x - 24} y=${y - 16} width="48" height="32" rx="4" class="sym"></rect>
         ${[-2, -1, 0, 1, 2].map((k) => svg`<path d="M${x + k * 8} ${y - 10} v20" class="thin"></path>`)}`);
       const device = circuit.device_id ? this.hass.devices?.[circuit.device_id] : undefined;
-      const title = short(device?.name_by_user ?? device?.name ?? t(lang, "flow_circuit", { n: circuit.n }));
+      // the name its owner gave the device; the one it comes with is long, and cut it loses the number that tells it apart
+      const title = short(device?.name_by_user ?? t(lang, "flow_circuit", { n: circuit.n }));
       const kind = t(lang, circuit.mixed ? "flow_mixed" : "flow_direct");
       const set: Line = { fact: circuit.supply_set,
         words: circuit.supply_set ? t(lang, "ov_set", { value: stateText(this.hass, circuit.supply_set.state) }) : undefined };
@@ -595,8 +597,8 @@ export class WeishauptFlowCardEditor extends LitElement {
   `;
 }
 
-if (!customElements.get(CARD)) customElements.define(CARD, WeishauptFlowCard);
-if (!customElements.get(EDITOR)) customElements.define(EDITOR, WeishauptFlowCardEditor);
+register(CARD, WeishauptFlowCard);
+register(EDITOR, WeishauptFlowCardEditor);
 
 // listed in the dashboard's card picker
 const known = window as unknown as { customCards?: { type: string; name: string; description: string }[] };

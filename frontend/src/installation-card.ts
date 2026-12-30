@@ -9,6 +9,7 @@ import { languageOf, t } from "./format.ts";
 import {
   entitiesOf, factName, installationsOf, overview, stateText, unitTitle, UNIT_KINDS, type UnitKind,
 } from "./installation.ts";
+import { register } from "./register.ts";
 import type { Hass } from "./types.ts";
 
 export interface InstallationCardConfig {
@@ -268,8 +269,8 @@ export class WeishauptInstallationCardEditor extends LitElement {
   `;
 }
 
-if (!customElements.get(CARD)) customElements.define(CARD, WeishauptInstallationCard);
-if (!customElements.get(EDITOR)) customElements.define(EDITOR, WeishauptInstallationCardEditor);
+register(CARD, WeishauptInstallationCard);
+register(EDITOR, WeishauptInstallationCardEditor);
 
 // listed in the dashboard's card picker
 const known = window as unknown as { customCards?: { type: string; name: string; description: string }[] };

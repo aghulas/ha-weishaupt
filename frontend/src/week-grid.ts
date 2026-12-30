@@ -3,6 +3,7 @@
 
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { bars, t, WEEKDAYS } from "./format.ts";
+import { register } from "./register.ts";
 import type { Days } from "./types.ts";
 
 export class WeishauptWeekGrid extends LitElement {
@@ -169,4 +170,4 @@ export class WeishauptWeekGrid extends LitElement {
   `;
 }
 
-if (!customElements.get("weishaupt-week-grid")) customElements.define("weishaupt-week-grid", WeishauptWeekGrid);
+register("weishaupt-week-grid", WeishauptWeekGrid);

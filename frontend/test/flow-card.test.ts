@@ -91,3 +91,16 @@ test("the configuration and the editor", () => {
   assert.doesNotMatch(markup(editor.render()), /All installations/); // one installation: no choice to offer
   assert.ok((globalThis as any).customCards.some((k: any) => k.type === "weishaupt-flow-card"));
 });
+
+test("a circuit is told apart by its number until its device is given a name", () => {
+  const hass = hassWith(CASCADE);
+  const id = flowOf(hass).circuits.find((c) => c.by === "module")!.device_id!;
+  hass.devices[id].name = "Heating circuit extension module 2";
+  for (const width of [360, 1400]) {
+    const shown = markup(card(hass, {}, width).render());
+    assert.match(shown, /Circuit 2/);
+    assert.doesNotMatch(shown, /extension mod/);
+  }
+  hass.devices[id].name_by_user = "North wing";
+  assert.match(markup(card(hass, {}, 1400).render()), /North wing/);
+});

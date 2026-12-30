@@ -6,6 +6,7 @@
 // theme variables, no internal element.
 
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { register } from "./register.ts";
 import "./week-grid.ts";
 import "./installation-card.ts"; // the installation card rides in the same module, loaded on every dashboard
 import "./flow-card.ts"; // and so does the flow chart card
@@ -601,8 +602,8 @@ export class WeishauptProgramCardEditor extends LitElement {
   `;
 }
 
-if (!customElements.get(CARD)) customElements.define(CARD, WeishauptProgramCard);
-if (!customElements.get(EDITOR)) customElements.define(EDITOR, WeishauptProgramCardEditor);
+register(CARD, WeishauptProgramCard);
+register(EDITOR, WeishauptProgramCardEditor);
 
 // listed in the dashboard's card picker
 const known = window as unknown as { customCards?: { type: string; name: string; description: string }[] };

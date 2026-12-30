@@ -69,9 +69,14 @@ export function ladder(flow: Flow, wide: boolean) {
 }
 
 export class WeishauptFlowCard extends LitElement {
-  static properties = { hass: { attribute: false }, _config: { state: true }, _width: { state: true } };
+  static properties = {
+    hass: { attribute: false }, only: { attribute: false }, embedded: { type: Boolean },
+    _config: { state: true }, _width: { state: true },
+  };
 
   declare hass: Hass;
+  declare only: Set<string> | undefined; // in the panel: the entities of the installation it shows
+  declare embedded: boolean; // in the panel: the drawing alone, the page around it has the title, the faults and the banner
   declare _config: FlowCardConfig;
   declare _width: number | undefined; // of the card, once measured
   private _observer?: ResizeObserver;
@@ -129,8 +134,9 @@ export class WeishauptFlowCard extends LitElement {
     const lang = languageOf(this.hass?.language);
     const config = this._config ?? { type: CARD };
     const title = config.title || t(lang, "flow_card_name");
-    if (!this.hass) return html`<div class="card"><h2>${title}</h2></div>`;
-    const flow = corrected(flowOf(this.hass, config.installation ? entitiesOf(this.hass, config.installation) : undefined), config);
+    if (!this.hass) return this.embedded ? html`` : html`<div class="card"><h2>${title}</h2></div>`;
+    const flow = corrected(
+      flowOf(this.hass, this.only ?? (config.installation ? entitiesOf(this.hass, config.installation) : undefined)), config);
     const empty = !flow.boilers.length && !flow.circuits.length && !flow.water;
     const gone = Boolean(config.installation) && !installationsOf(this.hass).some((i) => i.entry_id === config.installation);
     // wide when the drawing with its headers across keeps its text readable in the room the card has
@@ -146,9 +152,10 @@ export class WeishauptFlowCard extends LitElement {
     const line = (label: string, fact: Fact | null): TemplateResult | typeof nothing => (fact
       ? html`<span>${label} <button class="value" @click=${() => this._open(fact.entity_id)}>${stateText(this.hass, fact.state)}</button></span>`
       : nothing);
-    return html`<div class="card">
-      <h2>${title}</h2>
-      ${flow.faults.length
+    if (this.embedded && (empty || flow.away)) return html``; // the page says it, and keeps the last values in its boxes
+    return html`<div class="card ${this.embedded ? "embedded" : ""}">
+      ${this.embedded ? nothing : html`<h2>${title}</h2>`}
+      ${flow.faults.length && !this.embedded
         ? html`<div class="faults" role="alert">
             ${flow.faults.map(
               (f) => html`<button class="fault" @click=${() => this._open(f.entity_id)}>
@@ -437,6 +444,12 @@ export class WeishauptFlowCard extends LitElement {
       border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color));
       box-shadow: var(--ha-card-box-shadow, none);
       padding: 12px 16px 16px;
+    }
+    .card.embedded {
+      background: none;
+      border: none;
+      box-shadow: none;
+      padding: 0;
     }
     h2 {
       font-size: var(--ha-card-header-font-size, 20px);

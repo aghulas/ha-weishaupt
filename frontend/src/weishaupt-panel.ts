@@ -5,6 +5,7 @@
 
 import { LitElement, css, html, nothing, svg, unsafeCSS, type PropertyValues, type SVGTemplateResult, type TemplateResult } from "lit";
 import "./week-grid.ts";
+import "./flow-card.ts";
 import { FACT_LIST_CSS } from "./fact-list.ts";
 import { PANEL_CSS } from "./panel-styles.ts";
 import { renderDefinitionsView, renderJournalView } from "./panel-views.ts";
@@ -3122,6 +3123,9 @@ export class WeishauptPanel extends LitElement {
     const lit = new Set(glance.boilers.filter((b) => b.running).map((b) => b.unit));
     return html`<h2>${t(lang, "ov_title")}</h2>
       ${view.units.length || view.faults_known || view.faults.length ? this._tiles(view, glance) : nothing}
+      ${view.units.length
+        ? html`<weishaupt-flow-card class="flow" embedded .hass=${this.hass} .only=${this._entryEntities(tree)}></weishaupt-flow-card>`
+        : nothing}
       ${view.faults.length
         ? html`<h3>${t(lang, "ov_faults")}</h3>${this._faultList(tree, view.faults)}`
         : view.last_faults?.length
@@ -3156,6 +3160,9 @@ export class WeishauptPanel extends LitElement {
   }
 
   static styles = [unsafeCSS(FACT_LIST_CSS), css`
+    .flow {
+      margin: 12px 0 4px;
+    }
     .overview {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));

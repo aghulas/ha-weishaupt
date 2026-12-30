@@ -112,6 +112,7 @@ test("offline: the overview keeps the last values received, not the faults; back
   const page = markup(p._overview(p._tree));
   assert.match(page, /Outside<\/dt>[\s\S]*9\.0 °C/);
   assert.match(page, /Faults<\/dt><dd>unknown/);
+  assert.match(page, /<weishaupt-flow-card class="flow" embedded/); // the flow chart of this installation, under the tiles
   assert.deepEqual([view.faults, view.faults_known], [[], false]); // a fault of before is not said to be pending
   assert.equal(p.hass.states["sensor.outside"].state, "unavailable"); // Home Assistant's state is left alone
   subs[0].emit({ now: 1, available: true });

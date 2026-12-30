@@ -723,6 +723,9 @@ sections view the card takes the width of its section. The three pipe colours fo
 `--weishaupt-flow-supply-color`, `--weishaupt-flow-return-color` and `--weishaupt-flow-hot-water-color` when a theme
 sets them. With several installations, use a card for each.
 
+The panel shows the same drawing in its installation overview, under the tiles, as detected: the corrections of a
+card's configuration belong to that card and are not applied there.
+
 ## Dashboard card: one weekly program
 
 The integration adds a card to the dashboards (nothing to install): *Add card → Weishaupt weekly program*, or

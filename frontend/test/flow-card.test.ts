@@ -177,3 +177,21 @@ test("the editor: what is detected, what is set by hand, and a configuration wit
   editor._change({ separation: undefined });
   assert.deepEqual(last, { type: "x" });
 });
+
+test("in the panel: the drawing alone, of the entities the panel gives, and nothing while the installation is away", () => {
+  const hass = hassWith({ ...CASCADE, "sensor.error": ["manager_errorstatus", "manager", "36", { fault: "F36 – flame loss" }] });
+  const c = card(hass, {}, 1400);
+  c.embedded = true;
+  const shown = markup(c.render());
+  assert.match(shown, /<svg/);
+  assert.doesNotMatch(shown, /<h2|class="fault"/);
+  c.only = new Set(["sensor.b1_supply", "binary_sensor.b1_flame"]);
+  const one = markup(c.render());
+  assert.match(one, /class="v"[^>]*>68</);
+  assert.doesNotMatch(one, /Circuit|47.5/);
+  c.only = new Set();
+  assert.equal(markup(c.render()).trim(), "");
+  c.only = undefined;
+  for (const state of Object.values(hass.states)) state.state = "unavailable";
+  assert.equal(markup(c.render()).trim(), "");
+});

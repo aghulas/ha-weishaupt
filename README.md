@@ -1531,7 +1531,7 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
-- 2.22.2 (not released): **a missing sensor is no longer shown as a temperature** in four more readings, with the definitions 4.10.1:
+- 2.22.2 (2026-12-30): **a missing sensor is no longer shown as a temperature** in four more readings, with the definitions 4.10.1:
   the room temperature and the outside temperature of a room unit (-100 °C), the hot-water temperature of an oil boiler
   WTC-OB (-40 °C) and the one kept with each fault in its history (-60, -50 or -40 °C). The sensors read unknown with the
   attribute `no_sensor`, the panel says "no sensor", and the fault history gives no value. Seen on two oil boilers by

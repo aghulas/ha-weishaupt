@@ -239,6 +239,14 @@ class Field:
         """Whether `value` read from the device is this field's "off"."""
         return value is not None and self.off is not None and float(value) == self.off
 
+    def none_sent(self, value: float | None) -> bool:
+        """Whether `value` read from the device stands for none: no sensor fitted (`absent`, that exact value), or
+        strictly below `absent_below`. No rule for a field the metadata does not mark."""
+        if value is None:
+            return False
+        return (self.absent is not None and float(value) == float(self.absent)) or \
+            (self.absent_below is not None and float(value) < self.absent_below)
+
     @property
     def shown(self) -> bool:
         return not self.skip and not self.guard

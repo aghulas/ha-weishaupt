@@ -209,7 +209,7 @@ def _levels(**changed: str) -> dict[str, str]:
 
 async def _bridge(hass, levels: dict[str, str] | None = None):
     prepare(hass)
-    entry, bus, patches = await _mqtt(hass, "4.10.0", CIRCUITS, levels=levels)
+    entry, bus, patches = await _mqtt(hass, "4.10.1", CIRCUITS, levels=levels)
     entry.runtime_data.writer.set_switch(True)
     await hass.async_block_till_done()
     bus.published.clear()

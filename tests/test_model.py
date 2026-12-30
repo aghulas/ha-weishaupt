@@ -28,7 +28,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.10.0"
+    assert release_of(model.version) == "4.10.1"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315

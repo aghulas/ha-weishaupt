@@ -95,11 +95,6 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         self._key, self._index, self._message = message.key, fld.index, message
         self._options = description.options
         self._text = fld.type.startswith(TEXT_TYPES)
-        # the value the device sends when this sensor is not fitted, when the metadata marks it (definitions 0.5.12
-        # and later): that exact value reads unknown, never as a temperature; no rule for unmarked fields
-        self._absent = fld.absent
-        # and any value strictly below this one, on the fields the metadata marks so (definitions 3.0.2 and later)
-        self._below = fld.absent_below
         self._codes = code_attributes(hub, message, fld)
         self._field = fld
         self._attr_entity_registry_enabled_default = description.enabled_default
@@ -132,17 +127,11 @@ class ValueSensor(WeishauptEntity, SensorEntity):
         if self._text:
             return None if text == NOT_AVAILABLE else text
         value = parse_number(text)
-        if self._none_sent(value):
+        if self._field.none_sent(value):
             return None  # no sensor fitted (unknown, not -40.0 °C), or nothing sent (a room unit's about -100)
         if self._field.is_off(value):
             return None  # the setting is off (the frost protection limit's 1.0): no temperature, the attribute says
         return value
-
-    def _none_sent(self, value: int | float | None) -> bool:
-        if value is None:
-            return False
-        return (self._absent is not None and float(value) == float(self._absent)) or \
-            (self._below is not None and float(value) < self._below)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
@@ -156,10 +145,10 @@ class ValueSensor(WeishauptEntity, SensorEntity):
             attributes |= self.hub.model.fault_attributes(self._field, parse_number(values[self._index]),
                                                           self.hub.hass.config.language.split("-")[0],
                                                           boilers=self.hub.boilers)
-        if self._absent is not None or self._below is not None:
+        if self._field.absent is not None or self._field.absent_below is not None:
             values = self.hub.reading(self._key)
             value = parse_number(values[self._index]) if values is not None else None
-            if self._none_sent(value):
+            if self._field.none_sent(value):
                 attributes["no_sensor"] = True
         if self._field.off is not None and (values := self.hub.reading(self._key)) is not None \
                 and self._field.is_off(parse_number(values[self._index])):

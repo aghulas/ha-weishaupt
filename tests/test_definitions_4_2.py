@@ -42,7 +42,7 @@ def model():
 
 
 def test_the_bundled_release(model):
-    assert release_of(model.version) == "4.10.0" and model.commit == "484f886"
+    assert release_of(model.version) == "4.10.1" and model.commit == "54fa4b0"
     assert len(model.messages) == 3483 and len(model.hypotheses) == 1035
 
 

@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from .model import Group, Message, Model, fault_codes
+from .model import Field, Group, Message, Model, fault_codes
 
 FAULT_SLOT_BASE, FAULT_SLOT_SIZE = 0x0201, 8
 NOT_AVAILABLE = "-"
@@ -32,6 +32,13 @@ def number(text: str | None) -> int | float | None:
         return float(text) if "." in text else int(text)
     except ValueError:
         return None
+
+
+def _stored(fld: Field, text: str) -> int | float | None:
+    """A number stored with a fault; None for what stands for no value (the hot-water temperature of an oil boiler
+    without that sensor, -60: definitions 4.10.1)."""
+    value = number(text)
+    return None if fld.none_sent(value) else value
 
 
 def _fields(model: Model, reading: Reading, key: str) -> dict[str, str] | None:
@@ -65,7 +72,7 @@ def history(model: Model, reading: Reading, group: Group, pointer: str | None) -
             for fld in message.fields:
                 if fld.shown and fld.name not in ("number", "kind"):
                     text = fields[fld.name]
-                    entry[fld.name] = text if fld.values else number(text)
+                    entry[fld.name] = text if fld.values else _stored(fld, text)
             for other in more.get(key, ()):
                 values = _fields(model, reading, other.key)
                 if values is None:
@@ -73,7 +80,7 @@ def history(model: Model, reading: Reading, group: Group, pointer: str | None) -
                 for fld in other.fields:
                     if fld.shown and fld.name in values and fld.name not in entry:
                         text = values[fld.name]
-                        entry[fld.name] = text if fld.values else number(text)
+                        entry[fld.name] = text if fld.values else _stored(fld, text)
         slots.append(entry)
     newest = None
     base = group.pointer.base if group.pointer else FAULT_SLOT_BASE

@@ -1,7 +1,7 @@
 // The flow chart of an installation: only states and registry display entries, as the card sees them.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flowOf, isOn, valveOf } from "../src/flow.ts";
+import { corrected, flowOf, isOn, valveOf } from "../src/flow.ts";
 import type { Hass } from "../src/types.ts";
 
 type Items = Record<string, [string, string, string, Record<string, unknown>?]>;
@@ -81,7 +81,7 @@ test("a cascade under a manager: boilers by place, the plate exchanger, three ci
   assert.equal(flow.demand?.entity_id, "sensor.demand");
   assert.equal(flow.away, false);
   // an output whose use the function setting alone tells is not drawn
-  assert.ok(!JSON.stringify(flow).includes("mfa1"));
+  assert.deepEqual(flow.outputs.map((o) => [o.key, o.place]), [["mfa1", null]]); // listed, drawn only once placed
 });
 
 test("the separation: the pump control mode first, else the sensors that answer", () => {
@@ -150,4 +150,42 @@ test("on and off: a binary sensor, a speed, nothing known", () => {
   const fact = (state: string) => ({ slot: "", entity_id: "x", state: { state, attributes: {} } });
   assert.deepEqual(["on", "off", "78", "0", "unknown", "unavailable"].map((s) => isOn(fact(s))), [true, false, true, false, null, null]);
   assert.equal(isOn(null), null);
+});
+
+test("what the owner says corrects the drawing: separation, circuits, hot water, outputs", () => {
+  const flow = flowOf(hassWith({
+    ...CASCADE,
+    "sensor.mfa1_function": ["manager_outputmfa1function", "manager", "feed_pump"],
+    "binary_sensor.circ": ["manager_status_circpump", "manager", "off"],
+  }));
+  // the outputs the manager tells, none placed; the output that loads the tank is the tank's pump, not listed
+  assert.deepEqual(flow.outputs.map((o) => [o.key, o.place, o.use?.state.state ?? null]),
+    [["mfa1", null, "feed_pump"], ["circulation", null, null]]);
+  const same = corrected(flow);
+  assert.equal(same.separation, "plate_exchanger");
+  assert.deepEqual(same.circuits.map((c) => c.n), [1, 2, 3]);
+  assert.ok(same.outputs.every((o) => o.place === null));
+
+  const fixed = corrected(flow, {
+    separation: "low_loss_header",
+    circuits: { 2: { name: " North wing ", emitter: "floor" }, 3: { hidden: true }, 9: { name: "none such" } },
+    outputs: { mfa1: { name: "Desludging pump", place: "boilers_return" }, circulation: { place: "hot_water" } },
+  });
+  assert.equal(fixed.separation, "low_loss_header");
+  assert.equal(fixed.primary, null); // a header has one sensor
+  assert.equal(fixed.secondary?.entity_id, "sensor.b22");
+  assert.deepEqual(fixed.circuits.map((c) => [c.n, c.name, c.emitter]), [[1, undefined, undefined], [2, "North wing", "floor"]]);
+  assert.deepEqual(fixed.outputs.map((o) => [o.key, o.place, o.name]),
+    [["mfa1", "boilers_return", "Desludging pump"], ["circulation", "hot_water", undefined]]);
+  assert.equal(corrected(flow, { separation: "none" }).secondary, null);
+
+  // no tank drawn: nothing circulates; what is not understood is passed over
+  const dry = corrected(flow, { hot_water: { hidden: true }, outputs: { circulation: { place: "hot_water" } } });
+  assert.equal(dry.water, null);
+  assert.equal(dry.outputs.find((o) => o.key === "circulation")!.place, null);
+  const odd = corrected(flow, { separation: "tank" as never, circuits: { 2: null, 1: { emitter: "stove" as never } },
+    outputs: { mfa1: { place: "roof" as never } } });
+  assert.equal(odd.separation, "plate_exchanger");
+  assert.equal(odd.circuits[0].emitter, undefined);
+  assert.equal(odd.outputs[0].place, null);
 });

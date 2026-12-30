@@ -680,7 +680,7 @@ faded while what drives it is off and moves while it runs. For every user who se
 installation card it reads only the states of the integration's entities already in the browser, calls no command,
 asks nothing from the bus and writes nothing. A value or a fault opens its entity.
 
-The drawing is worked out from the installation, nothing is placed by hand:
+The drawing is worked out from the installation:
 
 | Drawn | From |
 |---|---|
@@ -696,8 +696,27 @@ start through your own ebusd, the drawing is complete once the values have been 
 separation can be missing or shown as the other kind. The sensor of P43 is disabled when created: enable it when the
 kind drawn is not yours.
 
-What the bus does not tell is not drawn: an output used for something else than its function setting says, a
-circulation pump, a buffer tank, a solar circuit. A value whose entity is disabled is left out; enable the entity to
+What the bus cannot tell, you say in the card's editor (or in YAML); it changes the drawing only, nothing is sent
+to the installation:
+
+```yaml
+separation: low_loss_header         # none, low_loss_header, plate_exchanger; left out: as detected
+circuits:
+  2: { name: North wing, emitter: floor }   # by circuit number; emitter: radiator or floor
+  3: { hidden: true }                       # there, but not connected: not drawn
+hot_water: { hidden: true }
+outputs:                            # mfa1, mfa2, va, circulation: the outputs whose state the system manager gives
+  mfa1: { name: Desludging pump, place: boilers_return }
+  circulation: { place: hot_water }
+```
+
+An output of the system manager is drawn only once you give its place, as a pump on a header (`boilers_flow`,
+`boilers_return`, `circuits_flow`, `circuits_return`) or on a circulation loop at the tank (`hot_water`): its
+function setting tells what it is set to, not what is wired to it. The editor shows that setting beside each
+output, the separation as detected, and marks what was set by hand. Without a name an output bears what it is set
+to.
+
+Still not drawn: a buffer tank, a solar circuit, the outputs of the boilers. A value whose entity is disabled is left out; enable the entity to
 see it. On a wide card the headers lie across; on a narrow one (a phone) the same diagram stands upright. In a
 sections view the card takes the width of its section. The three pipe colours follow the theme variables
 `--weishaupt-flow-supply-color`, `--weishaupt-flow-return-color` and `--weishaupt-flow-hot-water-color` when a theme

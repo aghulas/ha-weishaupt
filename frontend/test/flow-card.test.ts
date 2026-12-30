@@ -1,7 +1,7 @@
 // The flow chart card, without a page: Lit's build for Node gives the element, nothing is drawn.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flowOf } from "../src/flow.ts";
+import { corrected, flowOf } from "../src/flow.ts";
 import { CASCADE, hassWith } from "./flow.test.ts";
 
 Object.assign(globalThis, { window: globalThis });
@@ -103,4 +103,63 @@ test("a circuit is told apart by its number until its device is given a name", (
   }
   hass.devices[id].name_by_user = "North wing";
   assert.match(markup(card(hass, {}, 1400).render()), /North wing/);
+});
+
+test("the corrections of the configuration are drawn, and the drawing grows by what they add", () => {
+  const hass = hassWith({
+    ...CASCADE,
+    "sensor.mfa1_function": ["manager_outputmfa1function", "manager", "feed_pump"],
+    "binary_sensor.circ": ["manager_status_circpump", "manager", "off"],
+  });
+  const config = {
+    separation: "low_loss_header",
+    circuits: { 2: { name: "North wing", emitter: "floor" }, 3: { hidden: true } },
+    outputs: { mfa1: { name: "Desludging pump", place: "boilers_return" }, circulation: { place: "hot_water" } },
+  };
+  for (const width of [360, 1400]) {
+    const plain = markup(card(hass, {}, width).render()), shown = markup(card(hass, config, width).render());
+    assert.match(shown, /Low-loss header/);
+    assert.doesNotMatch(shown, /Plate heat exchanger|primary|Circuit 3|NaN|undefined/);
+    assert.match(shown, /North wing/);
+    assert.match(shown, /Desludging pump/);
+    assert.match(shown, /Circulation/);
+    assert.doesNotMatch(plain, /Desludging pump|Circulation|Feed pump/); // nothing placed: nothing more than detected
+    // the output states open their entities
+    assert.match(shown, /aria-label="binary_sensor.mfa1: on"/);
+  }
+  // an output without a name bears what it is set to
+  const named = markup(card(hass, { outputs: { mfa1: { place: "circuits_flow" } } }, 1400).render());
+  assert.match(named, />feed_pump</);
+  const flow = corrected(flowOf(hass), config as never), bare = corrected(flowOf(hass), { circuits: { 3: { hidden: true } } });
+  assert.ok(ladder(flow, true).width > ladder(bare, true).width);
+  assert.ok(ladder(flow, false).height > ladder(bare, false).height);
+  const c = card(hass);
+  assert.throws(() => c.setConfig({ type: "x", separation: "tank" }));
+  assert.throws(() => c.setConfig({ type: "x", circuits: [1] }));
+});
+
+test("the editor: what is detected, what is set by hand, and a configuration without leftovers", () => {
+  const editor = new (customElements.get("weishaupt-flow-card-editor") as unknown as { new (): any })();
+  editor.scheduleUpdate = () => undefined;
+  editor.hass = hassWith({ ...CASCADE, "sensor.mfa1_function": ["manager_outputmfa1function", "manager", "feed_pump"] });
+  editor.setConfig({ type: "x" });
+  let last: any;
+  editor.addEventListener("config-changed", (e: any) => { last = e.detail.config; });
+  const plain = markup(editor.render());
+  assert.match(plain, /Detected: Plate heat exchanger/);
+  assert.match(plain, /Circuit 2 · mixing valve/);
+  assert.match(plain, /Set to: feed_pump/);
+  assert.doesNotMatch(plain, /set by hand/);
+  editor._fix("circuits", "2", { name: "North wing" });
+  editor._fix("circuits", "2", { emitter: "floor" });
+  editor._fix("outputs", "mfa1", { place: "boilers_return" });
+  editor._change({ separation: "low_loss_header" });
+  assert.deepEqual(last, { type: "x", separation: "low_loss_header",
+    circuits: { 2: { name: "North wing", emitter: "floor" } }, outputs: { mfa1: { place: "boilers_return" } } });
+  assert.equal((markup(editor.render()).match(/set by hand/g) ?? []).length, 3);
+  // back to what is detected: nothing stays behind
+  editor._fix("circuits", "2", { name: "", emitter: "" });
+  editor._fix("outputs", "mfa1", { place: "" });
+  editor._change({ separation: undefined });
+  assert.deepEqual(last, { type: "x" });
 });

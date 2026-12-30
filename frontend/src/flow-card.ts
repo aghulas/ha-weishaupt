@@ -8,12 +8,17 @@
 
 import { LitElement, css, html, nothing, svg, type TemplateResult } from "lit";
 import { languageOf, t } from "./format.ts";
-import { flowOf, isOn, valveOf, type Flow, type FlowBoiler, type FlowCircuit } from "./flow.ts";
+import {
+  EMITTERS, PLACES, SEPARATIONS, corrected, flowOf, isOn, valveOf,
+  type Flow, type FlowBoiler, type FlowCircuit, type FlowFixes, type FlowOutput, type OutputKey, type Place,
+} from "./flow.ts";
 import { entitiesOf, factName, installationsOf, stateText, unitTitle, type Fact } from "./installation.ts";
 import { register } from "./register.ts";
 import type { Hass } from "./types.ts";
 
-export interface FlowCardConfig {
+// What the bus cannot tell is said here (FlowFixes): the separation, a circuit's name and emitter, what is not
+// connected, where an output of the manager is wired.
+export interface FlowCardConfig extends FlowFixes {
   type: string;
   title?: string;
   installation?: string | null; // the config entry shown, every one when absent
@@ -24,6 +29,13 @@ const EDITOR = "weishaupt-flow-card-editor";
 
 const SPAN = 300; // between the two headers
 const EXCHANGER = 96; // the room a separation takes along the headers
+const OUTPUT_NAMES: Record<OutputKey, string> = { mfa1: "MFA 1", mfa2: "MFA 2", va: "VA", circulation: "" };
+
+/** The outputs drawn on the headers of one side of the separation. */
+const onHeaders = (flow: Flow, side: "boilers" | "circuits"): FlowOutput[] =>
+  flow.outputs.filter((o) => o.place === `${side}_flow` || o.place === `${side}_return`);
+const isSaid = (fact: Fact): boolean => !["unknown", "unavailable", ""].includes(fact.state.state);
+const circulating = (flow: Flow): FlowOutput[] => (flow.water ? flow.outputs.filter((o) => o.place === "hot_water") : []);
 
 /** The sizes of the ladder for an installation: `wide`, the headers across. */
 export function ladder(flow: Flow, wide: boolean) {
@@ -31,12 +43,21 @@ export function ladder(flow: Flow, wide: boolean) {
   const sources = flow.boilers.length, users = flow.circuits.length + (flow.water ? 1 : 0);
   const gap = flow.separation === "none" ? 0 : EXCHANGER;
   const first = 64;
-  const separation = first + sources * step - step / 2 + gap / 2 + (gap ? (wide ? 34 : 10) : 0);
-  const firstUser = gap ? separation + gap / 2 + (wide ? 10 : 44) + step / 2 : first + sources * step;
-  const end = firstUser + Math.max(users - 1, 0) * step + (users ? (wide ? 176 : 156) : sources ? 0 : 60);
+  const slot = wide ? 136 : 62; // the room of an output on a header
+  const sourceEnd = first + sources * step - step / 2 + (gap ? (wide ? 34 : 10) : 0); // where the boilers' side ends
+  const separation = sourceEnd + onHeaders(flow, "boilers").length * slot + gap / 2;
+  const userStart = gap ? separation + gap / 2 + (wide ? 10 : 44) : separation;
+  const usersSlots = onHeaders(flow, "circuits").length * slot;
+  const firstUser = userStart + usersSlots + step / 2;
+  const loop = circulating(flow).length ? (wide ? 80 : 44) : 0; // the circulation loop beyond the tank
+  const end = firstUser + Math.max(users - 1, 0) * step + (users ? (wide ? 176 : 156) + loop : sources ? 0 : 60)
+    + (users ? 0 : usersSlots);
   const top = wide ? 78 : 44; // where the flow header lies
   const across = top + SPAN + (wide ? 60 : 34);
-  return { step, gap, first, separation, firstUser, end, top, width: wide ? end : across, height: wide ? across : end };
+  return {
+    step, gap, first, slot, sourceEnd, userStart, separation, firstUser, end, top,
+    width: wide ? end : across, height: wide ? across : end,
+  };
 }
 
 export class WeishauptFlowCard extends LitElement {
@@ -51,6 +72,12 @@ export class WeishauptFlowCard extends LitElement {
     if (!config || typeof config !== "object") throw new Error("Invalid configuration");
     // an empty line in YAML is null: every installation
     if (config.installation != null && typeof config.installation !== "string") throw new Error("installation: an entry id");
+    if (config.separation != null && !SEPARATIONS.includes(config.separation)) {
+      throw new Error(`separation: ${SEPARATIONS.join(", ")}`);
+    }
+    for (const key of ["hot_water", "circuits", "outputs"] as const) {
+      if (config[key] != null && (typeof config[key] !== "object" || Array.isArray(config[key]))) throw new Error(`${key}: a mapping`);
+    }
     this._config = { ...config };
   }
 
@@ -95,7 +122,7 @@ export class WeishauptFlowCard extends LitElement {
     const config = this._config ?? { type: CARD };
     const title = config.title || t(lang, "flow_card_name");
     if (!this.hass) return html`<div class="card"><h2>${title}</h2></div>`;
-    const flow = flowOf(this.hass, config.installation ? entitiesOf(this.hass, config.installation) : undefined);
+    const flow = corrected(flowOf(this.hass, config.installation ? entitiesOf(this.hass, config.installation) : undefined), config);
     const empty = !flow.boilers.length && !flow.circuits.length && !flow.water;
     const gone = Boolean(config.installation) && !installationsOf(this.hass).some((i) => i.entry_id === config.installation);
     // wide when the drawing with its headers across keeps its text readable in the room the card has
@@ -179,9 +206,11 @@ export class WeishauptFlowCard extends LitElement {
     const short = (name: string, most = 18): string => (name.length > most ? `${name.slice(0, most - 1)}…` : name);
 
     // the symbols, drawn here
-    const pump = (u: number, v: number, on: boolean | null, forward: boolean): void => {
+    /** A pump on a rung, or `along` a header: `forward` is away from the flow header, or away from the boilers. */
+    const pump = (u: number, v: number, on: boolean | null, forward: boolean, along = false): void => {
       const [x, y] = at(u, v);
-      const angle = wide ? (forward ? 90 : -90) : forward ? 0 : 180;
+      const down = forward ? 90 : -90, right = forward ? 0 : 180;
+      const angle = wide === along ? right : down;
       symbols.push(svg`<g transform="translate(${x} ${y}) rotate(${angle})" class=${on ? "" : "idle"}>
         <circle r="13" class="sym"></circle><path d="M-6 -8 L9 0 L-6 8 Z" class="line ${on ? "on" : ""}"></path></g>`);
     };
@@ -204,23 +233,40 @@ export class WeishauptFlowCard extends LitElement {
     const lastSource = size.first + (flow.boilers.length - 1) * size.step;
     const lastUser = size.firstUser + (users - 1) * size.step;
 
-    // the headers
+    // the headers, as far as the last rung or the last output drawn on them
+    const upstream = onHeaders(flow, "boilers"), downstream = onHeaders(flow, "circuits");
+    const usersEnd = users ? lastUser : size.userStart + downstream.length * size.slot;
+    const header = (from: number, to: number, on: boolean | null): void => {
+      pipe([[from, 0], [to, 0]], "supply", on);
+      pipe([[from, SPAN], [to, SPAN]], "return", on);
+    };
     if (size.gap) {
-      if (flow.boilers.length) {
-        pipe([[size.first, 0], [size.separation - size.gap / 2, 0]], "supply", making);
-        pipe([[size.first, SPAN], [size.separation - size.gap / 2, SPAN]], "return", making);
-      }
-      if (users) {
-        pipe([[size.separation + size.gap / 2, 0], [lastUser, 0]], "supply", using);
-        pipe([[size.separation + size.gap / 2, SPAN], [lastUser, SPAN]], "return", using);
-      }
-    } else if (flow.boilers.length && users) {
-      pipe([[size.first, 0], [lastUser, 0]], "supply", making || using);
-      pipe([[size.first, SPAN], [lastUser, SPAN]], "return", making || using);
-    } else if (flow.boilers.length > 1) {
-      pipe([[size.first, 0], [lastSource, 0]], "supply", making);
-      pipe([[size.first, SPAN], [lastSource, SPAN]], "return", making);
+      if (flow.boilers.length || upstream.length) header(size.first, size.separation - size.gap / 2, making);
+      if (users || downstream.length) header(size.separation + size.gap / 2, usersEnd, using);
+    } else if (users || downstream.length) {
+      header(size.first, usersEnd, making || using);
+    } else if (flow.boilers.length > 1 || upstream.length) {
+      header(size.first, upstream.length ? size.separation : lastSource, making);
     }
+
+    // the outputs the owner placed: a pump on a header, with the name given or what the output is set to
+    const nameOf = (output: FlowOutput): string => short(output.name
+      || (output.use && isSaid(output.use) ? stateText(this.hass, output.use.state) : "")
+      || (output.key === "circulation" ? t(lang, "flow_circulation") : OUTPUT_NAMES[output.key]), 17);
+    const placed = (output: FlowOutput, u: number): void => {
+      const supply = output.place!.endsWith("_flow"), v = supply ? 0 : SPAN;
+      pump(u, v, isOn(output.state), supply, true);
+      const [x, y] = at(u, v);
+      if (wide) {
+        text(x, y + (supply ? 35 : -42), nameOf(output), "n", "middle");
+        value(x, y + (supply ? 53 : -24), output.state, "middle");
+      } else {
+        text(x + (supply ? 22 : -22), y - 3, nameOf(output), "n", supply ? "start" : "end");
+        value(x + (supply ? 22 : -22), y + 15, output.state, supply ? "start" : "end");
+      }
+    };
+    upstream.forEach((output, i) => placed(output, size.sourceEnd + (i + 0.5) * size.slot));
+    downstream.forEach((output, i) => placed(output, size.userStart + (i + 0.5) * size.slot));
 
     // the separation spans both headers
     if (size.gap) {
@@ -294,11 +340,14 @@ export class WeishauptFlowCard extends LitElement {
       if (circuit.pump) pump(u, SPAN * 0.29, on, true);
       if (circuit.supply) sensor(u, SPAN * 0.43);
       const [x, y] = at(u, SPAN * 0.67);
+      // what it heats: ribs for radiators (and while nothing says it), a coil for a floor
       symbols.push(svg`<rect x=${x - 24} y=${y - 16} width="48" height="32" rx="4" class="sym"></rect>
-        ${[-2, -1, 0, 1, 2].map((k) => svg`<path d="M${x + k * 8} ${y - 10} v20" class="thin"></path>`)}`);
+        ${circuit.emitter === "floor"
+          ? svg`<path d="M${x - 17} ${y - 9} h34 v6 h-34 v6 h34 v6 h-34" class="thin"></path>`
+          : [-2, -1, 0, 1, 2].map((k) => svg`<path d="M${x + k * 8} ${y - 10} v20" class="thin"></path>`)}`);
       const device = circuit.device_id ? this.hass.devices?.[circuit.device_id] : undefined;
       // the name its owner gave the device; the one it comes with is long, and cut it loses the number that tells it apart
-      const title = short(device?.name_by_user ?? t(lang, "flow_circuit", { n: circuit.n }));
+      const title = short(circuit.name ?? device?.name_by_user ?? t(lang, "flow_circuit", { n: circuit.n }));
       const kind = t(lang, circuit.mixed ? "flow_mixed" : "flow_direct");
       const set: Line = { fact: circuit.supply_set,
         words: circuit.supply_set ? t(lang, "ov_set", { value: stateText(this.hass, circuit.supply_set.state) }) : undefined };
@@ -336,7 +385,15 @@ export class WeishauptFlowCard extends LitElement {
         <path d="M${x - 36} ${y - 2} h72" class="thin"></path>`);
       value(x, y - 12, flow.water.temp, "middle");
       value(x, y + 16, flow.water.set, "middle");
-      if (wide) text(x + 45, y - 6, t(lang, "ov_hot_water"), "n");
+      // its circulation, where the owner says an output drives it: a loop beyond the tank
+      const loop = circulating(flow)[0];
+      if (loop) {
+        const from = u + (wide ? 36 : 42), far = u + (wide ? 96 : 84);
+        pipe([[from, SPAN * 0.52], [far, SPAN * 0.52], [far, SPAN * 0.72], [from, SPAN * 0.72]], "dhw", isOn(loop.state));
+        pump(far, SPAN * 0.62, isOn(loop.state), true);
+        beside(far, SPAN * 0.62, [{ note: nameOf(loop) }, { fact: loop.state }], "below");
+      }
+      if (wide && !loop) text(x + 45, y - 6, t(lang, "ov_hot_water"), "n");
       else text(x, y - 50, t(lang, "ov_hot_water"), "n", "middle");
     }
 
@@ -540,24 +597,43 @@ export class WeishauptFlowCardEditor extends LitElement {
   }
 
   private _change(changes: Partial<FlowCardConfig>): void {
-    this._config = { ...this._config, ...changes };
+    const config = { ...this._config, ...changes } as Record<string, unknown>;
+    for (const key of Object.keys(config)) if (config[key] === undefined) delete config[key]; // nothing said: nothing kept
+    this._config = config as unknown as FlowCardConfig;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+  }
+
+  /** A correction of one circuit or one output: what is empty, or as detected, leaves the configuration. */
+  private _fix(section: "circuits" | "outputs", key: string, changes: Record<string, unknown>): void {
+    const all = { ...(this._config[section] ?? {}) } as Record<string, Record<string, unknown> | null>;
+    const next: Record<string, unknown> = { ...(all[key] ?? {}), ...changes };
+    for (const field of Object.keys(next)) if (next[field] === undefined || next[field] === "" || next[field] === false) delete next[field];
+    if (Object.keys(next).length) all[key] = next;
+    else delete all[key];
+    this._change({ [section]: Object.keys(all).length ? all : undefined });
   }
 
   render(): TemplateResult {
     const lang = languageOf(this.hass?.language);
     const config = this._config ?? { type: `custom:${CARD}` };
     const installations = installationsOf(this.hass ?? { devices: {} } as Hass);
+    const flow = this.hass ? flowOf(this.hass, config.installation ? entitiesOf(this.hass, config.installation) : undefined) : null;
+    const text = (e: Event): string => (e.target as HTMLInputElement).value;
+    const separationName = (s: string): string =>
+      t(lang, s === "plate_exchanger" ? "flow_plate_exchanger" : s === "low_loss_header" ? "flow_low_loss_header" : "flow_none");
+    const fixed = (on: boolean): TemplateResult | typeof nothing =>
+      (on ? html` <span class="fixed">${t(lang, "flow_ed_corrected")}</span>` : nothing);
+    const hotWater = Boolean(flow?.water) && config.hot_water?.hidden !== true;
     return html`<div class="editor">
       <label
         >${t(lang, "card_editor_title")}
         <input type="text" .value=${config.title ?? ""}
-          @input=${(e: Event) => this._change({ title: (e.target as HTMLInputElement).value || undefined })} />
+          @input=${(e: Event) => this._change({ title: text(e) || undefined })} />
       </label>
       ${installations.length > 1 || config.installation
         ? html`<label
             >${t(lang, "installation")}
-            <select @change=${(e: Event) => this._change({ installation: (e.target as HTMLSelectElement).value || undefined })}>
+            <select @change=${(e: Event) => this._change({ installation: text(e) || undefined })}>
               <option value="" ?selected=${!config.installation}>${t(lang, "inst_card_every")}</option>
               ${installations.map((i) => html`<option value=${i.entry_id} ?selected=${i.entry_id === config.installation}>
                 ${this._titles?.[i.entry_id] ?? i.name}</option>`)}
@@ -568,6 +644,82 @@ export class WeishauptFlowCardEditor extends LitElement {
           >`
         : nothing}
       <p>${t(lang, "flow_card_editor_note")}</p>
+      ${flow
+        ? html`<label
+              ><span>${t(lang, "flow_ed_separation")}${fixed(Boolean(config.separation))}</span>
+              <select class="separation" @change=${(e: Event) => this._change({ separation: (text(e) || undefined) as FlowFixes["separation"] })}>
+                <option value="" ?selected=${!config.separation}>${t(lang, "flow_ed_detected", { value: separationName(flow.separation) })}</option>
+                ${SEPARATIONS.map((s) => html`<option value=${s} ?selected=${s === config.separation}>${separationName(s)}</option>`)}
+              </select></label
+            >
+            ${flow.circuits.length || flow.water
+              ? html`<fieldset>
+                  <legend>${t(lang, "flow_ed_circuits")}</legend>
+                  ${flow.circuits.map((circuit) => {
+                    const key = String(circuit.n), fix = config.circuits?.[key] ?? {};
+                    const device = circuit.device_id ? this.hass.devices?.[circuit.device_id] : undefined;
+                    return html`<div class="item">
+                      <b>${t(lang, "flow_circuit", { n: circuit.n })} · ${t(lang, circuit.mixed ? "flow_mixed" : "flow_direct")}${fixed(Object.keys(fix).length > 0)}</b>
+                      <label
+                        >${t(lang, "flow_ed_name")}
+                        <input type="text" .value=${fix.name ?? ""} placeholder=${device?.name_by_user ?? t(lang, "flow_circuit", { n: circuit.n })}
+                          @input=${(e: Event) => this._fix("circuits", key, { name: text(e) })} />
+                      </label>
+                      <label
+                        >${t(lang, "flow_ed_emitter")}
+                        <select @change=${(e: Event) => this._fix("circuits", key, { emitter: text(e) })}>
+                          <option value="" ?selected=${!fix.emitter}>${t(lang, "flow_emitter_unknown")}</option>
+                          ${EMITTERS.map((m) => html`<option value=${m} ?selected=${m === fix.emitter}>${t(lang, `flow_emitter_${m}`)}</option>`)}
+                        </select>
+                      </label>
+                      <label class="check"
+                        ><input type="checkbox" .checked=${fix.hidden === true}
+                          @change=${(e: Event) => this._fix("circuits", key, { hidden: (e.target as HTMLInputElement).checked })} />
+                        ${t(lang, "flow_ed_hidden")}</label
+                      >
+                    </div>`;
+                  })}
+                  ${flow.water
+                    ? html`<div class="item">
+                        <b>${t(lang, "ov_hot_water")}${fixed(config.hot_water?.hidden === true)}</b>
+                        <label class="check"
+                          ><input type="checkbox" .checked=${config.hot_water?.hidden === true}
+                            @change=${(e: Event) => this._change({ hot_water: (e.target as HTMLInputElement).checked ? { hidden: true } : undefined })} />
+                          ${t(lang, "flow_ed_hidden")}</label
+                        >
+                      </div>`
+                    : nothing}
+                </fieldset>`
+              : nothing}
+            ${flow.outputs.length
+              ? html`<fieldset>
+                  <legend>${t(lang, "flow_ed_outputs")}</legend>
+                  <p>${t(lang, "flow_ed_outputs_note")}</p>
+                  ${flow.outputs.map((output) => {
+                    const fix = config.outputs?.[output.key] ?? {};
+                    const use = output.use && isSaid(output.use) ? stateText(this.hass, output.use.state) : "";
+                    return html`<div class="item">
+                      <b>${factName(this.hass, output.state)}${fixed(Boolean(fix.place))}</b>
+                      ${use ? html`<span class="hint">${t(lang, "flow_ed_set_to", { value: use })}</span>` : nothing}
+                      <label
+                        >${t(lang, "flow_ed_place")}
+                        <select @change=${(e: Event) => this._fix("outputs", output.key, { place: text(e) })}>
+                          <option value="" ?selected=${!fix.place}>${t(lang, "flow_place_none")}</option>
+                          ${PLACES.filter((place) => place !== "hot_water" || hotWater || fix.place === place).map(
+                            (place: Place) => html`<option value=${place} ?selected=${place === fix.place}>${t(lang, `flow_place_${place}`)}</option>`,
+                          )}
+                        </select>
+                      </label>
+                      <label
+                        >${t(lang, "flow_ed_name")}
+                        <input type="text" .value=${fix.name ?? ""} placeholder=${use}
+                          @input=${(e: Event) => this._fix("outputs", output.key, { name: text(e) })} />
+                      </label>
+                    </div>`;
+                  })}
+                </fieldset>`
+              : nothing}`
+        : nothing}
     </div>`;
   }
 
@@ -581,9 +733,52 @@ export class WeishauptFlowCardEditor extends LitElement {
       gap: 4px;
       color: var(--secondary-text-color);
     }
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     p {
       margin: 0;
       color: var(--secondary-text-color);
+    }
+    fieldset {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 8px 12px 12px;
+      border: 1px solid var(--divider-color);
+      border-radius: 8px;
+    }
+    legend {
+      padding: 0 6px;
+      color: var(--primary-text-color);
+    }
+    .item {
+      display: grid;
+      gap: 6px;
+    }
+    .item + .item {
+      border-top: 1px solid var(--divider-color);
+      padding-top: 10px;
+    }
+    .item b {
+      font-weight: 500;
+      color: var(--primary-text-color);
+    }
+    .hint {
+      font-size: 0.9em;
+      color: var(--secondary-text-color);
+    }
+    .fixed {
+      font-size: 0.8em;
+      font-weight: 400;
+      color: var(--primary-color);
+      border: 1px solid var(--primary-color);
+      border-radius: 10px;
+      padding: 0 6px;
+      margin-left: 6px;
+      white-space: nowrap;
     }
     select,
     input[type="text"] {

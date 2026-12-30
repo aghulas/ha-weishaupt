@@ -5,7 +5,8 @@ controllers (system manager, heating modules, room units). It reads them through
 [ebusd](https://github.com/john30/ebusd) and shows, per device, the live values, states, counters,
 fault memory, settings and weekly programs.
 
-Not affiliated with Weishaupt or with the ebusd project. It is provided as is, without warranty (Apache License
+Not affiliated with Weishaupt or with the ebusd project. The Weishaupt name and logo are trademarks of their owner,
+used here only to say which heating systems the integration is for. It is provided as is, without warranty (Apache License
 2.0): the heating system remains the responsibility of its owner and installer, and the vendor's own controls
 remain the reference.
 
@@ -1499,6 +1500,10 @@ under the same name. After the update:
 
 The release notes on GitHub give each version in full; here only what changed what you install or see.
 
+- 2.20.1 (2026-12-30): **a new icon**, with the Weishaupt wordmark, of the same family as the one of the app
+  Weishaupt2MQTT. The integration stays unofficial. The flow chart of 2.20.0 was since seen on an installation, at a
+  standstill: two boilers, a plate heat exchanger, three circuits and hot water, drawn without a setting. Nothing else
+  changes.
 - 2.20.0 (2026-12-30): **a flow chart of the installation as a dashboard card** (see
   [Dashboard card: the flow chart](#dashboard-card-the-flow-chart)): boilers, plate heat exchanger or low-loss header,
   heating circuits and hot water, with their live values. It is drawn from what the installation has, reads only, and is
@@ -1963,7 +1968,7 @@ The release notes on GitHub give each version in full; here only what changed wh
   The installation card (`src/installation-card.ts`) and the flow chart card (`src/flow-card.ts`, its detection
   in `src/flow.ts`) ride in the same bundle. The cards are registered through `src/register.ts`, which says why.
 - `brand/` holds the images Home Assistant and HACS show; they are drawn by `scripts/make_brand.py`
-  (an own mark, no vendor logo).
+  (the Weishaupt wordmark, unaltered, above an own symbol).
 
 ### Tests
 

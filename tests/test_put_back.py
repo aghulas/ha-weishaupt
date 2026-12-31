@@ -1103,7 +1103,7 @@ async def bridged(hass, monkeypatch):
     monkeypatch.setattr(test_definitions_3_0, "_FakeMqttBus", lambda: bus)
     levels = {key: "user" if values else "installer" for key, values in OPEN.items()} | {MAXIMUM: "installer"}
     entry, _, patches = await test_definitions_3_0._mqtt(
-        hass, "4.11.0", ["ka", "fs1", "fs2", "fs3", "broadcast"], levels=levels,
+        hass, "4.12.0", ["ka", "fs1", "fs2", "fs3", "broadcast"], levels=levels,
         info_extra={"bridge_version": "0.7.0"})
     writer = entry.runtime_data.writer
     writer.set_switch(True)

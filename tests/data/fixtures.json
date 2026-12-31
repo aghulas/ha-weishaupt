@@ -1,8 +1,8 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.11.0",
-  "commit": "c42d4f9",
+  "version": "4.12.0",
+  "commit": "6f2988a",
   "messages": 3617
  },
  "verified": {

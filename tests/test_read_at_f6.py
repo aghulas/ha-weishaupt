@@ -43,7 +43,7 @@ async def test_not_read_with_another_device_there(hass, fake, with_manager, enti
 
 @pytest.mark.parametrize(("circuits", "read"), [(["ga306", "broadcast"], True), (["ga306", "ka", "broadcast"], False)])
 async def test_over_the_bridge(hass, circuits, read, entity_registry_enabled_by_default):
-    entry, bus, patches = await _mqtt(hass, "4.11.0", circuits)
+    entry, bus, patches = await _mqtt(hass, "4.12.0", circuits)
     try:
         hub = entry.runtime_data
         assert bool([key for key in hub.usable if key.startswith("ga306/")]) is read

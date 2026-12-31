@@ -152,7 +152,7 @@ async def test_a_value_kept_by_another_room_unit(hass, fake, log):
 
 async def test_through_the_bridge(hass):
     _prepare(hass)
-    entry, bus, patches = await _mqtt(hass, "4.11.0", ["bc1", "ka", "em2", "em3", "fs1", "fs2", "fs3", "broadcast"],
+    entry, bus, patches = await _mqtt(hass, "4.12.0", ["bc1", "ka", "em2", "em3", "fs1", "fs2", "fs3", "broadcast"],
                                       levels={key: "user" if key in USER else "installer" for key in KEYS})
     try:
         writer = entry.runtime_data.writer
@@ -178,7 +178,7 @@ async def test_through_the_bridge(hass):
 
 async def test_the_note_through_the_bridge(hass):
     _prepare(hass)
-    entry, bus, patches = await _mqtt(hass, "4.11.0", ["ka", "fs1", "broadcast"])
+    entry, bus, patches = await _mqtt(hass, "4.12.0", ["ka", "fs1", "broadcast"])
     try:
         writer = entry.runtime_data.writer
         entry.runtime_data.async_read_now = AsyncMock()  # this bridge does not answer a `refresh`
@@ -320,7 +320,7 @@ async def test_what_the_device_changed_is_read_after_the_write(hass, fake, log, 
 async def test_what_the_device_changed_is_read_after_the_write_through_the_bridge(hass, monkeypatch):
     monkeypatch.setattr(writer_module, "SIDE_EFFECT_DELAY", 0.0)
     _prepare(hass)
-    entry, bus, patches = await _mqtt(hass, "4.11.0", ["ka", "fs1", "fs2", "broadcast"])
+    entry, bus, patches = await _mqtt(hass, "4.12.0", ["ka", "fs1", "fs2", "broadcast"])
     try:
         hub, writer = entry.runtime_data, entry.runtime_data.writer
         writer.set_switch(True)

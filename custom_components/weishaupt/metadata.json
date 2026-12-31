@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "4.11.0",
-  "commit": "c42d4f9",
+  "version": "4.12.0",
+  "commit": "6f2988a",
   "messages": 3617,
   "csv_lines": 4084,
   "loaded_by_ebusd": 4155,
-  "sidecar_sha256": "3331216f4d2bc4f2a5724251a2769e5047c10d9dcda8fab6b99a0d433520a3f1"
+  "sidecar_sha256": "a55e2fa6a494b964025912cfea5281db05b05bc91872856be817509eeb457c25"
  },
  "languages": [
   "en",
@@ -15286,6 +15286,386 @@
    }
   }
  },
+ "questions": [
+  {
+   "id": "q002",
+   "kind": "compare",
+   "level": "display",
+   "priority": 1,
+   "messages": [
+    "ga12/Counters",
+    "ga12_2/Counters",
+    "ga12_3/Counters",
+    "ga12_4/Counters",
+    "ga12_5/Counters"
+   ],
+   "ask": {
+    "en": "What are the info values I40 (burner starts) and I41 (burner hours) on the boiler's display? Best read with the burner off.",
+    "fr": "Que valent les valeurs d'information I40 (démarrages du brûleur) et I41 (heures du brûleur) sur l'écran de la chaudière ? De préférence brûleur arrêté.",
+    "de": "Was zeigt das Display des Heizkessels bei den Anlagenwerten I40 (Brennerstarts) und I41 (Brennerstunden)? Am besten bei ausgeschaltetem Brenner ablesen.",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarden I40 (branderstarts) en I41 (branderuren)? Lees ze bij voorkeur af met de brander uit.",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartościach informacyjnych I40 (starty palnika) i I41 (godziny pracy palnika)? Najlepiej odczytać przy wyłączonym palniku.",
+    "it": "Che cosa indicano i valori info I40 (avviamenti bruciatore) e I41 (ore bruciatore) sul display della caldaia? Meglio leggerli a bruciatore spento."
+   },
+   "fields": [
+    "burnerstarts",
+    "burnerhours"
+   ],
+   "hypothesis": "h466",
+   "step": {
+    "burnerstarts": 4
+   }
+  },
+  {
+   "id": "q003",
+   "kind": "compare",
+   "level": "display",
+   "priority": 1,
+   "messages": [
+    "ga216/Counters"
+   ],
+   "ask": {
+    "en": "What are the info values I40 (burner starts) and I41 (burner hours) on the boiler's display? Best read with the burner off.",
+    "fr": "Que valent les valeurs d'information I40 (démarrages du brûleur) et I41 (heures du brûleur) sur l'écran de la chaudière ? De préférence brûleur arrêté.",
+    "de": "Was zeigt das Display des Heizkessels bei den Anlagenwerten I40 (Brennerstarts) und I41 (Brennerstunden)? Am besten bei ausgeschaltetem Brenner ablesen.",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarden I40 (branderstarts) en I41 (branderuren)? Lees ze bij voorkeur af met de brander uit.",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartościach informacyjnych I40 (starty palnika) i I41 (godziny pracy palnika)? Najlepiej odczytać przy wyłączonym palniku.",
+    "it": "Che cosa indicano i valori info I40 (avviamenti bruciatore) e I41 (ore bruciatore) sul display della caldaia? Meglio leggerli a bruciatore spento."
+   },
+   "fields": [
+    "burnerstarts",
+    "burnerhours"
+   ],
+   "hypothesis": "h608",
+   "step": {
+    "burnerstarts": 4
+   }
+  },
+  {
+   "id": "q004",
+   "kind": "compare",
+   "level": "display",
+   "priority": 1,
+   "messages": [
+    "ga12/TotalCounters",
+    "ga12_2/TotalCounters",
+    "ga12_3/TotalCounters",
+    "ga12_4/TotalCounters",
+    "ga12_5/TotalCounters"
+   ],
+   "ask": {
+    "en": "What are the info values I42 (burner starts, in thousands) and I43 (burner hours, in hundreds) on the boiler's display?",
+    "fr": "Que valent les valeurs d'information I42 (démarrages du brûleur, en milliers) et I43 (heures du brûleur, en centaines) sur l'écran de la chaudière ?",
+    "de": "Was zeigt das Display des Heizkessels bei den Anlagenwerten I42 (Brennerstarts, in Tausend) und I43 (Brennerstunden, in Hundert)?",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarden I42 (branderstarts, in duizendtallen) en I43 (branderuren, in honderdtallen)?",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartościach informacyjnych I42 (starty palnika, w tysiącach) i I43 (godziny pracy palnika, w setkach)?",
+    "it": "Che cosa indicano i valori info I42 (avviamenti bruciatore, in migliaia) e I43 (ore bruciatore, in centinaia) sul display della caldaia?"
+   },
+   "fields": [
+    "burnerstarts",
+    "burnerhours"
+   ],
+   "hypothesis": "h467",
+   "divide": {
+    "burnerstarts": 1024,
+    "burnerhours": 100
+   }
+  },
+  {
+   "id": "q005",
+   "kind": "compare",
+   "level": "display",
+   "priority": 1,
+   "messages": [
+    "ga216/TotalCounters"
+   ],
+   "ask": {
+    "en": "What are the info values I42 (burner starts, in thousands) and I43 (burner hours, in hundreds) on the boiler's display?",
+    "fr": "Que valent les valeurs d'information I42 (démarrages du brûleur, en milliers) et I43 (heures du brûleur, en centaines) sur l'écran de la chaudière ?",
+    "de": "Was zeigt das Display des Heizkessels bei den Anlagenwerten I42 (Brennerstarts, in Tausend) und I43 (Brennerstunden, in Hundert)?",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarden I42 (branderstarts, in duizendtallen) en I43 (branderuren, in honderdtallen)?",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartościach informacyjnych I42 (starty palnika, w tysiącach) i I43 (godziny pracy palnika, w setkach)?",
+    "it": "Che cosa indicano i valori info I42 (avviamenti bruciatore, in migliaia) e I43 (ore bruciatore, in centinaia) sul display della caldaia?"
+   },
+   "fields": [
+    "burnerstarts",
+    "burnerhours"
+   ],
+   "hypothesis": "h609",
+   "divide": {
+    "burnerstarts": 1024,
+    "burnerhours": 100
+   }
+  },
+  {
+   "id": "q006",
+   "kind": "compare",
+   "level": "display",
+   "priority": 1,
+   "messages": [
+    "ob/AutomatOutletTemp",
+    "ob_2/AutomatOutletTemp",
+    "ob_3/AutomatOutletTemp",
+    "ob_4/AutomatOutletTemp",
+    "ob_5/AutomatOutletTemp"
+   ],
+   "ask": {
+    "en": "What is the info value I35 (outlet temperature, sensor B12) on the boiler's display?",
+    "fr": "Que vaut la valeur d'information I35 (température de sortie, sonde B12) sur l'écran de la chaudière ?",
+    "de": "Was zeigt das Display des Heizkessels beim Anlagenwert I35 (Austrittstemperatur, Fühler B12)?",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarde I35 (uitlaattemperatuur, sensor B12)?",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartości informacyjnej I35 (temperatura na wylocie, czujnik B12)?",
+    "it": "Che cosa indica il valore info I35 (temperatura di uscita, sonda B12) sul display della caldaia?"
+   },
+   "fields": [
+    "value"
+   ],
+   "hypothesis": "h540"
+  },
+  {
+   "id": "q008",
+   "kind": "compare",
+   "level": "user",
+   "priority": 1,
+   "messages": [
+    "ob/UserSettings",
+    "ob_2/UserSettings",
+    "ob_3/UserSettings",
+    "ob_4/UserSettings",
+    "ob_5/UserSettings"
+   ],
+   "ask": {
+    "en": "In the user settings on the boiler's display: which flow setpoints (normal, setback) and hot-water setpoint are set? Only look, change nothing. A boiler with a room unit may not show them.",
+    "fr": "Dans les réglages utilisateur, sur l'écran de la chaudière : quelles sont les consignes de départ (normal, réduit) et la consigne d'eau chaude ? Regardez seulement, ne changez rien. Une chaudière avec une commande à distance peut ne pas les montrer.",
+    "de": "In den Benutzereinstellungen am Display des Heizkessels: Welche Vorlaufsollwerte (normal, Absenkung) und welcher Warmwassersollwert sind eingestellt? Nur ansehen, nichts ändern. Ein Kessel mit Fernbedienstation zeigt sie eventuell nicht.",
+    "nl": "In de gebruikersinstellingen op het display van de ketel: welke gewenste vertrektemperaturen (normaal, verlaagd) en gewenste warmwatertemperatuur zijn ingesteld? Alleen kijken, niets wijzigen. Een ketel met afstandsbedieningseenheid toont ze mogelijk niet.",
+    "pl": "W nastawach użytkownika na wyświetlaczu kotła: jakie zadane temperatury zasilania (normalna, obniżona) i zadana temperatura CWU są ustawione? Tylko odczytać, niczego nie zmieniać. Kocioł z modułem pokojowym może ich nie pokazywać.",
+    "it": "Nelle impostazioni utente sul display della caldaia: quali setpoint di mandata (normale, ridotto) e dell'acqua calda sono impostati? Solo guardare, senza cambiare nulla. Una caldaia con unità ambiente potrebbe non mostrarli."
+   },
+   "fields": [
+    "supplysetpointnormal",
+    "supplysetpointsetback",
+    "dhwsetpoint"
+   ],
+   "hypothesis": "h516"
+  },
+  {
+   "id": "q009",
+   "kind": "compare",
+   "level": "user",
+   "priority": 1,
+   "messages": [
+    "ga315/UserSettings"
+   ],
+   "ask": {
+    "en": "In the user settings on the boiler's display: which room setpoints (normal, setback) and hot-water setpoint are set? Only look, change nothing. A boiler with a room unit may not show them.",
+    "fr": "Dans les réglages utilisateur, sur l'écran de la chaudière : quelles sont les consignes d'ambiance (normal, réduit) et la consigne d'eau chaude ? Regardez seulement, ne changez rien. Une chaudière avec une commande à distance peut ne pas les montrer.",
+    "de": "In den Benutzereinstellungen am Display des Heizkessels: Welche Raumsollwerte (normal, Absenkung) und welcher Warmwassersollwert sind eingestellt? Nur ansehen, nichts ändern. Ein Kessel mit Fernbedienstation zeigt sie eventuell nicht.",
+    "nl": "In de gebruikersinstellingen op het display van de ketel: welke gewenste ruimtetemperaturen (normaal, verlaagd) en gewenste warmwatertemperatuur zijn ingesteld? Alleen kijken, niets wijzigen. Een ketel met afstandsbedieningseenheid toont ze mogelijk niet.",
+    "pl": "W nastawach użytkownika na wyświetlaczu kotła: jakie zadane temperatury pomieszczenia (normalna, obniżona) i zadana temperatura CWU są ustawione? Tylko odczytać, niczego nie zmieniać. Kocioł z modułem pokojowym może ich nie pokazywać.",
+    "it": "Nelle impostazioni utente sul display della caldaia: quali setpoint ambiente (normale, ridotto) e dell'acqua calda sono impostati? Solo guardare, senza cambiare nulla. Una caldaia con unità ambiente potrebbe non mostrarli."
+   },
+   "fields": [
+    "roomsetpointnormal",
+    "roomsetpointsetback",
+    "dhwsetpoint"
+   ]
+  },
+  {
+   "id": "q001",
+   "kind": "compare",
+   "level": "display",
+   "priority": 2,
+   "messages": [
+    "ga315/Counters",
+    "ga315_2/Counters",
+    "ga315_3/Counters",
+    "ga315_4/Counters",
+    "ga315_5/Counters"
+   ],
+   "ask": {
+    "en": "What are the info values I40 (burner starts) and I41 (burner hours) on the boiler's display? Best read with the burner off.",
+    "fr": "Que valent les valeurs d'information I40 (démarrages du brûleur) et I41 (heures du brûleur) sur l'écran de la chaudière ? De préférence brûleur arrêté.",
+    "de": "Was zeigt das Display des Heizkessels bei den Anlagenwerten I40 (Brennerstarts) und I41 (Brennerstunden)? Am besten bei ausgeschaltetem Brenner ablesen.",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarden I40 (branderstarts) en I41 (branderuren)? Lees ze bij voorkeur af met de brander uit.",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartościach informacyjnych I40 (starty palnika) i I41 (godziny pracy palnika)? Najlepiej odczytać przy wyłączonym palniku.",
+    "it": "Che cosa indicano i valori info I40 (avviamenti bruciatore) e I41 (ore bruciatore) sul display della caldaia? Meglio leggerli a bruciatore spento."
+   },
+   "fields": [
+    "burnerstarts",
+    "burnerhours"
+   ],
+   "step": {
+    "burnerstarts": 4
+   }
+  },
+  {
+   "id": "q007",
+   "kind": "compare",
+   "level": "display",
+   "priority": 2,
+   "messages": [
+    "ob/AutomatWaterJacketTemp",
+    "ob_2/AutomatWaterJacketTemp",
+    "ob_3/AutomatWaterJacketTemp",
+    "ob_4/AutomatWaterJacketTemp",
+    "ob_5/AutomatWaterJacketTemp"
+   ],
+   "ask": {
+    "en": "What is the info value I29 (water jacket temperature) on the boiler's display?",
+    "fr": "Que vaut la valeur d'information I29 (température de la chemise d'eau) sur l'écran de la chaudière ?",
+    "de": "Was zeigt das Display des Heizkessels beim Anlagenwert I29 (Wassermanteltemperatur)?",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarde I29 (temperatuur van de watermantel)?",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartości informacyjnej I29 (temperatura płaszcza wodnego)?",
+    "it": "Che cosa indica il valore info I29 (temperatura della camicia d'acqua) sul display della caldaia?"
+   },
+   "fields": [
+    "value"
+   ],
+   "hypothesis": "h539"
+  },
+  {
+   "id": "q010",
+   "kind": "compare",
+   "level": "user",
+   "priority": 2,
+   "messages": [
+    "ga12/UserSettings"
+   ],
+   "ask": {
+    "en": "In the user settings on the boiler's display: which flow setpoints (normal, setback) and normal room setpoint are set? Only look, change nothing. A boiler with a room unit may not show them.",
+    "fr": "Dans les réglages utilisateur, sur l'écran de la chaudière : quelles sont les consignes de départ (normal, réduit) et la consigne d'ambiance normale ? Regardez seulement, ne changez rien. Une chaudière avec une commande à distance peut ne pas les montrer.",
+    "de": "In den Benutzereinstellungen am Display des Heizkessels: Welche Vorlaufsollwerte (normal, Absenkung) und welcher normale Raumsollwert sind eingestellt? Nur ansehen, nichts ändern. Ein Kessel mit Fernbedienstation zeigt sie eventuell nicht.",
+    "nl": "In de gebruikersinstellingen op het display van de ketel: welke gewenste vertrektemperaturen (normaal, verlaagd) en normale gewenste ruimtetemperatuur zijn ingesteld? Alleen kijken, niets wijzigen. Een ketel met afstandsbedieningseenheid toont ze mogelijk niet.",
+    "pl": "W nastawach użytkownika na wyświetlaczu kotła: jakie zadane temperatury zasilania (normalna, obniżona) i normalna zadana temperatura pomieszczenia są ustawione? Tylko odczytać, niczego nie zmieniać. Kocioł z modułem pokojowym może ich nie pokazywać.",
+    "it": "Nelle impostazioni utente sul display della caldaia: quali setpoint di mandata (normale, ridotto) e setpoint ambiente normale sono impostati? Solo guardare, senza cambiare nulla. Una caldaia con unità ambiente potrebbe non mostrarli."
+   },
+   "fields": [
+    "supplysetpointnormal",
+    "supplysetpointsetback",
+    "roomsetpointnormal"
+   ]
+  },
+  {
+   "id": "q011",
+   "kind": "compare",
+   "level": "installer",
+   "priority": 2,
+   "messages": [
+    "ga315/PumpSpeedMin"
+   ],
+   "ask": {
+    "en": "Which value has the parameter P42 (minimum pump speed) on the heating engineer's level of the boiler's display? Only look, change nothing.",
+    "fr": "Que vaut le paramètre P42 (vitesse minimale de la pompe) au niveau chauffagiste de l'écran de la chaudière ? Regardez seulement, ne changez rien.",
+    "de": "Welchen Wert hat der Parameter P42 (minimale Pumpendrehzahl) in der Fachmannebene am Display des Heizkessels? Nur ansehen, nichts ändern.",
+    "nl": "Welke waarde heeft parameter P42 (minimaal pomptoerental) op het installateursniveau van het display van de ketel? Alleen kijken, niets wijzigen.",
+    "pl": "Jaką wartość ma parametr P42 (minimalna prędkość pompy) na poziomie instalatora na wyświetlaczu kotła? Tylko odczytać, niczego nie zmieniać.",
+    "it": "Che valore ha il parametro P42 (velocità minima della pompa) al livello installatore del display della caldaia? Solo guardare, senza cambiare nulla."
+   }
+  },
+  {
+   "id": "q012",
+   "kind": "compare",
+   "level": "display",
+   "priority": 2,
+   "messages": [
+    "ga12/AutomatDHWTemp",
+    "ga12_2/AutomatDHWTemp",
+    "ga12_3/AutomatDHWTemp",
+    "ga12_4/AutomatDHWTemp",
+    "ga12_5/AutomatDHWTemp"
+   ],
+   "ask": {
+    "en": "What is the info value I34 (hot-water temperature) on the boiler's display? Only with a hot-water sensor on the boiler.",
+    "fr": "Que vaut la valeur d'information I34 (température d'eau chaude) sur l'écran de la chaudière ? Seulement si la chaudière a une sonde d'eau chaude.",
+    "de": "Was zeigt das Display des Heizkessels beim Anlagenwert I34 (Warmwassertemperatur)? Nur mit Warmwasserfühler am Kessel.",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarde I34 (warmwatertemperatuur)? Alleen met een warmwatersensor op de ketel.",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartości informacyjnej I34 (temperatura CWU)? Tylko z czujnikiem CWU przy kotle.",
+    "it": "Che cosa indica il valore info I34 (temperatura dell'acqua calda) sul display della caldaia? Solo con una sonda acqua calda sulla caldaia."
+   },
+   "fields": [
+    "dhwtemp"
+   ],
+   "hypothesis": "h454"
+  },
+  {
+   "id": "q013",
+   "kind": "compare",
+   "level": "display",
+   "priority": 2,
+   "messages": [
+    "ga12/AutomatIonisation",
+    "ga12_2/AutomatIonisation",
+    "ga12_3/AutomatIonisation",
+    "ga12_4/AutomatIonisation",
+    "ga12_5/AutomatIonisation"
+   ],
+   "ask": {
+    "en": "What is the info value I32 (ionisation signal) on the boiler's display? While the burner runs: a zero says nothing.",
+    "fr": "Que vaut la valeur d'information I32 (signal d'ionisation) sur l'écran de la chaudière ? Pendant que le brûleur fonctionne : un zéro ne dit rien.",
+    "de": "Was zeigt das Display des Heizkessels beim Anlagenwert I32 (Ionisationssignal)? Bei laufendem Brenner: eine Null sagt nichts aus.",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarde I32 (ionisatiesignaal)? Terwijl de brander draait: een nul zegt niets.",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartości informacyjnej I32 (sygnał jonizacji)? Podczas pracy palnika: zero nic nie mówi.",
+    "it": "Che cosa indica il valore info I32 (segnale di ionizzazione) sul display della caldaia? Con il bruciatore in funzione: uno zero non dice nulla."
+   },
+   "fields": [
+    "ionisation"
+   ],
+   "hypothesis": "h452"
+  },
+  {
+   "id": "q014",
+   "kind": "compare",
+   "level": "user",
+   "priority": 2,
+   "messages": [
+    "bc1/UserSettings",
+    "bc2/UserSettings",
+    "bc3/UserSettings",
+    "bc4/UserSettings",
+    "bc5/UserSettings"
+   ],
+   "ask": {
+    "en": "In the user settings on the boiler's display: which flow setpoints (normal, setback) and hot-water setpoint are set? Only look, change nothing. A boiler with a room unit may not show them.",
+    "fr": "Dans les réglages utilisateur, sur l'écran de la chaudière : quelles sont les consignes de départ (normal, réduit) et la consigne d'eau chaude ? Regardez seulement, ne changez rien. Une chaudière avec une commande à distance peut ne pas les montrer.",
+    "de": "In den Benutzereinstellungen am Display des Heizkessels: Welche Vorlaufsollwerte (normal, Absenkung) und welcher Warmwassersollwert sind eingestellt? Nur ansehen, nichts ändern. Ein Kessel mit Fernbedienstation zeigt sie eventuell nicht.",
+    "nl": "In de gebruikersinstellingen op het display van de ketel: welke gewenste vertrektemperaturen (normaal, verlaagd) en gewenste warmwatertemperatuur zijn ingesteld? Alleen kijken, niets wijzigen. Een ketel met afstandsbedieningseenheid toont ze mogelijk niet.",
+    "pl": "W nastawach użytkownika na wyświetlaczu kotła: jakie zadane temperatury zasilania (normalna, obniżona) i zadana temperatura CWU są ustawione? Tylko odczytać, niczego nie zmieniać. Kocioł z modułem pokojowym może ich nie pokazywać.",
+    "it": "Nelle impostazioni utente sul display della caldaia: quali setpoint di mandata (normale, ridotto) e dell'acqua calda sono impostati? Solo guardare, senza cambiare nulla. Una caldaia con unità ambiente potrebbe non mostrarli."
+   },
+   "fields": [
+    "supplysetpointnormal",
+    "supplysetpointsetback",
+    "dhwsetpoint"
+   ],
+   "hypothesis": "h493"
+  },
+  {
+   "id": "q015",
+   "kind": "compare",
+   "level": "display",
+   "priority": 3,
+   "messages": [
+    "bc1/AutomatDHWTemp",
+    "bc2/AutomatDHWTemp",
+    "bc3/AutomatDHWTemp",
+    "bc4/AutomatDHWTemp",
+    "bc5/AutomatDHWTemp"
+   ],
+   "ask": {
+    "en": "What is the info value i34 (hot-water temperature) on the boiler's display? Only with a hot-water sensor on the boiler.",
+    "fr": "Que vaut la valeur d'information i34 (température d'eau chaude) sur l'écran de la chaudière ? Seulement si la chaudière a une sonde d'eau chaude.",
+    "de": "Was zeigt das Display des Heizkessels beim Anlagenwert i34 (Warmwassertemperatur)? Nur mit Warmwasserfühler am Kessel.",
+    "nl": "Wat toont het display van de ketel bij de installatiewaarde i34 (warmwatertemperatuur)? Alleen met een warmwatersensor op de ketel.",
+    "pl": "Co pokazuje wyświetlacz kotła przy wartości informacyjnej i34 (temperatura CWU)? Tylko z czujnikiem CWU przy kotle.",
+    "it": "Che cosa indica il valore info i34 (temperatura dell'acqua calda) sul display della caldaia? Solo con una sonda acqua calda sulla caldaia."
+   },
+   "fields": [
+    "dhwtemp"
+   ],
+   "hypothesis": "h029"
+  }
+ ],
  "messages": {
   "bc1/PowerDemand": {
    "circuit": "bc1",

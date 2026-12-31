@@ -73,7 +73,7 @@ async def test_a_limit_the_metadata_does_not_have_refuses_the_write(hass, fake, 
 
 async def test_a_setting_another_device_keeps_bounds_through_the_bridge(hass):
     """Refused here, before anything is published; not read yet, it is left to the bridge."""
-    entry, bus, patches = await _mqtt(hass, "4.11.0", ["bc1", "ka", "em2", "fs1", "fs2", "broadcast"])
+    entry, bus, patches = await _mqtt(hass, "4.12.0", ["bc1", "ka", "em2", "fs1", "fs2", "broadcast"])
     try:
         writer = entry.runtime_data.writer
         writer.set_switch(True)
@@ -98,7 +98,7 @@ async def test_a_setting_another_device_keeps_bounds_through_the_bridge(hass):
 async def test_a_bound_just_changed_where_it_is_kept_does_not_refuse_here(hass, fs1, fs2, lowest):
     """The setback of room unit 1 lowered from 19 to 16: that of room unit 2, the same store, is still shown at 19 until
     the bridge reads it again. The bridge, which reads it before the write, decides."""
-    entry, bus, patches = await _mqtt(hass, "4.11.0", ["bc1", "ka", "em2", "fs1", "fs2", "broadcast"])
+    entry, bus, patches = await _mqtt(hass, "4.12.0", ["bc1", "ka", "em2", "fs1", "fs2", "broadcast"])
     try:
         writer = entry.runtime_data.writer
         writer.set_switch(True)

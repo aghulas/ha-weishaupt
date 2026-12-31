@@ -98,7 +98,7 @@ async def test_through_the_bridge(hass):
     assert panel.tree(hass, hub)["field_checks"] is True
     read = {"at": "t", "decoded": "7.5", "answer": "024b00", "error": None}
     answers = [
-        {"status": "ok", "check": {"versions": {"bridge": "0.9.0", "addon": None}, "entries": [
+        {"status": "ok", "check": {"versions": {"bridge": "2027.1.0", "addon": None}, "entries": [
             {"key": KEY, "address": "15", "device": None, "telegram": "15502203cc1200", "error": None, "reads": [read, read]}]}},
         {"status": "refused", "reason": "report_running"},
         {"status": "error", "reason": "check_failed"},

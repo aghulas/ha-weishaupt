@@ -16,6 +16,7 @@ import pytest
 from custom_components.weishaupt.metadata_file import choose, version_tuple
 from custom_components.weishaupt.model import METADATA_FILE, Model
 from custom_components.weishaupt.mqtt_bridge import _mqtt_write_specs
+from custom_components.weishaupt.writes import BOILER_REASON
 
 NEXT = os.environ.get("WEISHAUPT_NEXT_METADATA")
 
@@ -68,6 +69,9 @@ def test_the_next_release_is_taken_and_complete(tmp_path):
                                        int(version.split(".")[0]), version_tuple(version))
     left = {key: reasons.get(key) for key in settings - set(specs) if model.messages[key].shared_with is None}
     left.pop("broadcast/Datetime", None)
+    # a boiler's own setting (P42 of the WTC-A 03.15, 4.10.0) is written by the bridge's sequence only: refused here, and so it stays
+    left = {key: reason for key, reason in left.items()
+            if (model.messages[key].write.risk, reason) != ("boiler", BOILER_REASON)}
     assert left == {}
     opened = sorted(settings - {m.key for m in bundled.messages.values() if m.write is not None})
     print(f"{len(opened)} settings opened: {opened}")

@@ -364,6 +364,10 @@
     "ebusd_several": {
       "title": "Plusieurs ebusd répondent avec un signal",
       "description": "{labels} répondent avec un signal sur le bus. Un adaptateur ne devrait servir qu'un ebusd à la fois. L'intégration garde {label} et ne bascule pas de l'un à l'autre. Arrêtez le module ebusd que vous n'utilisez pas, ou fixez-en un dans les options (Quel ebusd)."
+    },
+    "before_after": {
+      "title": "{device} : une valeur à remettre",
+      "description": "Un essai de la page Vérifications est en cours. Sur {device}, « {what} » valait {first} avant votre changement.\n\nRemettez cette valeur sur l'appareil lui-même, puis lancez la dernière lecture dans la page Vérifications. Ce message disparaît quand la première valeur est relue, ou quand vous confirmez dans cette page que l'écran la montre. Home Assistant n'écrit rien."
     }
   },
   "exceptions": {

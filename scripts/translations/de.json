@@ -364,6 +364,10 @@
     "ebusd_several": {
       "title": "Mehrere ebusd antworten mit Signal",
       "description": "{labels} antworten mit Signal auf dem Bus. Ein Adapter sollte jeweils nur ein ebusd bedienen. Die Integration behält {label} und wechselt nicht zwischen ihnen. Halten Sie das ebusd-Add-on an, das Sie nicht nutzen, oder wählen Sie eines in den Optionen fest (Welches ebusd)."
+    },
+    "before_after": {
+      "title": "{device}: ein Wert ist zurückzustellen",
+      "description": "Ein Versuch der Seite Prüfungen ist offen. An {device} stand „{what}“ vor Ihrer Änderung auf {first}.\n\nStellen Sie den Wert am Gerät selbst zurück und starten Sie dann auf der Seite Prüfungen die letzte Lesung. Diese Meldung verschwindet, wenn der erste Wert wieder gelesen wird oder wenn Sie dort bestätigen, dass die Anzeige ihn zeigt. Home Assistant schreibt nichts."
     }
   },
   "exceptions": {

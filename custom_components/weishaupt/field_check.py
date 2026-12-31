@@ -22,6 +22,7 @@ from .hub import Hub, shown_values
 CHECK_PAUSE = check_core.PAUSE  # seconds between the two reads (tests shorten it)
 # seconds the bridge has: two reads and the pause, after the request its reading loop is in; a slow device takes some 10 s each
 BRIDGE_TIMEOUT = 90.0
+BRIDGE_TIMEOUT_MORE = 20.0  # for each further message of the request
 
 
 class CheckRefused(Exception):
@@ -46,10 +47,11 @@ def _message(hub: Hub, row: str):
     raise CheckRefused("not_readable")
 
 
-async def _collect(hub: Hub, key: str) -> dict[str, Any]:
+async def collect(hub: Hub, keys: list[str]) -> dict[str, Any]:
+    """`check_core.collect` for a few messages (`check_core.MAX_MESSAGES` at most), here or by the bridge."""
     if hub.client is None:
         try:
-            answer = await hub.async_bridge_check([key], BRIDGE_TIMEOUT)
+            answer = await hub.async_bridge_check(keys, BRIDGE_TIMEOUT + (len(keys) - 1) * BRIDGE_TIMEOUT_MORE)
         except TimeoutError as err:
             raise CheckRefused("no_answer") from err
         found = answer.get("check")
@@ -65,8 +67,20 @@ async def _collect(hub: Hub, key: str) -> dict[str, Any]:
     async def pause() -> None:
         await asyncio.sleep(CHECK_PAUSE)
 
-    entries = await check_core.collect(ebusd, [key], report.slaves_of(hub), definitions, report.paced(hub), pause)
+    entries = await check_core.collect(ebusd, keys, report.slaves_of(hub), definitions, report.paced(hub), pause)
     return {"entries": entries, "versions": {"ebusd": hub.info.version, "definitions": hub.model.version}}
+
+
+def reads_of(message, entry: dict[str, Any]) -> list[dict[str, Any]]:
+    """The reads of an entry of `collect`, with the values of every field shown (`raws`): a question may ask for several."""
+    reads = []
+    for read in entry.get("reads") or []:
+        raws: dict[str, str] = {}
+        if read.get("decoded") is not None:
+            values = shown_values(message, tuple(read["decoded"].split(";")))
+            raws = {f.name: values[f.index] for f in message.fields if f.shown and f.index < len(values)}
+        reads.append({"at": read.get("at"), "raws": raws, "answer": read.get("answer"), "error": read.get("error")})
+    return reads
 
 
 async def async_check(hass: HomeAssistant, hub: Hub, row: str) -> dict[str, Any]:
@@ -78,7 +92,7 @@ async def async_check(hass: HomeAssistant, hub: Hub, row: str) -> dict[str, Any]
         raise CheckRefused("busy")
     hub.report_running = True  # one at a time, with the installation report
     try:
-        found = await _collect(hub, message.key)
+        found = await collect(hub, [message.key])
     except (EbusdError, OSError) as err:
         raise CheckRefused("no_answer") from err
     finally:
@@ -86,14 +100,7 @@ async def async_check(hass: HomeAssistant, hub: Hub, row: str) -> dict[str, Any]
     entry = found["entries"][0]
     if entry.get("error"):
         raise CheckRefused("not_readable")
-    reads = []
-    for read in entry.get("reads") or []:
-        raws: dict[str, str] = {}  # of every field: a question may ask for several
-        if read.get("decoded") is not None:
-            values = shown_values(message, tuple(read["decoded"].split(";")))
-            raws = {f.name: values[f.index] for f in message.fields if f.shown and f.index < len(values)}
-        reads.append({"at": read.get("at"), "raw": raws.get(fld.name), "raws": raws, "answer": read.get("answer"),
-                      "error": read.get("error")})
+    reads = [{**read, "raw": read["raws"].get(fld.name)} for read in reads_of(message, entry)]
     versions = {k: v for k, v in (found.get("versions") or {}).items() if v}
     versions["integration"] = str((await async_get_integration(hass, DOMAIN)).version)
     return {"key": f"{message.key}/{fld.name}", "address": entry.get("address"), "device": entry.get("device"),

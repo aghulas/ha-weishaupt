@@ -364,6 +364,10 @@
     "ebusd_several": {
       "title": "Several ebusd answer with a signal",
       "description": "{labels} answer with a signal on the bus. One adapter should serve one ebusd at a time. The integration keeps {label} and does not switch between them. Stop the ebusd add-on you do not use, or pin one in the options (Which ebusd)."
+    },
+    "before_after": {
+      "title": "{device}: a value to put back",
+      "description": "A trial of the page Checks is open. On {device}, “{what}” was {first} before you changed it.\n\nPut it back at the unit itself, then have the page Checks read it a last time. This message goes when the first value is read again, or when you confirm on that page that the display shows it. Home Assistant writes nothing."
     }
   },
   "exceptions": {

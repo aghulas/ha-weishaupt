@@ -364,6 +364,10 @@
     "ebusd_several": {
       "title": "Meerdere ebusd antwoorden met een signaal",
       "description": "{labels} antwoorden met een signaal op de bus. Eén adapter hoort één ebusd tegelijk te bedienen. De integratie houdt {label} aan en schakelt niet tussen hen. Stop de ebusd-add-on die u niet gebruikt, of zet er één vast in de opties (Welke ebusd)."
+    },
+    "before_after": {
+      "title": "{device}: een waarde om terug te zetten",
+      "description": "Een proef van de pagina Controles staat open. Op {device} stond ‘{what}’ vóór uw wijziging op {first}.\n\nZet de waarde op het apparaat zelf terug en start daarna op de pagina Controles de laatste lezing. Deze melding verdwijnt wanneer de eerste waarde weer wordt gelezen, of wanneer u op die pagina bevestigt dat het scherm ze toont. Home Assistant schrijft niets."
     }
   },
   "exceptions": {

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  checkable, devicesText, fullText, issueUrls, resultLines, typedNumber, URL_LIMIT, verdict, weakness, type CheckRead, type CheckResult,
+  askable, checkable, devicesText, fullText, issueUrls, outcome, questionResults, resultLines, toSent, typedNumber, URL_LIMIT, verdict,
+  weakness, type CheckRead, type CheckResult, type Question,
 } from "../src/checks.ts";
-import type { Device, Row } from "../src/types.ts";
+import type { Device, Row, Tree } from "../src/types.ts";
 
 const row = (more: Partial<Row> = {}): Row => ({
   key: "ka/OutsideTemp/temp", message: "ka/OutsideTemp", index: 0, menu: "info", kind: "temperature", label: { en: "Outside", fr: "Extérieure" },
@@ -64,22 +65,70 @@ test("offered: the hypotheses first, never the manufacturer's, the installer's o
 });
 
 test("the text is in English, with the bytes, without the error of ebusd or what would break it", () => {
-  const text = fullText([result(), result({ typed: "a`|\nb", verdict: "no_answer", answer: { ...result().answer!, reads: reads(null) } }),
-    result({ verdict: "not_shown", answer: null })]);
+  const text = fullText([toSent([result()]), toSent([result({ typed: "a`|\nb", verdict: "no_answer", answer: { ...result().answer!, reads: reads(null) } })]),
+    toSent([result({ verdict: "not_shown", answer: null })])]);
   assert.match(text, /`ka\/OutsideTemp\/temp` Outside, System manager: display `7`, read 7\.5 °C \[0241\] then 7\.6 °C \[0241\]: \*\*same\*\*/);
   assert.match(text, /request `15502203cc1200`/);
   assert.match(text, /display `a b`, read failed: \*\*no answer\*\*/);
   assert.match(text, /not found on the display/);
   assert.ok(!text.includes("host"));
-  assert.equal(devicesText([result(), result()]), '- 15 Kromschroeder "W" SW 0610 HW 0301\n- definitions 4.10.1, integration 2027.1.0');
+  assert.equal(devicesText([toSent([result()]), toSent([result()])]),
+    '- 15 Kromschroeder "W" SW 0610 HW 0301\n- definitions 4.10.1, integration 2027.1.0');
 });
 
 test("links: the form's fields, split when too long, no result lost", () => {
   const many = Array.from({ length: 60 }, (_, i) => result({ typed: String(i) }));
-  const urls = issueUrls(many);
+  const urls = issueUrls(many.map((r) => toSent([r])));
   assert.ok(urls.length > 1 && urls.every((u) => u.length <= URL_LIMIT));
   const params = urls.map((u) => new URL(u).searchParams);
   assert.ok(params.every((p) => p.get("template") === "field-check.yml" && p.get("devices")));
   assert.equal(params.map((p) => p.get("results")).join("\n"), many.flatMap(resultLines).join("\n"));
   assert.deepEqual(issueUrls([]), []);
+});
+
+const starts = row({ key: "ga12/TotalCounters/burnerstarts", label: { en: "Burner starts" }, unit: null, experimental: "h467" });
+const hours = row({ key: "ga12/TotalCounters/burnerhours", label: { en: "Burner hours" }, unit: "h", index: 1, experimental: "h467" });
+const boiler = { id: "ga12", label: { en: "Boiler" }, rows: [starts, hours] } as unknown as Device;
+const question = (more: Partial<Question> = {}): Question => ({ id: "q004", device: "ga12", level: "display", ask: { en: "?" },
+  rows: [starts.key, hours.key], divide: { burnerstarts: 1024, burnerhours: 100 }, step: {}, again: false, ...more });
+const counters = (a: string, b: string) => ({ ...result().answer!, reads: [0, 1].map(() => ({ at: "t", raw: a, raws: { burnerstarts: a, burnerhours: b },
+  answer: "00", error: null })) });
+
+test("a display that divides, or that goes on within a step", () => {
+  assert.equal(verdict(starts, "10", reads("10700", "10700"), { divide: 1024 }), "same");
+  assert.equal(verdict(starts, "11", reads("10700", "10700"), { divide: 1024 }), "different");
+  assert.equal(verdict(starts, "10700", reads("10700", "10700"), { divide: 1024 }), "different"); // not the number read
+  assert.equal(verdict(starts, "23", reads("20", "20"), { step: 4 }), "same");
+  assert.equal(verdict(starts, "24", reads("20", "20"), { step: 4 }), "different");
+  assert.equal(verdict(starts, "19", reads("20", "20"), { step: 4 }), "different");
+  assert.equal(weakness(starts, reads("900", "900"), 1024), "zero"); // what the display shows
+});
+
+test("questions: the installer's on demand, none whose device or value the page lacks", () => {
+  const tree = { devices: [boiler] } as unknown as Tree;
+  const open = [question(), question({ id: "q011", level: "installer" }), question({ id: "q1", device: "other" }),
+    question({ id: "q2", rows: ["ga12/TotalCounters/none"] }), question({ id: "q3", level: "manufacturer" })];
+  assert.deepEqual(askable(tree, open, false).map((a) => a.question.id), ["q004"]);
+  assert.deepEqual(askable(tree, open, true).map((a) => a.question.id), ["q004", "q011"]);
+});
+
+test("one read answers every value of a question, one left empty was not found", () => {
+  const asked = { question: question(), device: boiler, rows: [starts, hours] };
+  const both = questionResults(asked, ["10", "123"], counters("10700", "12345"));
+  assert.deepEqual(both.map((r) => r.verdict), ["same", "same"]);
+  assert.equal(outcome(both), "done");
+  const sent = toSent(both);
+  assert.match(sent.lines[0], /^- q004 h467 `ga12\/TotalCounters\/burnerstarts` .*shown divided by 1024: \*\*same\*\*$/);
+  assert.equal(sent.about.length, 2);
+  const one = questionResults(asked, ["10"], counters("10700", "12345"));
+  assert.deepEqual(one.map((r) => r.verdict), ["same", "not_shown"]);
+  assert.deepEqual(questionResults(asked, ["10"], null).map((r) => r.verdict), ["not_shown", "not_shown"]);
+});
+
+test("what becomes of a question", () => {
+  const asked = { question: question(), device: boiler, rows: [starts, hours] };
+  assert.equal(outcome(questionResults(asked, [], null)), "done"); // cannot find it is an answer
+  assert.equal(outcome(questionResults(asked, ["0", "123"], counters("5", "12345"))), "weak");
+  assert.equal(outcome(questionResults(asked, ["3", "123"], counters("5", "12345"))), "done"); // a difference is never weak
+  assert.equal(outcome(questionResults(asked, ["10"], { ...counters("1", "1"), reads: [] })), "retry");
 });

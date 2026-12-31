@@ -1523,6 +1523,20 @@ but Python 3: with a stock ebusd started with `--enablehex`, it gives the WRSol 
 The page **Checks**, in the menu of the panel, compares one value at a time with what your boiler or room unit displays.
 It is how a value still to be confirmed becomes an established one, and how an established one is checked on your devices.
 
+**Questions for your devices** come first, when the definitions have any: at most five at a time, the most useful first, and
+the next five if you want to go on.
+
+- Look the value up on the display, type it, then *Read and compare*. *I cannot find it* is an answer too, and *Later* puts the
+  question off to your next visit.
+- A question on several values has one field for each; leave empty what you cannot find.
+- An answer is kept on your Home Assistant and the question does not come back, except when the answer proved little (a zero, one
+  state of a list): then it returns on a later visit, after the others. *Answers of earlier visits* shows what you answered, to
+  send it or to have it asked again; *Remove* on a result forgets it as well.
+- Questions on the heating engineer's menus are asked only when you tick the box. No question asks you to change a setting.
+- New questions come with a new version of the integration, or with a newer metadata file in the configuration folder.
+
+*Choose another value yourself* compares any other value:
+
 1. Choose the device and the value. Those still to be confirmed come first, with a hint where to find them on the display. Values of
    the heating engineer's menus are offered only when you tick the box, those of the manufacturer never.
 2. Type what the display shows, then *Read and compare*. The device is read twice, five seconds apart, and only then is the value
@@ -1534,7 +1548,7 @@ It is how a value still to be confirmed becomes an established one, and how an e
   while a setting of a boiler is written. Values a device sends by itself cannot be asked for, so they are not offered.
 - **Nothing is sent by itself.** *Open the issue on GitHub* fills in a form that you read and submit; *Copy the text* is for a
   thread already open. The text holds the devices with their versions, what you typed and the bytes read, no address of your network and no name.
-- Results stay until the browser reloads the page.
+- Results stay until the browser reloads the page; answers to questions are kept until you remove them.
 - Through Weishaupt2MQTT, the bridge has to know the command (the page says when it does not), and the values still to be
   confirmed need its experimental reads.
 

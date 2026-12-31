@@ -531,6 +531,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.devices").async_remove()
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.journal").async_remove()
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.snapshots").async_remove()
+    await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.questions").async_remove()
     await async_forget(hass, entry.entry_id)
     for issue in ("no_devices", "definitions_mismatch", "definitions_file", "stale_entities", "old_entities",
                   "ebusd_not_running", "ebusd_several", "status_not_established", "boiler_blocked"):

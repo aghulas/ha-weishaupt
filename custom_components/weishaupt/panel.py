@@ -39,6 +39,7 @@ from .panel_snapshots import (
     ws_snapshots,
 )
 from .programs import range_of_fields
+from .questions import ws_question_answered, ws_question_forget, ws_questions
 from .sensor import phase_number
 from .writes import TimeSpec, boiler_addresses
 
@@ -60,7 +61,8 @@ async def async_setup_panel(hass: HomeAssistant, version: str) -> None:
     is not hidden by the browser's cache."""
     for command in (ws_installations, ws_tree, ws_subscribe, ws_read_program, ws_write, ws_write_days, ws_clock,
                     ws_confirm, ws_cancel, ws_faults, ws_read_faults, ws_read_rows, ws_stop_read, ws_follow,
-                    ws_journal, ws_snapshots, ws_snapshot, ws_snapshot_save, ws_snapshot_delete, ws_check):
+                    ws_journal, ws_snapshots, ws_snapshot, ws_snapshot_save, ws_snapshot_delete, ws_check,
+                    ws_questions, ws_question_answered, ws_question_forget):
         websocket_api.async_register_command(hass, command)
     if "frontend" not in hass.config.components or hass.http is None or not PANEL_FILE.is_file():
         return

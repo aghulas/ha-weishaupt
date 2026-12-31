@@ -1,16 +1,19 @@
 // The page Checks, without its drawing: which values can be compared with the display, whether what the owner typed is
-// what was read, and the text for the issue. The owner types first and sees the value read afterwards.
+// what was read, and the text for the issue. The owner types first and sees the value read afterwards. The questions of the
+// definitions come first, five at a time (`weishaupt/panel/questions`); any other value can be chosen.
 
 import { decimalMark, formatValue, label, NOT_AVAILABLE, noneSent, isOff } from "./format.ts";
-import type { Device, Reading, Row } from "./types.ts";
+import type { Device, Labels, Reading, Row, Tree } from "./types.ts";
 
 export const ISSUE_URL = "https://github.com/aghulas/weishaupt-ebus/issues/new";
 export const ISSUE_TEMPLATE = "field-check.yml"; // of the workbench; its fields: devices, results
+export const QUESTIONS_AT_ONCE = 5;
 export const URL_LIMIT = 6000; // characters of the link, as the installation report's
 
 export interface CheckRead {
   at: string | null;
   raw: string | null;
+  raws?: Record<string, string>; // of every field of the message, for a question on several
   answer: string | null;
   error: string | null;
 }
@@ -39,6 +42,82 @@ export interface CheckResult {
   answer: CheckAnswer | null;
   verdict: Verdict;
   weak: Weak | null;
+  question?: string; // the id of the question it answers
+  scale?: Scale;
+}
+
+/** How a display shows a value: divided by `divide` and cut off, or less than one `step` above what is read. */
+export interface Scale {
+  divide?: number;
+  step?: number;
+}
+
+/** A question of the definitions still to ask here (weishaupt/panel/questions). */
+export interface Question {
+  id: string;
+  device: string;
+  level: string;
+  ask: Labels;
+  rows: string[]; // asked together, all of one message
+  divide: Record<string, number>;
+  step: Record<string, number>;
+  again: boolean; // answered before by a value that proves little
+}
+
+/** An answer as it goes into the issue: kept by the integration for a question, made from the results otherwise. */
+export interface Sent {
+  device: string;
+  lines: string[];
+  about: string[]; // the device and the versions
+}
+
+export interface Answered extends Sent {
+  id: string;
+  ask: Labels | null;
+  weak: boolean;
+  time: number;
+}
+
+export interface Questions {
+  open: Question[];
+  answered: Answered[];
+}
+
+/** A question with its device and rows; the installer's only when they ask for them, none whose rows the page lacks. */
+export interface Asked {
+  question: Question;
+  device: Device;
+  rows: Row[];
+}
+
+export function askable(tree: Tree, open: Question[], installer: boolean): Asked[] {
+  return open.filter((q) => q.level === "display" || q.level === "user" || (installer && q.level === "installer")).flatMap((question) => {
+    const device = tree.devices.find((d) => d.id === question.device);
+    const rows = question.rows.map((key) => device?.rows.find((r) => r.key === key));
+    return device && rows.length && rows.every((r) => r) ? [{ question, device, rows: rows as Row[] }] : [];
+  });
+}
+
+const fieldOf = (row: Row): string => row.key.slice(row.key.lastIndexOf("/") + 1);
+
+/** The results of one question: one per value asked. A value left empty was not found; without `answer`, none was. */
+export function questionResults(asked: Asked, typed: string[], answer: CheckAnswer | null): CheckResult[] {
+  const { question, device, rows } = asked;
+  return rows.map((row, i) => {
+    const base = { row, device: label(device.label, "en"), typed: (typed[i] ?? "").trim(), question: question.id };
+    if (!answer || !base.typed) return { ...base, answer: null, verdict: "not_shown" as const, weak: null };
+    const field = fieldOf(row);
+    const scale: Scale = { divide: question.divide[field], step: question.step[field] };
+    const reads = answer.reads.map((r) => ({ ...r, raw: r.raws?.[field] ?? null }));
+    return { ...base, answer: { ...answer, key: row.key, reads }, verdict: verdict(row, base.typed, reads, scale),
+      weak: weakness(row, reads, scale.divide), scale };
+  });
+}
+
+/** What becomes of a question: `retry` asks it again now, `weak` later, after the others; `done` never again. */
+export function outcome(results: CheckResult[]): "retry" | "weak" | "done" {
+  if (results.some((r) => r.verdict === "moved" || r.verdict === "no_answer")) return "retry";
+  return results.some((r) => r.weak && r.verdict === "same") ? "weak" : "done";
 }
 
 /** The values of a device that can be asked at once: the hypotheses first, then the established ones. Of a
@@ -69,27 +148,28 @@ function sameText(row: Row, raw: string, typed: string): boolean {
   return names.some((name) => name !== undefined && plain(name) === plain(typed));
 }
 
-export function verdict(row: Row, typed: string, reads: CheckRead[]): Verdict {
+export function verdict(row: Row, typed: string, reads: CheckRead[], scale: Scale = {}): Verdict {
   const raws = reads.map((r) => r.raw);
   if (raws.length === 0 || raws.some((r) => r === null)) return "no_answer";
   const values = raws as string[];
-  if (values.some((raw) => sameText(row, raw, typed))) return "same";
+  if (!scale.divide && values.some((raw) => sameText(row, raw, typed))) return "same";
   const still = values.every((v) => v === values[0]);
-  const numbers = values.map(Number);
+  const numbers = values.map((v) => (scale.divide ? Math.floor(Number(v) / scale.divide) : Number(v)));
   const wanted = typedNumber(typed);
   if (!wanted || values.some((v) => v.trim() === "") || numbers.some((n) => !Number.isFinite(n))) return still ? "different" : "moved";
   // a display rounds or cuts: less than one unit of the last digit typed, on either side of what was read
   const unit = 10 ** -wanted.decimals;
-  const near = wanted.value > Math.min(...numbers) - unit + 1e-9 && wanted.value < Math.max(...numbers) + unit - 1e-9;
+  const above = scale.step ? scale.step - 1 : 0; // the display may have gone on within the step
+  const near = wanted.value > Math.min(...numbers) - unit + 1e-9 && wanted.value < Math.max(...numbers) + above + unit - 1e-9;
   return near ? "same" : still ? "different" : "moved";
 }
 
-export function weakness(row: Row, reads: CheckRead[]): Weak | null {
+export function weakness(row: Row, reads: CheckRead[], divide = 1): Weak | null {
   const raws = reads.map((r) => r.raw).filter((r): r is string => r !== null);
   if (raws.length === 0) return null;
   if (raws.every((raw) => raw === NOT_AVAILABLE || noneSent(row, raw) || isOff(row, raw))) return "no_value";
   if (row.values) return "one_state";
-  return raws.every((raw) => raw.trim() !== "" && Number(raw) === 0) ? "zero" : null;
+  return raws.every((raw) => raw.trim() !== "" && (divide > 1 ? Math.floor(Number(raw) / divide) : Number(raw)) === 0) ? "zero" : null;
 }
 
 /** A read as the panel shows it. */
@@ -105,55 +185,64 @@ const oneLine = (text: string): string => text.replace(/[`|\r\n]+/g, " ").trim()
 /** One result in English, whatever the language of the panel: for the issue, read by its maintainers. */
 export function resultLines(result: CheckResult): string[] {
   const { row, answer } = result;
-  const id = row.experimental ? `${row.experimental} ` : "";
+  const id = [result.question, row.experimental].filter(Boolean).map((x) => `${x} `).join("");
   const codes = (row.vendor_codes ?? []).map((c) => c.code).join(", ") || row.compare?.code || "";
   const head = `- ${id}\`${row.key}\` ${oneLine(label(row.label, "en"))}${codes ? ` (${oneLine(codes)})` : ""}, ${oneLine(result.device)}`;
   if (result.verdict === "not_shown") return [`${head}: not found on the display`];
   const reads = (answer?.reads ?? []).map((r) =>
     r.raw === null ? "failed" : `${oneLine(shownRead(row, r, "en"))}${r.answer ? ` [${r.answer}]` : ""}`);
+  const { divide, step } = result.scale ?? {};
+  const scale = `${divide ? `, shown divided by ${divide}` : ""}${step ? `, read in steps of ${step}` : ""}`;
   const weak = result.weak ? `, weak: ${{ zero: "zero", no_value: "no value", one_state: "one state seen" }[result.weak]}` : "";
   return [
-    `${head}: display \`${oneLine(result.typed)}\`, read ${reads.join(" then ") || "-"}: **${result.verdict.replace("_", " ")}**${weak}`,
+    `${head}: display \`${oneLine(result.typed)}\`, read ${reads.join(" then ") || "-"}${scale}: **${result.verdict.replace("_", " ")}**${weak}`,
     ...(answer?.telegram ? [`  request \`${answer.telegram}\`, ${answer.reads[0]?.at ?? "?"}`] : []),
   ];
 }
 
-export function devicesText(results: CheckResult[]): string {
-  const devices = new Set<string>();
-  const versions: Record<string, string> = {};
-  for (const { answer } of results) {
-    if (!answer) continue;
-    Object.assign(versions, answer.versions);
-    const d = answer.device;
-    if (d) devices.add(`- ${answer.address} ${d.manufacturer ?? "?"} "${d.ident ?? ""}" SW ${d.software ?? "?"} HW ${d.hardware ?? "?"}`);
-  }
-  const running = Object.entries(versions).map(([name, version]) => `${name.replace("_", " ")} ${version}`).join(", ");
-  return [...devices, ...(running ? [`- ${running}`] : [])].join("\n");
+/** The device and the versions of one result, for the second field of the form. */
+function aboutLines({ answer }: CheckResult): string[] {
+  if (!answer) return [];
+  const d = answer.device;
+  const running = Object.entries(answer.versions).map(([name, version]) => `${name.replace("_", " ")} ${version}`).join(", ");
+  return [...(d ? [`- ${answer.address} ${d.manufacturer ?? "?"} "${d.ident ?? ""}" SW ${d.software ?? "?"} HW ${d.hardware ?? "?"}`] : []),
+    ...(running ? [`- ${running}`] : [])];
 }
 
-export function resultsText(results: CheckResult[]): string {
-  return results.flatMap(resultLines).join("\n");
+/** Results as they go into the issue; those of one question together. */
+export function toSent(results: CheckResult[]): Sent {
+  return { device: [...new Set(results.map((r) => r.device))].join(", "), lines: results.flatMap(resultLines),
+    about: [...new Set(results.flatMap(aboutLines))] };
 }
+
+/** Each device once, then the versions. */
+export function devicesText(sent: Sent[]): string {
+  const lines = [...new Set(sent.flatMap((s) => s.about))];
+  const device = (line: string): boolean => / SW \S+ HW /.test(line);
+  return [...lines.filter(device), ...lines.filter((l) => !device(l))].join("\n");
+}
+
+const resultsText = (sent: Sent[]): string => sent.flatMap((s) => s.lines).join("\n");
 
 /** What *Copy* puts in the clipboard, for a thread already open. */
-export function fullText(results: CheckResult[]): string {
-  return [resultsText(results), devicesText(results)].filter(Boolean).join("\n\n");
+export function fullText(sent: Sent[]): string {
+  return [resultsText(sent), devicesText(sent)].filter(Boolean).join("\n\n");
 }
 
 /** Links to a new issue with the results filled in, as many as the length of a link needs. Nothing is sent: the owner
  * opens it, reads it and submits it. */
-export function issueUrls(results: CheckResult[]): string[] {
-  const url = (part: CheckResult[]): string => `${ISSUE_URL}?${new URLSearchParams({
-    template: ISSUE_TEMPLATE, title: `Field check: ${[...new Set(part.map((r) => r.device))].join(", ").slice(0, 120)}`,
+export function issueUrls(sent: Sent[]): string[] {
+  const url = (part: Sent[]): string => `${ISSUE_URL}?${new URLSearchParams({
+    template: ISSUE_TEMPLATE, title: `Field check: ${[...new Set(part.map((s) => s.device))].join(", ").slice(0, 120)}`,
     devices: devicesText(part), results: resultsText(part) })}`;
   const urls: string[] = [];
-  let part: CheckResult[] = [];
-  for (const result of results) {
-    if (part.length && url([...part, result]).length > URL_LIMIT) {
+  let part: Sent[] = [];
+  for (const one of sent) {
+    if (part.length && url([...part, one]).length > URL_LIMIT) {
       urls.push(url(part));
       part = [];
     }
-    part.push(result);
+    part.push(one);
   }
   return part.length ? [...urls, url(part)] : urls;
 }

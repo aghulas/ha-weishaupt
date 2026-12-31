@@ -88,11 +88,12 @@ async def async_check(hass: HomeAssistant, hub: Hub, row: str) -> dict[str, Any]
         raise CheckRefused("not_readable")
     reads = []
     for read in entry.get("reads") or []:
-        raw = None
+        raws: dict[str, str] = {}  # of every field: a question may ask for several
         if read.get("decoded") is not None:
             values = shown_values(message, tuple(read["decoded"].split(";")))
-            raw = values[fld.index] if fld.index < len(values) else None
-        reads.append({"at": read.get("at"), "raw": raw, "answer": read.get("answer"), "error": read.get("error")})
+            raws = {f.name: values[f.index] for f in message.fields if f.shown and f.index < len(values)}
+        reads.append({"at": read.get("at"), "raw": raws.get(fld.name), "raws": raws, "answer": read.get("answer"),
+                      "error": read.get("error")})
     versions = {k: v for k, v in (found.get("versions") or {}).items() if v}
     versions["integration"] = str((await async_get_integration(hass, DOMAIN)).version)
     return {"key": f"{message.key}/{fld.name}", "address": entry.get("address"), "device": entry.get("device"),

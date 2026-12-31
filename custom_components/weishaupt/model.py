@@ -48,6 +48,7 @@ METADATA_FILE = Path(__file__).parent / "metadata.json"
 # 5.0.0 (planned) renames fields (`NAMES_FROM_5`) and gives `HcMode` one more in the middle. The renamed fields are read
 # whichever of the two sides has the new name; `HcMode` is read only while both have the same fields.
 ACCEPTED_DEFINITIONS = ">=0.6.0, <6.0"
+QUESTION_LEVELS = ("display", "user", "installer")  # of the display's menus: a question never goes further
 # (message, field up to 4.x) -> the name of that field from the definitions 5.0.0: the same value at the same place. The
 # metadata of 5.0.0 says so (`renamed_from`); the one before cannot, and ebusd or the bridge may be updated first.
 NAMES_FROM_5 = {("Status", "burnerrunning"): "burnerheating", ("Status", "ukn2_8"): "error",
@@ -168,6 +169,43 @@ class CodeList:
     entries: dict[int, CodeEntry]
     source: str = ""
     status: str = ""  # "proposed" (labels may still change) or "accepted"
+
+
+@dataclass(frozen=True)
+class Question:
+    """A question the definitions ask an owner (`questions` of the metadata): values to compare with a display."""
+
+    id: str  # q001…, never reused
+    level: str  # of the menus of the display: display, user or installer
+    messages: tuple[str, ...]  # the same message on several circuits: the first one present is asked about
+    fields: tuple[str, ...]
+    ask: dict[str, str]
+    software: tuple[str, ...] = ()  # empty: any
+    until: str | None = None  # not asked after this day
+    divide: dict[str, float] = field(default_factory=dict)  # field -> the display shows the value divided by this
+    step: dict[str, float] = field(default_factory=dict)  # field -> the value read moves in steps of this size
+
+
+def _questions(raw: Any, messages: dict[str, Message]) -> tuple[Question, ...]:
+    """`questions` of the metadata, in its order (by priority); absent in older definitions. One this version cannot
+    ask is left out: another kind or level, no text, a message or field the file does not have."""
+    found = []
+    for q in raw if isinstance(raw, list) else []:
+        if not (isinstance(q, dict) and isinstance(q.get("id"), str) and q.get("kind") == "compare"
+                and q.get("level") in QUESTION_LEVELS and isinstance(q.get("ask"), dict) and q["ask"].get("en")):
+            continue
+        asked = [messages[key] for key in q.get("messages") or () if key in messages]
+        if not asked:
+            continue
+        shown = tuple(f.name for f in asked[0].fields if f.shown)
+        fields = tuple(q.get("fields") or shown)
+        if not fields or any(m.field(name) is None for m in asked for name in fields):
+            continue
+        scales = [{name: float(n) for name, n in (q.get(what) or {}).items() if isinstance(n, (int, float)) and n > 0}
+                  for what in ("divide", "step")]
+        found.append(Question(q["id"], q["level"], tuple(m.key for m in asked), fields, q["ask"],
+                              tuple(q.get("software") or ()), q.get("until"), *scales))
+    return tuple(found)
 
 
 def _code_lists(raw: Any) -> dict[str, CodeList]:
@@ -719,6 +757,7 @@ class Model:
     code_lists: dict[str, CodeList] = field(default_factory=dict)  # fault code lists, definitions 1.6.0 and later
     curves: dict[str, Curve] = field(default_factory=dict)  # circuit -> heating curve (definitions with them)
     curve_problems: dict[str, str] = field(default_factory=dict)  # curves of the file left out, and why
+    questions: tuple[Question, ...] = ()  # what the definitions ask an owner to compare with a display
 
     @classmethod
     def load(cls, path: Path = METADATA_FILE) -> Model:
@@ -750,6 +789,7 @@ class Model:
             for key, s in (data.get("vendor_schemes") or {}).items()
             if isinstance(s, dict) and isinstance(s.get("label"), dict) and s["label"].get("en")}
         model.code_lists = _code_lists(data.get("vendor_code_lists"))
+        model.questions = _questions(data.get("questions"), messages)
         model.curves, model.curve_problems = parse_curves(data, set(messages))
         model.subset_files = {
             name: SubsetFile(name, f["circuit"], f["address"].lower(), frozenset(f["holds"]), frozenset(f["writes"]))

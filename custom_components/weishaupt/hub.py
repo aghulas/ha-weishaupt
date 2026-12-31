@@ -78,7 +78,7 @@ FIRST_READ_FROM_DEVICE = True  # False: the behaviour of 0.3.0rc5 (first pass an
 
 # `ka/Boiler1Power` and so on, and the addresses the boilers A to D answer at
 _LOAD = re.compile(r"^(Boiler\d+)Power$")
-_BOILER_STATUS = re.compile(r"^ka/Boiler([1-4])Status$")
+_BOILER_STATUS = re.compile(r"^(?:ka|wcmsol)/Boiler([1-4])Status$")  # the manager, or the solar controller WCM-SOL
 _BOILER_ADDRESS = {"1": "08", "2": "18", "3": "38", "4": "78"}
 
 

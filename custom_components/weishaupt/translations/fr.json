@@ -714,6 +714,9 @@
     "solar": {
       "name": "Régulation solaire WRSol"
     },
+    "solar-module": {
+      "name": "Régulation solaire WCM-SOL"
+    },
     "system": {
       "name": "Installation"
     }
@@ -767,6 +770,17 @@
       },
       "boiler_outputs_mfa1": {
         "name": "Sortie MFA1"
+      },
+      "boiler_outsidesensorconfigured": {
+        "name": "Sonde extérieure configurée (P10)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
       },
       "gas_boiler_a_automatchangeovervalve": {
         "name": "Commande de la vanne d'inversion (automate)"
@@ -1066,6 +1080,39 @@
       },
       "room_legionellasolar": {
         "name": "Récupération solaire pendant l'anti-légionelle"
+      },
+      "solar_boiler1status_circpump": {
+        "name": "État de la chaudière 1 – Pompe de circulation ECS"
+      },
+      "solar_boiler1status_dhwpump": {
+        "name": "État de la chaudière 1 – Pompe ECS"
+      },
+      "solar_boiler1status_error": {
+        "name": "État de la chaudière 1 – Défaut"
+      },
+      "solar_boiler1status_flame": {
+        "name": "État de la chaudière 1 – Flamme"
+      },
+      "solar_boiler1status_gasvalve1": {
+        "name": "État de la chaudière 1 – Vanne gaz 1"
+      },
+      "solar_boiler1status_gasvalve2": {
+        "name": "État de la chaudière 1 – Vanne gaz 2"
+      },
+      "solar_boiler1status_manualstartup": {
+        "name": "État de la chaudière 1 – Réglage manuel de la puissance"
+      },
+      "solar_boiler1status_powerrequested": {
+        "name": "État de la chaudière 1 – Puissance demandée"
+      },
+      "solar_boiler1status_powerrequesttaken": {
+        "name": "État de la chaudière 1 – Demande de puissance prise en compte"
+      },
+      "solar_boiler1status_pump": {
+        "name": "État de la chaudière 1 – Circulateur"
+      },
+      "solar_boiler1status_service": {
+        "name": "État de la chaudière 1 – Entretien"
       },
       "system_kastatus_circpump": {
         "name": "Pompe de circulation ECS"
@@ -3035,8 +3082,47 @@
       "gas_boiler_a_counters_burnerstarts": {
         "name": "Démarrages brûleur depuis la remise à zéro (I40)"
       },
+      "gas_boiler_a_early_automatcyclelock": {
+        "name": "Anti-court-cycle du brûleur (automate)"
+      },
+      "gas_boiler_a_early_automatfanpwm": {
+        "name": "Signal PWM du ventilateur (automate)"
+      },
+      "gas_boiler_a_early_automatfanspeed_fanspeedactual": {
+        "name": "Vitesse réelle du ventilateur"
+      },
+      "gas_boiler_a_early_automatfanspeed_fanspeedset": {
+        "name": "Vitesse de consigne du ventilateur"
+      },
+      "gas_boiler_a_early_automatfluegastemp": {
+        "name": "Température des fumées (automate)"
+      },
+      "gas_boiler_a_early_automatgassignal": {
+        "name": "Signal de gaz (automate)"
+      },
+      "gas_boiler_a_early_automationisation": {
+        "name": "Signal d'ionisation (automate)"
+      },
+      "gas_boiler_a_early_automationisationsetpoint": {
+        "name": "Consigne d'ionisation en vigueur, brute (automate)"
+      },
+      "gas_boiler_a_early_automatpumpsignal": {
+        "name": "Signal du circulateur de chauffage (automate)"
+      },
+      "gas_boiler_a_early_automatpumpsignalrange_highest": {
+        "name": "Signal maximal du circulateur"
+      },
+      "gas_boiler_a_early_automatpumpsignalrange_lowest": {
+        "name": "Signal minimal du circulateur"
+      },
+      "gas_boiler_a_early_automatsetpoints_dhwsetpoint": {
+        "name": "Consignes (automate) – Consigne d'eau chaude"
+      },
+      "gas_boiler_a_early_automatsetpoints_supplysetpoint": {
+        "name": "Consigne de départ"
+      },
       "gas_boiler_a_early_usersettings_dhwsetpoint": {
-        "name": "Consigne d'eau chaude"
+        "name": "Réglages utilisateur (automate) – Consigne d'eau chaude"
       },
       "gas_boiler_a_early_usersettings_roomsetpointnormal": {
         "name": "Consigne d'ambiance, normal"
@@ -8298,49 +8384,49 @@
         "name": "Température extérieure pondérée (i12)"
       },
       "oil_boiler_parametera17": {
-        "name": "Paramètre constructeur A17"
+        "name": "Correction de température d'air comburant (A17), en 0,1 %"
       },
       "oil_boiler_parametera23": {
-        "name": "Paramètre constructeur A23"
+        "name": "Allure de stabilisation de la flamme (A23)"
       },
       "oil_boiler_parametera24": {
-        "name": "Paramètre constructeur A24"
+        "name": "Modulation vers le haut (A24), en 0,1 %/s"
       },
       "oil_boiler_parametera25": {
-        "name": "Paramètre constructeur A25"
+        "name": "Modulation vers le bas (A25), en 0,1 %/s"
       },
       "oil_boiler_parametera26": {
-        "name": "Paramètre constructeur A26"
+        "name": "Vitesse du ventilateur en préventilation (A26), en 0,1 %"
       },
       "oil_boiler_parametera27": {
-        "name": "Paramètre constructeur A27"
+        "name": "Allure d'allumage (A27)"
       },
       "oil_boiler_parametera28": {
-        "name": "Paramètre constructeur A28"
+        "name": "Temps de stabilisation de la flamme (A28), en 0,1 s"
       },
       "oil_boiler_parametera32": {
-        "name": "Paramètre constructeur A32"
+        "name": "Correction de vitesse du ventilateur à l'allumage (A32), en 0,1 %"
       },
       "oil_boiler_parametera35": {
-        "name": "Paramètre constructeur A35"
+        "name": "Vitesse du ventilateur, ouverture vanne allure 2 (A35), en 0,1 %"
       },
       "oil_boiler_parametera36": {
-        "name": "Paramètre constructeur A36"
+        "name": "Vitesse du ventilateur, fermeture vanne allure 2 (A36), en 0,1 %"
       },
       "oil_boiler_parametera37": {
-        "name": "Paramètre constructeur A37"
+        "name": "Seuil de la cellule de flamme (A37)"
       },
       "oil_boiler_parametera38": {
-        "name": "Paramètre constructeur A38"
+        "name": "Augmentation admissible de pression foyer, allure 1 (A38), en 0,1 mbar"
       },
       "oil_boiler_parametera39": {
-        "name": "Paramètre constructeur A39"
+        "name": "Augmentation admissible de pression foyer, allure 2 (A39), en 0,1 mbar"
       },
       "oil_boiler_parametera41": {
-        "name": "Paramètre constructeur A41"
+        "name": "Vitesse du ventilateur en post-ventilation (A41), en 0,1 %"
       },
       "oil_boiler_parametera43": {
-        "name": "Paramètre constructeur A43"
+        "name": "Temps maximal de marche du clapet de fumées (A43)"
       },
       "oil_boiler_postpurgetime": {
         "name": "Durée de post-ventilation (P62)"
@@ -9389,6 +9475,45 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "solar_boiler1status_dhwtemp": {
+        "name": "État de la chaudière 1 – Température ECS"
+      },
+      "solar_boiler1status_load": {
+        "name": "État de la chaudière 1 – Puissance du brûleur"
+      },
+      "solar_boiler1status_operatingphase": {
+        "name": "État de la chaudière 1 – Phase de fonctionnement",
+        "state": {
+          "burner_off": "Brûleur arrêté",
+          "standby_check_fan": "Contrôle du ventilateur à l'arrêt",
+          "prepurge_speed_achieved": "Atteindre vitesse de préventilation",
+          "prepurge": "Préventilation",
+          "ignition_speed_achieved": "Atteindre vitesse d'allumage",
+          "ignition": "Allumage",
+          "burner_in_operation": "Brûleur en service",
+          "gas_valve_check": "Contrôle vannes gaz",
+          "post_purge": "Post-ventilation",
+          "forced_venting": "Ventilation forcée"
+        }
+      },
+      "solar_boiler1status_outsidetemp": {
+        "name": "État de la chaudière 1 – Température extérieure"
+      },
+      "solar_boiler1status_outsideweightedtemp": {
+        "name": "État de la chaudière 1 – Température extérieure pondérée"
+      },
+      "solar_boiler1status_status1": {
+        "name": "État de la chaudière 1 – Octet d'état"
+      },
+      "solar_boiler1status_storagetemp": {
+        "name": "État de la chaudière 1 – Température du réservoir de stockage"
+      },
+      "solar_boiler1status_supplysettemp": {
+        "name": "État de la chaudière 1 – Consigne de température départ de la chaudière"
+      },
+      "solar_boiler1status_supplytemp": {
+        "name": "État de la chaudière 1 – Température de départ de la chaudière"
       },
       "solar_collectormaxtemp": {
         "name": "Température maxi capteur"

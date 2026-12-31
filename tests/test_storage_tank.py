@@ -41,7 +41,7 @@ def test_byte_6_of_the_status_in_3_1():
     # the flue gas of the boilers is still there, under its own name
     assert "fluegastemp" in [f["name"] for f in derived["messages"]["bc1/Temperatures"]["fields"]]
     assert "bc1/FlueGasTemp" in derived["messages"] and "bc2/FlueGasTemp" in derived["messages"]
-    others = ("ka/Boiler3Status", "ka/Boiler4Status")  # definitions 4.7.0
+    others = ("ka/Boiler3Status", "ka/Boiler4Status", "wcmsol/Boiler1Status")  # definitions 4.7.0, 4.11.0
     assert DISABLED_WHEN_CREATED == {f"{key}/storagetemp" for key in (*STATUS, *GAS_A_STATUS, *others)} | {
         f"em{n}/HcMode/dhwsettemp" for n in range(1, 9)}  # a field of the definitions 5.0.0 (test_definitions_5.py)
 

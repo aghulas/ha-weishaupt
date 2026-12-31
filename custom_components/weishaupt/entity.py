@@ -4,7 +4,7 @@ from __future__ import annotations
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 
-from .const import DOMAIN, MANUFACTURER, MODELS
+from .const import DOMAIN, MANUFACTURER, MODELS, MODELS_BY_ID
 from .hub import Hub
 from .model import NO_VALUE, Device, Field, Message
 
@@ -70,8 +70,8 @@ class WeishauptEntity(Entity):
             name=device_name,
             manufacturer=MANUFACTURER,
             # a heating module answering for a room unit is a module, not a room unit
-            model=MODELS["module" if any(c.circuit in hub.module_circuits for c in device.circuits) else device.type]
-            if device.type in MODELS else None,
+            model=MODELS["module"] if any(c.circuit in hub.module_circuits for c in device.circuits)
+            else MODELS_BY_ID.get(device.id) or MODELS.get(device.type),
             sw_version=_version(scan.software) if scan else None,
             hw_version=_version(scan.hardware) if scan else None,
             via_device_id=hub.device_id,

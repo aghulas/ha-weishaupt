@@ -42,8 +42,8 @@ def test_codes_of_the_release():
     on_fields = [(m, f) for m in model.messages.values() for f in m.fields if f.vendor_codes]
     # 2.x: 24 settings of the controllers, fan speed; 3.3.0: 48 and 48 more on bc3 and bc4, as on bc1 and bc2;
     # 3.7.0: 13 more settings of the room units and the heating modules (the vendor tool's forms); 4.2.0: 9 more; 4.5.0: 4 of fs4;
-    # 4.7.0: 9 messages and 24 fields of bc5, 4 of each of fs5 to fs8, P34 of bc1 and bc2
-    assert (len(on_messages), len(on_fields)) == (322, 120)
+    # 4.7.0: 9 messages and 24 fields of bc5, 4 of each of fs5 to fs8, P34 of bc1 and bc2; 4.11.0: P10 of bc1 and bc2
+    assert (len(on_messages), len(on_fields)) == (324, 120)
     assert not any(m.vendor_codes and any(f.vendor_codes for f in m.fields) for m in model.messages.values())
     # every code names a scheme of the release; from 1.6.0 `wcm` numbers the fault codes of a code list only
     assert {c.scheme for m in on_messages for c in m.vendor_codes} | {

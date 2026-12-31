@@ -87,7 +87,7 @@ MOVES_FROM = {"ka/Status": ("broadcast/KaStatus", KA_STATUS_FIELDS),
 # The hot-water setpoint in `HcMode` (definitions 5.0.0, where they do not hide it) likewise: most modules get none.
 DISABLED_WHEN_CREATED = frozenset(f"{message}/storagetemp" for message in (
     "broadcast/KaStatus", "ka/Boiler1Status", "ka/Boiler2Status", "ka/Boiler3Status", "ka/Boiler4Status", "ka/Status",
-    "ob/Status", "ga12/Status", "ga315/Status")) | {f"em{n}/HcMode/dhwsettemp" for n in range(1, 9)}
+    "ob/Status", "ga12/Status", "ga315/Status", "wcmsol/Boiler1Status")) | {f"em{n}/HcMode/dhwsettemp" for n in range(1, 9)}
 # What a `weishaupt2mqtt` bridge on definitions before 3.0 does not have: it never publishes the messages added in
 # 3.0 (`SUPERSEDES`), and it reads and writes ControlVariation as a bare number, not as a name of its value list.
 MESSAGES_SINCE_3 = frozenset(SUPERSEDES)

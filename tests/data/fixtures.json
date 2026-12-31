@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "4.10.1",
-  "commit": "54fa4b0",
-  "messages": 3614
+  "version": "4.11.0",
+  "commit": "c42d4f9",
+  "messages": 3617
  },
  "verified": {
   "by": "ebusd",
@@ -11,9 +11,9 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 3614,
-  "covered": 945,
-  "readings": 1962,
+  "messages": 3617,
+  "covered": 979,
+  "readings": 2025,
   "by_kind": {
    "live": {
     "messages": 253,
@@ -21,19 +21,19 @@
    },
    "counter": {
     "messages": 309,
-    "covered": 44
+    "covered": 45
    },
    "setting": {
-    "messages": 888,
-    "covered": 277
+    "messages": 890,
+    "covered": 281
    },
    "diagnostic": {
     "messages": 938,
-    "covered": 122
+    "covered": 150
    },
    "state": {
-    "messages": 92,
-    "covered": 19
+    "messages": 93,
+    "covered": 20
    },
    "program_slot": {
     "messages": 1134,
@@ -42,28 +42,32 @@
   },
   "by_device": {
    "boiler1": {
-    "messages": 55,
-    "covered": 45
+    "messages": 56,
+    "covered": 46
    },
    "gas-boiler-a": {
     "messages": 122,
-    "covered": 35
+    "covered": 37
    },
    "gas-boiler-a-early": {
     "messages": 45,
-    "covered": 0
+    "covered": 15
    },
    "oil-boiler": {
     "messages": 113,
-    "covered": 47
+    "covered": 61
    },
    "manager": {
     "messages": 188,
     "covered": 170
    },
+   "solar-module": {
+    "messages": 1,
+    "covered": 1
+   },
    "boiler2": {
-    "messages": 55,
-    "covered": 43
+    "messages": 56,
+    "covered": 44
    },
    "gas-boiler-a-2": {
     "messages": 109,
@@ -224,7 +228,7 @@
    "ga12/FaultCounters6",
    "ga12/FaultCounters7",
    "ga12/AutomatServiceHours",
-   "ga12/AutomatEventCounters",
+   "ga12/Counters",
    "ga12/TotalCounters",
    "ga12/FaultHistoryPointer",
    "ga12/FaultHistoryEntry1",
@@ -242,7 +246,6 @@
    "ga12/AutomatGasSignal",
    "ga12/AutomatLoad",
    "ga12/AutomatPumpSignalRange",
-   "ga216/UserSettings",
    "ga216/AutomatStandby",
    "ga216/AutomatDemandBits",
    "ga216/AutomatReleaseBits",
@@ -250,21 +253,7 @@
    "ga216/AutomatChangeoverValve",
    "ga216/AutomatOutputs",
    "ga216/AutomatIgnition",
-   "ga216/AutomatOutsideTemp",
-   "ga216/AutomatFlueGasTemp",
-   "ga216/AutomatIonisation",
-   "ga216/AutomatGasSignal",
    "ga216/AutomatFaultCode",
-   "ga216/AutomatSupplyTemp",
-   "ga216/AutomatDHWTemp",
-   "ga216/AutomatSetpoints",
-   "ga216/AutomatFanSpeed",
-   "ga216/AutomatFanPWM",
-   "ga216/AutomatPumpSignalRange",
-   "ga216/AutomatPumpSignal",
-   "ga216/AutomatIonisationSetpoint",
-   "ga216/AutomatLoad",
-   "ga216/AutomatCycleLock",
    "ga216/FaultCounters1",
    "ga216/FaultCounters2",
    "ga216/FaultCounters3",
@@ -272,7 +261,7 @@
    "ga216/FaultCounters5",
    "ga216/FaultCounters6",
    "ga216/AutomatServiceHours",
-   "ga216/AutomatEventCounters",
+   "ga216/Counters",
    "ga216/TotalCounters",
    "ga216/FaultHistoryPointer",
    "ga216/FaultHistoryEntry1",
@@ -289,7 +278,6 @@
    "ga216/SystemSetpoint",
    "ga306/InstallerParameters14",
    "ga315/PowerDemand",
-   "ga315/UserSettings",
    "ga315/AutomatStandby",
    "ga315/AutomatReleaseBits",
    "ga315/AutomatInputs",
@@ -310,7 +298,6 @@
    "ga315/FaultCounters6",
    "ga315/FaultCounters7",
    "ga315/AutomatServiceHours",
-   "ga315/AutomatEventCounters",
    "ga315/FaultHistoryPointer",
    "ga315/FaultHistoryEntry1",
    "ga315/FaultHistoryEntry2",
@@ -350,21 +337,7 @@
    "ob/FaultHistoryEntry15Values",
    "ob/FaultHistoryEntry16",
    "ob/FaultHistoryEntry16Values",
-   "ob/ParameterA17",
-   "ob/ParameterA23",
-   "ob/ParameterA24",
-   "ob/ParameterA25",
-   "ob/ParameterA26",
-   "ob/ParameterA27",
    "ob/ParameterA28",
-   "ob/ParameterA32",
-   "ob/ParameterA35",
-   "ob/ParameterA36",
-   "ob/ParameterA37",
-   "ob/ParameterA38",
-   "ob/ParameterA39",
-   "ob/ParameterA41",
-   "ob/ParameterA43",
    "ob/FaultCounterGroup1",
    "ob/FaultCounterGroup2",
    "ob/FaultCounterGroup3",
@@ -451,7 +424,7 @@
    "ga12_2/FaultCounters6",
    "ga12_2/FaultCounters7",
    "ga12_2/AutomatServiceHours",
-   "ga12_2/AutomatEventCounters",
+   "ga12_2/Counters",
    "ga12_2/TotalCounters",
    "ga12_2/FaultHistoryPointer",
    "ga12_2/FaultHistoryEntry1",
@@ -485,6 +458,7 @@
    "ga315_2/AutomatIonisation",
    "ga315_2/AutomatFanSpeed",
    "ga315_2/TotalCounters",
+   "ga315_2/Counters",
    "ga315_2/AutomatPumpSignalRange",
    "ga315_2/AutomatPumpSignal",
    "ga315_2/AutomatDemandBits",
@@ -510,7 +484,6 @@
    "ga315_2/FaultCounters6",
    "ga315_2/FaultCounters7",
    "ga315_2/AutomatServiceHours",
-   "ga315_2/AutomatEventCounters",
    "ga315_2/FaultHistoryPointer",
    "ga315_2/FaultHistoryEntry1",
    "ga315_2/FaultHistoryEntry2",
@@ -1251,7 +1224,7 @@
    "ga12_3/FaultCounters6",
    "ga12_3/FaultCounters7",
    "ga12_3/AutomatServiceHours",
-   "ga12_3/AutomatEventCounters",
+   "ga12_3/Counters",
    "ga12_3/TotalCounters",
    "ga12_3/FaultHistoryPointer",
    "ga12_3/FaultHistoryEntry1",
@@ -1285,6 +1258,7 @@
    "ga315_3/AutomatIonisation",
    "ga315_3/AutomatFanSpeed",
    "ga315_3/TotalCounters",
+   "ga315_3/Counters",
    "ga315_3/AutomatPumpSignalRange",
    "ga315_3/AutomatPumpSignal",
    "ga315_3/AutomatDemandBits",
@@ -1310,7 +1284,6 @@
    "ga315_3/FaultCounters6",
    "ga315_3/FaultCounters7",
    "ga315_3/AutomatServiceHours",
-   "ga315_3/AutomatEventCounters",
    "ga315_3/FaultHistoryPointer",
    "ga315_3/FaultHistoryEntry1",
    "ga315_3/FaultHistoryEntry2",
@@ -1994,7 +1967,7 @@
    "ga12_4/FaultCounters6",
    "ga12_4/FaultCounters7",
    "ga12_4/AutomatServiceHours",
-   "ga12_4/AutomatEventCounters",
+   "ga12_4/Counters",
    "ga12_4/TotalCounters",
    "ga12_4/FaultHistoryPointer",
    "ga12_4/FaultHistoryEntry1",
@@ -2028,6 +2001,7 @@
    "ga315_4/AutomatIonisation",
    "ga315_4/AutomatFanSpeed",
    "ga315_4/TotalCounters",
+   "ga315_4/Counters",
    "ga315_4/AutomatPumpSignalRange",
    "ga315_4/AutomatPumpSignal",
    "ga315_4/AutomatDemandBits",
@@ -2053,7 +2027,6 @@
    "ga315_4/FaultCounters6",
    "ga315_4/FaultCounters7",
    "ga315_4/AutomatServiceHours",
-   "ga315_4/AutomatEventCounters",
    "ga315_4/FaultHistoryPointer",
    "ga315_4/FaultHistoryEntry1",
    "ga315_4/FaultHistoryEntry2",
@@ -2472,7 +2445,7 @@
    "ga12_5/FaultCounters6",
    "ga12_5/FaultCounters7",
    "ga12_5/AutomatServiceHours",
-   "ga12_5/AutomatEventCounters",
+   "ga12_5/Counters",
    "ga12_5/TotalCounters",
    "ga12_5/FaultHistoryPointer",
    "ga12_5/FaultHistoryEntry1",
@@ -2505,6 +2478,7 @@
    "ga315_5/AutomatIonisation",
    "ga315_5/AutomatFanSpeed",
    "ga315_5/TotalCounters",
+   "ga315_5/Counters",
    "ga315_5/AutomatPumpSignalRange",
    "ga315_5/AutomatPumpSignal",
    "ga315_5/AutomatDemandBits",
@@ -2530,7 +2504,6 @@
    "ga315_5/FaultCounters6",
    "ga315_5/FaultCounters7",
    "ga315_5/AutomatServiceHours",
-   "ga315_5/AutomatEventCounters",
    "ga315_5/FaultHistoryPointer",
    "ga315_5/FaultHistoryEntry1",
    "ga315_5/FaultHistoryEntry2",
@@ -20585,6 +20558,54 @@
    "text": "1;BurnerInOperation;1;1;1;on;on;on;on;off;off;on;0;off;0;on;on;off;51;62.0;-;-;11.000;11.301;-",
    "evidence": "bc1-boiler-status",
    "date": "2026-11-16"
+  },
+  {
+   "circuit": "wcmsol",
+   "message": "Boiler1Status",
+   "type": "passive",
+   "qq": "03",
+   "zz": "10",
+   "pbsb": "500a",
+   "master": "01 00 00 50 00 52 ff 60 00 fc 80 fd 08",
+   "telegram": "0310500a0d010000500052ff6000fc80fd08/",
+   "device": "solar-module",
+   "expect": {
+    "operatingphase": "BurnerOff",
+    "load": 0,
+    "supplytemp": 41.0,
+    "outsidetemp": -4.0,
+    "outsideweightedtemp": -2.5
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerOff",
+    "ukn2_1": 0,
+    "ukn2_2": 0,
+    "ukn2_3": 0,
+    "flame": "off",
+    "gasvalve1": "off",
+    "gasvalve2": "off",
+    "pump": "off",
+    "error": "off",
+    "manualstartup": "off",
+    "powerrequesttaken": "off",
+    "ukn3_3": 0,
+    "service": "off",
+    "ukn3_5": 1,
+    "powerrequested": "off",
+    "circpump": "on",
+    "dhwpump": "off",
+    "load": 0,
+    "supplytemp": 41.0,
+    "storagetemp": null,
+    "dhwtemp": 48.0,
+    "outsidetemp": -4.0,
+    "outsideweightedtemp": -2.5,
+    "supplysettemp": 8
+   },
+   "text": "1;BurnerOff;0;0;0;off;off;off;off;off;off;off;0;off;1;off;on;off;0;41.0;-;48.0;-4.000;-2.500;8",
+   "evidence": "wcm-sol-identification",
+   "date": "2025-01-12"
   },
   {
    "circuit": "ka",
@@ -45790,6 +45811,58 @@
   },
   {
    "circuit": "ga315",
+   "message": "Counters",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "d4 32 e0",
+   "slave": "00 a6 54 2a 01",
+   "telegram": "3108500003d432e0/0500a6542a01",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "burnerhours": 166,
+    "burnerstarts": 336
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "burnerhours": 166,
+    "burnerstarts": 336
+   },
+   "text": "0;166;336",
+   "evidence": "wtc25a-sw0315-counters-since-reset",
+   "date": "2026-12-27",
+   "note": "13:41 CET"
+  },
+  {
+   "circuit": "ga315",
+   "message": "Counters",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "d4 32 e0",
+   "slave": "00 a7 59 2a 01",
+   "telegram": "3108500003d432e0/0500a7592a01",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "burnerhours": 167,
+    "burnerstarts": 356
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "burnerhours": 167,
+    "burnerstarts": 356
+   },
+   "text": "0;167;356",
+   "evidence": "wtc25a-sw0315-counters-since-reset",
+   "date": "2026-12-27",
+   "note": "17:29 CET"
+  },
+  {
+   "circuit": "ga315",
    "message": "AutomatSupplyTemp",
    "type": "read",
    "qq": "31",
@@ -50262,6 +50335,48 @@
    "date": "2026-11-19"
   },
   {
+   "circuit": "bc1",
+   "message": "OutsideSensorConfigured",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "8e d2 0e",
+   "slave": "33 00",
+   "telegram": "31085022038ed20e/023300",
+   "device": "boiler1",
+   "expect": {
+    "value": "on"
+   },
+   "decoded": {
+    "value": "on"
+   },
+   "text": "on",
+   "evidence": "register-survey-findings",
+   "date": "2026-12-31"
+  },
+  {
+   "circuit": "bc2",
+   "message": "OutsideSensorConfigured",
+   "type": "read",
+   "qq": "31",
+   "zz": "18",
+   "pbsb": "5022",
+   "master": "8e d2 0e",
+   "slave": "13 00",
+   "telegram": "31185022038ed20e/021300",
+   "device": "boiler2",
+   "expect": {
+    "value": "off"
+   },
+   "decoded": {
+    "value": "off"
+   },
+   "text": "off",
+   "evidence": "register-survey-findings",
+   "date": "2026-12-31"
+  },
+  {
    "circuit": "fs1",
    "message": "ErrorStatus",
    "type": "read",
@@ -51920,6 +52035,1427 @@
    "evidence": "wtc25a-sw0315-pump-and-load",
    "date": "2026-12-26",
    "note": "P43 70 %, P42 40 %"
+  },
+  {
+   "circuit": "ga216",
+   "message": "UserSettings",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "c1 62 3d",
+   "slave": "00 1e 1e 12 32 16 12 fb",
+   "telegram": "3108500003c1623d/08001e1e12321612fb",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "supplysetpointnormal": 30,
+    "supplysetpointsetback": 30,
+    "summerwintertemp": 18,
+    "summerwinterflag": 0,
+    "dhwsetpoint": 50,
+    "roomsetpointnormal": 22,
+    "roomsetpointsetback": 18
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplysetpointnormal": 30,
+    "supplysetpointsetback": 30,
+    "summerwintertemp": 18,
+    "summerwinterflag": 0,
+    "dhwsetpoint": 50,
+    "roomsetpointnormal": 22,
+    "roomsetpointsetback": 18
+   },
+   "text": "0;30;30;18;0;50;22;18",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatOutsideTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "03 01 5f",
+   "slave": "00 05",
+   "telegram": "310850000303015f/020005",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "outsidetemp": 5
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "outsidetemp": 5
+   },
+   "text": "0;5",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatFlueGasTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "3c 01 60",
+   "slave": "00 22",
+   "telegram": "31085000033c0160/020022",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "fluegastemp": 34
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "fluegastemp": 34
+   },
+   "text": "0;34",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatIonisation",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "3d 01 61",
+   "slave": "00 4a",
+   "telegram": "31085000033d0161/02004a",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "ionisation": 74
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "ionisation": 74
+   },
+   "text": "0;74",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatGasSignal",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "8e 11 62",
+   "slave": "00 00 43",
+   "telegram": "31085000038e1162/03000043",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "gassignal": 13.4
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "gassignal": 13.4
+   },
+   "text": "0;13.4",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatSupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "34 01 68",
+   "slave": "00 28",
+   "telegram": "3108500003340168/020028",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "supplytemp": 40
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplytemp": 40
+   },
+   "text": "0;40",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatDHWTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "36 01 6a",
+   "slave": "00 2f",
+   "telegram": "310850000336016a/02002f",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "dhwtemp": 47
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "dhwtemp": 47
+   },
+   "text": "0;47",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatSetpoints",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "82 11 6e",
+   "slave": "00 28 32",
+   "telegram": "310850000382116e/03002832",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "supplysetpoint": 40,
+    "dhwsetpoint": 50
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplysetpoint": 40,
+    "dhwsetpoint": 50
+   },
+   "text": "0;40;50",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatFanSpeed",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "9c 11 70",
+   "slave": "00 1d 1d",
+   "telegram": "31085000039c1170/03001d1d",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "fanspeedset": 1740,
+    "fanspeedactual": 1740
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "fanspeedset": 1740,
+    "fanspeedactual": 1740
+   },
+   "text": "0;1740;1740",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatFanPWM",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "20 01 7c",
+   "slave": "00 2e",
+   "telegram": "310850000320017c/02002e",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "fanpwm": 46
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "fanpwm": 46
+   },
+   "text": "0;46",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatPumpSignalRange",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "65 11 89",
+   "slave": "00 3c 64",
+   "telegram": "3108500003651189/03003c64",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "lowest": 60,
+    "highest": 100
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "lowest": 60,
+    "highest": 100
+   },
+   "text": "0;60;100",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatPumpSignal",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "ef 01 b3",
+   "slave": "00 40",
+   "telegram": "3108500003ef01b3/020040",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "value": 64
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 64
+   },
+   "text": "0;64",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatIonisationSetpoint",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "98 01 c4",
+   "slave": "00 4a",
+   "telegram": "31085000039801c4/02004a",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "value": 74
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 74
+   },
+   "text": "0;74",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatLoad",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "ed 03 09",
+   "slave": "00 27",
+   "telegram": "3108500003ed0309/020027",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "load": 39
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "load": 39
+   },
+   "text": "0;39",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatCycleLock",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "5e 13 0a",
+   "slave": "00 01 2c",
+   "telegram": "31085000035e130a/0300012c",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "value": 5
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 5.0
+   },
+   "text": "0;5.00",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "UserSettings",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "c1 62 3d",
+   "slave": "00 37 1e 14 32 16 0f 53",
+   "telegram": "3108500003c1623d/0800371e1432160f53",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "supplysetpointnormal": 55,
+    "supplysetpointsetback": 30,
+    "summerwintertemp": 20,
+    "summerwinterflag": 0,
+    "dhwsetpoint": 50,
+    "roomsetpointnormal": 22,
+    "roomsetpointsetback": 15
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplysetpointnormal": 55,
+    "supplysetpointsetback": 30,
+    "summerwintertemp": 20,
+    "summerwinterflag": 0,
+    "dhwsetpoint": 50,
+    "roomsetpointnormal": 22,
+    "roomsetpointsetback": 15
+   },
+   "text": "0;55;30;20;0;50;22;15",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatOutsideTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "03 01 5f",
+   "slave": "00 01",
+   "telegram": "310850000303015f/020001",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "outsidetemp": 1
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "outsidetemp": 1
+   },
+   "text": "0;1",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatFlueGasTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "3c 01 60",
+   "slave": "00 1e",
+   "telegram": "31085000033c0160/02001e",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "fluegastemp": 30
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "fluegastemp": 30
+   },
+   "text": "0;30",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatIonisation",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "3d 01 61",
+   "slave": "00 03",
+   "telegram": "31085000033d0161/020003",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "ionisation": 3
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "ionisation": 3
+   },
+   "text": "0;3",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatGasSignal",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "8e 11 62",
+   "slave": "00 00 00",
+   "telegram": "31085000038e1162/03000000",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "gassignal": 0
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "gassignal": 0.0
+   },
+   "text": "0;0.0",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatSupplyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "34 01 68",
+   "slave": "00 20",
+   "telegram": "3108500003340168/020020",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "supplytemp": 32
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplytemp": 32
+   },
+   "text": "0;32",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatDHWTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "36 01 6a",
+   "slave": "00 31",
+   "telegram": "310850000336016a/020031",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "dhwtemp": 49
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "dhwtemp": 49
+   },
+   "text": "0;49",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatSetpoints",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "82 11 6e",
+   "slave": "00 25 1f",
+   "telegram": "310850000382116e/0300251f",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "supplysetpoint": 37,
+    "dhwsetpoint": 31
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "supplysetpoint": 37,
+    "dhwsetpoint": 31
+   },
+   "text": "0;37;31",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatFanSpeed",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "9c 11 70",
+   "slave": "00 00 00",
+   "telegram": "31085000039c1170/03000000",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "fanspeedset": 0,
+    "fanspeedactual": 0
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "fanspeedset": 0,
+    "fanspeedactual": 0
+   },
+   "text": "0;0;0",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatFanPWM",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "20 01 7c",
+   "slave": "00 00",
+   "telegram": "310850000320017c/020000",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "fanpwm": 0
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "fanpwm": 0
+   },
+   "text": "0;0",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatPumpSignalRange",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "65 11 89",
+   "slave": "00 14 64",
+   "telegram": "3108500003651189/03001464",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "lowest": 20,
+    "highest": 100
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "lowest": 20,
+    "highest": 100
+   },
+   "text": "0;20;100",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatPumpSignal",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "ef 01 b3",
+   "slave": "00 14",
+   "telegram": "3108500003ef01b3/020014",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "value": 20
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 20
+   },
+   "text": "0;20",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatIonisationSetpoint",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "98 01 c4",
+   "slave": "00 41",
+   "telegram": "31085000039801c4/020041",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "value": 65
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 65
+   },
+   "text": "0;65",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatLoad",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "ed 03 09",
+   "slave": "00 00",
+   "telegram": "3108500003ed0309/020000",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "load": 0
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "load": 0
+   },
+   "text": "0;0",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "ga216",
+   "message": "AutomatCycleLock",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "5e 13 0a",
+   "slave": "00 00 7f",
+   "telegram": "31085000035e130a/0300007f",
+   "device": "gas-boiler-a-early",
+   "expect": {
+    "value": 2.12
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "value": 2.12
+   },
+   "text": "0;2.12",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "note": "composed from a grouped answer"
+  },
+  {
+   "circuit": "broadcast",
+   "message": "KaStatus",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 06 7f 42 27 50 ff 5e 00 05 ff 05 28",
+   "telegram": "f1fe500a0d01067f422750ff5e0005ff0528/",
+   "device": "system",
+   "expect": {
+    "operatingphase": "BurnerInOperation",
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "load": 39,
+    "supplytemp": 40.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 5.0,
+    "supplysettemp": 40
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerInOperation",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "on",
+    "gasvalve1": "on",
+    "gasvalve2": "on",
+    "pump": "on",
+    "error": "off",
+    "manualstartup": "off",
+    "powerrequesttaken": "on",
+    "ukn3_3": 0,
+    "service": "off",
+    "ukn3_5": 0,
+    "powerrequested": "off",
+    "circpump": "on",
+    "dhwpump": "off",
+    "load": 39,
+    "supplytemp": 40.0,
+    "storagetemp": null,
+    "dhwtemp": 47.0,
+    "outsidetemp": 5.0,
+    "outsideweightedtemp": 5.996,
+    "supplysettemp": 40
+   },
+   "text": "1;BurnerInOperation;1;1;1;on;on;on;on;off;off;on;0;off;0;off;on;off;39;40.0;-;47.0;5.000;5.996;40",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-01-09",
+   "case": "not-available",
+   "note": "gas automat 02.16",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "broadcast",
+   "message": "KaStatus",
+   "type": "passive",
+   "qq": "f1",
+   "zz": "fe",
+   "pbsb": "500a",
+   "master": "01 00 47 12 00 3e ff 62 00 01 a4 01 25",
+   "telegram": "f1fe500a0d01004712003eff620001a40125/",
+   "device": "system",
+   "expect": {
+    "operatingphase": "BurnerOff",
+    "flame": "off",
+    "gasvalve1": "off",
+    "gasvalve2": "off",
+    "pump": "on",
+    "load": 0,
+    "supplytemp": 31.0,
+    "storagetemp": null,
+    "dhwtemp": 49.0,
+    "outsidetemp": 1.0,
+    "supplysettemp": 37
+   },
+   "decoded": {
+    "status1": 1,
+    "operatingphase": "BurnerOff",
+    "ukn2_1": 1,
+    "ukn2_2": 1,
+    "ukn2_3": 1,
+    "flame": "off",
+    "gasvalve1": "off",
+    "gasvalve2": "off",
+    "pump": "on",
+    "error": "off",
+    "manualstartup": "off",
+    "powerrequesttaken": "on",
+    "ukn3_3": 0,
+    "service": "off",
+    "ukn3_5": 1,
+    "powerrequested": "off",
+    "circpump": "off",
+    "dhwpump": "off",
+    "load": 0,
+    "supplytemp": 31.0,
+    "storagetemp": null,
+    "dhwtemp": 49.0,
+    "outsidetemp": 1.0,
+    "outsideweightedtemp": 1.641,
+    "supplysettemp": 37
+   },
+   "text": "1;BurnerOff;1;1;1;off;off;off;on;off;off;on;0;off;1;off;off;off;0;31.0;-;49.0;1.000;1.641;37",
+   "evidence": "wtc15a-sw0216-tool-screen",
+   "date": "2013-02-19",
+   "case": "not-available",
+   "note": "gas automat 02.16",
+   "without": [
+    "ka"
+   ]
+  },
+  {
+   "circuit": "ob",
+   "message": "FlueGasSafetyTemp",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "f4 03 10",
+   "slave": "4c 04",
+   "telegram": "3108502203f40310/024c04",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 110.0
+   },
+   "decoded": {
+    "value": 110.0
+   },
+   "text": "110.0",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "BurnerLoadStage1",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "78 33 10",
+   "slave": "2c 01",
+   "telegram": "3108502203783310/022c01",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 30.0
+   },
+   "decoded": {
+    "value": 30.0
+   },
+   "text": "30.0",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "BurnerLoadStage2",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "b0 34 10",
+   "slave": "b3 01",
+   "telegram": "3108502203b03410/02b301",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 43.5
+   },
+   "decoded": {
+    "value": 43.5
+   },
+   "text": "43.5",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "WaterPressureMin",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "68 33 00",
+   "slave": "08 00",
+   "telegram": "3108502203683300/020800",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 0.8
+   },
+   "decoded": {
+    "value": 0.8
+   },
+   "text": "0.8",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "PostPurgeTime",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "2c 48 0c",
+   "slave": "0a 00",
+   "telegram": "31085022032c480c/020a00",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 10
+   },
+   "decoded": {
+    "value": 10
+   },
+   "text": "10",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "IgnitionThreshold",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "04 2d 10",
+   "slave": "46 00",
+   "telegram": "3108502203042d10/024600",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 70
+   },
+   "decoded": {
+    "value": 70
+   },
+   "text": "70",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "FanSpeedStage2",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "08 36 10",
+   "slave": "8c 00",
+   "telegram": "3108502203083610/028c00",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 140
+   },
+   "decoded": {
+    "value": 140
+   },
+   "text": "140",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "FanSpeedStage1",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "54 37 10",
+   "slave": "67 00",
+   "telegram": "3108502203543710/026700",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 103
+   },
+   "decoded": {
+    "value": 103
+   },
+   "text": "103",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA17",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "8c 43 10",
+   "slave": "e8 03",
+   "telegram": "31085022038c4310/02e803",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 1000
+   },
+   "decoded": {
+    "value": 1000
+   },
+   "text": "1000",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA23",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "44 44 10",
+   "slave": "01 00",
+   "telegram": "3108502203444410/020100",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 1
+   },
+   "decoded": {
+    "value": 1
+   },
+   "text": "1",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA24",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "18 45 10",
+   "slave": "00 00",
+   "telegram": "3108502203184510/020000",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 0
+   },
+   "decoded": {
+    "value": 0
+   },
+   "text": "0",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA25",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "fc 46 10",
+   "slave": "00 00",
+   "telegram": "3108502203fc4610/020000",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 0
+   },
+   "decoded": {
+    "value": 0
+   },
+   "text": "0",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA26",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "32 6c 02",
+   "slave": "e8 03",
+   "telegram": "3108502203326c02/02e803",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 1000
+   },
+   "decoded": {
+    "value": 1000
+   },
+   "text": "1000",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA27",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "a0 47 10",
+   "slave": "01 00",
+   "telegram": "3108502203a04710/020100",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 1
+   },
+   "decoded": {
+    "value": 1
+   },
+   "text": "1",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA32",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "30 48 10",
+   "slave": "e8 03",
+   "telegram": "3108502203304810/02e803",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 1000
+   },
+   "decoded": {
+    "value": 1000
+   },
+   "text": "1000",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA35",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "6c 49 10",
+   "slave": "8a 02",
+   "telegram": "31085022036c4910/028a02",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 650
+   },
+   "decoded": {
+    "value": 650
+   },
+   "text": "650",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA36",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "88 4a 10",
+   "slave": "58 02",
+   "telegram": "3108502203884a10/025802",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 600
+   },
+   "decoded": {
+    "value": 600
+   },
+   "text": "600",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA37",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "d4 4b 10",
+   "slave": "28 00",
+   "telegram": "3108502203d44b10/022800",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 40
+   },
+   "decoded": {
+    "value": 40
+   },
+   "text": "40",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA38",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "1c 4c 10",
+   "slave": "05 00",
+   "telegram": "31085022031c4c10/020500",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 5
+   },
+   "decoded": {
+    "value": 5
+   },
+   "text": "5",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA39",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "40 4d 10",
+   "slave": "0f 00",
+   "telegram": "3108502203404d10/020f00",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 15
+   },
+   "decoded": {
+    "value": 15
+   },
+   "text": "15",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA41",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "a4 4e 10",
+   "slave": "bc 02",
+   "telegram": "3108502203a44e10/02bc02",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 700
+   },
+   "decoded": {
+    "value": 700
+   },
+   "text": "700",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ob",
+   "message": "ParameterA43",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5022",
+   "master": "f8 4f 10",
+   "slave": "19 00",
+   "telegram": "3108502203f84f10/021900",
+   "device": "oil-boiler",
+   "expect": {
+    "value": 25
+   },
+   "decoded": {
+    "value": 25
+   },
+   "text": "25",
+   "evidence": "wtc-ob45-sw0200-third-party-reads",
+   "date": "2016-12-25"
+  },
+  {
+   "circuit": "ga315",
+   "message": "UserSettings",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "c1 62 3d",
+   "slave": "00 2a 21 14 32 16 0f 03",
+   "telegram": "3108500003c1623d/08002a211432160f03",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "summerwintertemp": 20,
+    "dhwsetpoint": 50,
+    "roomsetpointnormal": 22,
+    "roomsetpointsetback": 15
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "summerwintertemp": 20,
+    "dhwsetpoint": 50,
+    "roomsetpointnormal": 22,
+    "roomsetpointsetback": 15
+   },
+   "text": "0;20;50;22;15",
+   "evidence": "wtc32-sw31-third-party-reads",
+   "date": "2016-12-29",
+   "note": "winter bit"
+  },
+  {
+   "circuit": "ga315",
+   "message": "UserSettings",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "c1 62 3d",
+   "slave": "00 2a 21 94 32 16 0f 87",
+   "telegram": "3108500003c1623d/08002a219432160f87",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "summerwintertemp": 20,
+    "dhwsetpoint": 50,
+    "roomsetpointnormal": 22,
+    "roomsetpointsetback": 15
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "summerwintertemp": 20,
+    "dhwsetpoint": 50,
+    "roomsetpointnormal": 22,
+    "roomsetpointsetback": 15
+   },
+   "text": "0;20;50;22;15",
+   "evidence": "wtc32-sw31-third-party-reads",
+   "date": "2016-12-29",
+   "note": "summer bit"
+  },
+  {
+   "circuit": "ga315",
+   "message": "InstallerParameters15",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "e4 b2 20",
+   "slave": "00 1e 50 60 14 ff 00 00 1e 37 04 44 0f",
+   "telegram": "3108500003e4b220/0d001e506014ff00001e3704440f",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "dhwloadtimemax": 30,
+    "separatorcontroldiff": 4,
+    "dhwsetbackreduction": "-15"
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "dhwloadtimemax": 30,
+    "separatorcontroldiff": 4,
+    "dhwsetbackreduction": "-15"
+   },
+   "text": "0;30;4;-15",
+   "evidence": "wtc32-sw31-third-party-reads",
+   "date": "2016-12-29"
+  },
+  {
+   "circuit": "ga315",
+   "message": "InstallerParameters16",
+   "type": "read",
+   "qq": "31",
+   "zz": "08",
+   "pbsb": "5000",
+   "master": "e8 b2 2c",
+   "slave": "00 1c 19 00 c6 1a 28 60 28 09 78 9e 08",
+   "telegram": "3108500003e8b22c/0d001c1900c61a28602809789e08",
+   "device": "gas-boiler-a",
+   "expect": {
+    "firstbyte": 0,
+    "gradientcurve": 12.5,
+    "specialleveltemp": 40,
+    "serviceinterval": "off",
+    "fluegassafetytemp": 120
+   },
+   "decoded": {
+    "firstbyte": 0,
+    "gradientcurve": 12.5,
+    "specialleveltemp": 40,
+    "serviceinterval": "off",
+    "fluegassafetytemp": 120,
+    "ignitionload": "62"
+   },
+   "text": "0;12.5;40;off;120;62",
+   "evidence": "wtc32-sw31-third-party-reads",
+   "date": "2016-12-29"
   }
  ]
 }

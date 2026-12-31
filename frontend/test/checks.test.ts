@@ -12,7 +12,7 @@ const row = (more: Partial<Row> = {}): Row => ({
 const reads = (...raws: (string | null)[]): CheckRead[] => raws.map((raw) => ({ at: "t", raw, answer: "0241", error: raw === null ? "ERR: x host" : null }));
 const result = (more: Partial<CheckResult> = {}): CheckResult => ({ row: row(), device: "System manager", typed: "7", verdict: "same", weak: null,
   answer: { key: "ka/OutsideTemp/temp", address: "15", device: { manufacturer: "Kromschroeder", ident: "W", software: "0610", hardware: "0301" },
-    telegram: "15502203cc1200", reads: reads("7.5", "7.6"), versions: { definitions: "4.10.1", integration: "2.23.0" }, time: 1 }, ...more });
+    telegram: "15502203cc1200", reads: reads("7.5", "7.6"), versions: { definitions: "4.10.1", integration: "2027.1.0" }, time: 1 }, ...more });
 
 test("a number typed: decimal mark, unit, sign", () => {
   assert.deepEqual(typedNumber("41,5 °C"), { value: 41.5, decimals: 1 });
@@ -71,7 +71,7 @@ test("the text is in English, with the bytes, without the error of ebusd or what
   assert.match(text, /display `a b`, read failed: \*\*no answer\*\*/);
   assert.match(text, /not found on the display/);
   assert.ok(!text.includes("host"));
-  assert.equal(devicesText([result(), result()]), '- 15 Kromschroeder "W" SW 0610 HW 0301\n- definitions 4.10.1, integration 2.23.0');
+  assert.equal(devicesText([result(), result()]), '- 15 Kromschroeder "W" SW 0610 HW 0301\n- definitions 4.10.1, integration 2027.1.0');
 });
 
 test("links: the form's fields, split when too long, no result lost", () => {

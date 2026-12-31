@@ -35,7 +35,7 @@ LATER, EARLIER = [r["text"] for r in READINGS if "text" in r]  # two reads of on
 
 def test_the_release():
     model, data = Model.load(), metadata_3_1()
-    assert release_of(model.version) == "4.10.1" and model.commit == "54fa4b0"
+    assert release_of(model.version) == "4.11.0" and model.commit == "c42d4f9"
     assert len(PUBLIC) == 27 and PUBLIC <= set(model.messages) and not PUBLIC & set(model.hypotheses)
     assert not any(model.messages[key].writable for key in PUBLIC)
     assert SECOND_PATHS <= set(data["alternates"]) and not SECOND_PATHS & set(model.messages)
@@ -55,6 +55,7 @@ def _automat_0315(fake) -> None:
         fake.remove_address(address)
     gas_boiler_a_at_08(fake, "ga315")
     fake.reads[COUNTERS] = EARLIER
+    fake.reads["ga315/Counters"] = "0;166;336"  # 4.11.0: read too, not what these tests look at
 
 
 async def _start(hass, fake):

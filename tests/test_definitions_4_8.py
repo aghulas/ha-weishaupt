@@ -16,6 +16,7 @@ from defs31 import gas_boiler_a_at_08, metadata_3_1, release_of
 from defs471 import install, signed_keys
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
+from test_definitions_4_11 import FAN
 from test_ha_writes import log, number_id, sent, writing  # noqa: F401 (the fixture)
 
 OTHERS = ("ga315_2", "ga315_3", "ga315_4", "ga315_5")
@@ -52,7 +53,7 @@ def _ebusd_4_7(fake) -> None:
 
 def test_the_release():
     model, data = Model.load(), metadata_3_1()
-    assert release_of(model.version) == "4.10.1" and model.commit == "54fa4b0"
+    assert release_of(model.version) == "4.11.0" and model.commit == "c42d4f9"
     assert NEW <= set(model.messages) and not NEW & set(model.hypotheses)
     assert not any(model.messages[key].writable for key in NEW)
     assert "ga315/AutomatLoad" in data["alternates"] and "ga315/AutomatLoad" not in model.messages
@@ -64,7 +65,8 @@ def test_the_release():
 
 
 async def test_a_wtc_a_0216(hass, fake):
-    """Alone on the bus: its own file, no repair, no entity but the user settings, created disabled."""
+    """Alone on the bus: its own file, no repair, its entities created disabled: the user settings, and ten
+    readings from 4.11.0 (a hypothesis before)."""
     for address in ("15", "18", "35", "50", "51", "52", "75", "f5"):
         fake.remove_address(address)
     gas_boiler_a_at_08(fake, "ga216")
@@ -73,11 +75,12 @@ async def test_a_wtc_a_0216(hass, fake):
     await settled(hass, entry)
     hub = entry.runtime_data
     assert "gas-boiler-a-early" in hub.devices and "gas-boiler-a" not in hub.devices
-    assert {key for key in hub.usable if key.startswith("ga")} == {"ga216/UserSettings"}
+    assert {key for key in hub.usable if key.startswith("ga")} == {"ga216/UserSettings"} | {
+        f"ga216/{name}" for name in FAN}
     assert not hub.mismatches and not ir.async_get(hass).issues
     registry = er.async_get(hass)
     own = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if "_ga216/" in e.unique_id]
-    assert len(own) == 7 and all(e.disabled_by is er.RegistryEntryDisabler.INTEGRATION for e in own)
+    assert len(own) == 7 + 13 and all(e.disabled_by is er.RegistryEntryDisabler.INTEGRATION for e in own)
 
 
 async def test_a_wtc_a_0216_with_a_manager(hass, fake):

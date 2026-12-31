@@ -28,7 +28,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.10.1"
+    assert release_of(model.version) == "4.11.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -49,12 +49,12 @@ def test_model_of_the_release(model):
     # 124 more hypotheses of the manager and the room units
     # 4.9.0: the hot-water setpoint in force of the WTC-GB (5 hypotheses) is an alternate, or gone on boiler E; one more of
     # the WRSol. Nothing public is added or removed: 97 more settings are written
-    assert len(model.messages) == 3483 and len(model.hypotheses) == 1035
+    assert len(model.messages) == 3482 and len(model.hypotheses) == 1016
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
                                      *(f"gas-boiler-a-{n}" for n in range(2, 6)), "gas-boiler-a-early", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
                                      "oil-boiler", *(f"oil-boiler-{n}" for n in range(2, 6)),
-                                     *(f"room{n}" for n in range(1, 9)), "solar", "system"]
+                                     *(f"room{n}" for n in range(1, 9)), "solar", "solar-module", "system"]
     assert {c.circuit for c in model.devices["manager"].circuits} == {"ka", "em1"}
     # 0.8.0 group metadata: stored_only on room-unit DHW/circulation programs and pointer on boiler fault histories
     assert model.groups["fs1/dhw_stored"].stored_only is True
@@ -91,7 +91,7 @@ def test_missing_and_different_definitions_are_found(model, fake):
 
 def test_a_circuit_ebusd_did_not_load_is_all_missing(model):
     found = model.compare({"bc2"}, {})
-    assert len(found) == 45 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32; 4.3.0: 4; 4.6.0: 3; 4.7.0: P34
+    assert len(found) == 46 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32; 4.3.0: 4; 4.6.0: 3; 4.7.0: P34; 4.11.0: P10
 
 
 def test_present_devices(model, golden):
@@ -152,7 +152,8 @@ def test_entities(model):
     # each automat of the WTC-A and WTC-OB (9), the mixer of em2 and em3
     # 4.7.1: the three total counters of the automat 03.15, at its five addresses
     # 2.16.0: byte 6 of the boilers 3 and 4 as the manager reports them is created disabled, as for the boilers 1 and 2
-    assert len(enabled) == 720
+    # 4.11.0: 18 of the solar controller WCM-SOL, the burner hours and starts of the automat 03.15 at its five addresses
+    assert len(enabled) == 748
     assert not [e.key for e in enabled if e.key.endswith("Status/storagetemp")]
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
@@ -263,7 +264,9 @@ def test_renamed_message(model):
             ("StorageTopTemp", "BufferTopTemp"), ("StorageBottomTemp", "BufferBottomTemp"),
             ("CollectorTemp", "CollectorTemp"), ("YieldPartial", "YieldPartial"), ("YieldTotal", "YieldTotal"),
             ("CollectorPumpHours", "CollectorPumpHours"), ("CollectorMaxTemp", "CollectorMaxTemp"))),
-        *((f"broadcast/KaStatus/{new}", f"broadcast/KaStatus/{old}") for new, old in bits)]
+        *((f"broadcast/KaStatus/{new}", f"broadcast/KaStatus/{old}") for new, old in bits),
+        # 4.11.0: the solar controller WCM-SOL shares the fields of `ka/Boiler1Status`; it had no entity before
+        *((f"wcmsol/Boiler1Status/{new}", f"wcmsol/Boiler1Status/{old}") for new, old in bits)]
     assert len(found) == len(expected) and set(found) == set(expected)
     assert "ka/DHWOperationMode" not in model.messages and "ka/DHWExceeded" not in model.messages
     assert "ob/SystemPressureMin" not in model.messages
@@ -277,11 +280,11 @@ def test_fixtures_of_the_release(model, golden):
     fixtures = json.loads((DATA / "fixtures.json").read_text())
     assert fixtures["schema"] == 2 and fixtures["definitions"]["version"] == model.version
     # 4.1.0: the fixtures also hold readings of the alternates (the level `service`, not in `messages`, ignored by
-    # the integration): 78 of 64 alternates (4.7.1: 4 of the 3 of ga315; 4.8.0: 6; 4.9.0: 4 more of two programs of ka; 4.9.1: 2 of the clock of fs1; 4.9.2: 4 of the flow temperature at fs1), checked against the alternates' own fields below
+    # the integration): 78 of 64 alternates (4.7.1: 4 of the 3 of ga315; 4.8.0: 6; 4.9.0: 4 more of two programs of ka; 4.9.1: 2 of the clock of fs1; 4.9.2: 4 of the flow temperature at fs1; 4.11.0: 8 of the 4 of ga216), checked against the alternates' own fields below
     metadata = json.loads((ROOT / "custom_components" / "weishaupt" / "metadata.json").read_text(encoding="utf-8"))
     alternates = {key: _message(key, a) for key, a in metadata["alternates"].items()}
     of_alternates = [r for r in fixtures["readings"] if f"{r['circuit']}/{r['message']}" in alternates]
-    assert len(of_alternates) == 82 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
+    assert len(of_alternates) == 90 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
         key for key in alternates if not key.startswith("ob_")  # 4.7.0: no oil boiler 2 to 5 was read
         and not key.endswith("/AutomatDHWSetpoint")  # 4.9.0: read inside longer requests only
         and (not key.startswith("fs") or key.startswith("fs1/"))}  # 4.8.0: read on one room unit at 35
@@ -320,8 +323,11 @@ def test_fixtures_of_the_release(model, golden):
     # 4.9.0: 505 more, 395 of them the changes and read-backs of the 97 settings it opens; 51 more messages have a telegram
     # 4.9.1: 13 more: 9 of the three messages of ga315 it makes public, 3 of its status, a heat demand
     # 4.9.3: 4 writes of the hot-water switching differential of fs1 and fs3; 4.10.0: P42 and P43 of ga315
-    assert len(readings) == 1869 and len(captured) == 880
-    # the oil boiler's readings are a third party's: 43 of its messages (fault memory entries, some parameters)
+    # 4.11.0: 55 more: 20 of the ten readings of ga216 it makes public, I40 and I41 of ga315, P10 of bc1 and bc2, the status a
+    # WCM-SOL receives, 14 parameters of the oil boiler,
+    # 4 of the user settings of ga216 and ga315, 12 of messages already captured
+    assert len(readings) == 1924 and len(captured) == 910
+    # the oil boiler's readings are a third party's: 29 of its messages (43 before 4.11.0) (fault memory entries, some parameters)
     # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
     # every other readable message was
     uncaptured = read - captured
@@ -353,10 +359,11 @@ def test_fixtures_of_the_release(model, golden):
     uncaptured -= added | added_4_6
     # 4.6.0: the five of ga315 are captured (a third party's)
     # 4.8.0: the user settings of the WTC-A automats, of which the fixtures hold no telegram
-    settings = {f"{c}/UserSettings" for c in ("ga12", "ga216", "ga315")}
+    # (4.11.0: those of ga216 and ga315 are captured)
+    settings = {"ga12/UserSettings"}
     assert settings <= uncaptured
     uncaptured -= settings
-    assert len(uncaptured) == 47 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "bc2"}
+    assert len(uncaptured) == 33 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "bc2"}
     assert {key for key in uncaptured if key.startswith("ga12/")} == {
         "ga12/InstallerParameters", "ga12/InstallerParameters2", "ga12/InstallerParameters3"}
     assert {key for key in uncaptured if key.startswith("bc2/")} == {"bc2/Inputs"}

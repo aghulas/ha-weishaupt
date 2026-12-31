@@ -1275,6 +1275,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
+| 2027.1 | 4.11.0, as the Weishaupt2MQTT add-on and bridge 2027.1.0; the page *Checks*: with the bridge 2027.1.0 or a direct ebusd | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.22 | 4.10.1 from 2.22.2, as the Weishaupt2MQTT bridge 0.8.2; 4.10.0 before, as the bridge 0.8.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.21 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.20 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.20 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.19 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
@@ -1305,9 +1306,9 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 | 0.10 – 0.12 | 0.6.0 | 0.6.0 and later 0.6.x | 26.1; writes need the build with the run-time checksum | 2026.10 and later |
 | 0.4 – 0.9 | 0.5.8 (a newer 0.5.x beside the configuration) | 0.5.3 and later 0.5.x | 26.1; writes as above | 2026.10 and later |
 
-The integration ships the metadata file of definitions 4.10.1 (`weishaupt-metadata-4.10.1.json`: 3483 messages, 1035 of
+The integration ships the metadata file of definitions 4.11.0 (`weishaupt-metadata-4.11.0.json`: 3482 messages, 1016 of
 them hypotheses read by the bridge's experimental reads
-only; the Weishaupt2MQTT bridge 0.8.2 is made for 4.10.1) and builds everything from it. Its 131
+only; the Weishaupt2MQTT bridge 2027.1.0 is made for 4.11.0) and builds everything from it. Its 135
 alternates (second, read-only paths to values the definitions already read, at the ebusd level `service`) are not
 messages: the integration neither reads nor shows them. ebusd cannot tell which release it loaded, so at start-up the
 integration compares, message by message, what ebusd loaded with that file:
@@ -1341,6 +1342,9 @@ used (outside the accepted range) and a repair says so: remove it.
 
 When a message or a field is renamed, its entity keeps its entity id and history: the metadata says which name it
 had.
+
+**Definitions 4.11.0 and an ebusd or a bridge still on 4.10.** Only new readings are missing until both are on 4.11.0: the outside
+sensor of a WTC-GB, the counters of a WTC-A 03.15 and the ten readings of a WTC-A 02.16.
 
 **Definitions 4.10.1 and an ebusd or a bridge still on 4.10.0.** No difference: the files ebusd loads are the same in both.
 

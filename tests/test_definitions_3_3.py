@@ -47,12 +47,12 @@ ADDED_4_6 = {"DHWSwitchDiff", "InputH1Function", "MaxDHWChargingTime"}
 # definitions 4.7.0: P34 of the boilers 1 and 2, the mixer of the modules 2 and 3; and the manufacturer settings of the
 # boilers 3 and 4 are hypotheses again
 ADDED_4_7 = {"ShortCycleLock", "MixerOpening", "MixerClosing", "ManufacturerSettings1", "ManufacturerSettings2"}
-LATER = ADDED_3_9_MODULES | ADDED_4_2 | ADDED_4_6 | ADDED_4_7
+LATER = ADDED_3_9_MODULES | ADDED_4_2 | ADDED_4_6 | ADDED_4_7 | {"OutsideSensorConfigured"}  # 4.11.0
 
 
 def test_the_new_devices_in_the_bundled_metadata():
     model = Model.load()
-    assert release_of(model.version) in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0", "4.7.0", "4.7.1", "4.8.0", "4.9.0", "4.9.1", "4.10.1")  # later releases add the WRSol, HcMode, ga reads: nothing of these
+    assert release_of(model.version) in ("3.3.0", "3.4.0", "3.5.0", "3.7.0", "3.8.0", "3.9.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0", "4.5.0", "4.6.0", "4.7.0", "4.7.1", "4.8.0", "4.9.0", "4.9.1", "4.10.1", "4.11.0")  # later releases add the WRSol, HcMode, ga reads: nothing of these
     devices = model.devices
     assert {d: devices[d].type for d in NEW_BOILERS} == {"boiler3": "boiler", "boiler4": "boiler"}
     assert {devices[d].type for d in NEW_MODULES} == {"module"}

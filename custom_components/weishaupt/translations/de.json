@@ -714,6 +714,9 @@
     "solar": {
       "name": "Solarregler WRSol"
     },
+    "solar-module": {
+      "name": "Solarregler WCM-SOL"
+    },
     "system": {
       "name": "Anlage"
     }
@@ -767,6 +770,17 @@
       },
       "boiler_outputs_mfa1": {
         "name": "Ausgang MFA1"
+      },
+      "boiler_outsidesensorconfigured": {
+        "name": "Außenfühler konfiguriert (P10)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
       },
       "gas_boiler_a_automatchangeovervalve": {
         "name": "Ansteuerung Umschaltventil (Automat)"
@@ -1066,6 +1080,39 @@
       },
       "room_legionellasolar": {
         "name": "Solarnutzung während des Legionellenschutzes"
+      },
+      "solar_boiler1status_circpump": {
+        "name": "Status Kessel 1 – Zirkulationspumpe"
+      },
+      "solar_boiler1status_dhwpump": {
+        "name": "Status Kessel 1 – Warmwasserpumpe"
+      },
+      "solar_boiler1status_error": {
+        "name": "Status Kessel 1 – Fehler"
+      },
+      "solar_boiler1status_flame": {
+        "name": "Status Kessel 1 – Flamme"
+      },
+      "solar_boiler1status_gasvalve1": {
+        "name": "Status Kessel 1 – Gasventil 1"
+      },
+      "solar_boiler1status_gasvalve2": {
+        "name": "Status Kessel 1 – Gasventil 2"
+      },
+      "solar_boiler1status_manualstartup": {
+        "name": "Status Kessel 1 – Handbetrieb"
+      },
+      "solar_boiler1status_powerrequested": {
+        "name": "Status Kessel 1 – Leistung angefordert"
+      },
+      "solar_boiler1status_powerrequesttaken": {
+        "name": "Status Kessel 1 – Leistungsanforderung übernommen"
+      },
+      "solar_boiler1status_pump": {
+        "name": "Status Kessel 1 – Pumpe"
+      },
+      "solar_boiler1status_service": {
+        "name": "Status Kessel 1 – Wartung"
       },
       "system_kastatus_circpump": {
         "name": "Zirkulationspumpe"
@@ -3035,8 +3082,47 @@
       "gas_boiler_a_counters_burnerstarts": {
         "name": "Brennerstarts seit Rücksetzung (I40)"
       },
+      "gas_boiler_a_early_automatcyclelock": {
+        "name": "Brennertaktsperre (Automat)"
+      },
+      "gas_boiler_a_early_automatfanpwm": {
+        "name": "PWM-Signal Gebläse (Automat)"
+      },
+      "gas_boiler_a_early_automatfanspeed_fanspeedactual": {
+        "name": "Aktuelle Gebläsedrehzahl"
+      },
+      "gas_boiler_a_early_automatfanspeed_fanspeedset": {
+        "name": "Gebläse-Solldrehzahl"
+      },
+      "gas_boiler_a_early_automatfluegastemp": {
+        "name": "Abgastemperatur (Automat)"
+      },
+      "gas_boiler_a_early_automatgassignal": {
+        "name": "Gassignal (Automat)"
+      },
+      "gas_boiler_a_early_automationisation": {
+        "name": "Ionisationssignal (Automat)"
+      },
+      "gas_boiler_a_early_automationisationsetpoint": {
+        "name": "Wirksamer Ionisationssollwert, Rohwert (Automat)"
+      },
+      "gas_boiler_a_early_automatpumpsignal": {
+        "name": "Signal der Heizkreispumpe (Automat)"
+      },
+      "gas_boiler_a_early_automatpumpsignalrange_highest": {
+        "name": "Größtes Pumpensignal"
+      },
+      "gas_boiler_a_early_automatpumpsignalrange_lowest": {
+        "name": "Kleinstes Pumpensignal"
+      },
+      "gas_boiler_a_early_automatsetpoints_dhwsetpoint": {
+        "name": "Sollwerte (Automat) – Warmwassersollwert"
+      },
+      "gas_boiler_a_early_automatsetpoints_supplysetpoint": {
+        "name": "Vorlaufsollwert"
+      },
       "gas_boiler_a_early_usersettings_dhwsetpoint": {
-        "name": "Warmwassersollwert"
+        "name": "Benutzereinstellungen (Automat) – Warmwassersollwert"
       },
       "gas_boiler_a_early_usersettings_roomsetpointnormal": {
         "name": "Raumsollwert, normal"
@@ -8298,49 +8384,49 @@
         "name": "Gemittelte Außentemperatur (i12)"
       },
       "oil_boiler_parametera17": {
-        "name": "Herstellerparameter A17"
+        "name": "Korrektur Verbrennungslufttemperatur (A17), in 0,1 %"
       },
       "oil_boiler_parametera23": {
-        "name": "Herstellerparameter A23"
+        "name": "Brennerstufe Flammenstabilisierung (A23)"
       },
       "oil_boiler_parametera24": {
-        "name": "Herstellerparameter A24"
+        "name": "Modulation aufwärts (A24), in 0,1 %/s"
       },
       "oil_boiler_parametera25": {
-        "name": "Herstellerparameter A25"
+        "name": "Modulation abwärts (A25), in 0,1 %/s"
       },
       "oil_boiler_parametera26": {
-        "name": "Herstellerparameter A26"
+        "name": "Gebläsedrehzahl Vorbelüftung (A26), in 0,1 %"
       },
       "oil_boiler_parametera27": {
-        "name": "Herstellerparameter A27"
+        "name": "Brennerstufe Zündung (A27)"
       },
       "oil_boiler_parametera28": {
-        "name": "Herstellerparameter A28"
+        "name": "Flammenstabilisierungszeit (A28), in 0,1 s"
       },
       "oil_boiler_parametera32": {
-        "name": "Herstellerparameter A32"
+        "name": "Korrektur Gebläsedrehzahl Zündung (A32), in 0,1 %"
       },
       "oil_boiler_parametera35": {
-        "name": "Herstellerparameter A35"
+        "name": "Gebläsedrehzahl Magnetventil Stufe 2 ein (A35), in 0,1 %"
       },
       "oil_boiler_parametera36": {
-        "name": "Herstellerparameter A36"
+        "name": "Gebläsedrehzahl Magnetventil Stufe 2 aus (A36), in 0,1 %"
       },
       "oil_boiler_parametera37": {
-        "name": "Herstellerparameter A37"
+        "name": "Schwelle Flammenfühler (A37)"
       },
       "oil_boiler_parametera38": {
-        "name": "Herstellerparameter A38"
+        "name": "Zulässiger Anstieg Feuerraumdruck Stufe 1 (A38), in 0,1 mbar"
       },
       "oil_boiler_parametera39": {
-        "name": "Herstellerparameter A39"
+        "name": "Zulässiger Anstieg Feuerraumdruck Stufe 2 (A39), in 0,1 mbar"
       },
       "oil_boiler_parametera41": {
-        "name": "Herstellerparameter A41"
+        "name": "Gebläsedrehzahl Nachbelüftung (A41), in 0,1 %"
       },
       "oil_boiler_parametera43": {
-        "name": "Herstellerparameter A43"
+        "name": "Maximale Laufzeit Abgasklappe (A43)"
       },
       "oil_boiler_postpurgetime": {
         "name": "Zeit Nachbelüftung (P62)"
@@ -9389,6 +9475,45 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "solar_boiler1status_dhwtemp": {
+        "name": "Status Kessel 1 – Warmwassertemperatur"
+      },
+      "solar_boiler1status_load": {
+        "name": "Status Kessel 1 – Brennerleistung"
+      },
+      "solar_boiler1status_operatingphase": {
+        "name": "Status Kessel 1 – Betriebsphase",
+        "state": {
+          "burner_off": "Brenner aus",
+          "standby_check_fan": "Ruhestandskontrolle Gebläse",
+          "prepurge_speed_achieved": "Vorbelüftungsdrehzahl erreichen",
+          "prepurge": "Vorbelüftung",
+          "ignition_speed_achieved": "Zünddrehzahl erreichen",
+          "ignition": "Zündung",
+          "burner_in_operation": "Brenner in Betrieb",
+          "gas_valve_check": "Relaiskontrolle Gasventile",
+          "post_purge": "Nachbelüftung",
+          "forced_venting": "Zwangsbelüftung"
+        }
+      },
+      "solar_boiler1status_outsidetemp": {
+        "name": "Status Kessel 1 – Außentemperatur"
+      },
+      "solar_boiler1status_outsideweightedtemp": {
+        "name": "Status Kessel 1 – Gedämpfte Außentemperatur"
+      },
+      "solar_boiler1status_status1": {
+        "name": "Status Kessel 1 – Statusbyte"
+      },
+      "solar_boiler1status_storagetemp": {
+        "name": "Status Kessel 1 – Speichertemperatur"
+      },
+      "solar_boiler1status_supplysettemp": {
+        "name": "Status Kessel 1 – Vorlaufsollwert des Kessels"
+      },
+      "solar_boiler1status_supplytemp": {
+        "name": "Status Kessel 1 – Vorlauftemperatur des Kessels"
       },
       "solar_collectormaxtemp": {
         "name": "Maximale Kollektortemperatur"

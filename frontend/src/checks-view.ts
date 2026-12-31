@@ -4,7 +4,7 @@
 
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import {
-  askable, checkable, fullText, issueUrls, outcome, questionResults, QUESTIONS_AT_ONCE, shownRead, toSent, verdict, weakness,
+  askable, checkable, codedName, fullText, issueUrls, outcome, questionResults, QUESTIONS_AT_ONCE, shownRead, toSent, verdict, weakness,
   type Asked, type CheckAnswer, type CheckResult, type Questions, type Sent,
 } from "./checks.ts";
 import { label, STRINGS, t } from "./format.ts";
@@ -187,8 +187,7 @@ export class WeishauptChecks extends LitElement {
   }
 
   private _name(row: Row): string {
-    const code = row.vendor_codes?.map((c) => c.code).join(", ") || row.compare?.code;
-    return `${label(row.label, this.language)}${code ? ` (${code})` : ""}`;
+    return codedName(row, this.language);
   }
 
   /** Where the value is on the panel or the display: what the definitions say of a hypothesis, in English. */

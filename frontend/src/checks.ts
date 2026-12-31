@@ -196,14 +196,24 @@ export function shownRead(row: Row, read: CheckRead, language: string): string {
   return formatValue(row, { values } as unknown as Reading, language) ?? decimalMark(read.raw, language);
 }
 
+/** The name of a value in a language with its vendor codes, but those the label has already: "Outside sensor configured (P10)". */
+export function codedName(row: Row, language: string): string {
+  const name = label(row.label, language);
+  const codes = row.vendor_codes?.map((c) => c.code) ?? [];
+  const missing = [...new Set(codes.length ? codes : row.compare?.code ? [row.compare.code] : [])].filter((code) => {
+    const word = code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return !new RegExp(`(?:^|[^\\w.])${word}(?!\\w|[.]\\w)`, "i").test(name); // P1 is not in "(P10)"
+  });
+  return missing.length ? `${name} (${missing.join(", ")})` : name;
+}
+
 const oneLine = (text: string): string => text.replace(/[`|\r\n]+/g, " ").trim();
 
 /** One result in English, whatever the language of the panel: for the issue, read by its maintainers. */
 export function resultLines(result: CheckResult): string[] {
   const { row, answer } = result;
   const id = [result.question, row.experimental].filter(Boolean).map((x) => `${x} `).join("");
-  const codes = (row.vendor_codes ?? []).map((c) => c.code).join(", ") || row.compare?.code || "";
-  const head = `- ${id}\`${row.key}\` ${oneLine(label(row.label, "en"))}${codes ? ` (${oneLine(codes)})` : ""}, ${oneLine(result.device)}`;
+  const head = `- ${id}\`${row.key}\` ${oneLine(codedName(row, "en"))}, ${oneLine(result.device)}`;
   if (result.verdict === "not_shown") return [`${head}: not found on the display`];
   const reads = (answer?.reads ?? []).map((r) =>
     r.raw === null ? "failed" : `${oneLine(shownRead(row, r, "en"))}${r.answer ? ` [${r.answer}]` : ""}`);

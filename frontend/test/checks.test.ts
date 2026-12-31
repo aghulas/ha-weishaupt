@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  askable, checkable, devicesText, fullText, issueUrls, outcome, questionResults, resultLines, toSent, typedNumber, URL_LIMIT, verdict,
+  askable, checkable, codedName, devicesText, fullText, issueUrls, outcome, questionResults, resultLines, toSent, typedNumber, URL_LIMIT, verdict,
   weakness, type CheckRead, type CheckResult, type Question,
 } from "../src/checks.ts";
 import type { Device, Row, Tree } from "../src/types.ts";
@@ -171,4 +171,17 @@ test("what becomes of a question", () => {
   assert.equal(outcome(questionResults(asked, ["0", "123"], counters("5", "12345"))), "weak");
   assert.equal(outcome(questionResults(asked, ["3", "123"], counters("5", "12345"))), "done"); // a difference is never weak
   assert.equal(outcome(questionResults(asked, ["10"], { ...counters("1", "1"), reads: [] })), "retry");
+});
+
+test("a vendor code once: not added to a label that has it", () => {
+  const codes = (...list: string[]) => list.map((code) => ({ code, scheme: "wtc-gb", source: "" }));
+  const p10 = row({ label: { en: "Outside sensor configured (P10)", fr: "Sonde extérieure configurée (P10)" }, vendor_codes: codes("P10") });
+  assert.equal(codedName(p10, "fr"), "Sonde extérieure configurée (P10)");
+  assert.equal(resultLines(result({ row: p10 }))[0].match(/P10/g)?.length, 1);
+  assert.equal(codedName(row({ label: { en: "Hot water (i34)" }, vendor_codes: codes("I34") }), "en"), "Hot water (i34)");
+  assert.equal(codedName(row({ label: { en: "Sensor (P10)" }, vendor_codes: codes("P1") }), "en"), "Sensor (P10) (P1)");
+  assert.equal(codedName(row({ label: { en: "Counters (I40)" }, vendor_codes: codes("I40", "I41") }), "en"), "Counters (I40) (I41)");
+  assert.equal(codedName(row({ vendor_codes: codes("I30", "I31") }), "en"), "Outside (I30, I31)");
+  assert.equal(codedName(row({ compare: { level: "display", code: "I35" } as Row["compare"] }), "en"), "Outside (I35)");
+  assert.equal(codedName(row(), "en"), "Outside");
 });

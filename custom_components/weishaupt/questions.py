@@ -3,7 +3,7 @@
 A question (`Question` of model.py) names a message to compare with a display. The page asks five at a time and reads
 through the field check (`field_check.py`); here is only what is left to ask, and the answers, kept on disk with their
 text until the owner takes them back: a question answered is not asked again, one whose answer proved little (a zero, one
-state of a list) comes back after the others. Nothing is read from the bus here and nothing is sent anywhere."""
+state of a list) or could not be compared comes back after the others. Nothing is read from the bus here and nothing is sent anywhere."""
 from __future__ import annotations
 
 import asyncio

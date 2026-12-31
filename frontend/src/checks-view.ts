@@ -260,6 +260,7 @@ export class WeishauptChecks extends LitElement {
           ${r.scale?.divide ? html`<div class="secondary">${t(lang, "check_divided", { n: r.scale.divide })}</div>` : nothing}
           ${r.scale?.step ? html`<div class="secondary">${t(lang, "check_stepped", { n: r.scale.step })}</div>` : nothing}` : nothing}
         <div class=${`verdict ${r.verdict}`}>${t(lang, `check_is_${r.verdict}`)}</div>
+        ${r.verdict === "not_comparable" ? html`<div class="secondary">${t(lang, "check_by_hand")}</div>` : nothing}
         ${r.weak && r.verdict === "same" ? html`<div class="secondary">${t(lang, `check_weak_${r.weak}`)}</div>` : nothing}`)}
         <button class="link" ?disabled=${this._busy} @click=${() => (group[0].question ? this._forget(group[0].question)
           : this._keep(this._results.filter((r) => r !== group[0])))}>${t(lang, "check_remove")}</button>

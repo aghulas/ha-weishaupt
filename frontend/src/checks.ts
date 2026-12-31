@@ -30,8 +30,9 @@ export interface CheckAnswer {
 }
 
 /** same: what the display showed. different. moved: the value changed between the reads and what was typed is not in
- * between. no_answer: a read failed. not_shown: the owner does not find it on the display. */
-export type Verdict = "same" | "different" | "moved" | "no_answer" | "not_shown";
+ * between. not_comparable: the display uses other words or numbers than the definitions (HA for "on"), so nothing can be said
+ * here. no_answer: a read failed. not_shown: the owner does not find it on the display. */
+export type Verdict = "same" | "different" | "moved" | "not_comparable" | "no_answer" | "not_shown";
 /** Why a match proves little: a zero, no value, or one state of a list seen. */
 export type Weak = "zero" | "no_value" | "one_state";
 
@@ -114,10 +115,11 @@ export function questionResults(asked: Asked, typed: string[], answer: CheckAnsw
   });
 }
 
-/** What becomes of a question: `retry` asks it again now, `weak` later, after the others; `done` never again. */
+/** What becomes of a question: `retry` asks it again now, `weak` later, after the others; `done` never again. An answer
+ * that cannot be compared here is kept for whoever reads the issue, and does not close its question. */
 export function outcome(results: CheckResult[]): "retry" | "weak" | "done" {
   if (results.some((r) => r.verdict === "moved" || r.verdict === "no_answer")) return "retry";
-  return results.some((r) => r.weak && r.verdict === "same") ? "weak" : "done";
+  return results.some((r) => r.verdict === "not_comparable" || (r.weak && r.verdict === "same")) ? "weak" : "done";
 }
 
 /** The values of a device that can be asked at once: the hypotheses first, then the established ones. Of a
@@ -142,26 +144,40 @@ export function typedNumber(text: string): { value: number; decimals: number } |
 
 const plain = (text: string): string => text.trim().toLowerCase().replace(/\s+/g, " ");
 
+/** The minutes of a time of day, 06:30, 6.30 or 06:30:00. */
+function minutes(text: string): number | null {
+  const match = /^\s*(\d{1,2})[:.h](\d{2})(?::\d{2})?\s*$/.exec(text);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
 /** Whether `typed` is the text of a value: ebusd's name or one of the labels of the list, or the same text. */
 function sameText(row: Row, raw: string, typed: string): boolean {
   const names = [raw, ...Object.values(row.values?.[raw] ?? {})];
   return names.some((name) => name !== undefined && plain(name) === plain(typed));
 }
 
+/** "different" only between two things of a kind: two choices of a list, two numbers, two times. Any other text typed is not
+ * comparable, whether or not the value moved. */
 export function verdict(row: Row, typed: string, reads: CheckRead[], scale: Scale = {}): Verdict {
   const raws = reads.map((r) => r.raw);
   if (raws.length === 0 || raws.some((r) => r === null)) return "no_answer";
   const values = raws as string[];
   if (!scale.divide && values.some((raw) => sameText(row, raw, typed))) return "same";
-  const still = values.every((v) => v === values[0]);
+  const apart = values.every((v) => v === values[0]) ? "different" : "moved";
+  if (row.values) return Object.keys(row.values).some((choice) => sameText(row, choice, typed)) ? apart : "not_comparable";
+  const [time, times] = [minutes(typed), values.map(minutes)];
+  if (values.some((v) => v.includes(":"))) {
+    if (time === null || times.some((m) => m === null)) return "not_comparable";
+    return times.includes(time) ? "same" : apart;
+  }
   const numbers = values.map((v) => (scale.divide ? Math.floor(Number(v) / scale.divide) : Number(v)));
   const wanted = typedNumber(typed);
-  if (!wanted || values.some((v) => v.trim() === "") || numbers.some((n) => !Number.isFinite(n))) return still ? "different" : "moved";
+  if (!wanted || values.some((v) => v.trim() === "") || numbers.some((n) => !Number.isFinite(n))) return "not_comparable";
   // a display rounds or cuts: less than one unit of the last digit typed, on either side of what was read
   const unit = 10 ** -wanted.decimals;
   const above = scale.step ? scale.step - 1 : 0; // the display may have gone on within the step
   const near = wanted.value > Math.min(...numbers) - unit + 1e-9 && wanted.value < Math.max(...numbers) + above + unit - 1e-9;
-  return near ? "same" : still ? "different" : "moved";
+  return near ? "same" : apart;
 }
 
 export function weakness(row: Row, reads: CheckRead[], divide = 1): Weak | null {
@@ -193,7 +209,7 @@ export function resultLines(result: CheckResult): string[] {
     r.raw === null ? "failed" : `${oneLine(shownRead(row, r, "en"))}${r.answer ? ` [${r.answer}]` : ""}`);
   const { divide, step } = result.scale ?? {};
   const scale = `${divide ? `, shown divided by ${divide}` : ""}${step ? `, read in steps of ${step}` : ""}`;
-  const weak = result.weak ? `, weak: ${{ zero: "zero", no_value: "no value", one_state: "one state seen" }[result.weak]}` : "";
+  const weak = result.weak && result.verdict !== "not_comparable" ? `, weak: ${{ zero: "zero", no_value: "no value", one_state: "one state seen" }[result.weak]}` : "";
   return [
     `${head}: display \`${oneLine(result.typed)}\`, read ${reads.join(" then ") || "-"}${scale}: **${result.verdict.replace("_", " ")}**${weak}`,
     ...(answer?.telegram ? [`  request \`${answer.telegram}\`, ${answer.reads[0]?.at ?? "?"}`] : []),

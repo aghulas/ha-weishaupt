@@ -49,6 +49,46 @@ test("a list is compared by its labels in any language, a time as text", () => {
   assert.equal(verdict(row({ unit: null }), "06:00", reads("06:00", "06:00")), "same");
 });
 
+test("a word the list does not have is not a difference", () => {
+  const onOff = row({ values: { off: { en: "Off", fr: "Arrêt" }, on: { en: "On", fr: "Marche" } }, unit: null });
+  assert.equal(verdict(onOff, "HA", reads("on", "on")), "not_comparable");
+  assert.equal(verdict(onOff, "1", reads("on", "on")), "not_comparable");
+  assert.equal(verdict(onOff, "HA", reads("on", "off")), "not_comparable"); // trying again would not help
+  assert.equal(verdict(onOff, "Marche", reads("on", "on")), "same");
+  assert.equal(verdict(onOff, "arrêt", reads("on", "on")), "different");
+  assert.equal(verdict(onOff, "off", reads("on", "off")), "same");
+  const three = row({ values: { A: { en: "A" }, B: { en: "B" }, C: { en: "C" } }, unit: null });
+  assert.equal(verdict(three, "C", reads("A", "B")), "moved");
+  assert.equal(verdict(three, "C", reads("9", "9")), "different"); // a code the list does not have
+  assert.equal(verdict(three, "8", reads("9", "9")), "not_comparable");
+});
+
+test("a number against a text, or no value, is not a difference", () => {
+  assert.equal(verdict(row(), "---", reads("41.3", "41.3")), "not_comparable");
+  assert.equal(verdict(row(), "---", reads("41.3", "42.3")), "not_comparable");
+  assert.equal(verdict(row(), "41", reads("-", "-")), "not_comparable");
+  assert.equal(verdict(row({ absent: -40 }), "--", reads("-40.0", "-40.0")), "not_comparable");
+  assert.equal(verdict(row({ absent: -40 }), "21", reads("-40.0", "-40.0")), "different"); // two numbers
+  assert.equal(verdict(row(), "abc", reads("1", null)), "no_answer");
+});
+
+test("a time with or without its zero; a date is left to the reader", () => {
+  const clock = row({ unit: null });
+  for (const typed of ["6:00", "06.00", "06:00"]) assert.equal(verdict(clock, typed, reads("06:00", "06:00")), "same", typed);
+  assert.equal(verdict(clock, "06:30", reads("06:00", "06:00")), "different");
+  assert.equal(verdict(clock, "morning", reads("06:00", "06:00")), "not_comparable");
+  assert.equal(verdict(clock, "1.12.26", reads("01.12.2026", "01.12.2026")), "not_comparable");
+});
+
+test("not comparable: both values in the text, no weakness, and the question stays open", () => {
+  const onOff = row({ values: { off: { en: "Off" }, on: { en: "On" } }, unit: null });
+  const r = result({ row: onOff, typed: "HA", verdict: "not_comparable", weak: "one_state", answer: { ...result().answer!, reads: reads("on", "on") } });
+  assert.match(resultLines(r)[0], /display `HA`, read On \[0241\] then On \[0241\]: \*\*not comparable\*\*$/);
+  assert.equal(outcome([r]), "weak");
+  assert.equal(outcome([result({ verdict: "different" }), r]), "weak");
+  assert.equal(outcome([result({ verdict: "moved" }), r]), "retry");
+});
+
 test("what proves little", () => {
   assert.equal(weakness(row(), reads("0", "0.0")), "zero");
   assert.equal(weakness(row(), reads("0", "1")), null);

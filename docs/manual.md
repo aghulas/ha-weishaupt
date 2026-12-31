@@ -1530,7 +1530,7 @@ the next five if you want to go on.
   question off to your next visit.
 - A question on several values has one field for each; leave empty what you cannot find.
 - An answer is kept on your Home Assistant and the question does not come back, except when the answer proved little (a zero, one
-  state of a list): then it returns on a later visit, after the others. *Answers of earlier visits* shows what you answered, to
+  state of a list) or could not be compared here: then it returns on a later visit, after the others. *Answers of earlier visits* shows what you answered, to
   send it or to have it asked again; *Remove* on a result forgets it as well.
 - Questions on the heating engineer's menus are asked only when you tick the box. No question asks you to change a setting.
 - New questions come with a new version of the integration, or with a newer metadata file in the configuration folder.
@@ -1541,7 +1541,8 @@ the next five if you want to go on.
    the heating engineer's menus are offered only when you tick the box, those of the manufacturer never.
 2. Type what the display shows, then *Read and compare*. The device is read twice, five seconds apart, and only then is the value
    shown, so that it does not influence what you type. *I cannot find it* is an answer too.
-3. The result says same, different, or that the value moved meanwhile. A zero or a single state of a list proves little, and the
+3. The result says same, different, or that the value moved meanwhile. When the display uses other words or numbers than the page (HA
+   where the page says on), it says *To be compared by hand*: both go into the text, and nothing is held against the value. A zero or a single state of a list proves little, and the
    page says so.
 
 - **Reads only**, by the names of the definitions loaded in ebusd. Never during an installation report, nor, through the bridge,

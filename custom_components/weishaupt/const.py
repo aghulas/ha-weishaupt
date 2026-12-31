@@ -18,7 +18,7 @@ CONF_TELEGRAM_DB = "telegram_db"
 CONF_MAX_WRITES_PER_HOUR = "max_writes_per_hour"
 DEFAULT_TELEGRAM_DB = "/share/ebusd/telegrams.db"  # the telegram log of the ebusd add-on of the test installation
 
-# Load on the bus. No interval is established by a record: these are choices, explained in the README.
+# Load on the bus. No interval is established by a record: these are choices, explained in docs/manual.md.
 DEFAULT_REQUEST_GAP = 2  # seconds between two requests that may go to the bus, whatever is due
 MIN_REQUEST_GAP, MAX_REQUEST_GAP = 1, 30
 DEFAULT_CYCLIC_INTERVAL = 300  # live values

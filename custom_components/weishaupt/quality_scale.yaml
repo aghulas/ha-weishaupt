@@ -9,7 +9,7 @@ rules:
     status: done
     comment: >-
       Own paced reader instead of a fixed update interval: one request at a time, a gap between requests, an
-      interval per class of message, only messages of enabled entities. The intervals are choices (README).
+      interval per class of message, only messages of enabled entities. The intervals are choices (docs/manual.md).
   brands:
     status: done
     comment: Own images in brand/; nothing submitted to the brands repository.
@@ -23,7 +23,7 @@ rules:
     comment: No requirement; the ebusd client is part of the integration.
   docs-actions:
     status: done
-    comment: README, section Weekly programs; services.yaml with translations.
+    comment: docs/manual.md, section Weekly programs; services.yaml with translations.
   docs-conditions:
     status: exempt
     comment: No condition.

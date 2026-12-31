@@ -29,7 +29,7 @@ METADATA_FILE = Path(__file__).parent / "metadata.json"
 # ships itself: what ebusd loads from 0.5.3 on is the same for reads and writes. So the range starts at 0.5.3. A
 # later 0.5.x only adds messages.
 # 0.6 renamed fields of HcMode, retyped MixerPump and LegionellaStartTime, renamed DHWExceeded: the second number of
-# the definitions changed. With ebusd still on 0.5.x the comparison names the messages that differ (see README).
+# the definitions changed. With ebusd still on 0.5.x the comparison names the messages that differ (see docs/manual.md).
 # 0.7, 0.8 and 1.0 keep the same 669 metadata messages, field names and types (adding composite-read carriers and
 # optional metadata keys: write.below/above, stored_only, pointer, and fs2 shared_with programs). From 1.0.0 on,
 # breaking changes bump the first number.

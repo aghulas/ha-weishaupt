@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+from contextlib import contextmanager
 
 import pytest
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.storage import Store
+from homeassistant.util.file import WriteError
 
 from custom_components.weishaupt import before_after, field_check, guard, report, write_trial
 from custom_components.weishaupt.const import DOMAIN
@@ -338,19 +341,40 @@ async def test_no_trial_without_room_for_the_way_back(page):
     assert (await page.ask("_start", key=NORMAL))["error"]["code"] == "no_writes_left"
 
 
-async def test_a_disk_that_refuses_stops_before_the_write(page, monkeypatch):
+@contextmanager
+def _full(refused):
+    """A disk that refuses what `refused` says of the trial, as Home Assistant meets it: logged, never raised."""
+    plain = Store._async_write_data
+
+    async def write(self, data):
+        trial = (data.get("data") or {}).get("trial") if self.key.endswith(".write_trial") else None
+        if trial and refused(trial):
+            raise WriteError("disk full")
+        await plain(self, data)
+
+    Store._async_write_data = write
+    try:
+        yield
+    finally:  # before the storage of the tests is taken away, which put its own there
+        Store._async_write_data = plain
+
+
+async def test_a_disk_that_refuses_stops_before_the_write(page):
     ready = await page.prepare()
-    plain = write_trial._save
+    with _full(lambda trial: True):
+        trial = await page.done("_confirm", first=ready["first"], next=ready["next"])
+    assert trial["phase"] == "done" and trial["outcome"] == "refused" and trial["reason"]["code"] == "not_stored"
+    assert not page.written() and page.reminder() is None and page.entry.runtime_data.report_running is False
 
-    async def save(hass, entry_id, trial):
-        if trial and trial["phase"] == "open":
-            raise OSError("disk full")
-        await plain(hass, entry_id, trial)
 
-    monkeypatch.setattr(write_trial, "_save", save)
-    await page.ask("_confirm", first=ready["first"], next=ready["next"])
-    await page.idle()
-    assert not page.fake.writes and page.entry.runtime_data.report_running is False
+async def test_a_disk_that_fills_after_the_write_does_not_stop_the_way_back(page):
+    ready = await page.prepare()
+    with _full(lambda trial: trial.get("stage") != "write"):
+        trial = await page.done("_confirm", first=ready["first"], next=ready["next"])
+    assert trial["outcome"] == "put_back" and len(page.written()) == 2
+    # the disk still says open: after a restart the reminder is back, and a read ends it
+    write_trial._unsaved(page.hass).clear()
+    assert (await write_trial._load(page.hass, page.entry.entry_id))["phase"] == "open"
 
 
 @pytest.mark.parametrize("step", ["prepare", "ready", "before the write", "written", "held", "back"])

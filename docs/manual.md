@@ -1584,7 +1584,7 @@ switch), and every guard stays (range, limits per hour and per register, the ven
 1. Choose the setting, *Read first, without writing*. This takes a few minutes: the value and the other settings of the device.
 2. The page shows the value held, the one it will write, and **the value to set by hand if the trial stops**. Note it. Nothing is written
    until you choose *Write …, then put … back*, within a quarter of an hour. If the value changed meanwhile, nothing is written.
-3. The first value is stored, and shown in a repair, before the write. While the value of the trial is held, about a minute, look at the
+3. The first value is stored, and shown in a repair, before the write; if it cannot be stored, nothing is written. While the value of the trial is held, about a minute, look at the
    display of the unit. Then the first value is written back and read twice, and the other settings are compared.
 
 - **Only** the normal and the setback room temperature of a room unit or a heating module (0.5 K, down, or up when the value cannot go

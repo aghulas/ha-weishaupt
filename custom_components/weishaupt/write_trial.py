@@ -28,6 +28,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 
@@ -74,14 +75,38 @@ def _running(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
 async def _load(hass: HomeAssistant, entry_id: str) -> dict[str, Any] | None:
     """`phase`: prepare (nothing written, reading), ready (nothing written, waits for the confirmation), open (written, or
     about to be; the first value not found again), done."""
+    if entry_id in _unsaved(hass):
+        return _unsaved(hass)[entry_id]
     data = await trial_store(hass, entry_id).async_load()
     trial = data.get("trial") if isinstance(data, dict) else None
     return trial if isinstance(trial, dict) and trial.get("phase") in ("prepare", "ready", "open", "done") else None
 
 
-async def _save(hass: HomeAssistant, entry_id: str, trial: dict[str, Any] | None) -> None:
-    await trial_store(hass, entry_id).async_save({"trial": trial})
+def _unsaved(hass: HomeAssistant) -> dict[str, dict[str, Any] | None]:
+    """What the disk refused, kept until it takes it, or until the restart."""
+    return hass.data.setdefault(f"{DOMAIN}_write_trial_unsaved", {})
+
+
+async def _save(hass: HomeAssistant, entry_id: str, trial: dict[str, Any] | None) -> bool:
+    """Whether it is on the disk, read back: Home Assistant only logs a disk that refuses, and says nothing here."""
+    store = trial_store(hass, entry_id)
+    if trial is not None:
+        trial["saved"] = trial.get("saved", 0) + 1
+    try:
+        await store.async_save({"trial": trial})
+        data = await store.async_load()
+        found = data["trial"] if isinstance(data, dict) else None
+        stored = found is None if trial is None else found is not None and (
+            (found["time"], found.get("saved"), found.get("first")) == (trial["time"], trial["saved"], trial.get("first")))
+    except (HomeAssistantError, OSError) as err:
+        _LOGGER.error("The write trial could not be stored: %s", err)
+        stored = False
+    if stored:
+        _unsaved(hass).pop(entry_id, None)
+    else:
+        _unsaved(hass)[entry_id] = trial
     _remind(hass, entry_id, trial)
+    return stored
 
 
 @callback
@@ -221,10 +246,10 @@ class _Run:
 
         self.progress["task"] = self.hub.entry.async_create_background_task(self.hass, run(), f"{DOMAIN} write trial")
 
-    async def save(self, **changes: Any) -> None:
+    async def save(self, **changes: Any) -> bool:
         self.trial |= changes
         async with _lock(self.hass, self.entry_id):
-            await _save(self.hass, self.entry_id, self.trial)
+            return await _save(self.hass, self.entry_id, self.trial)
 
     def step(self, name: str, seconds: int, total: int = 1) -> None:
         self.progress |= {"step": name, "done": 0, "total": total, "seconds": seconds}
@@ -309,7 +334,9 @@ class _Run:
                             reason={"code": "value_changed" if held is not None else "trial_unread"})
             return
         # on disk, and in a repair, before anything is sent: whatever stops from here on, the value to set is known
-        await self.save(phase="open", stage="write")
+        if not await self.save(phase="open", stage="write"):
+            await self.save(phase="done", outcome="refused", reason={"code": "not_stored"})
+            return
         sent, trace = await self.write(following)
         if sent == "refused" or (sent == "sent" and trace.get("result") == "unchanged"):  # someone had just set it
             await self.save(phase="done", outcome="refused", reason=trace if sent == "refused" else {"code": "value_changed"})

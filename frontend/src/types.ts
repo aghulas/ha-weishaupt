@@ -69,6 +69,8 @@ export interface Row {
   follow: Follow | null; // the sensor that keeps this row up to date, enabled or not
   listened: boolean; // an enabled entity reads it
   vendor_codes?: VendorCode[]; // definitions 1.4.0 and later
+  // of a hypothesis: what to compare on the panel, in English, at which level of its menus
+  compare?: { what?: string; level?: string; menu?: string; code?: string } | null;
   experimental?: string | null; // a hypothesis (definitions 4.0.0): its id, h001…; read only, meaning not verified
 }
 
@@ -211,6 +213,7 @@ export interface Curve {
 }
 
 export interface Tree {
+  field_checks?: boolean; // the page Checks can read: false with a bridge that does not know `check`
   entry_id: string;
   title: string;
   ebusd: {

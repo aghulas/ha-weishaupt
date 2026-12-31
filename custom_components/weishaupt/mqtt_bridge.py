@@ -558,6 +558,7 @@ class MqttHub(Hub):
                                                 for c in dev.circuits if c.circuit in waiting},
                             {a: c for a, c in reads_at.items() if a not in foreign}, registered(self.hass, self.entry))
 
+        self.field_checks = data.get("field_checks") is True
         if not self._started_up:
             self.devices = present
             self.unknown_slaves = []
@@ -1233,11 +1234,19 @@ class MqttHub(Hub):
         """Ask the bridge to read the installation report's list (`report` of `bridge/config/set`, bridge 0.3.0 and
         later) and return its `bridge/result`. The bridge holds its own copy of the list: nothing but `true` is
         sent. TimeoutError when it does not answer in time, or cannot: Home Assistant is cut from the broker."""
+        return await self._ask_bridge({"report": True}, timeout)
+
+    async def async_bridge_check(self, keys: list[str], timeout: float) -> dict[str, Any]:
+        """Ask the bridge to read a few messages now, with their bytes (`check` of `bridge/config/set`, a bridge that
+        announces `field_checks`), and return its `bridge/result`. TimeoutError as `async_bridge_report`."""
+        return await self._ask_bridge({"check": keys}, timeout)
+
+    async def _ask_bridge(self, command: dict[str, Any], timeout: float) -> dict[str, Any]:
         cid = uuid.uuid4().hex[:12]
         waiting: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
         self._refreshes[cid] = waiting
         try:
-            await self.async_command(f"{self.base_topic}/bridge/config/set", {"report": True, "correlation_id": cid})
+            await self.async_command(f"{self.base_topic}/bridge/config/set", {**command, "correlation_id": cid})
             answer = await asyncio.wait_for(waiting, timeout=timeout)
         except HomeAssistantError as err:
             raise TimeoutError(str(err)) from err

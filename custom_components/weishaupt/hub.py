@@ -287,7 +287,8 @@ class Hub:
         # the installation report (report.py): the last one, until the entry reloads; whether one is being read, and
         # time.monotonic() when the last one ended
         self.report: dict[str, Any] | None = None
-        self.report_running = False
+        self.report_running = False  # or a field check of the panel (field_check.py)
+        self.field_checks = True  # with the bridge: once it says that it knows them (bridge/info `field_checks`)
         self.report_done: float | None = None
 
     # ---- start-up -------------------------------------------------------------------------------------------

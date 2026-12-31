@@ -21,6 +21,7 @@ from . import endpoints
 from .const import DOMAIN
 from .devices import registered
 from .entity import parse_number
+from .field_check import ws_check
 from .hub import Hub
 from .model import NEEDS_DEVICE_AT, Field, Message, joined, language_of, superseded
 from .panel_faults import (
@@ -59,7 +60,7 @@ async def async_setup_panel(hass: HomeAssistant, version: str) -> None:
     is not hidden by the browser's cache."""
     for command in (ws_installations, ws_tree, ws_subscribe, ws_read_program, ws_write, ws_write_days, ws_clock,
                     ws_confirm, ws_cancel, ws_faults, ws_read_faults, ws_read_rows, ws_stop_read, ws_follow,
-                    ws_journal, ws_snapshots, ws_snapshot, ws_snapshot_save, ws_snapshot_delete):
+                    ws_journal, ws_snapshots, ws_snapshot, ws_snapshot_save, ws_snapshot_delete, ws_check):
         websocket_api.async_register_command(hass, command)
     if "frontend" not in hass.config.components or hass.http is None or not PANEL_FILE.is_file():
         return
@@ -509,6 +510,7 @@ def tree(hass: HomeAssistant, hub: Hub) -> dict[str, Any]:
             "switch_entity_id": links.get("writes", {}).get("switch"),
             "clock_writable": writer.clock_writable},
         "clock": {"entity_id": clock, "set_entity_id": links.get("broadcast/Datetime/set", {}).get("button")},
+        "field_checks": hub.field_checks,  # the page Checks: a bridge that does not know them cannot read for it
         "unknown_addresses": [a.address for a in hub.unknown_slaves],
         "devices": devices,
     }
@@ -672,6 +674,7 @@ def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]
         "absent_below": fld.absent_below,  # and any value strictly below this one (a room unit's about -100)
         "off": fld.off,  # the value a setting holds for "off", outside its range (3.9.0: the frost protection limit)
         # a hypothesis (definitions 4.0.0): its id; read only, its meaning not verified
+        "compare": (message.hypothesis or {}).get("compare") if message.experimental else None,
         "experimental": (message.hypothesis or {}).get("id") or "?" if message.experimental else None,
         "entity_id": next((entities[p] for p in LINK_ORDER if p in entities), None),
         "vendor_codes": _vendor_codes(hub, message, fld, twins),

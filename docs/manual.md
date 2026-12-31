@@ -1514,6 +1514,26 @@ Without the integration, `report_core.py` runs on its own against ebusd's TCP po
 download it into an empty folder and run `python3 report_core.py --host <ebusd host> --port 8888`. It needs nothing
 but Python 3: with a stock ebusd started with `--enablehex`, it gives the WRSol reads above in one file.
 
+## Checks: compare with the display
+
+The page **Checks**, in the menu of the panel, compares one value at a time with what your boiler or room unit displays.
+It is how a value still to be confirmed becomes an established one, and how an established one is checked on your devices.
+
+1. Choose the device and the value. Those still to be confirmed come first, with a hint where to find them on the display. Values of
+   the heating engineer's menus are offered only when you tick the box, those of the manufacturer never.
+2. Type what the display shows, then *Read and compare*. The device is read twice, five seconds apart, and only then is the value
+   shown, so that it does not influence what you type. *I cannot find it* is an answer too.
+3. The result says same, different, or that the value moved meanwhile. A zero or a single state of a list proves little, and the
+   page says so.
+
+- **Reads only**, by the names of the definitions loaded in ebusd. Never during an installation report, nor, through the bridge,
+  while a setting of a boiler is written. Values a device sends by itself cannot be asked for, so they are not offered.
+- **Nothing is sent by itself.** *Open the issue on GitHub* fills in a form that you read and submit; *Copy the text* is for a
+  thread already open. The text holds the devices with their versions, what you typed and the bytes read, no address of your network and no name.
+- Results stay until the browser reloads the page.
+- Through Weishaupt2MQTT, the bridge has to know the command (the page says when it does not), and the values still to be
+  confirmed need its experimental reads.
+
 ## Coming from 0.1
 
 0.1 read and wrote registers with raw telegrams from its own table; later versions are a different integration

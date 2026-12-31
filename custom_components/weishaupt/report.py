@@ -130,7 +130,7 @@ class ReportRefused(Exception):
         super().__init__(code)
 
 
-class _HubEbusd:
+class HubEbusd:
     """What report_core may ask of the hub's ebusd client: reading commands and the report's own `hex`. An error of
     ebusd comes back as its text, as ebusd answers it."""
 
@@ -146,7 +146,7 @@ class _HubEbusd:
             return f"ERR: {err}"
 
 
-def _slaves(hub: Hub) -> list[report_core.Slave]:
+def slaves_of(hub: Hub) -> list[report_core.Slave]:
     info = hub.info
     if info is None:
         return []
@@ -156,22 +156,26 @@ def _slaves(hub: Hub) -> list[report_core.Slave]:
             for a in info.addresses.values() if a.role == "slave" and not a.own]
 
 
-async def _collect_ebusd(hub: Hub) -> dict[str, Any]:
-    hub.info = await hub.client.info()  # nothing goes to the bus
-    ebusd = _HubEbusd(hub)
-    definitions = report_core.parse_read_definitions(await ebusd.command("find -f"))
+def paced(hub: Hub):
+    """The hub's slot (shared with the reader and the writer), and REPORT_GAP at least between two requests of a report
+    or a field check, even with a shorter gap set in the options."""
     last = [0.0]
 
     async def slot() -> None:
-        """The hub's slot (shared with the reader and the writer), and REPORT_GAP at least between two requests of
-        the report, even with a shorter gap set in the options."""
         wait = last[0] + REPORT_GAP - time.monotonic()
         if wait > 0:
             await asyncio.sleep(wait)
         await hub.async_bus_slot()
         last[0] = time.monotonic()
 
-    return await report_core.collect(ebusd, _slaves(hub), definitions, slot)
+    return slot
+
+
+async def _collect_ebusd(hub: Hub) -> dict[str, Any]:
+    hub.info = await hub.client.info()  # nothing goes to the bus
+    ebusd = HubEbusd(hub)
+    definitions = report_core.parse_read_definitions(await ebusd.command("find -f"))
+    return await report_core.collect(ebusd, slaves_of(hub), definitions, paced(hub))
 
 
 async def _collect(hub: Hub) -> dict[str, Any]:

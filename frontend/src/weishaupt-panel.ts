@@ -6,6 +6,7 @@
 import { LitElement, css, html, nothing, svg, unsafeCSS, type PropertyValues, type SVGTemplateResult, type TemplateResult } from "lit";
 import "./week-grid.ts";
 import "./flow-card.ts";
+import "./checks-view.ts";
 import { FACT_LIST_CSS } from "./fact-list.ts";
 import { PANEL_CSS } from "./panel-styles.ts";
 import { renderDefinitionsView, renderJournalView } from "./panel-views.ts";
@@ -100,6 +101,7 @@ const DEFINITIONS = "__definitions__";
 const OVERVIEW = "__overview__";
 const JOURNAL = "__journal__";
 const SNAPSHOTS = "__snapshots__";
+const CHECKS = "__checks__";
 const SNAPSHOTS_KEEP = 20; // as the integration keeps them (panel.py)
 const NOW = "__now__"; // the settings read now, as the other side of a comparison
 const JOURNAL_KEEP = 500; // as the integration keeps them (writer.py)
@@ -325,7 +327,7 @@ export class WeishauptPanel extends LitElement {
 
   /** The device of the page shown; none on the pages of the whole installation. */
   private _pageDevice(): string | undefined {
-    return this._menu && ![OVERVIEW, JOURNAL, SNAPSHOTS, LOGGER, DEFINITIONS].includes(this._menu) ? this._device : undefined;
+    return this._menu && ![OVERVIEW, JOURNAL, SNAPSHOTS, CHECKS, LOGGER, DEFINITIONS].includes(this._menu) ? this._device : undefined;
   }
 
   /** The entries loaded now. Read again from time to time: one whose ebusd or bridge does not answer is loaded
@@ -1877,6 +1879,8 @@ export class WeishauptPanel extends LitElement {
           ? this._journalView()
           : this._menu === SNAPSHOTS
           ? this._snapshotsView(tree)
+          : this._menu === CHECKS
+          ? html`<weishaupt-checks .hass=${this.hass} .tree=${tree} .language=${this._lang}></weishaupt-checks>`
           : this._menu === LOGGER
           ? this._loggerView(tree)
           : this._menu === DEFINITIONS
@@ -1941,7 +1945,7 @@ export class WeishauptPanel extends LitElement {
     const lang = this._lang;
     if (this._searchActive()) return t(lang, "devices");
     const pages: Record<string, string> = {
-      [OVERVIEW]: "overview", [JOURNAL]: "journal", [SNAPSHOTS]: "snapshots", [LOGGER]: "logger", [DEFINITIONS]: "definitions",
+      [OVERVIEW]: "overview", [JOURNAL]: "journal", [SNAPSHOTS]: "snapshots", [CHECKS]: "checks", [LOGGER]: "logger", [DEFINITIONS]: "definitions",
     };
     if (this._menu && pages[this._menu]) return t(lang, pages[this._menu]);
     const device = tree.devices.find((d) => d.id === this._device);
@@ -2006,6 +2010,7 @@ export class WeishauptPanel extends LitElement {
     const none = this._device ?? "";
     const tools = html`${item(none, JOURNAL, t(lang, "journal"), 0)}
       ${item(none, SNAPSHOTS, t(lang, "snapshots"), 0)}
+      ${item(none, CHECKS, t(lang, "checks"), 0)}
       ${item(none, LOGGER, t(lang, "logger"), 0)}
       ${item(none, DEFINITIONS, t(lang, "definitions"), 0)}`;
     const groups = navGroups(tree.devices);

@@ -207,7 +207,7 @@ export function codedName(row: Row, language: string): string {
   return missing.length ? `${name} (${missing.join(", ")})` : name;
 }
 
-const oneLine = (text: string): string => text.replace(/[`|\r\n]+/g, " ").trim();
+export const oneLine = (text: string): string => text.replace(/[`|\r\n]+/g, " ").trim();
 
 /** One result in English, whatever the language of the panel: for the issue, read by its maintainers. */
 export function resultLines(result: CheckResult): string[] {

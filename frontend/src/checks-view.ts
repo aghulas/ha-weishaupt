@@ -2,11 +2,13 @@
 // The questions of the definitions first, five at a time; any other value below. Uses only Home Assistant's theme variables.
 // Nothing is sent to GitHub from here: a link the owner opens, or a copy.
 
-import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { LitElement, html, nothing, type TemplateResult } from "lit";
 import {
   askable, checkable, codedName, fullText, issueUrls, outcome, questionResults, QUESTIONS_AT_ONCE, shownRead, toSent, verdict, weakness,
   type Asked, type CheckAnswer, type CheckResult, type Questions, type Sent,
 } from "./checks.ts";
+import "./before-after-view.ts";
+import { checkStyles } from "./check-styles.ts";
 import { label, STRINGS, t } from "./format.ts";
 import { register } from "./register.ts";
 import type { Device, Hass, Row, Tree } from "./types.ts";
@@ -287,9 +289,8 @@ export class WeishauptChecks extends LitElement {
       ${this._send(before)}</details>`;
   }
 
-  private _send(sent: Sent[]): TemplateResult {
+  private _send(sent: Sent[], urls = issueUrls(sent)): TemplateResult {
     const lang = this.language;
-    const urls = issueUrls(sent);
     const text = fullText(sent);
     return html`<div class="send"><p class="secondary">${t(lang, "check_send_hint")}</p>
       <p class="actions">
@@ -325,39 +326,12 @@ export class WeishauptChecks extends LitElement {
           ${this._error ? html`<p class="error" role="alert">${this._error}</p>` : nothing}
           ${questions === nothing ? free : html`<details class="free"><summary>${t(lang, "check_other")}</summary>${free}</details>`}`}
       ${this._results.length ? this._list() : nothing}
-      ${this._earlier()}`;
+      ${this._earlier()}
+      ${this.tree.field_checks ? html`<weishaupt-before-after .hass=${this.hass} .tree=${this.tree} .language=${lang}
+        .send=${(sent: Sent[], urls: string[]) => this._send(sent, urls)}></weishaupt-before-after>` : nothing}`;
   }
 
-  static styles = css`
-    :host { display: block; max-width: 760px; }
-    h2 { font-size: 20px; font-weight: 500; margin: 0 0 8px; }
-    h3 { font-size: 16px; font-weight: 500; margin: 24px 0 8px; }
-    label { display: block; margin: 12px 0; }
-    label.tick { display: flex; gap: 8px; align-items: center; }
-    select, input[type="text"] { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 10px; font: inherit;
-      color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; }
-    form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-    form label { flex: 1 1 200px; margin: 0; }
-    form .wide { flex: 1 0 100%; margin: 0; }
-    section { margin: 16px 0; }
-    details.free, details.earlier { margin: 24px 0; }
-    summary { cursor: pointer; min-height: 32px; }
-    form span { padding-bottom: 10px; }
-    button, a.primary { min-height: 40px; padding: 8px 14px; font: inherit; cursor: pointer; border-radius: 4px; box-sizing: border-box;
-      border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); text-decoration: none; display: inline-block; }
-    button.primary, a.primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
-    button:disabled { opacity: 0.5; cursor: default; }
-    button.link { border: 0; padding: 4px 0; min-height: 0; color: var(--primary-color); }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .where { padding: 8px 12px; border-left: 3px solid var(--primary-color); }
-    .secondary { color: var(--secondary-text-color); }
-    .error, .different { color: var(--error-color); }
-    .same { color: var(--success-color, #2e7d32); }
-    .verdict { font-weight: 500; }
-    ul { list-style: none; margin: 0; padding: 0; }
-    li { padding: 10px 0; border-bottom: 1px solid var(--divider-color); }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-  `;
+  static styles = checkStyles;
 }
 
 register("weishaupt-checks", WeishauptChecks);

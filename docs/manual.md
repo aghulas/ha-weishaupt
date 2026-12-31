@@ -1553,6 +1553,28 @@ the next five if you want to go on.
 - Through Weishaupt2MQTT, the bridge has to know the command (the page says when it does not), and the values still to be
   confirmed need its experimental reads.
 
+### Find where a setting is kept
+
+Below the comparisons, for a setting whose place in the definitions is not known. **You** change it at the unit and put it back;
+Home Assistant writes nothing.
+
+1. Choose the room unit or the heating module, type what you will change, the value shown now and the one you will set, then *Read
+   before the change*. Change nothing yet. The page says how long it takes: several minutes for a room unit.
+2. Change the value at the unit, come back, *It is changed: read*. The page shows which values moved.
+3. Put the first value back, *It is put back: read*. This last read is short: only what moved, and the settings a unit is known
+   to change by itself (operating mode, holiday period, type of the circuit, heating curve, flow temperature limits).
+
+- What moved and came back is a **candidate**: it moved at the same time as your setting, which does not prove that it is that setting.
+  What moves by itself, such as a temperature, is listed apart.
+- The first value stays on the page, and in a repair of Home Assistant, until the last read finds it again (a setting moved and came
+  back, and no setting stayed changed) or until you confirm that the display shows it. Closing the page or restarting Home Assistant does
+  not lose it; a read stopped by a restart has to be started again.
+- No setting of a boiler. The type of a heating circuit is refused, since a change resets the heating curve. For the operating mode the
+  page tells you first that Standby and back clears the years of the holiday period.
+- The weekly programs and the clock are not read; a value no definition reads cannot be found. Values still to be confirmed are looked at
+  only with the experimental reads of the bridge.
+- One trial at a time. The usual readings go on between the requests, more slowly; the installation report waits until the read has ended.
+
 ## Coming from 0.1
 
 0.1 read and wrote registers with raw telegrams from its own table; later versions are a different integration

@@ -4,6 +4,8 @@ The release notes on GitHub give each version in full; here only what changed wh
 
 From 2027.1.0 on, the number is the year, the month and a count, as in Home Assistant.
 
+- Next version (not released): **the page *Checks* asks questions**, when the definitions have any: those your devices can settle, five at
+  most at a time. Answers stay on your Home Assistant; nothing is sent unless you send it. The definitions 4.11.0 have none yet.
 - 2027.1.0 (2026-12-31): **the page *Checks*** of the panel compares a value with the display of the device. Definitions 4.11.0: outside
   sensor configured on the WTC-GB, burner hours and starts since the reset (I41, I40) on the WTC-A 03.15, ten readings of the WTC-A 02.16.
 - 2.22.2 (2026-12-30): **a missing sensor is no longer shown as a temperature** in four more readings, with the definitions 4.10.1:

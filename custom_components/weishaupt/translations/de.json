@@ -368,6 +368,10 @@
     "before_after": {
       "title": "{device}: ein Wert ist zurückzustellen",
       "description": "Ein Versuch der Seite Prüfungen ist offen. An {device} stand „{what}“ vor Ihrer Änderung auf {first}.\n\nStellen Sie den Wert am Gerät selbst zurück und starten Sie dann auf der Seite Prüfungen die letzte Lesung. Diese Meldung verschwindet, wenn der erste Wert wieder gelesen wird oder wenn Sie dort bestätigen, dass die Anzeige ihn zeigt. Home Assistant schreibt nichts."
+    },
+    "write_trial": {
+      "title": "{device}: ein Wert ist zurückzustellen",
+      "description": "Der Schreibversuch der Seite Prüfungen hat {setting} an {device} von {first} auf {next} geändert und {first} noch nicht wieder gelesen.\n\nDiese Meldung verschwindet von selbst, wenn der Versuch gut endet. Bleibt sie stehen, stellen Sie {first} selbst ein, am Gerät oder auf der Seite dieser Einstellung, und wählen Sie dann *Eingestellt: wieder lesen* auf der Seite Prüfungen. Home Assistant schreibt von sich aus nichts mehr."
     }
   },
   "exceptions": {

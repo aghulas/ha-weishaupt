@@ -1575,6 +1575,27 @@ Home Assistant writes nothing.
   only with the experimental reads of the bridge.
 - One trial at a time. The usual readings go on between the requests, more slowly; the installation report waits until the read has ended.
 
+### Try a write
+
+One setting changed by one step, read again after a minute, then put back, to see whether your device takes a write and keeps it. It is
+there only when the definitions name settings for it, and it adds no write: it needs the writes you opened yourself (option and
+switch), and every guard stays (range, limits per hour and per register, the vendor's service tool).
+
+1. Choose the setting, *Read first, without writing*. This takes a few minutes: the value and the other settings of the device.
+2. The page shows the value held, the one it will write, and **the value to set by hand if the trial stops**. Note it. Nothing is written
+   until you choose *Write …, then put … back*, within a quarter of an hour. If the value changed meanwhile, nothing is written.
+3. The first value is stored, and shown in a repair, before the write. While the value of the trial is held, about a minute, look at the
+   display of the unit. Then the first value is written back and read twice, and the other settings are compared.
+
+- **Only** the normal and the setback room temperature of a room unit or a heating module (0.5 K, down, or up when the value cannot go
+  down) and the hot water setpoint of a room unit (1 K, down only). Never a boiler, a mode, a type of circuit, dates or a limit.
+- A setting that two room units share names both.
+- The first value is written back **once**, and only if the device still holds the value of the trial. A value someone else set meanwhile
+  is not written over: the page shows it, and you put the first one back or keep that one.
+- When it stops halfway (restart, bus lost, writes closed, limit reached), nothing more is written. The repair stays with the value to set,
+  until you have set it and *It is set: read it again* finds it. No other trial starts meanwhile, nor *Find where a setting is kept*.
+- Administrators only. There is no action for it, so no automation can start one.
+
 ## Coming from 0.1
 
 0.1 read and wrote registers with raw telegrams from its own table; later versions are a different integration

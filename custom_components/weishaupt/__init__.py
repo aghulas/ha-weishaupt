@@ -26,6 +26,7 @@ from homeassistant.util import slugify
 
 from . import endpoints
 from .before_after import async_restore as async_restore_trial
+from .write_trial import async_restore as async_restore_write_trial
 from .const import (
     CONF_BASE_TOPIC,
     CONF_TELEGRAM_DB,
@@ -175,6 +176,7 @@ async def _async_finish_entry_setup(
         hass.data.setdefault(f"{DOMAIN}_device_watch", {})[entry.entry_id] = watch
         await watch.async_start()
     await async_restore_trial(hass, entry.entry_id)
+    await async_restore_write_trial(hass, entry.entry_id)
     entry.async_create_background_task(hass, hub.async_run(), f"{DOMAIN} {task_name}")
     entry.async_on_unload(entry.add_update_listener(_async_reload))
 
@@ -535,9 +537,11 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.snapshots").async_remove()
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.questions").async_remove()
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.before_after").async_remove()
+    await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.write_trial").async_remove()
     await async_forget(hass, entry.entry_id)
     for issue in ("no_devices", "definitions_mismatch", "definitions_file", "stale_entities", "old_entities",
-                  "ebusd_not_running", "ebusd_several", "status_not_established", "boiler_blocked", "before_after"):
+                  "ebusd_not_running", "ebusd_several", "status_not_established", "boiler_blocked", "before_after",
+                  "write_trial"):
         ir.async_delete_issue(hass, DOMAIN, f"{issue}_{entry.entry_id}")
 
 

@@ -299,11 +299,21 @@ def _free(hass: HomeAssistant, hub: Hub, entry_id: str) -> None:
         raise CheckRefused("busy")
 
 
+async def is_open(hass: HomeAssistant, entry_id: str) -> bool:
+    """Whether a value is still to be put back at the unit, or about to be changed there."""
+    trial = await _load(hass, entry_id)
+    return trial is not None and trial["phase"] in STEPS
+
+
 async def async_start(hass: HomeAssistant, hub: Hub, entry_id: str, asked: dict[str, Any]) -> None:
+    from . import write_trial
+
     async with _lock(hass, entry_id):
         trial = await _load(hass, entry_id)
         if trial is not None and trial["phase"] in STEPS:
             raise CheckRefused("trial_open")  # its first value is not back yet
+        if await write_trial.is_open(hass, entry_id):
+            raise CheckRefused("write_trial_open")
         _free(hass, hub, entry_id)
         device = hub.devices.get(asked["device"])
         if device is None or device.type not in DEVICES or not (messages := messages_of(hub, device)):

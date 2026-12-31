@@ -368,6 +368,10 @@
     "before_after": {
       "title": "{device}: een waarde om terug te zetten",
       "description": "Een proef van de pagina Controles staat open. Op {device} stond ‘{what}’ vóór uw wijziging op {first}.\n\nZet de waarde op het apparaat zelf terug en start daarna op de pagina Controles de laatste lezing. Deze melding verdwijnt wanneer de eerste waarde weer wordt gelezen, of wanneer u op die pagina bevestigt dat het scherm ze toont. Home Assistant schrijft niets."
+    },
+    "write_trial": {
+      "title": "{device}: een waarde moet worden teruggezet",
+      "description": "De schrijfproef van de pagina Controles heeft {setting} op {device} gewijzigd van {first} naar {next} en heeft {first} nog niet opnieuw gelezen.\n\nDeze melding verdwijnt vanzelf als de proef goed eindigt. Blijft ze staan, stel {first} dan zelf in, op het apparaat of op de pagina van deze instelling, en kies daarna *Ingesteld: opnieuw lezen* op de pagina Controles. Home Assistant schrijft uit zichzelf niets meer."
     }
   },
   "exceptions": {

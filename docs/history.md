@@ -6,6 +6,7 @@ From 2027.1.0 on, the number is the year, the month and a count, as in Home Assi
 
 - 2027.1.2 (@DATE@): **find where a setting is kept**, on the page *Checks*: you change a setting at a room unit or a heating module and put it back,
   the page shows which values moved. It writes nothing, and reminds you of the first value until it is back.
+  **Try a write**, on the same page and only with writes open: a room temperature or the hot water setpoint is moved by one step, read back, and put back. Definitions 4.13.0.
 - 2027.1.1 (2026-12-31): **the page *Checks* asks questions** your devices can settle, five at most at a time, with the definitions 4.12.0. Answers stay on
   your Home Assistant; nothing is sent unless you send it. Most questions need the option `experimental_reads` of the add-on. A word the page does not know (HA for on) is no longer called different, and *Copy the text* works without https.
 - 2027.1.0 (2026-12-31): **the page *Checks*** of the panel compares a value with the display of the device. Definitions 4.11.0: outside

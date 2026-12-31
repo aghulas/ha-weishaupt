@@ -368,6 +368,10 @@
     "before_after": {
       "title": "{device} : une valeur à remettre",
       "description": "Un essai de la page Vérifications est en cours. Sur {device}, « {what} » valait {first} avant votre changement.\n\nRemettez cette valeur sur l'appareil lui-même, puis lancez la dernière lecture dans la page Vérifications. Ce message disparaît quand la première valeur est relue, ou quand vous confirmez dans cette page que l'écran la montre. Home Assistant n'écrit rien."
+    },
+    "write_trial": {
+      "title": "{device} : une valeur à remettre",
+      "description": "L'essai d'écriture de la page Vérifications a changé {setting} sur {device}, de {first} à {next}, et n'a pas encore relu {first}.\n\nCe message disparaît tout seul quand l'essai se termine bien. S'il reste, remettez {first} vous-même, sur l'appareil ou dans la page de ce réglage, puis choisissez *C'est remis : relire* dans la page Vérifications. Home Assistant n'écrit plus rien de lui-même."
     }
   },
   "exceptions": {

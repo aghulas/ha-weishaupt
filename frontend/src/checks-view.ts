@@ -8,6 +8,7 @@ import {
   type Asked, type CheckAnswer, type CheckResult, type Questions, type Sent,
 } from "./checks.ts";
 import "./before-after-view.ts";
+import "./write-trial-view.ts";
 import { checkStyles } from "./check-styles.ts";
 import { label, STRINGS, t } from "./format.ts";
 import { register } from "./register.ts";
@@ -328,7 +329,9 @@ export class WeishauptChecks extends LitElement {
       ${this._results.length ? this._list() : nothing}
       ${this._earlier()}
       ${this.tree.field_checks ? html`<weishaupt-before-after .hass=${this.hass} .tree=${this.tree} .language=${lang}
-        .send=${(sent: Sent[], urls: string[]) => this._send(sent, urls)}></weishaupt-before-after>` : nothing}`;
+        .send=${(sent: Sent[], urls: string[]) => this._send(sent, urls)}></weishaupt-before-after>
+        <weishaupt-write-trial .hass=${this.hass} .tree=${this.tree} .language=${lang}
+          .send=${(sent: Sent[], urls: string[]) => this._send(sent, urls)}></weishaupt-write-trial>` : nothing}`;
   }
 
   static styles = checkStyles;

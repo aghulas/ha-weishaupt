@@ -1548,7 +1548,7 @@ the next five if you want to go on.
 - **Reads only**, by the names of the definitions loaded in ebusd. Never during an installation report, nor, through the bridge,
   while a setting of a boiler is written. Values a device sends by itself cannot be asked for, so they are not offered.
 - **Nothing is sent by itself.** *Open the issue on GitHub* fills in a form that you read and submit; *Copy the text* is for a
-  thread already open. The text holds the devices with their versions, what you typed and the bytes read, no address of your network and no name.
+  thread already open; without https the browser may not allow it, and the text is then shown and selected for you to copy. The text holds the devices with their versions, what you typed and the bytes read, no address of your network and no name.
 - Results stay until the browser reloads the page; answers to questions are kept until you remove them.
 - Through Weishaupt2MQTT, the bridge has to know the command (the page says when it does not), and the values still to be
   confirmed need its experimental reads.

@@ -26,6 +26,7 @@ export class WeishauptChecks extends LitElement {
     _busy: { state: true },
     _error: { state: true },
     _copied: { state: true },
+    _uncopied: { state: true },
     _results: { state: true },
     _questions: { state: true },
     _batch: { state: true },
@@ -43,6 +44,7 @@ export class WeishauptChecks extends LitElement {
   declare _busy: boolean;
   declare _error: string | undefined;
   declare _copied: string | undefined; // the text copied
+  declare _uncopied: string | undefined; // the text the browser would not copy: shown and selected instead
   declare _results: CheckResult[];
   declare _questions: Questions;
   declare _batch: string[]; // the ids asked now, five at most
@@ -172,9 +174,15 @@ export class WeishauptChecks extends LitElement {
     try {
       await navigator.clipboard.writeText(text);
       this._copied = text;
+      this._uncopied = undefined;
     } catch {
-      // no clipboard without https: the text below is there to be selected
-      button.closest(".send")?.querySelector("details")?.setAttribute("open", "");
+      // no clipboard without https: the text below is opened and selected
+      this._copied = undefined;
+      this._uncopied = text;
+      const details = button.closest(".send")?.querySelector("details");
+      const pre = details?.querySelector("pre");
+      details?.setAttribute("open", "");
+      if (pre) window.getSelection()?.setBaseAndExtent(pre, 0, pre, pre.childNodes.length);
     }
   }
 
@@ -290,6 +298,7 @@ export class WeishauptChecks extends LitElement {
           >${t(lang, "check_issue")}${urls.length > 1 ? ` ${i + 1}/${urls.length}` : ""}</a>`)}
         <button type="button" @click=${(e: Event) => this._copy(text, e.currentTarget as HTMLElement)}>${t(lang, this._copied === text ? "check_copied" : "check_copy")}</button>
       </p>
+      <p class="error" role="status">${this._uncopied === text ? t(lang, "check_copy_failed") : nothing}</p>
       <details><summary>${t(lang, "check_text")}</summary><pre>${text}</pre></details></div>`;
   }
 

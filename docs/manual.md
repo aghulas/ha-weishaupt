@@ -830,12 +830,14 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
   read-back, without the raw answers, and nobody has seen whether the boiler renews the check byte of its stored settings. If not, it may lock
   with fault 51 (settings not valid), at once or at its next start. Note all its settings first, and stay at the boiler. With your own ebusd, and for every other boiler and setting, nothing is sent to the
   address of a boiler (`08`, `18`, `38`, `78`, `f8`), whatever the definitions say: a write asked for is refused.
-- **Not offered, on purpose**: anything a device keeps in another device's store (room unit 2's setback and frost
-  protection temperatures, its weekly programs, from definitions 4.0.0 its holiday dates, from 4.9.0 eleven more
+- **No entity of its own**: a setting a device keeps in another device's store (room unit 2's setback and frost
+  protection temperatures, from definitions 4.0.0 its holiday dates, from 4.9.0 eleven more
   (the legionella protection but its start time, the dates of summer time, the boiler delay, the function of input H1) and from 4.9.3
   six more (the start time of the legionella protection, the switch-on advance, the reduced and the maximum hot-water setpoint, reduced
-  operation, the hot-water switching differential);
-  changed on room unit 1, on the test installation), and `Adaptation` of the heating modules: that of
+  operation, the hot-water switching differential), from 5.0.0 its operating mode). The panel changes it from the page of
+  room unit 2 too: it is written to room unit 1, and **both circuits change**; the form says so. The entities and the
+  actions are those of room unit 1.
+- **Not offered, on purpose**: the weekly programs of room unit 2, changed on room unit 1, and `Adaptation` of the heating modules: that of
   module 2 acknowledged a write and kept its value, that of module 3 was not tried.
 - **30 writes an hour** by default. It is a precaution, not a measured limit: whether the controllers wear out
   by writes is not known.
@@ -1212,8 +1214,9 @@ register they do not describe is not shown. Limits a second installation should 
   more: the legionella protection (day, setpoint, circulation, circulation time, solar recovery; not its start time), the
   start and end of summer time (day, month), the boiler delay and the function of input H1; from 4.9.3 also the start time of the
   legionella protection, the switch-on advance, the reduced and the maximum hot-water setpoint, reduced operation and the hot-water
-  switching differential. They are read only on room
-  unit 2, and the panel, the program sensor and the card say they are changed on room unit 1 (metadata `shared_with`).
+  switching differential, and from 5.0.0 the operating mode. The panel changes these settings from the page of room unit 2
+  too, by a write to room unit 1: both circuits change. The programs are read only on room unit 2, and the panel, the
+  program sensor and the card say they are changed on room unit 1 (metadata `shared_with`).
   A room unit at `75` addressed for heating circuit 2 alone may keep its own: the definitions would have to say so.
 - **Heating module at the address of room unit 2 or 3** (`75`, `f5`): it answers the messages of a room unit. The
   integration reads the software version from the device (*VersionMajor*): with 323 or 372, those of a heating module, no

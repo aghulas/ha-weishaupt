@@ -52,7 +52,7 @@ async def test_a_manager_that_does_not_answer_still_counts(hass, fake):
 @pytest.mark.parametrize("manager", [True, False])
 async def test_over_the_bridge(hass, manager):
     circuits = ["bc1", "fs1", "broadcast", *(["ka", "em1"] if manager else [])]
-    entry, _, patches = await _mqtt(hass, "4.12.0", circuits)
+    entry, _, patches = await _mqtt(hass, "4.13.0", circuits)
     try:
         found = _stored_only(hass, entry.runtime_data)
         assert found["fs1/dhw_stored"] is manager and found["fs1/circulation_stored"] is manager

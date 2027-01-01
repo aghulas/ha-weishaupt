@@ -1275,7 +1275,7 @@ open, an `issues` list whose ids contain it: an opaque local id, no address, whi
 
 | Integration | Definitions shipped | Accepts definitions | ebusd | Home Assistant |
 |---|---|---|---|---|
-| 2027.1 | 4.12.0 from 2027.1.1 (metadata only: the bridge 2027.1.0, with 4.11.0, is enough); 4.11.0 before, as the Weishaupt2MQTT add-on and bridge 2027.1.0; the page *Checks*: with the bridge 2027.1.0 or a direct ebusd | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
+| 2027.1 | 4.13.0 from 2027.1.2, 4.12.0 with 2027.1.1 (metadata only: the bridge 2027.1.0, with 4.11.0, is enough); 4.11.0 before, as the Weishaupt2MQTT add-on and bridge 2027.1.0; the page *Checks*: with the bridge 2027.1.0 or a direct ebusd | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.22 | 4.10.1 from 2.22.2, as the Weishaupt2MQTT bridge 0.8.2; 4.10.0 before, as the bridge 0.8.0 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.21 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.20 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |
 | 2.20 | 4.10.0, as the Weishaupt2MQTT bridge 0.8.0; nothing else changes from 2.19 | 0.6.0 to 5.x | 26.1; writes need the build with the run-time checksum; the installer settings need `--accesslevel=install` | 2026.10 and later |

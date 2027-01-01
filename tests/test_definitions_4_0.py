@@ -48,7 +48,7 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert release_of(model.version) == "4.12.0" and model.write_levels
+    assert release_of(model.version) == "4.13.0" and model.write_levels
     assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
     # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
@@ -58,8 +58,9 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # 4.6.0: 14 public, 6 gone, 68 new; 4.7.0: 13 public, 6 again, the rest on the new circuits; 4.7.1: 27 public and 3
     # alternates, six readings of the automat 03.15 at five addresses (test_definitions_4_7_1.py);
     # 4.8.0: 22 public or alternates, 168 more: 44 of the automat 02.16 (test_definitions_4_8.py);
-    # 4.9.0: 5 less, 1 more (test_definitions_4_9.py); 4.9.1: 15 less (test_definitions_4_9_1.py); 4.11.0: 19 less (test_definitions_4_11.py)
-    assert len(hypotheses) == 1016 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
+    # 4.9.0: 5 less, 1 more (test_definitions_4_9.py); 4.9.1: 15 less (test_definitions_4_9_1.py); 4.11.0: 19 less (test_definitions_4_11.py);
+    # 4.13.0: 10 less, two of ga12 at its five addresses (test_definitions_4_13.py)
+    assert len(hypotheses) == 1006 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
     # never written, never compared with ebusd's definitions, never a normal entity
     assert all(m.write is None and m.hypothesis.get("id") for m in hypotheses.values())
     assert not {d.message.key for d in model.value_entities} & set(hypotheses)
@@ -77,7 +78,8 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
                  "h526",  # 4.9.0: the hot-water setpoint in force of the WTC-GB; h660, of the WRSol, is new
                  "h032", "h035", "h525",  # 4.9.1: demand bits, changeover valve and cycle lock of the 03.15
                  # 4.11.0: I41 and I40 of the 03.15; ten readings of the 02.16, four more are alternates
-                 "h477", *(f"h{n}" for n in range(586, 601) if n != 590)}
+                 "h477", *(f"h{n}" for n in range(586, 601) if n != 590),
+                 "h048", "h053"}  # 4.13.0: changeover valve and flue gas temperature of the 12.00
     assert set(memory) == {f"h{n:03}" for n in range(26, 56)} - {"h030"} - confirmed | {"h443", "h660"} | {
         f"h{n}" for n in (*range(444, 495), *range(498, 531), *range(533, 541), 545, 546, *range(579, 625))} - confirmed  # 4.7.0: from h498
     assert {i for i, c in memory.items() if c.startswith("ga")} == {

@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "4.12.0",
-  "commit": "6f2988a",
+  "version": "4.13.0",
+  "commit": "9dc9a2a",
   "messages": 3617,
   "csv_lines": 4084,
   "loaded_by_ebusd": 4155,
-  "sidecar_sha256": "a55e2fa6a494b964025912cfea5281db05b05bc91872856be817509eeb457c25"
+  "sidecar_sha256": "aa0c7feaa5040a8eef8d0ce5542723fe93719a7df5dc639d40725ad7d767622f"
  },
  "languages": [
   "en",
@@ -15450,56 +15450,6 @@
    "hypothesis": "h516"
   },
   {
-   "id": "q009",
-   "kind": "compare",
-   "level": "user",
-   "priority": 1,
-   "messages": [
-    "ga315/UserSettings"
-   ],
-   "ask": {
-    "en": "In the user settings on the boiler's display: which room setpoints (normal, setback) and hot-water setpoint are set? Only look, change nothing. A boiler with a room unit may not show them.",
-    "fr": "Dans les réglages utilisateur, sur l'écran de la chaudière : quelles sont les consignes d'ambiance (normal, réduit) et la consigne d'eau chaude ? Regardez seulement, ne changez rien. Une chaudière avec une commande à distance peut ne pas les montrer.",
-    "de": "In den Benutzereinstellungen am Display des Heizkessels: Welche Raumsollwerte (normal, Absenkung) und welcher Warmwassersollwert sind eingestellt? Nur ansehen, nichts ändern. Ein Kessel mit Fernbedienstation zeigt sie eventuell nicht.",
-    "nl": "In de gebruikersinstellingen op het display van de ketel: welke gewenste ruimtetemperaturen (normaal, verlaagd) en gewenste warmwatertemperatuur zijn ingesteld? Alleen kijken, niets wijzigen. Een ketel met afstandsbedieningseenheid toont ze mogelijk niet.",
-    "pl": "W nastawach użytkownika na wyświetlaczu kotła: jakie zadane temperatury pomieszczenia (normalna, obniżona) i zadana temperatura CWU są ustawione? Tylko odczytać, niczego nie zmieniać. Kocioł z modułem pokojowym może ich nie pokazywać.",
-    "it": "Nelle impostazioni utente sul display della caldaia: quali setpoint ambiente (normale, ridotto) e dell'acqua calda sono impostati? Solo guardare, senza cambiare nulla. Una caldaia con unità ambiente potrebbe non mostrarli."
-   },
-   "fields": [
-    "roomsetpointnormal",
-    "roomsetpointsetback",
-    "dhwsetpoint"
-   ]
-  },
-  {
-   "id": "q001",
-   "kind": "compare",
-   "level": "display",
-   "priority": 2,
-   "messages": [
-    "ga315/Counters",
-    "ga315_2/Counters",
-    "ga315_3/Counters",
-    "ga315_4/Counters",
-    "ga315_5/Counters"
-   ],
-   "ask": {
-    "en": "What are the info values I40 (burner starts) and I41 (burner hours) on the boiler's display? Best read with the burner off.",
-    "fr": "Que valent les valeurs d'information I40 (démarrages du brûleur) et I41 (heures du brûleur) sur l'écran de la chaudière ? De préférence brûleur arrêté.",
-    "de": "Was zeigt das Display des Heizkessels bei den Anlagenwerten I40 (Brennerstarts) und I41 (Brennerstunden)? Am besten bei ausgeschaltetem Brenner ablesen.",
-    "nl": "Wat toont het display van de ketel bij de installatiewaarden I40 (branderstarts) en I41 (branderuren)? Lees ze bij voorkeur af met de brander uit.",
-    "pl": "Co pokazuje wyświetlacz kotła przy wartościach informacyjnych I40 (starty palnika) i I41 (godziny pracy palnika)? Najlepiej odczytać przy wyłączonym palniku.",
-    "it": "Che cosa indicano i valori info I40 (avviamenti bruciatore) e I41 (ore bruciatore) sul display della caldaia? Meglio leggerli a bruciatore spento."
-   },
-   "fields": [
-    "burnerstarts",
-    "burnerhours"
-   ],
-   "step": {
-    "burnerstarts": 4
-   }
-  },
-  {
    "id": "q007",
    "kind": "compare",
    "level": "display",
@@ -15545,23 +15495,6 @@
     "supplysetpointsetback",
     "roomsetpointnormal"
    ]
-  },
-  {
-   "id": "q011",
-   "kind": "compare",
-   "level": "installer",
-   "priority": 2,
-   "messages": [
-    "ga315/PumpSpeedMin"
-   ],
-   "ask": {
-    "en": "Which value has the parameter P42 (minimum pump speed) on the heating engineer's level of the boiler's display? Only look, change nothing.",
-    "fr": "Que vaut le paramètre P42 (vitesse minimale de la pompe) au niveau chauffagiste de l'écran de la chaudière ? Regardez seulement, ne changez rien.",
-    "de": "Welchen Wert hat der Parameter P42 (minimale Pumpendrehzahl) in der Fachmannebene am Display des Heizkessels? Nur ansehen, nichts ändern.",
-    "nl": "Welke waarde heeft parameter P42 (minimaal pomptoerental) op het installateursniveau van het display van de ketel? Alleen kijken, niets wijzigen.",
-    "pl": "Jaką wartość ma parametr P42 (minimalna prędkość pompy) na poziomie instalatora na wyświetlaczu kotła? Tylko odczytać, niczego nie zmieniać.",
-    "it": "Che valore ha il parametro P42 (velocità minima della pompa) al livello installatore del display della caldaia? Solo guardare, senza cambiare nulla."
-   }
   },
   {
    "id": "q012",
@@ -15639,6 +15572,28 @@
     "dhwsetpoint"
    ],
    "hypothesis": "h493"
+  },
+  {
+   "id": "q009",
+   "kind": "compare",
+   "level": "user",
+   "priority": 3,
+   "messages": [
+    "ga315/UserSettings"
+   ],
+   "ask": {
+    "en": "Only for a boiler without a remote control (with one, the display hides these settings). In the user settings on the boiler's display: which room setpoints (normal, setback) and hot-water setpoint are set? Only look, change nothing.",
+    "fr": "Seulement pour une chaudière sans commande à distance (sinon l'écran cache ces réglages). Dans les réglages utilisateur, sur l'écran de la chaudière : quelles sont les consignes d'ambiance (normal, réduit) et d'eau chaude ? Regardez seulement, ne changez rien.",
+    "de": "Nur für einen Heizkessel ohne Fernbedienstation (sonst blendet das Display diese Einstellungen aus). In den Benutzereinstellungen am Display des Heizkessels: Welche Raumsollwerte (normal, Absenkung) und welcher Warmwassersollwert sind eingestellt? Nur ansehen, nichts ändern.",
+    "nl": "Alleen voor een ketel zonder afstandsbedieningseenheid (anders verbergt het display deze instellingen). In de gebruikersinstellingen op het display van de ketel: welke gewenste ruimtetemperaturen (normaal, verlaagd) en warmwatertemperatuur zijn ingesteld? Alleen kijken, niets wijzigen.",
+    "pl": "Tylko dla kotła bez modułu pokojowego (z modułem wyświetlacz ukrywa te nastawy). W nastawach użytkownika na wyświetlaczu kotła: jakie zadane temperatury pomieszczenia (normalna, obniżona) i zadana temperatura CWU są ustawione? Tylko odczytać, niczego nie zmieniać.",
+    "it": "Solo per una caldaia senza unità ambiente (altrimenti il display nasconde queste impostazioni). Nelle impostazioni utente sul display della caldaia: quali setpoint ambiente (normale, ridotto) e dell'acqua calda sono impostati? Solo guardare, senza cambiare nulla."
+   },
+   "fields": [
+    "roomsetpointnormal",
+    "roomsetpointsetback",
+    "dhwsetpoint"
+   ]
   },
   {
    "id": "q015",
@@ -25639,7 +25594,8 @@
     "wtc25a-sw0315-third-party-reads",
     "boiler-status-byte6",
     "wtc15a-sw1200-third-party-reads",
-    "wtc25a-sw0315-hot-water-cycle-2026-12-27"
+    "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -26536,7 +26492,8 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -26681,7 +26638,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -26834,7 +26792,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -33882,7 +33841,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -34192,7 +34152,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -35282,7 +35243,8 @@
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
     "wtc45a-third-party-data",
-    "wtc25a-sw0315-third-party-reads"
+    "wtc25a-sw0315-third-party-reads",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -39064,7 +39026,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -39135,6 +39098,185 @@
     }
    ]
   },
+  "ga12/AutomatChangeoverValve": {
+   "circuit": "ga12",
+   "name": "AutomatChangeoverValve",
+   "address": "08",
+   "device": "gas-boiler-a",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Changeover valve command (automat)",
+    "fr": "Commande de la vanne d'inversion (automate)",
+    "de": "Ansteuerung Umschaltventil (Automat)",
+    "nl": "Aansturing omschakelklep (automaat)",
+    "pl": "Wysterowanie zaworu przełączającego (automat)",
+    "it": "Comando valvola deviatrice (centralina)"
+   },
+   "description": {
+    "en": "changeover valve of the boiler automat, RAM 0x28: the command, not the position",
+    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 : la commande, pas la position",
+    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28: die Ansteuerung, nicht die Stellung",
+    "nl": "omschakelklep van de branderautomaat, RAM 0x28: de aansturing, niet de stand",
+    "pl": "zawór przełączający automatu kotła, RAM 0x28: wysterowanie, nie położenie",
+    "it": "valvola deviatrice della centralina caldaia, RAM 0x28: il comando, non la posizione"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "changeovervalvedhw",
+     "type": "BI3",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "hot-water command of the changeover valve (vendor symbol PUWWANF)",
+      "fr": "commande eau chaude de la vanne d'inversion (symbole constructeur PUWWANF)",
+      "de": "Warmwasser-Ansteuerung des Umschaltventils (Herstellersymbol PUWWANF)",
+      "nl": "warmwateraansturing van de omschakelklep (fabrikantsymbool PUWWANF)",
+      "pl": "wysterowanie zaworu przełączającego na CWU (symbol producenta PUWWANF)",
+      "it": "comando acqua calda della valvola deviatrice (simbolo del costruttore PUWWANF)"
+     },
+     "label": {
+      "en": "Changeover valve on hot water (command)",
+      "fr": "Vanne d'inversion sur eau chaude (commande)",
+      "de": "Umschaltventil auf Warmwasser (Ansteuerung)",
+      "nl": "Omschakelklep op warm water (aansturing)",
+      "pl": "Zawór przełączający na CWU (wysterowanie)",
+      "it": "Valvola deviatrice su acqua calda (comando)"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
+  "ga12/AutomatFlueGasTemp": {
+   "circuit": "ga12",
+   "name": "AutomatFlueGasTemp",
+   "address": "08",
+   "device": "gas-boiler-a",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Flue gas temperature (automat)",
+    "fr": "Température des fumées (automate)",
+    "de": "Abgastemperatur (Automat)",
+    "nl": "Rookgastemperatuur (automaat)",
+    "pl": "Temperatura spalin (automat)",
+    "it": "Temperatura fumi (centralina)"
+   },
+   "description": {
+    "en": "flue gas temperature of the boiler automat, RAM 0x60",
+    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60",
+    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60",
+    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60",
+    "pl": "temperatura spalin automatu kotła, RAM 0x60",
+    "it": "temperatura fumi della centralina caldaia, RAM 0x60"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "fluegastemp",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "flue gas temperature",
+      "fr": "température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "rookgastemperatuur",
+      "pl": "temperatura spalin",
+      "it": "temperatura fumi"
+     },
+     "label": {
+      "en": "Flue gas temperature",
+      "fr": "Température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "Rookgastemperatuur",
+      "pl": "Temperatura spalin",
+      "it": "Temperatura fumi"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
   "ga12/AutomatStandby": {
    "circuit": "ga12",
    "name": "AutomatStandby",
@@ -39170,7 +39312,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h044",
-    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -39202,6 +39344,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: the claimed bit off in all four states, 74 and 50 in heating, 70 and 30 in hot water, burner on and off"
      }
     ],
     "memory": {
@@ -39314,7 +39460,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h045",
-    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -39346,6 +39492,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: bit 02 set with the burner on for hot water only: 55 and 74 in heating, f6 and 54 in hot water"
      }
     ],
     "memory": {
@@ -39544,7 +39694,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h046",
-    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -39576,6 +39726,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 85 in heating, 95 in hot water; bit 10, not in the claim, was on at 4 °C outside or below"
      }
     ],
     "memory": {
@@ -39774,7 +39928,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h047",
-    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -39806,6 +39960,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: fd with the burner on, f5 off: the flame bit follows the status; H1 on with nothing connected, H2 off with its contact open"
      }
     ],
     "memory": {
@@ -39969,150 +40127,6 @@
     }
    ]
   },
-  "ga12/AutomatChangeoverValve": {
-   "circuit": "ga12",
-   "name": "AutomatChangeoverValve",
-   "address": "08",
-   "device": "gas-boiler-a",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Changeover valve command (automat)",
-    "fr": "Commande de la vanne d'inversion (automate)",
-    "de": "Ansteuerung Umschaltventil (Automat)",
-    "nl": "Aansturing omschakelklep (automaat)",
-    "pl": "Wysterowanie zaworu przełączającego (automat)",
-    "it": "Comando valvola deviatrice (centralina)"
-   },
-   "description": {
-    "en": "changeover valve of the boiler automat, RAM 0x28; hypothesis, not established",
-    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 ; hypothèse, non établie",
-    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28; Hypothese, nicht belegt",
-    "nl": "omschakelklep van de branderautomaat, RAM 0x28; hypothese, niet vastgesteld",
-    "pl": "zawór przełączający automatu kotła, RAM 0x28; hipoteza, nieustalona",
-    "it": "valvola deviatrice della centralina caldaia, RAM 0x28; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h048",
-    "claim": "RAM byte 0x28 of the gas automat 12.xx holds changeover valve, on = hot water, off = heating (vendor symbol PUWWANF) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "values": {
-      "0": "off",
-      "1": "on"
-     }
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-28-puwwanf: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 40,
-     "length": 1,
-     "mask": 8
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "changeovervalvedhw",
-     "type": "BI3",
-     "values": {
-      "0": "off",
-      "1": "on"
-     },
-     "value_labels": {
-      "0": {
-       "en": "Off",
-       "fr": "Arrêt",
-       "de": "Aus",
-       "nl": "Uit",
-       "pl": "Wył.",
-       "it": "Spento"
-      },
-      "1": {
-       "en": "On",
-       "fr": "Marche",
-       "de": "Ein",
-       "nl": "Aan",
-       "pl": "Zał.",
-       "it": "Acceso"
-      }
-     },
-     "description": {
-      "en": "changeover valve on hot water (vendor symbol PUWWANF)",
-      "fr": "vanne d'inversion sur eau chaude (symbole constructeur PUWWANF)",
-      "de": "Umschaltventil auf Warmwasser (Herstellersymbol PUWWANF)",
-      "nl": "omschakelklep op warm water (fabrikantsymbool PUWWANF)",
-      "pl": "zawór przełączający na CWU (symbol producenta PUWWANF)",
-      "it": "valvola deviatrice su acqua calda (simbolo del costruttore PUWWANF)"
-     },
-     "label": {
-      "en": "Changeover valve on hot water",
-      "fr": "Vanne d'inversion sur eau chaude",
-      "de": "Umschaltventil auf Warmwasser",
-      "nl": "Omschakelklep op warm water",
-      "pl": "Zawór przełączający na CWU",
-      "it": "Valvola deviatrice su acqua calda"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12/AutomatOutputs": {
    "circuit": "ga12",
    "name": "AutomatOutputs",
@@ -40148,7 +40162,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h049",
-    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -40180,6 +40194,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 63 and e3 with the burner on, 40 and c0 off: pump and both gas valves follow the status; the valves only seen together"
      }
     ],
     "memory": {
@@ -40464,7 +40482,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h050",
-    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -40496,6 +40514,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 40 with the burner on, 01 off; the claimed bit not seen on"
      }
     ],
     "memory": {
@@ -40818,129 +40840,6 @@
     }
    ]
   },
-  "ga12/AutomatFlueGasTemp": {
-   "circuit": "ga12",
-   "name": "AutomatFlueGasTemp",
-   "address": "08",
-   "device": "gas-boiler-a",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Flue gas temperature (automat)",
-    "fr": "Température des fumées (automate)",
-    "de": "Abgastemperatur (Automat)",
-    "nl": "Rookgastemperatuur (automaat)",
-    "pl": "Temperatura spalin (automat)",
-    "it": "Temperatura fumi (centralina)"
-   },
-   "description": {
-    "en": "flue gas temperature of the boiler automat, RAM 0x60; hypothesis, not established",
-    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60 ; hypothèse, non établie",
-    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60; Hypothese, nicht belegt",
-    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60; hypothese, niet vastgesteld",
-    "pl": "temperatura spalin automatu kotła, RAM 0x60; hipoteza, nieustalona",
-    "it": "temperatura fumi della centralina caldaia, RAM 0x60; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h053",
-    "claim": "RAM byte 0x60 of the gas automat 12.xx holds flue gas temperature, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "range": [
-      -40,
-      127
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-60-tabgas: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 96,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "fluegastemp",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "flue gas temperature",
-      "fr": "température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "rookgastemperatuur",
-      "pl": "temperatura spalin",
-      "it": "temperatura fumi"
-     },
-     "label": {
-      "en": "Flue gas temperature",
-      "fr": "Température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "Rookgastemperatuur",
-      "pl": "Temperatura spalin",
-      "it": "Temperatura fumi"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12/AutomatBufferTemp": {
    "circuit": "ga12",
    "name": "AutomatBufferTemp",
@@ -41099,7 +40998,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h055",
-    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "range": [
       -40,
@@ -41132,6 +41031,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 34, 31, 68 and 68 °C against 33, 32, 68 and 71 in the status of the same pass; not compared with the panel"
      }
     ],
     "memory": {
@@ -79755,7 +79658,8 @@
     "wtc25a-sw0315-third-party-reads",
     "boiler-status-byte6",
     "wtc15a-sw1200-third-party-reads",
-    "wtc25a-sw0315-hot-water-cycle-2026-12-27"
+    "wtc25a-sw0315-hot-water-cycle-2026-12-27",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -80472,12 +80376,12 @@
     "it": "Impostazioni utente (centralina)"
    },
    "description": {
-    "en": "end-user settings of the boiler automat, EEPROM 0x3d to 0x43",
-    "fr": "réglages utilisateur de l'automate de la chaudière, EEPROM 0x3d à 0x43",
-    "de": "Benutzereinstellungen des Feuerungsautomaten, EEPROM 0x3d bis 0x43",
-    "nl": "gebruikersinstellingen van de branderautomaat, EEPROM 0x3d tot 0x43",
-    "pl": "nastawy użytkownika automatu, EEPROM 0x3d do 0x43",
-    "it": "impostazioni utente della centralina, EEPROM 0x3d a 0x43"
+    "en": "end-user settings of the boiler itself, EEPROM 0x3d to 0x43: with a remote control connected, for emergency operation only",
+    "fr": "réglages utilisateur propres à la chaudière, EEPROM 0x3d à 0x43 : avec une commande à distance raccordée, seulement pour le fonctionnement de secours",
+    "de": "Benutzereinstellungen des Heizkessels selbst, EEPROM 0x3d bis 0x43: mit angeschlossener Fernbedienstation nur für den Notbetrieb",
+    "nl": "gebruikersinstellingen van de ketel zelf, EEPROM 0x3d tot 0x43: met aangesloten afstandsbedieningseenheid alleen voor noodbedrijf",
+    "pl": "nastawy użytkownika samego kotła, EEPROM 0x3d do 0x43: przy podłączonym module pokojowym tylko do pracy awaryjnej",
+    "it": "impostazioni utente della caldaia stessa, EEPROM 0x3d a 0x43: con un'unità ambiente collegata, solo per il funzionamento di emergenza"
    },
    "read": true,
    "passive": false,
@@ -80486,7 +80390,8 @@
    "evidence": [
     "wtc-a-user-settings-simulated-2026-12-26",
     "remaining-automat-memory",
-    "second-installation-ebus2mqtt"
+    "second-installation-ebus2mqtt",
+    "wtc25a-sw0315-panel-2026-12-31"
    ],
    "compose": false,
    "fields": [
@@ -80631,7 +80536,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc-a-slot-writes",
-    "second-installation-ebus2mqtt"
+    "second-installation-ebus2mqtt",
+    "wtc25a-sw0315-panel-2026-12-31"
    ],
    "write": {
     "source": "31",
@@ -93877,7 +93783,8 @@
    "poll": "on_demand",
    "poll_basis": "record",
    "evidence": [
-    "wtc25a-sw0315-counters-since-reset"
+    "wtc25a-sw0315-counters-since-reset",
+    "wtc25a-sw0315-panel-2026-12-31"
    ],
    "compose": false,
    "fields": [
@@ -138466,7 +138373,8 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -138611,7 +138519,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -138764,7 +138673,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -145812,7 +145722,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -146122,7 +146033,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -147212,7 +147124,8 @@
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
     "wtc45a-third-party-data",
-    "wtc25a-sw0315-third-party-reads"
+    "wtc25a-sw0315-third-party-reads",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -150994,7 +150907,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -151065,6 +150979,185 @@
     }
    ]
   },
+  "ga12_2/AutomatChangeoverValve": {
+   "circuit": "ga12_2",
+   "name": "AutomatChangeoverValve",
+   "address": "18",
+   "device": "gas-boiler-a-2",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Changeover valve command (automat)",
+    "fr": "Commande de la vanne d'inversion (automate)",
+    "de": "Ansteuerung Umschaltventil (Automat)",
+    "nl": "Aansturing omschakelklep (automaat)",
+    "pl": "Wysterowanie zaworu przełączającego (automat)",
+    "it": "Comando valvola deviatrice (centralina)"
+   },
+   "description": {
+    "en": "changeover valve of the boiler automat, RAM 0x28: the command, not the position",
+    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 : la commande, pas la position",
+    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28: die Ansteuerung, nicht die Stellung",
+    "nl": "omschakelklep van de branderautomaat, RAM 0x28: de aansturing, niet de stand",
+    "pl": "zawór przełączający automatu kotła, RAM 0x28: wysterowanie, nie położenie",
+    "it": "valvola deviatrice della centralina caldaia, RAM 0x28: il comando, non la posizione"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "changeovervalvedhw",
+     "type": "BI3",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "hot-water command of the changeover valve (vendor symbol PUWWANF)",
+      "fr": "commande eau chaude de la vanne d'inversion (symbole constructeur PUWWANF)",
+      "de": "Warmwasser-Ansteuerung des Umschaltventils (Herstellersymbol PUWWANF)",
+      "nl": "warmwateraansturing van de omschakelklep (fabrikantsymbool PUWWANF)",
+      "pl": "wysterowanie zaworu przełączającego na CWU (symbol producenta PUWWANF)",
+      "it": "comando acqua calda della valvola deviatrice (simbolo del costruttore PUWWANF)"
+     },
+     "label": {
+      "en": "Changeover valve on hot water (command)",
+      "fr": "Vanne d'inversion sur eau chaude (commande)",
+      "de": "Umschaltventil auf Warmwasser (Ansteuerung)",
+      "nl": "Omschakelklep op warm water (aansturing)",
+      "pl": "Zawór przełączający na CWU (wysterowanie)",
+      "it": "Valvola deviatrice su acqua calda (comando)"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
+  "ga12_2/AutomatFlueGasTemp": {
+   "circuit": "ga12_2",
+   "name": "AutomatFlueGasTemp",
+   "address": "18",
+   "device": "gas-boiler-a-2",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Flue gas temperature (automat)",
+    "fr": "Température des fumées (automate)",
+    "de": "Abgastemperatur (Automat)",
+    "nl": "Rookgastemperatuur (automaat)",
+    "pl": "Temperatura spalin (automat)",
+    "it": "Temperatura fumi (centralina)"
+   },
+   "description": {
+    "en": "flue gas temperature of the boiler automat, RAM 0x60",
+    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60",
+    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60",
+    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60",
+    "pl": "temperatura spalin automatu kotła, RAM 0x60",
+    "it": "temperatura fumi della centralina caldaia, RAM 0x60"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "fluegastemp",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "flue gas temperature",
+      "fr": "température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "rookgastemperatuur",
+      "pl": "temperatura spalin",
+      "it": "temperatura fumi"
+     },
+     "label": {
+      "en": "Flue gas temperature",
+      "fr": "Température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "Rookgastemperatuur",
+      "pl": "Temperatura spalin",
+      "it": "Temperatura fumi"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
   "ga12_2/AutomatStandby": {
    "circuit": "ga12_2",
    "name": "AutomatStandby",
@@ -151100,7 +151193,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h044",
-    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -151132,6 +151225,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: the claimed bit off in all four states, 74 and 50 in heating, 70 and 30 in hot water, burner on and off"
      }
     ],
     "memory": {
@@ -151244,7 +151341,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h045",
-    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -151276,6 +151373,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: bit 02 set with the burner on for hot water only: 55 and 74 in heating, f6 and 54 in hot water"
      }
     ],
     "memory": {
@@ -151474,7 +151575,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h046",
-    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -151506,6 +151607,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 85 in heating, 95 in hot water; bit 10, not in the claim, was on at 4 °C outside or below"
      }
     ],
     "memory": {
@@ -151704,7 +151809,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h047",
-    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -151736,6 +151841,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: fd with the burner on, f5 off: the flame bit follows the status; H1 on with nothing connected, H2 off with its contact open"
      }
     ],
     "memory": {
@@ -151899,150 +152008,6 @@
     }
    ]
   },
-  "ga12_2/AutomatChangeoverValve": {
-   "circuit": "ga12_2",
-   "name": "AutomatChangeoverValve",
-   "address": "18",
-   "device": "gas-boiler-a-2",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Changeover valve command (automat)",
-    "fr": "Commande de la vanne d'inversion (automate)",
-    "de": "Ansteuerung Umschaltventil (Automat)",
-    "nl": "Aansturing omschakelklep (automaat)",
-    "pl": "Wysterowanie zaworu przełączającego (automat)",
-    "it": "Comando valvola deviatrice (centralina)"
-   },
-   "description": {
-    "en": "changeover valve of the boiler automat, RAM 0x28; hypothesis, not established",
-    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 ; hypothèse, non établie",
-    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28; Hypothese, nicht belegt",
-    "nl": "omschakelklep van de branderautomaat, RAM 0x28; hypothese, niet vastgesteld",
-    "pl": "zawór przełączający automatu kotła, RAM 0x28; hipoteza, nieustalona",
-    "it": "valvola deviatrice della centralina caldaia, RAM 0x28; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h048",
-    "claim": "RAM byte 0x28 of the gas automat 12.xx holds changeover valve, on = hot water, off = heating (vendor symbol PUWWANF) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "values": {
-      "0": "off",
-      "1": "on"
-     }
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-28-puwwanf: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 40,
-     "length": 1,
-     "mask": 8
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "changeovervalvedhw",
-     "type": "BI3",
-     "values": {
-      "0": "off",
-      "1": "on"
-     },
-     "value_labels": {
-      "0": {
-       "en": "Off",
-       "fr": "Arrêt",
-       "de": "Aus",
-       "nl": "Uit",
-       "pl": "Wył.",
-       "it": "Spento"
-      },
-      "1": {
-       "en": "On",
-       "fr": "Marche",
-       "de": "Ein",
-       "nl": "Aan",
-       "pl": "Zał.",
-       "it": "Acceso"
-      }
-     },
-     "description": {
-      "en": "changeover valve on hot water (vendor symbol PUWWANF)",
-      "fr": "vanne d'inversion sur eau chaude (symbole constructeur PUWWANF)",
-      "de": "Umschaltventil auf Warmwasser (Herstellersymbol PUWWANF)",
-      "nl": "omschakelklep op warm water (fabrikantsymbool PUWWANF)",
-      "pl": "zawór przełączający na CWU (symbol producenta PUWWANF)",
-      "it": "valvola deviatrice su acqua calda (simbolo del costruttore PUWWANF)"
-     },
-     "label": {
-      "en": "Changeover valve on hot water",
-      "fr": "Vanne d'inversion sur eau chaude",
-      "de": "Umschaltventil auf Warmwasser",
-      "nl": "Omschakelklep op warm water",
-      "pl": "Zawór przełączający na CWU",
-      "it": "Valvola deviatrice su acqua calda"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12_2/AutomatOutputs": {
    "circuit": "ga12_2",
    "name": "AutomatOutputs",
@@ -152078,7 +152043,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h049",
-    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -152110,6 +152075,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 63 and e3 with the burner on, 40 and c0 off: pump and both gas valves follow the status; the valves only seen together"
      }
     ],
     "memory": {
@@ -152394,7 +152363,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h050",
-    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -152426,6 +152395,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 40 with the burner on, 01 off; the claimed bit not seen on"
      }
     ],
     "memory": {
@@ -152748,129 +152721,6 @@
     }
    ]
   },
-  "ga12_2/AutomatFlueGasTemp": {
-   "circuit": "ga12_2",
-   "name": "AutomatFlueGasTemp",
-   "address": "18",
-   "device": "gas-boiler-a-2",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Flue gas temperature (automat)",
-    "fr": "Température des fumées (automate)",
-    "de": "Abgastemperatur (Automat)",
-    "nl": "Rookgastemperatuur (automaat)",
-    "pl": "Temperatura spalin (automat)",
-    "it": "Temperatura fumi (centralina)"
-   },
-   "description": {
-    "en": "flue gas temperature of the boiler automat, RAM 0x60; hypothesis, not established",
-    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60 ; hypothèse, non établie",
-    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60; Hypothese, nicht belegt",
-    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60; hypothese, niet vastgesteld",
-    "pl": "temperatura spalin automatu kotła, RAM 0x60; hipoteza, nieustalona",
-    "it": "temperatura fumi della centralina caldaia, RAM 0x60; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h053",
-    "claim": "RAM byte 0x60 of the gas automat 12.xx holds flue gas temperature, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "range": [
-      -40,
-      127
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-60-tabgas: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 96,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "fluegastemp",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "flue gas temperature",
-      "fr": "température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "rookgastemperatuur",
-      "pl": "temperatura spalin",
-      "it": "temperatura fumi"
-     },
-     "label": {
-      "en": "Flue gas temperature",
-      "fr": "Température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "Rookgastemperatuur",
-      "pl": "Temperatura spalin",
-      "it": "Temperatura fumi"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12_2/AutomatBufferTemp": {
    "circuit": "ga12_2",
    "name": "AutomatBufferTemp",
@@ -153029,7 +152879,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h055",
-    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "range": [
       -40,
@@ -153062,6 +152912,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 34, 31, 68 and 68 °C against 33, 32, 68 and 71 in the status of the same pass; not compared with the panel"
      }
     ],
     "memory": {
@@ -172994,7 +172848,8 @@
    "poll": "on_demand",
    "poll_basis": "record",
    "evidence": [
-    "wtc25a-sw0315-counters-since-reset"
+    "wtc25a-sw0315-counters-since-reset",
+    "wtc25a-sw0315-panel-2026-12-31"
    ],
    "compose": false,
    "fields": [
@@ -238751,7 +238606,10 @@
     "risk": "comfort",
     "proof": "change-observed",
     "open": [],
-    "above": "RoomSetbackTemp"
+    "above": "RoomSetbackTemp",
+    "trial": {
+     "step": 0.5
+    }
    },
    "vendor_codes": [
     {
@@ -238948,7 +238806,10 @@
     "max": 21.5,
     "step": 0.5,
     "range_source": "room unit user manual 83277702, p. 29, section 4.7.10; evidence settings-writes",
-    "below": "RoomNormalTemp"
+    "below": "RoomNormalTemp",
+    "trial": {
+     "step": 0.5
+    }
    },
    "vendor_codes": [
     {
@@ -243046,7 +242907,11 @@
     "runtime_checksum": true,
     "risk": "comfort",
     "proof": "change-observed",
-    "open": []
+    "open": [],
+    "trial": {
+     "step": 1,
+     "down": true
+    }
    },
    "vendor_codes": [
     {
@@ -293277,7 +293142,8 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -293422,7 +293288,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -293575,7 +293442,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -300623,7 +300491,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -300933,7 +300802,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -302023,7 +301893,8 @@
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
     "wtc45a-third-party-data",
-    "wtc25a-sw0315-third-party-reads"
+    "wtc25a-sw0315-third-party-reads",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -305805,7 +305676,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -305876,6 +305748,185 @@
     }
    ]
   },
+  "ga12_3/AutomatChangeoverValve": {
+   "circuit": "ga12_3",
+   "name": "AutomatChangeoverValve",
+   "address": "38",
+   "device": "gas-boiler-a-3",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Changeover valve command (automat)",
+    "fr": "Commande de la vanne d'inversion (automate)",
+    "de": "Ansteuerung Umschaltventil (Automat)",
+    "nl": "Aansturing omschakelklep (automaat)",
+    "pl": "Wysterowanie zaworu przełączającego (automat)",
+    "it": "Comando valvola deviatrice (centralina)"
+   },
+   "description": {
+    "en": "changeover valve of the boiler automat, RAM 0x28: the command, not the position",
+    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 : la commande, pas la position",
+    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28: die Ansteuerung, nicht die Stellung",
+    "nl": "omschakelklep van de branderautomaat, RAM 0x28: de aansturing, niet de stand",
+    "pl": "zawór przełączający automatu kotła, RAM 0x28: wysterowanie, nie położenie",
+    "it": "valvola deviatrice della centralina caldaia, RAM 0x28: il comando, non la posizione"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "changeovervalvedhw",
+     "type": "BI3",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "hot-water command of the changeover valve (vendor symbol PUWWANF)",
+      "fr": "commande eau chaude de la vanne d'inversion (symbole constructeur PUWWANF)",
+      "de": "Warmwasser-Ansteuerung des Umschaltventils (Herstellersymbol PUWWANF)",
+      "nl": "warmwateraansturing van de omschakelklep (fabrikantsymbool PUWWANF)",
+      "pl": "wysterowanie zaworu przełączającego na CWU (symbol producenta PUWWANF)",
+      "it": "comando acqua calda della valvola deviatrice (simbolo del costruttore PUWWANF)"
+     },
+     "label": {
+      "en": "Changeover valve on hot water (command)",
+      "fr": "Vanne d'inversion sur eau chaude (commande)",
+      "de": "Umschaltventil auf Warmwasser (Ansteuerung)",
+      "nl": "Omschakelklep op warm water (aansturing)",
+      "pl": "Zawór przełączający na CWU (wysterowanie)",
+      "it": "Valvola deviatrice su acqua calda (comando)"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
+  "ga12_3/AutomatFlueGasTemp": {
+   "circuit": "ga12_3",
+   "name": "AutomatFlueGasTemp",
+   "address": "38",
+   "device": "gas-boiler-a-3",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Flue gas temperature (automat)",
+    "fr": "Température des fumées (automate)",
+    "de": "Abgastemperatur (Automat)",
+    "nl": "Rookgastemperatuur (automaat)",
+    "pl": "Temperatura spalin (automat)",
+    "it": "Temperatura fumi (centralina)"
+   },
+   "description": {
+    "en": "flue gas temperature of the boiler automat, RAM 0x60",
+    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60",
+    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60",
+    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60",
+    "pl": "temperatura spalin automatu kotła, RAM 0x60",
+    "it": "temperatura fumi della centralina caldaia, RAM 0x60"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "fluegastemp",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "flue gas temperature",
+      "fr": "température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "rookgastemperatuur",
+      "pl": "temperatura spalin",
+      "it": "temperatura fumi"
+     },
+     "label": {
+      "en": "Flue gas temperature",
+      "fr": "Température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "Rookgastemperatuur",
+      "pl": "Temperatura spalin",
+      "it": "Temperatura fumi"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
   "ga12_3/AutomatStandby": {
    "circuit": "ga12_3",
    "name": "AutomatStandby",
@@ -305911,7 +305962,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h044",
-    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -305943,6 +305994,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: the claimed bit off in all four states, 74 and 50 in heating, 70 and 30 in hot water, burner on and off"
      }
     ],
     "memory": {
@@ -306055,7 +306110,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h045",
-    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -306087,6 +306142,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: bit 02 set with the burner on for hot water only: 55 and 74 in heating, f6 and 54 in hot water"
      }
     ],
     "memory": {
@@ -306285,7 +306344,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h046",
-    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -306317,6 +306376,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 85 in heating, 95 in hot water; bit 10, not in the claim, was on at 4 °C outside or below"
      }
     ],
     "memory": {
@@ -306515,7 +306578,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h047",
-    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -306547,6 +306610,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: fd with the burner on, f5 off: the flame bit follows the status; H1 on with nothing connected, H2 off with its contact open"
      }
     ],
     "memory": {
@@ -306710,150 +306777,6 @@
     }
    ]
   },
-  "ga12_3/AutomatChangeoverValve": {
-   "circuit": "ga12_3",
-   "name": "AutomatChangeoverValve",
-   "address": "38",
-   "device": "gas-boiler-a-3",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Changeover valve command (automat)",
-    "fr": "Commande de la vanne d'inversion (automate)",
-    "de": "Ansteuerung Umschaltventil (Automat)",
-    "nl": "Aansturing omschakelklep (automaat)",
-    "pl": "Wysterowanie zaworu przełączającego (automat)",
-    "it": "Comando valvola deviatrice (centralina)"
-   },
-   "description": {
-    "en": "changeover valve of the boiler automat, RAM 0x28; hypothesis, not established",
-    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 ; hypothèse, non établie",
-    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28; Hypothese, nicht belegt",
-    "nl": "omschakelklep van de branderautomaat, RAM 0x28; hypothese, niet vastgesteld",
-    "pl": "zawór przełączający automatu kotła, RAM 0x28; hipoteza, nieustalona",
-    "it": "valvola deviatrice della centralina caldaia, RAM 0x28; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h048",
-    "claim": "RAM byte 0x28 of the gas automat 12.xx holds changeover valve, on = hot water, off = heating (vendor symbol PUWWANF) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "values": {
-      "0": "off",
-      "1": "on"
-     }
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-28-puwwanf: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 40,
-     "length": 1,
-     "mask": 8
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "changeovervalvedhw",
-     "type": "BI3",
-     "values": {
-      "0": "off",
-      "1": "on"
-     },
-     "value_labels": {
-      "0": {
-       "en": "Off",
-       "fr": "Arrêt",
-       "de": "Aus",
-       "nl": "Uit",
-       "pl": "Wył.",
-       "it": "Spento"
-      },
-      "1": {
-       "en": "On",
-       "fr": "Marche",
-       "de": "Ein",
-       "nl": "Aan",
-       "pl": "Zał.",
-       "it": "Acceso"
-      }
-     },
-     "description": {
-      "en": "changeover valve on hot water (vendor symbol PUWWANF)",
-      "fr": "vanne d'inversion sur eau chaude (symbole constructeur PUWWANF)",
-      "de": "Umschaltventil auf Warmwasser (Herstellersymbol PUWWANF)",
-      "nl": "omschakelklep op warm water (fabrikantsymbool PUWWANF)",
-      "pl": "zawór przełączający na CWU (symbol producenta PUWWANF)",
-      "it": "valvola deviatrice su acqua calda (simbolo del costruttore PUWWANF)"
-     },
-     "label": {
-      "en": "Changeover valve on hot water",
-      "fr": "Vanne d'inversion sur eau chaude",
-      "de": "Umschaltventil auf Warmwasser",
-      "nl": "Omschakelklep op warm water",
-      "pl": "Zawór przełączający na CWU",
-      "it": "Valvola deviatrice su acqua calda"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12_3/AutomatOutputs": {
    "circuit": "ga12_3",
    "name": "AutomatOutputs",
@@ -306889,7 +306812,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h049",
-    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -306921,6 +306844,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 63 and e3 with the burner on, 40 and c0 off: pump and both gas valves follow the status; the valves only seen together"
      }
     ],
     "memory": {
@@ -307205,7 +307132,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h050",
-    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -307237,6 +307164,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 40 with the burner on, 01 off; the claimed bit not seen on"
      }
     ],
     "memory": {
@@ -307559,129 +307490,6 @@
     }
    ]
   },
-  "ga12_3/AutomatFlueGasTemp": {
-   "circuit": "ga12_3",
-   "name": "AutomatFlueGasTemp",
-   "address": "38",
-   "device": "gas-boiler-a-3",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Flue gas temperature (automat)",
-    "fr": "Température des fumées (automate)",
-    "de": "Abgastemperatur (Automat)",
-    "nl": "Rookgastemperatuur (automaat)",
-    "pl": "Temperatura spalin (automat)",
-    "it": "Temperatura fumi (centralina)"
-   },
-   "description": {
-    "en": "flue gas temperature of the boiler automat, RAM 0x60; hypothesis, not established",
-    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60 ; hypothèse, non établie",
-    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60; Hypothese, nicht belegt",
-    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60; hypothese, niet vastgesteld",
-    "pl": "temperatura spalin automatu kotła, RAM 0x60; hipoteza, nieustalona",
-    "it": "temperatura fumi della centralina caldaia, RAM 0x60; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h053",
-    "claim": "RAM byte 0x60 of the gas automat 12.xx holds flue gas temperature, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "range": [
-      -40,
-      127
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-60-tabgas: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 96,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "fluegastemp",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "flue gas temperature",
-      "fr": "température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "rookgastemperatuur",
-      "pl": "temperatura spalin",
-      "it": "temperatura fumi"
-     },
-     "label": {
-      "en": "Flue gas temperature",
-      "fr": "Température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "Rookgastemperatuur",
-      "pl": "Temperatura spalin",
-      "it": "Temperatura fumi"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12_3/AutomatBufferTemp": {
    "circuit": "ga12_3",
    "name": "AutomatBufferTemp",
@@ -307840,7 +307648,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h055",
-    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "range": [
       -40,
@@ -307873,6 +307681,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 34, 31, 68 and 68 °C against 33, 32, 68 and 71 in the status of the same pass; not compared with the panel"
      }
     ],
     "memory": {
@@ -327805,7 +327617,8 @@
    "poll": "on_demand",
    "poll_basis": "record",
    "evidence": [
-    "wtc25a-sw0315-counters-since-reset"
+    "wtc25a-sw0315-counters-since-reset",
+    "wtc25a-sw0315-panel-2026-12-31"
    ],
    "compose": false,
    "fields": [
@@ -383685,7 +383498,10 @@
     "risk": "comfort",
     "proof": "change-observed",
     "open": [],
-    "above": "RoomSetbackTemp"
+    "above": "RoomSetbackTemp",
+    "trial": {
+     "step": 0.5
+    }
    },
    "vendor_codes": [
     {
@@ -383756,7 +383572,10 @@
     "max": 21.5,
     "step": 0.5,
     "range_source": "room unit user manual 83277702, p. 29, section 4.7.10; evidence settings-writes",
-    "below": "RoomNormalTemp"
+    "below": "RoomNormalTemp",
+    "trial": {
+     "step": 0.5
+    }
    },
    "vendor_codes": [
     {
@@ -386082,7 +385901,10 @@
     "risk": "comfort",
     "proof": "change-observed",
     "open": [],
-    "above": "RoomSetbackTemp"
+    "above": "RoomSetbackTemp",
+    "trial": {
+     "step": 0.5
+    }
    },
    "vendor_codes": [
     {
@@ -386153,7 +385975,10 @@
     "max": 21.5,
     "step": 0.5,
     "range_source": "room unit user manual 83277702, p. 29, section 4.7.10; evidence settings-writes",
-    "below": "RoomNormalTemp"
+    "below": "RoomNormalTemp",
+    "trial": {
+     "step": 0.5
+    }
    },
    "vendor_codes": [
     {
@@ -410695,7 +410520,10 @@
     "risk": "comfort",
     "proof": "change-observed",
     "open": [],
-    "above": "RoomSetbackTemp"
+    "above": "RoomSetbackTemp",
+    "trial": {
+     "step": 0.5
+    }
    },
    "vendor_codes": [
     {
@@ -414757,7 +414585,11 @@
     "runtime_checksum": true,
     "risk": "comfort",
     "proof": "change-observed",
-    "open": []
+    "open": [],
+    "trial": {
+     "step": 1,
+     "down": true
+    }
    },
    "vendor_codes": [
     {
@@ -449429,7 +449261,8 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -449574,7 +449407,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -449727,7 +449561,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -456775,7 +456610,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -457085,7 +456921,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -458175,7 +458012,8 @@
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
     "wtc45a-third-party-data",
-    "wtc25a-sw0315-third-party-reads"
+    "wtc25a-sw0315-third-party-reads",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -461957,7 +461795,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -462028,6 +461867,185 @@
     }
    ]
   },
+  "ga12_4/AutomatChangeoverValve": {
+   "circuit": "ga12_4",
+   "name": "AutomatChangeoverValve",
+   "address": "78",
+   "device": "gas-boiler-a-4",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Changeover valve command (automat)",
+    "fr": "Commande de la vanne d'inversion (automate)",
+    "de": "Ansteuerung Umschaltventil (Automat)",
+    "nl": "Aansturing omschakelklep (automaat)",
+    "pl": "Wysterowanie zaworu przełączającego (automat)",
+    "it": "Comando valvola deviatrice (centralina)"
+   },
+   "description": {
+    "en": "changeover valve of the boiler automat, RAM 0x28: the command, not the position",
+    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 : la commande, pas la position",
+    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28: die Ansteuerung, nicht die Stellung",
+    "nl": "omschakelklep van de branderautomaat, RAM 0x28: de aansturing, niet de stand",
+    "pl": "zawór przełączający automatu kotła, RAM 0x28: wysterowanie, nie położenie",
+    "it": "valvola deviatrice della centralina caldaia, RAM 0x28: il comando, non la posizione"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "changeovervalvedhw",
+     "type": "BI3",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "hot-water command of the changeover valve (vendor symbol PUWWANF)",
+      "fr": "commande eau chaude de la vanne d'inversion (symbole constructeur PUWWANF)",
+      "de": "Warmwasser-Ansteuerung des Umschaltventils (Herstellersymbol PUWWANF)",
+      "nl": "warmwateraansturing van de omschakelklep (fabrikantsymbool PUWWANF)",
+      "pl": "wysterowanie zaworu przełączającego na CWU (symbol producenta PUWWANF)",
+      "it": "comando acqua calda della valvola deviatrice (simbolo del costruttore PUWWANF)"
+     },
+     "label": {
+      "en": "Changeover valve on hot water (command)",
+      "fr": "Vanne d'inversion sur eau chaude (commande)",
+      "de": "Umschaltventil auf Warmwasser (Ansteuerung)",
+      "nl": "Omschakelklep op warm water (aansturing)",
+      "pl": "Zawór przełączający na CWU (wysterowanie)",
+      "it": "Valvola deviatrice su acqua calda (comando)"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
+  "ga12_4/AutomatFlueGasTemp": {
+   "circuit": "ga12_4",
+   "name": "AutomatFlueGasTemp",
+   "address": "78",
+   "device": "gas-boiler-a-4",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Flue gas temperature (automat)",
+    "fr": "Température des fumées (automate)",
+    "de": "Abgastemperatur (Automat)",
+    "nl": "Rookgastemperatuur (automaat)",
+    "pl": "Temperatura spalin (automat)",
+    "it": "Temperatura fumi (centralina)"
+   },
+   "description": {
+    "en": "flue gas temperature of the boiler automat, RAM 0x60",
+    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60",
+    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60",
+    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60",
+    "pl": "temperatura spalin automatu kotła, RAM 0x60",
+    "it": "temperatura fumi della centralina caldaia, RAM 0x60"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "fluegastemp",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "flue gas temperature",
+      "fr": "température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "rookgastemperatuur",
+      "pl": "temperatura spalin",
+      "it": "temperatura fumi"
+     },
+     "label": {
+      "en": "Flue gas temperature",
+      "fr": "Température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "Rookgastemperatuur",
+      "pl": "Temperatura spalin",
+      "it": "Temperatura fumi"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
   "ga12_4/AutomatStandby": {
    "circuit": "ga12_4",
    "name": "AutomatStandby",
@@ -462063,7 +462081,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h044",
-    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -462095,6 +462113,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: the claimed bit off in all four states, 74 and 50 in heating, 70 and 30 in hot water, burner on and off"
      }
     ],
     "memory": {
@@ -462207,7 +462229,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h045",
-    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -462239,6 +462261,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: bit 02 set with the burner on for hot water only: 55 and 74 in heating, f6 and 54 in hot water"
      }
     ],
     "memory": {
@@ -462437,7 +462463,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h046",
-    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -462469,6 +462495,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 85 in heating, 95 in hot water; bit 10, not in the claim, was on at 4 °C outside or below"
      }
     ],
     "memory": {
@@ -462667,7 +462697,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h047",
-    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -462699,6 +462729,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: fd with the burner on, f5 off: the flame bit follows the status; H1 on with nothing connected, H2 off with its contact open"
      }
     ],
     "memory": {
@@ -462862,150 +462896,6 @@
     }
    ]
   },
-  "ga12_4/AutomatChangeoverValve": {
-   "circuit": "ga12_4",
-   "name": "AutomatChangeoverValve",
-   "address": "78",
-   "device": "gas-boiler-a-4",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Changeover valve command (automat)",
-    "fr": "Commande de la vanne d'inversion (automate)",
-    "de": "Ansteuerung Umschaltventil (Automat)",
-    "nl": "Aansturing omschakelklep (automaat)",
-    "pl": "Wysterowanie zaworu przełączającego (automat)",
-    "it": "Comando valvola deviatrice (centralina)"
-   },
-   "description": {
-    "en": "changeover valve of the boiler automat, RAM 0x28; hypothesis, not established",
-    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 ; hypothèse, non établie",
-    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28; Hypothese, nicht belegt",
-    "nl": "omschakelklep van de branderautomaat, RAM 0x28; hypothese, niet vastgesteld",
-    "pl": "zawór przełączający automatu kotła, RAM 0x28; hipoteza, nieustalona",
-    "it": "valvola deviatrice della centralina caldaia, RAM 0x28; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h048",
-    "claim": "RAM byte 0x28 of the gas automat 12.xx holds changeover valve, on = hot water, off = heating (vendor symbol PUWWANF) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "values": {
-      "0": "off",
-      "1": "on"
-     }
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-28-puwwanf: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 40,
-     "length": 1,
-     "mask": 8
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "changeovervalvedhw",
-     "type": "BI3",
-     "values": {
-      "0": "off",
-      "1": "on"
-     },
-     "value_labels": {
-      "0": {
-       "en": "Off",
-       "fr": "Arrêt",
-       "de": "Aus",
-       "nl": "Uit",
-       "pl": "Wył.",
-       "it": "Spento"
-      },
-      "1": {
-       "en": "On",
-       "fr": "Marche",
-       "de": "Ein",
-       "nl": "Aan",
-       "pl": "Zał.",
-       "it": "Acceso"
-      }
-     },
-     "description": {
-      "en": "changeover valve on hot water (vendor symbol PUWWANF)",
-      "fr": "vanne d'inversion sur eau chaude (symbole constructeur PUWWANF)",
-      "de": "Umschaltventil auf Warmwasser (Herstellersymbol PUWWANF)",
-      "nl": "omschakelklep op warm water (fabrikantsymbool PUWWANF)",
-      "pl": "zawór przełączający na CWU (symbol producenta PUWWANF)",
-      "it": "valvola deviatrice su acqua calda (simbolo del costruttore PUWWANF)"
-     },
-     "label": {
-      "en": "Changeover valve on hot water",
-      "fr": "Vanne d'inversion sur eau chaude",
-      "de": "Umschaltventil auf Warmwasser",
-      "nl": "Omschakelklep op warm water",
-      "pl": "Zawór przełączający na CWU",
-      "it": "Valvola deviatrice su acqua calda"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12_4/AutomatOutputs": {
    "circuit": "ga12_4",
    "name": "AutomatOutputs",
@@ -463041,7 +462931,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h049",
-    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -463073,6 +462963,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 63 and e3 with the burner on, 40 and c0 off: pump and both gas valves follow the status; the valves only seen together"
      }
     ],
     "memory": {
@@ -463357,7 +463251,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h050",
-    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -463389,6 +463283,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 40 with the burner on, 01 off; the claimed bit not seen on"
      }
     ],
     "memory": {
@@ -463711,129 +463609,6 @@
     }
    ]
   },
-  "ga12_4/AutomatFlueGasTemp": {
-   "circuit": "ga12_4",
-   "name": "AutomatFlueGasTemp",
-   "address": "78",
-   "device": "gas-boiler-a-4",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Flue gas temperature (automat)",
-    "fr": "Température des fumées (automate)",
-    "de": "Abgastemperatur (Automat)",
-    "nl": "Rookgastemperatuur (automaat)",
-    "pl": "Temperatura spalin (automat)",
-    "it": "Temperatura fumi (centralina)"
-   },
-   "description": {
-    "en": "flue gas temperature of the boiler automat, RAM 0x60; hypothesis, not established",
-    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60 ; hypothèse, non établie",
-    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60; Hypothese, nicht belegt",
-    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60; hypothese, niet vastgesteld",
-    "pl": "temperatura spalin automatu kotła, RAM 0x60; hipoteza, nieustalona",
-    "it": "temperatura fumi della centralina caldaia, RAM 0x60; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h053",
-    "claim": "RAM byte 0x60 of the gas automat 12.xx holds flue gas temperature, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "range": [
-      -40,
-      127
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-60-tabgas: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 96,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "fluegastemp",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "flue gas temperature",
-      "fr": "température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "rookgastemperatuur",
-      "pl": "temperatura spalin",
-      "it": "temperatura fumi"
-     },
-     "label": {
-      "en": "Flue gas temperature",
-      "fr": "Température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "Rookgastemperatuur",
-      "pl": "Temperatura spalin",
-      "it": "Temperatura fumi"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12_4/AutomatBufferTemp": {
    "circuit": "ga12_4",
    "name": "AutomatBufferTemp",
@@ -463992,7 +463767,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h055",
-    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "range": [
       -40,
@@ -464025,6 +463800,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 34, 31, 68 and 68 °C against 33, 32, 68 and 71 in the status of the same pass; not compared with the panel"
      }
     ],
     "memory": {
@@ -483957,7 +483736,8 @@
    "poll": "on_demand",
    "poll_basis": "record",
    "evidence": [
-    "wtc25a-sw0315-counters-since-reset"
+    "wtc25a-sw0315-counters-since-reset",
+    "wtc25a-sw0315-panel-2026-12-31"
    ],
    "compose": false,
    "fields": [
@@ -529263,7 +529043,10 @@
     "risk": "comfort",
     "proof": "change-observed",
     "open": [],
-    "above": "RoomSetbackTemp"
+    "above": "RoomSetbackTemp",
+    "trial": {
+     "step": 0.5
+    }
    },
    "vendor_codes": [
     {
@@ -529460,7 +529243,10 @@
     "max": 21.5,
     "step": 0.5,
     "range_source": "room unit user manual 83277702, p. 29, section 4.7.10; evidence settings-writes",
-    "below": "RoomNormalTemp"
+    "below": "RoomNormalTemp",
+    "trial": {
+     "step": 0.5
+    }
    },
    "vendor_codes": [
     {
@@ -533558,7 +533344,11 @@
     "runtime_checksum": true,
     "risk": "comfort",
     "proof": "change-observed",
-    "open": []
+    "open": [],
+    "trial": {
+     "step": 1,
+     "down": true
+    }
    },
    "vendor_codes": [
     {
@@ -559782,7 +559572,8 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -559927,7 +559718,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -560080,7 +559872,8 @@
    "poll_basis": "default",
    "evidence": [
     "wtc45a-third-party-data",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -567128,7 +566921,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -567438,7 +567232,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -568528,7 +568323,8 @@
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
     "wtc45a-third-party-data",
-    "wtc25a-sw0315-third-party-reads"
+    "wtc25a-sw0315-third-party-reads",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -572310,7 +572106,8 @@
    "evidence": [
     "vendor-tool-wtc-a-settings-coding-2026-12-24",
     "wtc-a-stored-settings-map",
-    "wtc45a-third-party-data"
+    "wtc45a-third-party-data",
+    "wtc15a-sw1200-raw-states-2026-12-29"
    ],
    "compose": false,
    "fields": [
@@ -572381,6 +572178,185 @@
     }
    ]
   },
+  "ga12_5/AutomatChangeoverValve": {
+   "circuit": "ga12_5",
+   "name": "AutomatChangeoverValve",
+   "address": "f8",
+   "device": "gas-boiler-a-5",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Changeover valve command (automat)",
+    "fr": "Commande de la vanne d'inversion (automate)",
+    "de": "Ansteuerung Umschaltventil (Automat)",
+    "nl": "Aansturing omschakelklep (automaat)",
+    "pl": "Wysterowanie zaworu przełączającego (automat)",
+    "it": "Comando valvola deviatrice (centralina)"
+   },
+   "description": {
+    "en": "changeover valve of the boiler automat, RAM 0x28: the command, not the position",
+    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 : la commande, pas la position",
+    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28: die Ansteuerung, nicht die Stellung",
+    "nl": "omschakelklep van de branderautomaat, RAM 0x28: de aansturing, niet de stand",
+    "pl": "zawór przełączający automatu kotła, RAM 0x28: wysterowanie, nie położenie",
+    "it": "valvola deviatrice della centralina caldaia, RAM 0x28: il comando, non la posizione"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "changeovervalvedhw",
+     "type": "BI3",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "hot-water command of the changeover valve (vendor symbol PUWWANF)",
+      "fr": "commande eau chaude de la vanne d'inversion (symbole constructeur PUWWANF)",
+      "de": "Warmwasser-Ansteuerung des Umschaltventils (Herstellersymbol PUWWANF)",
+      "nl": "warmwateraansturing van de omschakelklep (fabrikantsymbool PUWWANF)",
+      "pl": "wysterowanie zaworu przełączającego na CWU (symbol producenta PUWWANF)",
+      "it": "comando acqua calda della valvola deviatrice (simbolo del costruttore PUWWANF)"
+     },
+     "label": {
+      "en": "Changeover valve on hot water (command)",
+      "fr": "Vanne d'inversion sur eau chaude (commande)",
+      "de": "Umschaltventil auf Warmwasser (Ansteuerung)",
+      "nl": "Omschakelklep op warm water (aansturing)",
+      "pl": "Zawór przełączający na CWU (wysterowanie)",
+      "it": "Valvola deviatrice su acqua calda (comando)"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
+  "ga12_5/AutomatFlueGasTemp": {
+   "circuit": "ga12_5",
+   "name": "AutomatFlueGasTemp",
+   "address": "f8",
+   "device": "gas-boiler-a-5",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Flue gas temperature (automat)",
+    "fr": "Température des fumées (automate)",
+    "de": "Abgastemperatur (Automat)",
+    "nl": "Rookgastemperatuur (automaat)",
+    "pl": "Temperatura spalin (automat)",
+    "it": "Temperatura fumi (centralina)"
+   },
+   "description": {
+    "en": "flue gas temperature of the boiler automat, RAM 0x60",
+    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60",
+    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60",
+    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60",
+    "pl": "temperatura spalin automatu kotła, RAM 0x60",
+    "it": "temperatura fumi della centralina caldaia, RAM 0x60"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc15a-sw1200-raw-states-2026-12-29",
+    "mixed-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "fluegastemp",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "flue gas temperature",
+      "fr": "température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "rookgastemperatuur",
+      "pl": "temperatura spalin",
+      "it": "temperatura fumi"
+     },
+     "label": {
+      "en": "Flue gas temperature",
+      "fr": "Température des fumées",
+      "de": "Abgastemperatur",
+      "nl": "Rookgastemperatuur",
+      "pl": "Temperatura spalin",
+      "it": "Temperatura fumi"
+     },
+     "kind": "diagnostic"
+    }
+   ]
+  },
   "ga12_5/AutomatStandby": {
    "circuit": "ga12_5",
    "name": "AutomatStandby",
@@ -572416,7 +572392,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h044",
-    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x20 of the gas automat 12.xx holds standby flag (vendor symbol ESTANDBY) (mask 0x02), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -572448,6 +572424,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: the claimed bit off in all four states, 74 and 50 in heating, 70 and 30 in hot water, burner on and off"
      }
     ],
     "memory": {
@@ -572560,7 +572540,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h045",
-    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x21 of the gas automat 12.xx holds hot-water demand (mask 0x02); winter operation, off = summer (vendor symbol WI_SO) (mask 0x04); chimney sweep (vendor symbol TKKB) (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -572592,6 +572572,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: bit 02 set with the burner on for hot water only: 55 and 74 in heating, f6 and 54 in hot water"
      }
     ],
     "memory": {
@@ -572790,7 +572774,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h046",
-    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x22 of the gas automat 12.xx holds heating release (mask 0x04); flag of the vendor symbol ThFrS_HZ (heating), meaning not known (mask 0x20); flag of the vendor symbol ThFrS_WW (hot water), meaning not known (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -572822,6 +572806,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 85 in heating, 95 in hot water; bit 10, not in the claim, was on at 4 °C outside or below"
      }
     ],
     "memory": {
@@ -573020,7 +573008,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h047",
-    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x27 of the gas automat 12.xx holds input H1 (mask 0x01); input H2 (vendor symbol WW_STOP) (mask 0x02); flame (mask 0x08), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -573052,6 +573040,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: fd with the burner on, f5 off: the flame bit follows the status; H1 on with nothing connected, H2 off with its contact open"
      }
     ],
     "memory": {
@@ -573215,150 +573207,6 @@
     }
    ]
   },
-  "ga12_5/AutomatChangeoverValve": {
-   "circuit": "ga12_5",
-   "name": "AutomatChangeoverValve",
-   "address": "f8",
-   "device": "gas-boiler-a-5",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Changeover valve command (automat)",
-    "fr": "Commande de la vanne d'inversion (automate)",
-    "de": "Ansteuerung Umschaltventil (Automat)",
-    "nl": "Aansturing omschakelklep (automaat)",
-    "pl": "Wysterowanie zaworu przełączającego (automat)",
-    "it": "Comando valvola deviatrice (centralina)"
-   },
-   "description": {
-    "en": "changeover valve of the boiler automat, RAM 0x28; hypothesis, not established",
-    "fr": "vanne d'inversion de l'automate de la chaudière, RAM 0x28 ; hypothèse, non établie",
-    "de": "Umschaltventil des Feuerungsautomaten, RAM 0x28; Hypothese, nicht belegt",
-    "nl": "omschakelklep van de branderautomaat, RAM 0x28; hypothese, niet vastgesteld",
-    "pl": "zawór przełączający automatu kotła, RAM 0x28; hipoteza, nieustalona",
-    "it": "valvola deviatrice della centralina caldaia, RAM 0x28; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h048",
-    "claim": "RAM byte 0x28 of the gas automat 12.xx holds changeover valve, on = hot water, off = heating (vendor symbol PUWWANF) (mask 0x08), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "values": {
-      "0": "off",
-      "1": "on"
-     }
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-28-puwwanf: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 40,
-     "length": 1,
-     "mask": 8
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "changeovervalvedhw",
-     "type": "BI3",
-     "values": {
-      "0": "off",
-      "1": "on"
-     },
-     "value_labels": {
-      "0": {
-       "en": "Off",
-       "fr": "Arrêt",
-       "de": "Aus",
-       "nl": "Uit",
-       "pl": "Wył.",
-       "it": "Spento"
-      },
-      "1": {
-       "en": "On",
-       "fr": "Marche",
-       "de": "Ein",
-       "nl": "Aan",
-       "pl": "Zał.",
-       "it": "Acceso"
-      }
-     },
-     "description": {
-      "en": "changeover valve on hot water (vendor symbol PUWWANF)",
-      "fr": "vanne d'inversion sur eau chaude (symbole constructeur PUWWANF)",
-      "de": "Umschaltventil auf Warmwasser (Herstellersymbol PUWWANF)",
-      "nl": "omschakelklep op warm water (fabrikantsymbool PUWWANF)",
-      "pl": "zawór przełączający na CWU (symbol producenta PUWWANF)",
-      "it": "valvola deviatrice su acqua calda (simbolo del costruttore PUWWANF)"
-     },
-     "label": {
-      "en": "Changeover valve on hot water",
-      "fr": "Vanne d'inversion sur eau chaude",
-      "de": "Umschaltventil auf Warmwasser",
-      "nl": "Omschakelklep op warm water",
-      "pl": "Zawór przełączający na CWU",
-      "it": "Valvola deviatrice su acqua calda"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12_5/AutomatOutputs": {
    "circuit": "ga12_5",
    "name": "AutomatOutputs",
@@ -573394,7 +573242,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h049",
-    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2b of the gas automat 12.xx holds gas valve 1 (mask 0x01); gas valve 2 (mask 0x02); output MFA (vendor symbol VV) (mask 0x04); output VA (vendor symbol VM) (mask 0x08); pump (mask 0x40), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -573426,6 +573274,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 63 and e3 with the burner on, 40 and c0 off: pump and both gas valves follow the status; the valves only seen together"
      }
     ],
     "memory": {
@@ -573710,7 +573562,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h050",
-    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x2c of the gas automat 12.xx holds ignition (mask 0x20), as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "values": {
       "0": "off",
@@ -573742,6 +573594,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 40 with the burner on, 01 off; the claimed bit not seen on"
      }
     ],
     "memory": {
@@ -574064,129 +573920,6 @@
     }
    ]
   },
-  "ga12_5/AutomatFlueGasTemp": {
-   "circuit": "ga12_5",
-   "name": "AutomatFlueGasTemp",
-   "address": "f8",
-   "device": "gas-boiler-a-5",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Flue gas temperature (automat)",
-    "fr": "Température des fumées (automate)",
-    "de": "Abgastemperatur (Automat)",
-    "nl": "Rookgastemperatuur (automaat)",
-    "pl": "Temperatura spalin (automat)",
-    "it": "Temperatura fumi (centralina)"
-   },
-   "description": {
-    "en": "flue gas temperature of the boiler automat, RAM 0x60; hypothesis, not established",
-    "fr": "température des fumées de l'automate de la chaudière, RAM 0x60 ; hypothèse, non établie",
-    "de": "Abgastemperatur des Feuerungsautomaten, RAM 0x60; Hypothese, nicht belegt",
-    "nl": "rookgastemperatuur van de branderautomaat, RAM 0x60; hypothese, niet vastgesteld",
-    "pl": "temperatura spalin automatu kotła, RAM 0x60; hipoteza, nieustalona",
-    "it": "temperatura fumi della centralina caldaia, RAM 0x60; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "wtc45a-third-party-data"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h053",
-    "claim": "RAM byte 0x60 of the gas automat 12.xx holds flue gas temperature, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
-    "expect": {
-     "range": [
-      -40,
-      127
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the same value on the boiler display or in the vendor tool at the same moment",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-A with the gas automat 12.xx (board 366)"
-     ],
-     "software": [
-      "1200"
-     ],
-     "note": "its bytes and the panel value at the same moment, from the owner of such an automat, settle it; reports through the add-on's GitHub report"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "wtc-0012366-ram-60-tabgas: symbol file 0012366, boiler window; the simulator did not answer these items"
-     },
-     {
-      "kind": "report",
-      "note": "one owner reports the answer and values, no bytes (WTC 15-A, software 12.00, 2026-12-22)"
-     },
-     {
-      "kind": "vendor-tool",
-      "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 96,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "fluegastemp",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "flue gas temperature",
-      "fr": "température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "rookgastemperatuur",
-      "pl": "temperatura spalin",
-      "it": "temperatura fumi"
-     },
-     "label": {
-      "en": "Flue gas temperature",
-      "fr": "Température des fumées",
-      "de": "Abgastemperatur",
-      "nl": "Rookgastemperatuur",
-      "pl": "Temperatura spalin",
-      "it": "Temperatura fumi"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
   "ga12_5/AutomatBufferTemp": {
    "circuit": "ga12_5",
    "name": "AutomatBufferTemp",
@@ -574345,7 +574078,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h055",
-    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; reported to answer on one WTC 15-A, not established.",
+    "claim": "RAM byte 0x68 of the gas automat 12.xx holds flow temperature of the eSTB sensor, as the vendor tool's symbol file 0012366 places it; answered on one WTC 15-A, not established.",
     "expect": {
      "range": [
       -40,
@@ -574378,6 +574111,10 @@
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: place and coding shown as claimed; no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 15-A 12.00, its owner, 2026-12-28 and 29: 34, 31, 68 and 68 °C against 33, 32, 68 and 71 in the status of the same pass; not compared with the panel"
      }
     ],
     "memory": {
@@ -594149,7 +593886,8 @@
    "poll": "on_demand",
    "poll_basis": "record",
    "evidence": [
-    "wtc25a-sw0315-counters-since-reset"
+    "wtc25a-sw0315-counters-since-reset",
+    "wtc25a-sw0315-panel-2026-12-31"
    ],
    "compose": false,
    "fields": [
@@ -643411,12 +643149,10 @@
    "ga12/AutomatDemandBits",
    "ga12/AutomatReleaseBits",
    "ga12/AutomatInputs",
-   "ga12/AutomatChangeoverValve",
    "ga12/AutomatOutputs",
    "ga12/AutomatIgnition",
    "ga12/AutomatSeparatorByte",
    "ga12/AutomatOutsideTemp",
-   "ga12/AutomatFlueGasTemp",
    "ga12/AutomatBufferTemp",
    "ga12/AutomatSupplyTemp",
    "ga12/AutomatIonisation",
@@ -643558,12 +643294,10 @@
    "ga12_2/AutomatDemandBits",
    "ga12_2/AutomatReleaseBits",
    "ga12_2/AutomatInputs",
-   "ga12_2/AutomatChangeoverValve",
    "ga12_2/AutomatOutputs",
    "ga12_2/AutomatIgnition",
    "ga12_2/AutomatSeparatorByte",
    "ga12_2/AutomatOutsideTemp",
-   "ga12_2/AutomatFlueGasTemp",
    "ga12_2/AutomatBufferTemp",
    "ga12_2/AutomatSupplyTemp",
    "ga12_2/AutomatIonisation",
@@ -643862,12 +643596,10 @@
    "ga12_3/AutomatDemandBits",
    "ga12_3/AutomatReleaseBits",
    "ga12_3/AutomatInputs",
-   "ga12_3/AutomatChangeoverValve",
    "ga12_3/AutomatOutputs",
    "ga12_3/AutomatIgnition",
    "ga12_3/AutomatSeparatorByte",
    "ga12_3/AutomatOutsideTemp",
-   "ga12_3/AutomatFlueGasTemp",
    "ga12_3/AutomatBufferTemp",
    "ga12_3/AutomatSupplyTemp",
    "ga12_3/AutomatIonisation",
@@ -644162,12 +643894,10 @@
    "ga12_4/AutomatDemandBits",
    "ga12_4/AutomatReleaseBits",
    "ga12_4/AutomatInputs",
-   "ga12_4/AutomatChangeoverValve",
    "ga12_4/AutomatOutputs",
    "ga12_4/AutomatIgnition",
    "ga12_4/AutomatSeparatorByte",
    "ga12_4/AutomatOutsideTemp",
-   "ga12_4/AutomatFlueGasTemp",
    "ga12_4/AutomatBufferTemp",
    "ga12_4/AutomatSupplyTemp",
    "ga12_4/AutomatIonisation",
@@ -644301,12 +644031,10 @@
    "ga12_5/AutomatDemandBits",
    "ga12_5/AutomatReleaseBits",
    "ga12_5/AutomatInputs",
-   "ga12_5/AutomatChangeoverValve",
    "ga12_5/AutomatOutputs",
    "ga12_5/AutomatIgnition",
    "ga12_5/AutomatSeparatorByte",
    "ga12_5/AutomatOutsideTemp",
-   "ga12_5/AutomatFlueGasTemp",
    "ga12_5/AutomatBufferTemp",
    "ga12_5/AutomatSupplyTemp",
    "ga12_5/AutomatIonisation",

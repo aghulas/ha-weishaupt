@@ -23,12 +23,13 @@ KEYS = {"RoomNormalTemp": {"step": 0.5}, "RoomSetbackTemp": {"step": 0.5}, "DHWS
 
 
 def _with_key(monkeypatch, names=KEYS, circuits=("fs1", "fs2", "fs3", "em2", "em3")) -> None:
-    """The definitions with `write.trial`, which the release of the tests does not have."""
+    """The definitions with `write.trial` on these settings only (the release has it from 4.13.0), whatever the release says."""
     plain = Model.from_dict.__func__
 
     def from_dict(cls, data):
         data = json.loads(json.dumps(data))
         for message in data["messages"].values():
+            (message.get("write") or {}).pop("trial", None)
             if message["name"] in names and message.get("write") and message["circuit"] in circuits:
                 message["write"]["trial"] = names[message["name"]]
         return plain(cls, data)
@@ -126,7 +127,9 @@ async def test_the_closed_list(page):
     assert not page.fake.writes
 
 
-async def test_without_the_key_nothing_is_offered(hass, fake, log, hass_ws_client):  # noqa: F811
+async def test_without_the_key_nothing_is_offered(hass, fake, log, hass_ws_client, monkeypatch):  # noqa: F811
+    """Definitions before 4.13.0."""
+    _with_key(monkeypatch, {})
     entry, writer = await writing(hass, fake, log)
     page = Page(hass, fake, entry, await hass_ws_client(hass))
     assert NORMAL in writer.specs

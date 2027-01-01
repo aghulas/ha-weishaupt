@@ -28,7 +28,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.12.0"
+    assert release_of(model.version) == "4.13.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -49,7 +49,7 @@ def test_model_of_the_release(model):
     # 124 more hypotheses of the manager and the room units
     # 4.9.0: the hot-water setpoint in force of the WTC-GB (5 hypotheses) is an alternate, or gone on boiler E; one more of
     # the WRSol. Nothing public is added or removed: 97 more settings are written
-    assert len(model.messages) == 3482 and len(model.hypotheses) == 1016
+    assert len(model.messages) == 3482 and len(model.hypotheses) == 1006
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
                                      *(f"gas-boiler-a-{n}" for n in range(2, 6)), "gas-boiler-a-early", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
@@ -326,9 +326,11 @@ def test_fixtures_of_the_release(model, golden):
     # 4.11.0: 55 more: 20 of the ten readings of ga216 it makes public, I40 and I41 of ga315, P10 of bc1 and bc2, the status a
     # WCM-SOL receives, 14 parameters of the oil boiler,
     # 4 of the user settings of ga216 and ga315, 12 of messages already captured
-    assert len(readings) == 1924 and len(captured) == 910
+    # 4.12.1: 4 of ga315 beside its panel; 4.13.0: 17 of ga12, its seven requests for stored settings and the two readings
+    # it makes public, captured for the first time, and 4 of its status
+    assert len(readings) == 1945 and len(captured) == 919
     # the oil boiler's readings are a third party's: 29 of its messages (43 before 4.11.0) (fault memory entries, some parameters)
-    # were not captured, nor the installer parameters of the WTC-A 12.00 (read from memory, never seen answered);
+    # were not captured (the installer parameters of the WTC-A 12.00 are, from 4.13.0);
     # every other readable message was
     uncaptured = read - captured
     # (3.2.1: bc2/Inputs, read only on bc1 as a burner started and stopped, bc2 being off; 3.3.0: the 162 messages
@@ -354,8 +356,7 @@ def test_fixtures_of_the_release(model, golden):
     # 4.6.0: new or no longer hypotheses, not answered yet to the definitions' own request
     added_4_6 = ADDED_4_6 & uncaptured
     assert added_4_6 == {
-        "bc2/BurnerHoursAtService", "fs2/DHWSwitchDiff",  # 4.9.0: 7 more were read; 4.9.3: fs1 and fs3
-        *(f"ga12/InstallerParameters{n}" for n in (8, 9, 10, 11))}  # 4.7.0: the three of ga306 are captured (a third party's)
+        "bc2/BurnerHoursAtService", "fs2/DHWSwitchDiff"}  # 4.9.0: 7 more were read; 4.9.3: fs1 and fs3; 4.13.0: 8 to 11 of ga12; 4.7.0: the three of ga306 are captured (a third party's)
     uncaptured -= added | added_4_6
     # 4.6.0: the five of ga315 are captured (a third party's)
     # 4.8.0: the user settings of the WTC-A automats, of which the fixtures hold no telegram
@@ -363,9 +364,8 @@ def test_fixtures_of_the_release(model, golden):
     settings = {"ga12/UserSettings"}
     assert settings <= uncaptured
     uncaptured -= settings
-    assert len(uncaptured) == 33 and {key.split("/")[0] for key in uncaptured} == {"ob", "ga12", "bc2"}
-    assert {key for key in uncaptured if key.startswith("ga12/")} == {
-        "ga12/InstallerParameters", "ga12/InstallerParameters2", "ga12/InstallerParameters3"}
+    assert len(uncaptured) == 30 and {key.split("/")[0] for key in uncaptured} == {"ob", "bc2"}
+    assert not [key for key in uncaptured if key.startswith("ga12/")]  # 4.13.0: its stored settings are captured
     assert {key for key in uncaptured if key.startswith("bc2/")} == {"bc2/Inputs"}
     texts: dict[str, set[str]] = {}
     for reading in answered:

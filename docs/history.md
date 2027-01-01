@@ -4,7 +4,7 @@ The release notes on GitHub give each version in full; here only what changed wh
 
 From 2027.1.0 on, the number is the year, the month and a count, as in Home Assistant.
 
-- 2027.1.2 (@DATE@): **find where a setting is kept**, on the page *Checks*: you change a setting at a room unit or a heating module and put it back,
+- 2027.1.2 (2027-01-01): **find where a setting is kept**, on the page *Checks*: you change a setting at a room unit or a heating module and put it back,
   the page shows which values moved. It writes nothing, and reminds you of the first value until it is back.
   **Try a write**, on the same page and only with writes open: a room temperature or the hot water setpoint is moved by one step, read back, and put back. Definitions 4.13.0.
 - 2027.1.1 (2026-12-31): **the page *Checks* asks questions** your devices can settle, five at most at a time, with the definitions 4.12.0. Answers stay on

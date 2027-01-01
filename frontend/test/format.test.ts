@@ -329,7 +329,10 @@ test("dragRange and search/filters: accent-insensitive multi-term matching and q
   assert.ok(!matchesRow(r, "", "unread", readings, "fr"));
   assert.ok(matchesRow(r, "", "unread", {}, "fr"));
   assert.ok(!matchesRow(row({ writable: null }), "", "writable", readings, "fr"));
-  assert.ok(!matchesRow(row({ writable, edited_on: { device: { en: "RU1" }, key: "x" } }), "", "writable", readings, "fr"));
+  // kept by another room unit: changed from here while that one takes writes
+  const kept = { edited_on: { device: { en: "RU1" }, key: "x" } };
+  assert.ok(matchesRow(row({ writable: { ...writable, offered: true }, ...kept }), "", "writable", readings, "fr"));
+  assert.ok(!matchesRow(row({ writable: { ...writable, offered: false }, ...kept }), "", "writable", readings, "fr"));
 });
 
 test("vendor codes: search without case and spaces, sort, tooltip, report and CSV", async () => {

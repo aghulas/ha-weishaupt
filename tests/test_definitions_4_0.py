@@ -452,7 +452,7 @@ def test_room_unit_2_reads_the_holiday_period_of_room_unit_1(model):
 async def test_the_former_holiday_numbers_of_room_unit_2_go(hass, fake, log, entity_registry_enabled_by_default):
     """Updated from 2.6.0 or 2.7.0b1, which offered the six as numbers: at the set-up they are stale and removed from the
     registry, as any entity the metadata no longer yields; one the user renamed stays, named in the repair
-    `stale_entities`. The sensors stay; the panel rows are read only and point to room unit 1."""
+    `stale_entities`. The sensors stay; the panel rows point to room unit 1, which a change is written to."""
     entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
     registry = er.async_get(hass)
     numbers = {name: registry.async_get_or_create(
@@ -472,7 +472,7 @@ async def test_the_former_holiday_numbers_of_room_unit_2_go(hass, fake, log, ent
     rows = {r["message"]: r for d in panel.tree(hass, hub)["devices"] for r in d["rows"]}
     for name in HOLIDAY:
         row = rows[f"fs2/{name}"]
-        assert row["writable"] is None
+        assert row["writable"]["key"] == f"fs1/{name}"  # edited there too, written on room unit 1
         assert row["edited_on"] == {"device": hub.model.devices["room1"].label, "key": f"fs1/{name}"}
         assert rows[f"fs1/{name}"]["writable"]["offered"]
 

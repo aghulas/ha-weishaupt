@@ -403,6 +403,26 @@ test("a setting not offered: its reason when the integration gives one, never th
   assert.match(cell("writes_disabled"), /writes are not enabled/);
 });
 
+test("a setting another room unit keeps: edited on its own row, told that both circuits change; else where to", () => {
+  const { p } = panel();
+  p._tree = { devices: [], writes: { switch: true } };
+  const row = (offered: boolean | null): object => ({
+    key: "fs2/RoomSetbackTemp/value", index: 0, kind: "setting", label: { en: "Setback" }, unit: "°C", values: null, range: null,
+    messages: ["fs2/RoomSetbackTemp"], vendor_codes: [], absent: null, edited_on: { device: { en: "Room unit 1" }, key: "fs1/RoomSetbackTemp" },
+    writable: offered === null ? null : { risk: "comfort", through: "fs1", offered, why_not: offered ? null : "writes_disabled",
+      key: "fs1/RoomSetbackTemp", source: "ff", address: "35", register: "08 00", options: null, minimum: 10, maximum: 21.5, step: 0.5 },
+  });
+  const cell = markup(p._writeCell(row(true)));
+  assert.match(cell, /shared with Room unit 1/);
+  assert.match(cell, /data-edit=/);
+  assert.doesNotMatch(cell, /through fs1/);
+  for (const closed of [false, null]) {
+    assert.match(markup(p._writeCell(row(closed))), /kept by Room unit 1: changed there/);
+    assert.doesNotMatch(markup(p._writeCell(row(closed))), /data-edit=/);
+  }
+  assert.match(markup(p._editForm(row(true))), /data-shared>This setting is the one of Room unit 1[^<]*both circuits change/);
+});
+
 test("a heating module at the address of a room unit: said once at the top, in the language of the panel", () => {
   const { p } = panel();
   p.hass.language = "fr";

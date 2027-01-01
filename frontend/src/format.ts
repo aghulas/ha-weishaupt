@@ -128,7 +128,7 @@ export function foldUnread(
   rows: Row[], readings: Record<string, Reading | null>, keep: (row: Row) => boolean = () => false,
 ): { shown: Row[]; folded: Row[] } {
   const unread = (row: Row): boolean => readingOf(row, readings) === null && missingReason(row) !== "waiting"
-    && !(row.writable?.offered && !row.edited_on) && !keep(row);
+    && !row.writable?.offered && !keep(row);
   const folded = rows.filter(unread);
   if (folded.length < FOLD_FROM || folded.length === rows.length) return { shown: rows, folded: [] };
   return { shown: rows.filter((row) => !unread(row)), folded };
@@ -641,7 +641,7 @@ export function matchesRow(
   readings: Record<string, Reading | null>,
   language: string,
 ): boolean {
-  if (filter === "writable" && (!row.writable || row.edited_on)) return false;
+  if (filter === "writable" && (!row.writable || (row.edited_on && !row.writable.offered))) return false;
   if (filter === "followed" && !row.listened && !row.follow?.enabled) return false;
   if (filter === "unread" && readingOf(row, readings) !== null) return false;
   const terms = fold(query).trim().split(/\s+/).filter(Boolean);

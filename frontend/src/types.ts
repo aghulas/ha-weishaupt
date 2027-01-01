@@ -64,7 +64,7 @@ export interface Row {
   absent: number | null; // the value the device sends when the sensor is not fitted
   absent_below?: number | null; // and any value under this one (a room unit that sends no room temperature)
   off?: number | null; // the value a setting holds for "off", outside its range (definitions 3.9.0 and later)
-  edited_on: { device: Labels; key: string } | null; // read from another device's store: changed there
+  edited_on: { device: Labels; key: string } | null; // kept by another device: `writable`, if offered, is written there
   entity_id: string | null;
   follow: Follow | null; // the sensor that keeps this row up to date, enabled or not
   listened: boolean; // an enabled entity reads it

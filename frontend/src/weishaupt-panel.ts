@@ -1210,12 +1210,14 @@ export class WeishauptPanel extends LitElement {
   private _writeCell(row: Row): TemplateResult {
     const lang = this._lang;
     const writable = row.writable;
-    if (row.edited_on) {
+    if (row.edited_on && !writable?.offered) {
       return html`<span class="secondary">${t(lang, "edited_on_setting", { device: label(row.edited_on.device, lang) })}</span>`;
     }
     if (!writable) return html`<span class="secondary">${t(lang, "read_only")}</span>`;
     const result = this._rowResult[row.key];
-    const badge = html`<span class="badge ${writable.risk}">${t(lang, writable.risk)}</span>${writable.through
+    const badge = html`<span class="badge ${writable.risk}">${t(lang, writable.risk)}</span>${row.edited_on
+        ? html`<div class="secondary">${t(lang, "shared_setting", { device: label(row.edited_on.device, lang) })}</div>`
+        : writable.through
         ? html`<div class="secondary">${t(lang, "through", { circuit: writable.through })}</div>`
         : nothing}`;
     let action: TemplateResult | typeof nothing = nothing;
@@ -1288,6 +1290,8 @@ export class WeishauptPanel extends LitElement {
           ${t(lang, "current")}${lang === "fr" ? " " : ""}: ${formatValue(row, reading, lang) ?? "-"}
         </div>
         ${this._curvePreviewLine(row)}
+        ${row.edited_on
+          ? html`<div class="message warning" data-shared>${t(lang, "shared_setting_note", { device: label(row.edited_on.device, lang) })}</div>` : nothing}
         <div class="secondary">${t(lang, writable.risk === "comfort" ? "comfort_note" : writable.risk === "boiler" ? "boiler_note" : "regulation_note")}</div>
         ${this._technical(t(lang, "path_short", {
           address: writable.address ?? "", register: writable.register ?? "", source: writable.source,
@@ -2049,7 +2053,7 @@ export class WeishauptPanel extends LitElement {
       ${(device.curves ?? [])
         .filter((curve) => sections.some(([, rows]) => rows.some((row) => row.key === curve.inputs.slope)))
         .map((curve) => this._curveView(curve))}
-      ${sections.some(([, rows]) => rows.some((row) => row.writable?.offered && !row.edited_on))
+      ${sections.some(([, rows]) => rows.some((row) => row.writable?.offered))
         ? html`<p class="secondary">${t(lang, "write_hint")}</p>` : nothing}
       ${sections.map(
         ([m, rows]) => {

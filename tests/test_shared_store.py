@@ -1,6 +1,7 @@
 """A device that reads a program or a setting from another device's store (room unit 2 from room unit 1): a write
 to it is acknowledged and not kept. With the metadata marker `shared_with` (definitions 0.5.15 and later), nothing is
-ever written to it, even with write conditions; it is shown read only with where it is changed. Without the marker,
+ever written to it, even with write conditions; a program is shown read only with where it is changed, a setting is edited
+on its own row and written to the device that keeps it. Without the marker,
 nothing changes: the programs of room unit 2 have no write conditions in the definitions (nor, from 0.6.0, its setback
 and frost protection temperatures), so are never written."""
 from __future__ import annotations
@@ -43,6 +44,9 @@ def _metadata_with_shared_store(hass) -> None:
                 assert message["shared_with"] == owner
                 message["write"] = copy.deepcopy(messages[owner]["write"])
     _metadata_beside(hass, change)
+
+
+SHARED_SETTINGS = 25
 
 
 async def test_a_shared_program_is_never_written_and_says_where_to_change_it(hass, fake, log,
@@ -88,6 +92,28 @@ async def test_a_shared_setting_is_not_offered(hass, fake, log):
     row = next(r for d in panel.tree(hass, entry.runtime_data)["devices"] if d["id"] == "room2"
                for r in d["rows"] if r["message"] == "fs2/RoomSetbackTemp")
     assert row["edited_on"]["key"] == "fs1/RoomSetbackTemp"
+    # the panel edits it on the page of room unit 2 too: written on room unit 1, whose range and conditions hold
+    assert row["writable"]["offered"] and row["writable"]["key"] == "fs1/RoomSetbackTemp"
+    assert row["writable"]["address"] == "35" and row["range"] == {"min": 10.0, "max": 21.5, "step": 0.5}
+
+
+async def test_every_shared_setting_of_room_unit_2_is_edited_on_its_page(hass, fake, log):
+    """Each setting room unit 1 keeps and writes: offered on the page of room unit 2, under the key of room unit 1.
+    With the writes off, neither page offers it; the screed drying is offered nowhere."""
+    entry = make_entry(hass, fake, writes_enabled=True, telegram_db=log)
+    await setup(hass, entry)
+    hub = entry.runtime_data
+
+    def rows():
+        return {r["message"]: r for d in panel.tree(hass, hub)["devices"] if d["id"] == "room2" for r in d["rows"]}
+
+    kept = {key: row for key, row in rows().items() if row["edited_on"]}
+    assert len(kept) == SHARED_SETTINGS and "fs2/HolidayStartYear" in kept
+    for key, row in kept.items():
+        name = key.partition("/")[2]
+        assert row["edited_on"]["key"] == row["writable"]["key"] == f"fs1/{name}" and row["writable"]["offered"], key
+        assert key not in hub.writer.specs  # no entity, no action of its own
+    assert rows()["fs2/ScreedDryingFunction"]["writable"] is None
 
 
 async def test_as_shipped_room_unit_2_points_to_room_unit_1(hass, fake, log):

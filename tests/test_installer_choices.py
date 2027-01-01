@@ -144,7 +144,7 @@ async def test_a_value_kept_by_another_room_unit(hass, fake, log):
         await writer.async_write(SHARED, 1, None, confirmed=True)
     assert refused.value.code == "not_writable" and fake.writes == []
     rows = {row["message"]: row for device in tree(hass, entry.runtime_data)["devices"] for row in device["rows"]}
-    assert rows[SHARED]["edited_on"]["key"] == KEPT and rows[SHARED]["writable"] is None
+    assert rows[SHARED]["edited_on"]["key"] == KEPT and rows[SHARED]["writable"]["key"] == KEPT
     assert rows[KEPT]["edited_on"] is None and rows[KEPT]["writable"]["offered"]
 
 

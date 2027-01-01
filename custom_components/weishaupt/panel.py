@@ -650,6 +650,11 @@ def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]
     # a register also read by another message of the device: the value of whichever is read, the write conditions
     # of the writable one, and its entity, where the change is made
     writable = next((m for m in [message, *twins] if m.write is not None), None)
+    # kept by another room unit, which answers for this one: written there, from here too, and both circuits change.
+    # What a heating module in place of a room unit holds is its own
+    kept = None if not message.shared_with or hub.heating_module(message.circuit) else hub.model.messages.get(message.shared_with)
+    if kept is not None:
+        writable = kept if kept.write is not None else None
     write = writable.write if writable else None
     through = writable if writable is not None and writable is not message else None
     other = through.field(fld.name) if through else None
@@ -671,11 +676,8 @@ def _row(hub: Hub, message: Message, fld: Field, links: dict[str, dict[str, str]
         "writable": None if write is None else _writable(hub, writable, write, through, fld),
         "messages": [message.key, *(m.key for m in twins)],  # read by any: the first with a reading is shown
         "read": any(m in hub.usable and m not in hub.left_out for m in [message.key, *(t.key for t in twins)]), "passive": message.passive,
-        # what a heating module in place of a room unit holds is not kept by another room unit
-        "edited_on": None if not message.shared_with or message.shared_with not in hub.model.messages
-        or hub.heating_module(message.circuit) else {
-            "device": hub.model.devices[hub.model.messages[message.shared_with].device].label,
-            "key": message.shared_with},
+        # the device that keeps the value: `writable`, where offered, is written there
+        "edited_on": None if kept is None else {"device": hub.model.devices[kept.device].label, "key": kept.key},
         "absent": fld.absent if fld.absent is not None else (ABSENT.get(device_type) if fld.unit == "°C" else None),
         "absent_below": fld.absent_below,  # and any value strictly below this one (a room unit's about -100)
         "off": fld.off,  # the value a setting holds for "off", outside its range (3.9.0: the frost protection limit)

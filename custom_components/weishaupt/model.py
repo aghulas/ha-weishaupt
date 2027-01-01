@@ -53,6 +53,9 @@ QUESTION_LEVELS = ("display", "user", "installer")  # of the display's menus: a 
 # metadata of 5.0.0 says so (`renamed_from`); the one before cannot, and ebusd or the bridge may be updated first.
 NAMES_FROM_5 = {("Status", "burnerrunning"): "burnerheating", ("Status", "ukn2_8"): "error",
                 ("PowerDemand", "ukn2"): "action"}
+# The phases 7 to 9 of a WTC-A up to 4.x, and from 5.0.0 on: the same numbers, 7 and 8, under other names; 9 was never
+# seen and is gone. ebusd or the bridge may have the other list (`_phases_of_5`, `signed_values`).
+PHASES_FROM_5 = {"GasValve1Check": "GasValveCheck", "GasValve2Check": "PostPurge"}
 # ebusd access levels of the definitions 4.0.0
 INSTALL_LEVEL = "install"
 HYPOTHESIS_LEVEL = "NOT_YET_CONFIRMED"
@@ -1210,7 +1213,8 @@ def _difference(message: Message, definition) -> str:
             expected = ";".join(f"{raw}={name}" for raw, name in sorted(ours.values.items(), key=lambda i: int(i[0])))
         else:
             expected = "" if ours.divisor is None else str(ours.divisor)
-        if theirs.divisor_or_values != expected and not _fewer_values(theirs.divisor_or_values, ours.values):
+        if theirs.divisor_or_values != expected and not _fewer_values(
+                theirs.divisor_or_values, ours.values) and not _phases_of_5(ours, theirs.divisor_or_values, expected):
             return f"{ours.name}: divisor or values {theirs.divisor_or_values!r}, expected {expected!r}"
         if theirs.unit != (ours.unit or ""):
             return f"{ours.name}: unit {theirs.unit!r}, expected {ours.unit!r}"
@@ -1251,12 +1255,28 @@ def signed_text(fld: Field, text: str) -> str:
 
 def signed_values(message: Message, values: tuple[str, ...]) -> tuple[str, ...]:
     """The values of a reading of `message`, each as `signed_text` gives it; the number of a field the definitions 5.0.0
-    renamed and gave a list of values, which an ebusd before prints bare, by its name in that list."""
+    renamed and gave a list of values, which an ebusd before prints bare, by its name in that list; a phase of the
+    WTC-A under the name of the other side (`PHASES_FROM_5`) by its name in the metadata."""
     def shown(fld: Field, text: str) -> str:
+        if fld.name == "operatingphase" and fld.values and text not in (names := fld.values.values()):
+            return next((name for pair in PHASES_FROM_5.items() if text in pair for name in pair if name in names), text)
         return fld.values.get(text, text) if fld.values and _renamed_in_5(message, fld) else signed_text(fld, text)
 
     return tuple(shown(message.fields[index], text) if index < len(message.fields) else text
                  for index, text in enumerate(values))
+
+
+def _phases_of_5(ours: Field, loaded: str, expected: str) -> bool:
+    """Whether the two lists of phases differ only as 5.0.0 changed that of the WTC-A (`PHASES_FROM_5`)."""
+    def split(text: str) -> tuple[set[str], set[str]]:
+        late = {item for item in text.split(";") if item[:2] in ("7=", "8=", "9=")}
+        return set(text.split(";")) - late, late
+
+    before = {"7=GasValve1Check", "8=GasValve2Check", "9=PostPurge"}
+    after = {"7=GasValveCheck", "8=PostPurge"}
+    (same, late), (same_expected, late_expected) = split(loaded), split(expected)
+    return ours.name == "operatingphase" and same == same_expected and {
+        frozenset(late), frozenset(late_expected)} == {frozenset(before), frozenset(after)}
 
 
 def _fewer_values(loaded: str, ours: dict[str, str] | None) -> bool:

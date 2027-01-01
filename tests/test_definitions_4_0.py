@@ -88,7 +88,7 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # the installer level: 130 settings (41 up to 4.8.0, 128 up to 4.9.2), among them the system manager's hot-water setpoint; the holiday dates are
     # user settings (comfort) from 4.0.0
     levels = {k: m.write.level for k, m in model.messages.items() if m.write is not None}
-    assert sum(1 for level in levels.values() if level == INSTALL_LEVEL) == 133
+    assert sum(1 for level in levels.values() if level == INSTALL_LEVEL) == 139
     assert model.messages["ka/DHWSetpoint"].write.level == INSTALL_LEVEL
     assert model.messages["fs1/HolidayStartDay"].write.risk == "comfort"
     assert model.messages["em2/GradientCurve"].write.risk == "regulation"

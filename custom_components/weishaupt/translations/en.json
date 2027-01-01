@@ -1898,6 +1898,66 @@
       }
     },
     "select": {
+      "manager_boilersequence1first": {
+        "name": "Boiler sequence 1, first (setting)",
+        "state": {
+          "a": "Boiler A",
+          "b": "Boiler B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boilersequence1second": {
+        "name": "Boiler sequence 1, second (setting)",
+        "state": {
+          "a": "Boiler A",
+          "b": "Boiler B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boilersequence2first": {
+        "name": "Boiler sequence 2, first (setting)",
+        "state": {
+          "a": "Boiler A",
+          "b": "Boiler B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boilersequence2second": {
+        "name": "Boiler sequence 2, second (setting)",
+        "state": {
+          "a": "Boiler A",
+          "b": "Boiler B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_circwithlegionella": {
         "name": "Circulation during legionella protection (setting)",
         "state": {
@@ -2067,6 +2127,14 @@
           "vendor_scheme": {
             "name": "Vendor code scheme"
           }
+        }
+      },
+      "module_inputh1function": {
+        "name": "Input H1 function (module) (setting)",
+        "state": {
+          "standby_frost_protection": "Standby with frost protection",
+          "heat_source_lock": "Heat source lock",
+          "circulation_request": "Circulation request"
         }
       },
       "module_operatingmode": {

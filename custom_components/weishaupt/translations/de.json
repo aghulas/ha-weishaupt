@@ -1898,6 +1898,66 @@
       }
     },
     "select": {
+      "manager_boilersequence1first": {
+        "name": "Kesselfolge 1, erste Stelle (Einstellung)",
+        "state": {
+          "a": "Kessel A",
+          "b": "Kessel B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "manager_boilersequence1second": {
+        "name": "Kesselfolge 1, zweite Stelle (Einstellung)",
+        "state": {
+          "a": "Kessel A",
+          "b": "Kessel B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "manager_boilersequence2first": {
+        "name": "Kesselfolge 2, erste Stelle (Einstellung)",
+        "state": {
+          "a": "Kessel A",
+          "b": "Kessel B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "manager_boilersequence2second": {
+        "name": "Kesselfolge 2, zweite Stelle (Einstellung)",
+        "state": {
+          "a": "Kessel A",
+          "b": "Kessel B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
       "manager_circwithlegionella": {
         "name": "Zirkulation während der Legionellenschutzfunktion (Einstellung)",
         "state": {
@@ -2067,6 +2127,14 @@
           "vendor_scheme": {
             "name": "Herstellercode-Schema"
           }
+        }
+      },
+      "module_inputh1function": {
+        "name": "Funktion Eingang H1 (Modul) (Einstellung)",
+        "state": {
+          "standby_frost_protection": "Standby mit Frostschutz",
+          "heat_source_lock": "Wärmeerzeugersperre",
+          "circulation_request": "Zirkulationsanforderung"
         }
       },
       "module_operatingmode": {

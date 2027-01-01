@@ -1898,6 +1898,66 @@
       }
     },
     "select": {
+      "manager_boilersequence1first": {
+        "name": "Ketelvolgorde 1, eerste positie (instelling)",
+        "state": {
+          "a": "Ketel A",
+          "b": "Ketel B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "manager_boilersequence1second": {
+        "name": "Ketelvolgorde 1, tweede positie (instelling)",
+        "state": {
+          "a": "Ketel A",
+          "b": "Ketel B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "manager_boilersequence2first": {
+        "name": "Ketelvolgorde 2, eerste positie (instelling)",
+        "state": {
+          "a": "Ketel A",
+          "b": "Ketel B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "manager_boilersequence2second": {
+        "name": "Ketelvolgorde 2, tweede positie (instelling)",
+        "state": {
+          "a": "Ketel A",
+          "b": "Ketel B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
       "manager_circwithlegionella": {
         "name": "Circulatie tijdens de legionellenbeschermingsfunctie (instelling)",
         "state": {
@@ -2067,6 +2127,14 @@
           "vendor_scheme": {
             "name": "Codeschema van de fabrikant"
           }
+        }
+      },
+      "module_inputh1function": {
+        "name": "Functie ingang H1 (module) (instelling)",
+        "state": {
+          "standby_frost_protection": "Stand-by met vorstbeveiliging",
+          "heat_source_lock": "Blokkering warmteopwekker",
+          "circulation_request": "Circulatieaanvraag"
         }
       },
       "module_operatingmode": {

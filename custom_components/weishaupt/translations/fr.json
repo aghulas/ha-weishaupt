@@ -1898,6 +1898,66 @@
       }
     },
     "select": {
+      "manager_boilersequence1first": {
+        "name": "Ordre des chaudières 1, première (réglage)",
+        "state": {
+          "a": "Chaudière A",
+          "b": "Chaudière B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "manager_boilersequence1second": {
+        "name": "Ordre des chaudières 1, deuxième (réglage)",
+        "state": {
+          "a": "Chaudière A",
+          "b": "Chaudière B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "manager_boilersequence2first": {
+        "name": "Ordre des chaudières 2, première (réglage)",
+        "state": {
+          "a": "Chaudière A",
+          "b": "Chaudière B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
+      "manager_boilersequence2second": {
+        "name": "Ordre des chaudières 2, deuxième (réglage)",
+        "state": {
+          "a": "Chaudière A",
+          "b": "Chaudière B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Code constructeur"
+          },
+          "vendor_scheme": {
+            "name": "Numérotation du code constructeur"
+          }
+        }
+      },
       "manager_circwithlegionella": {
         "name": "Circulation ECS pendant la fonction anti-légionelle (réglage)",
         "state": {
@@ -2067,6 +2127,14 @@
           "vendor_scheme": {
             "name": "Numérotation du code constructeur"
           }
+        }
+      },
+      "module_inputh1function": {
+        "name": "Fonction entrée H1 (module) (réglage)",
+        "state": {
+          "standby_frost_protection": "Veille avec protection hors-gel",
+          "heat_source_lock": "Blocage du générateur",
+          "circulation_request": "Demande de bouclage"
         }
       },
       "module_operatingmode": {

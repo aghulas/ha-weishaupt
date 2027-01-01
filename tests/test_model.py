@@ -165,7 +165,7 @@ def test_entities(model):
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
     """The value of a writable setting stays a sensor; the number entity comes on top, with writes enabled."""
     writable = [e for e in model.value_entities if e.message.writable]
-    assert len(writable) == 187 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
+    assert len(writable) == 193 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
     # 4.9.0: 97 more; 4.9.3: the hot-water switching differential of fs1 and fs3; 4.10.0: P42 of the WTC-A 03.15
     assert {e.message.key for e in writable if e.platform == "binary_sensor"} == {
         f"{circuit}/{name}" for circuit in ("ka", "fs1", "fs3") for name in ("CircWithLegionella", "LegionellaSolar")}
@@ -189,7 +189,7 @@ def test_one_number_per_writable_register(model):
     selects = {n.message.key: n for n in model.select_entities}
     # from 3.0.0 the control variation of the three room units is a value list: three selects, not numbers
     times = {n.message.key for n in model.time_entities}
-    assert len(writable) == 189 and len(numbers) == 134 and len(selects) == 51
+    assert len(writable) == 195 and len(numbers) == 134 and len(selects) == 57
     assert times == {f"{circuit}/LegionellaStartTime" for circuit in ("ka", "fs1", "fs3")}
     assert {"fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"} <= set(selects)
     variation = selects["fs1/ControlVariation"]
@@ -336,7 +336,8 @@ def test_fixtures_of_the_release(model, golden):
     # 4 of the user settings of ga216 and ga315, 12 of messages already captured
     # 4.12.1: 4 of ga315 beside its panel; 4.13.0: 17 of ga12, its seven requests for stored settings and the two readings
     # it makes public, captured for the first time, and 4 of its status
-    assert len(readings) == 1956 and len(captured) == 919
+    # 5.0.0: the writes of the boiler sequences (8) and of the input H1 of the modules (4)
+    assert len(readings) == 1968 and len(captured) == 919
     # the oil boiler's readings are a third party's: 29 of its messages (43 before 4.11.0) (fault memory entries, some parameters)
     # were not captured (the installer parameters of the WTC-A 12.00 are, from 4.13.0);
     # every other readable message was

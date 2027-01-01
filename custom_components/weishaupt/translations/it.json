@@ -1898,6 +1898,66 @@
       }
     },
     "select": {
+      "manager_boilersequence1first": {
+        "name": "Sequenza caldaie 1, prima (setting)",
+        "state": {
+          "a": "Caldaia A",
+          "b": "Caldaia B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boilersequence1second": {
+        "name": "Sequenza caldaie 1, seconda (setting)",
+        "state": {
+          "a": "Caldaia A",
+          "b": "Caldaia B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boilersequence2first": {
+        "name": "Sequenza caldaie 2, prima (setting)",
+        "state": {
+          "a": "Caldaia A",
+          "b": "Caldaia B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "manager_boilersequence2second": {
+        "name": "Sequenza caldaie 2, seconda (setting)",
+        "state": {
+          "a": "Caldaia A",
+          "b": "Caldaia B"
+        },
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
       "manager_circwithlegionella": {
         "name": "Ricircolo durante la protezione antilegionella (setting)",
         "state": {
@@ -2067,6 +2127,14 @@
           "vendor_scheme": {
             "name": "Vendor code scheme"
           }
+        }
+      },
+      "module_inputh1function": {
+        "name": "Funzione ingresso H1 (modulo) (setting)",
+        "state": {
+          "standby_frost_protection": "Standby con protezione antigelo",
+          "heat_source_lock": "Blocco del generatore di calore",
+          "circulation_request": "Richiesta di ricircolo"
         }
       },
       "module_operatingmode": {

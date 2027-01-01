@@ -95,7 +95,7 @@ async def test_entities_when_writes_are_enabled(hass, fake, log):
     assert writer.clock_writable
     assert len(writer.programs) == 12 and not [k for k in writer.programs if k.startswith("fs2/")]
     selects = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "select"]
-    assert len(selects) == 51 and not [e for e in selects if e.disabled_by]
+    assert len(selects) == 57 and not [e for e in selects if e.disabled_by]
     times = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "time"]
     assert len(times) == 3 and not [e for e in times if e.disabled_by]
     variation = next(e for e in selects if e.unique_id.endswith("_fs1/ControlVariation/value"))
@@ -444,7 +444,7 @@ async def test_diagnostics_carry_the_writes(hass, fake, log):
     await writer.async_write("em2/RoomSetbackTemp", 21.0, None)
     data = await async_get_config_entry_diagnostics(hass, entry)
     writes = data["writes"]
-    assert writes["capability"] == "present" and len(writes["writable"]) == 189
+    assert writes["capability"] == "present" and len(writes["writable"]) == 195
     assert writes["journal"][0]["result"] == "ok" and log not in str(data)
 
 

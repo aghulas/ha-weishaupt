@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "5.0.0-rc.2",
-  "commit": "7df1537e",
+  "version": "5.0.0-rc.4",
+  "commit": "ce899d82",
   "messages": 3617,
-  "csv_lines": 4087,
-  "loaded_by_ebusd": 4158,
-  "sidecar_sha256": "1e030b658080332b18718ae0301ffb76b69bead057acbbdb0db128d762b648ef"
+  "csv_lines": 4093,
+  "loaded_by_ebusd": 4164,
+  "sidecar_sha256": "2ad80ccb8bf4b26a0e6154bfe0ef481fbb2a01d59d463da9656c1ca783a20bd5"
  },
  "languages": [
   "en",
@@ -126211,8 +126211,17 @@
    "evidence": [
     "survey-reads",
     "vendor-tool-simulated-settings-2026-12-27",
+    "write-tests-5-2027-01-01",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "533",
@@ -126287,8 +126296,17 @@
    "evidence": [
     "survey-reads",
     "vendor-tool-simulated-settings-2026-12-27",
+    "write-tests-5-2027-01-01",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "533",
@@ -126364,8 +126382,17 @@
     "survey-reads",
     "vendor-tool-simulated-settings-2026-12-27",
     "sequence-change-hidden-settings-2026-12-28",
+    "write-tests-5-2027-01-01",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "534",
@@ -126440,8 +126467,17 @@
    "evidence": [
     "survey-reads",
     "vendor-tool-simulated-settings-2026-12-27",
+    "write-tests-5-2027-01-01",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "534",
@@ -383793,8 +383829,17 @@
    "poll_basis": "default",
    "evidence": [
     "module-hot-water-settings",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -387568,8 +387613,17 @@
    "poll_basis": "default",
    "evidence": [
     "module-hot-water-settings",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -646581,6 +646635,10 @@
    "ka/CircWithLegionella",
    "ka/SummerTimeStartMonth",
    "ka/SummerTimeEndMonth",
+   "ka/BoilerSequence1First",
+   "ka/BoilerSequence1Second",
+   "ka/BoilerSequence2First",
+   "ka/BoilerSequence2Second",
    "ka/LegionellaStartTime",
    "ka/OutputMFA1Function",
    "ka/OutputMFA2Function",
@@ -646602,10 +646660,12 @@
    "fs1/InputH1Function",
    "fs1/ReducedOperation",
    "fs1/BuildingConstruction",
+   "em2/InputH1Function",
    "em2/OperatingMode",
    "em2/PumpSpeedVariant",
    "em2/ReducedOperation",
    "em2/SolarYieldHC",
+   "em3/InputH1Function",
    "em3/OperatingMode",
    "em3/PumpSpeedVariant",
    "em3/ReducedOperation",
@@ -646645,6 +646705,10 @@
    "ka/SummerTimeStartMonth",
    "ka/SummerTimeEndDay",
    "ka/SummerTimeEndMonth",
+   "ka/BoilerSequence1First",
+   "ka/BoilerSequence1Second",
+   "ka/BoilerSequence2First",
+   "ka/BoilerSequence2Second",
    "ka/LegionellaStartTime",
    "ka/OutputMFA1Function",
    "ka/OutputMFA2Function",
@@ -646675,11 +646739,13 @@
    "fs1/HolidayEndYear",
    "fs1/ReducedOperation",
    "fs1/BuildingConstruction",
+   "em2/InputH1Function",
    "em2/OperatingMode",
    "em2/SolarSetpointReduction",
    "em2/PumpSpeedVariant",
    "em2/ReducedOperation",
    "em2/SolarYieldHC",
+   "em3/InputH1Function",
    "em3/OperatingMode",
    "em3/SolarSetpointReduction",
    "em3/PumpSpeedVariant",

@@ -51,14 +51,15 @@ CHOICES = {f"{circuit}/{name}" for name, circuits in {
     # 4.9.0, with the circuits of the settings above other than `ka`
     "OperatingMode": ("ka", *_ROOMS, *_MODULES), "DHWLoadingPriority": ("ka", "fs1", "fs2", "fs3"),
     "HeatingCircuitType": ("fs1", "fs2", "fs3"), "ReducedOperation": (*_ROOMS, *_MODULES),
-    "SummerTimeStartMonth": ("ka", *_ROOMS), "SummerTimeEndMonth": ("ka", *_ROOMS), "InputH1Function": ("ka", *_ROOMS),
+    "SummerTimeStartMonth": ("ka", *_ROOMS), "SummerTimeEndMonth": ("ka", *_ROOMS), "InputH1Function": ("ka", *_ROOMS, *_MODULES),
     "BuildingConstruction": _ROOMS, "PumpSpeedVariant": _MODULES, "SolarYieldHC": _MODULES,
     "SequenceChange": ("ka",), "InputN1Signal": ("ka",), "OutputMFA1Function": ("ka",), "OutputMFA2Function": ("ka",),
-    "OutputVAFunction": ("ka",)}.items() for circuit in circuits}
+    "OutputVAFunction": ("ka",), "BoilerSequence1First": ("ka",), "BoilerSequence1Second": ("ka",),
+    "BoilerSequence2First": ("ka",), "BoilerSequence2Second": ("ka",)}.items() for circuit in circuits}
 
 
 def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
-    """186 settings of one value: 132 numbers, 51 choices and 3 times of day. 87 up to definitions 4.8.0; 4.9.0 opens 97
+    """195 settings of one value: 135 numbers, 57 choices and 3 times of day. 87 up to definitions 4.8.0; 4.9.0 opens 97
     more, every one tried on an installation (test_definitions_4_9.py). The six holiday
     years were marked writable without a range up to 3.8.0 (read only); from 3.9.0 they take 0 to 99. From definitions 0.6.0 the setback and frost protection temperatures of room unit 2
     have no write line (the room unit shares the store of em1). The program slots and the date and time broadcast
@@ -67,7 +68,7 @@ def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
     unit 2 are read from room unit 1 (`shared_with`, no write line): not offered."""
     marked = {key for key, message in model.messages.items() if single_setting(message) is not None}
     assert set(specs) == marked - {"ga315/PumpSpeedMin"}  # 4.10.0: a boiler's, by the bridge only
-    assert len(specs) == 189 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
+    assert len(specs) == 195 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
     assert {key for key, spec in specs.items() if spec.values} == CHOICES
     assert {key for key, spec in specs.items() if isinstance(spec, TimeSpec)} == {
         "ka/LegionellaStartTime", "fs1/LegionellaStartTime", "fs3/LegionellaStartTime"}
@@ -77,13 +78,13 @@ def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
     # regulation, at the ebusd level `install` with 40 other settings; 17 regulation settings of the user level
     # (heating curves, frost protection, summer/winter change-over) stay confirmed here. 4.9.0: 97 more regulation
     # settings, 87 of them at the level `install`; the ten of the user level (the operating modes among them) are
-    # confirmed too. 4.9.3: 2 more, 5.0.0: 3 more, at the level `install`
-    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 160, "comfort": 29}
+    # confirmed too. 4.9.3: 2 more, 5.0.0: 9 more, at the level `install`
+    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 166, "comfort": 29}
     assert {key.split("/")[1] for key, spec in specs.items() if spec.risk == "comfort"} == {
         "RoomNormalTemp", "RoomSetbackTemp", "DHWSetpoint", "HolidayStartDay", "HolidayStartMonth",
         "HolidayStartYear", "HolidayEndDay", "HolidayEndMonth", "HolidayEndYear", "HolidayTempLevel"}
     levels = Counter((spec.risk, model.messages[key].write.level) for key, spec in specs.items())
-    assert levels == {("regulation", "install"): 133, ("comfort", None): 29, ("regulation", None): 27}
+    assert levels == {("regulation", "install"): 139, ("comfort", None): 29, ("regulation", None): 27}
     assert model.messages["ka/DHWSetpoint"].write.level == "install"
     for key, spec in specs.items():
         assert spec.risk == model.messages[key].write.risk, key
@@ -148,7 +149,7 @@ def test_every_captured_write_telegram_is_built_byte_for_byte(specs, captured):
     assert covered == set(specs)
     # from 3.0.0 the six captured writes of the control variation too, by the name of the entry; from 3.1.0 the two
     # of the de-couple maximum
-    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 383  # 4.9.3: 4 more; 4.9.0: 217 more; 3.2.1: the write test of the de-couple minimum; 3.9.0: the 12 of the holiday years (24, then 0); 4.0.0-rc.2: not the 12 of room unit 2's holiday dates
+    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 395  # 5.0.0: 12 more; 4.9.3: 4 more; 4.9.0: 217 more; 3.2.1: the write test of the de-couple minimum; 3.9.0: the 12 of the holiday years (24, then 0); 4.0.0-rc.2: not the 12 of room unit 2's holiday dates
 
 
 def test_the_changes_of_the_telegram_log(specs):
@@ -220,13 +221,23 @@ def test_a_write_definition_that_differs_leaves_the_setting_read_only(model, cha
 
 
 def test_what_the_definitions_do_not_open_is_not_offered(model, specs):
-    """Up to 4.8.0 the hot-water priority of the system manager was among them. From 4.9.0: the sequence of the boilers, the
-    adaptation of a heating module (it acknowledges the write and keeps its value), the pump control and the input H1 of
-    the modules, the screed drying, the operating mode of room unit 2 (that of heating module 2 acts)."""
-    for key in ("ka/BoilerSequence1First", "em2/Adaptation", "em3/Adaptation", "em2/PumpControl", "em2/InputH1Function",
-                "em3/InputH1Function", "fs1/ScreedDryingFunction", "fs2/OperatingMode"):
+    """Up to 4.8.0 the hot-water priority of the system manager was among them. Up to 4.13.1 the sequence of the boilers. From 4.9.0: the
+    adaptation of a heating module (it acknowledges the write and keeps its value), the pump control, the
+    screed drying, the operating mode of room unit 2 (that of heating module 2 acts)."""
+    for key in ("em2/Adaptation", "em3/Adaptation", "em2/PumpControl",
+                "fs1/ScreedDryingFunction", "fs2/OperatingMode"):
         assert model.messages[key].write is None and key not in specs, key
     assert model.messages["ka/DHWLoadingPriority"].writable
+
+
+def test_the_order_of_two_boilers(model, specs):
+    """From 5.0.0: the four places take the two boilers of the write test, and each says to change the other place too."""
+    for sequence in "12":
+        for place in ("First", "Second"):
+            key = f"ka/BoilerSequence{sequence}{place}"
+            assert specs[key].values == {0: "A", 1: "B"} and specs[key].risk == "regulation", key
+            about = model.messages[key].description
+            assert all(sequence in about[language] for language in ("en", "fr", "de", "nl")), key
 
 
 @pytest.mark.parametrize("build", ["fork", "stock"])
@@ -240,7 +251,7 @@ def test_the_simulation_answers_writes_as_the_real_ebusd(golden, build):
     recorded = golden["writes"][build]
     # 3.1.0: 8 more, the four forms of the two writes of the de-couple maximum; 3.2.1: 4 of the minimum;
     # 4.9.0: 820 more, four forms of each of the 205 different telegrams its write tests add
-    assert len(recorded) == 1638
+    assert len(recorded) == 1686
     for command, answer in recorded.items():
         assert fake.answer(command) == answer, command
     assert fake.writes == []

@@ -386,4 +386,4 @@ def test_a_setting_of_the_same_name_keeps_the_labels_of_its_own_list():
     model = Model.from_dict(_metadata())
     assert _clashes(model) == {}
     lists = {e.translation_key: set(e.options) for e in model.setting_entities if e.message.name == "InputH1Function"}
-    assert len(lists) == 2 and len(set(map(frozenset, lists.values()))) == 2
+    assert len(lists) == 3 and len(set(map(frozenset, lists.values()))) == 3

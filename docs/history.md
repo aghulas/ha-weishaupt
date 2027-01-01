@@ -4,6 +4,8 @@ The release notes on GitHub give each version in full; here only what changed wh
 
 From 2027.1.0 on, the number is the year, the month and a count, as in Home Assistant.
 
+- Next version, with the definitions 5.0.0: **the settings of room unit 2 that room unit 1 keeps are changed from either page**; the change is written to room unit 1
+  and both heating circuits follow. The order of two boilers (533, 534: two places, one after the other) and the function of input H1 of the heating modules 2 and 3 can be changed.
 - 2027.1.2 (2027-01-01): **find where a setting is kept**, on the page *Checks*: you change a setting at a room unit or a heating module and put it back,
   the page shows which values moved. It writes nothing, and reminds you of the first value until it is back.
   **Try a write**, on the same page and only with writes open: a room temperature or the hot water setpoint is moved by one step, read back, and put back. Definitions 4.13.0.

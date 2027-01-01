@@ -1,8 +1,8 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "5.0.0-rc.2",
-  "commit": "7df1537e",
+  "version": "5.0.0-rc.4",
+  "commit": "ce899d82",
   "messages": 3617
  },
  "verified": {
@@ -13,7 +13,7 @@
  "coverage": {
   "messages": 3617,
   "covered": 988,
-  "readings": 2057,
+  "readings": 2069,
   "by_kind": {
    "live": {
     "messages": 253,
@@ -14909,6 +14909,258 @@
     "value": 1.0
    },
    "text": "1.0",
+   "evidence": "write-tests-5-2027-01-01",
+   "date": "2027-01-01"
+  },
+  {
+   "circuit": "em2",
+   "message": "InputH1Function",
+   "type": "write",
+   "qq": "ff",
+   "zz": "51",
+   "pbsb": "5023",
+   "master": "24 65 0a 01 00",
+   "slave": "",
+   "telegram": "ff5150230524650a0100/00",
+   "device": "module2",
+   "expect": {
+    "value": "HeatSourceLock"
+   },
+   "decoded": {
+    "value": "HeatSourceLock"
+   },
+   "text": "HeatSourceLock",
+   "evidence": "write-tests-3-2026-12-27",
+   "date": "2026-12-27"
+  },
+  {
+   "circuit": "em2",
+   "message": "InputH1Function",
+   "type": "write",
+   "qq": "ff",
+   "zz": "51",
+   "pbsb": "5023",
+   "master": "78 65 0a 00 00",
+   "slave": "",
+   "telegram": "ff5150230578650a0000/00",
+   "device": "module2",
+   "expect": {
+    "value": "StandbyFrostProtection"
+   },
+   "decoded": {
+    "value": "StandbyFrostProtection"
+   },
+   "text": "StandbyFrostProtection",
+   "evidence": "write-tests-3-2026-12-27",
+   "date": "2026-12-27"
+  },
+  {
+   "circuit": "em3",
+   "message": "InputH1Function",
+   "type": "write",
+   "qq": "ff",
+   "zz": "52",
+   "pbsb": "5023",
+   "master": "24 65 0a 01 00",
+   "slave": "",
+   "telegram": "ff5250230524650a0100/00",
+   "device": "module3",
+   "expect": {
+    "value": "HeatSourceLock"
+   },
+   "decoded": {
+    "value": "HeatSourceLock"
+   },
+   "text": "HeatSourceLock",
+   "evidence": "write-tests-3-2026-12-27",
+   "date": "2026-12-27"
+  },
+  {
+   "circuit": "em3",
+   "message": "InputH1Function",
+   "type": "write",
+   "qq": "ff",
+   "zz": "52",
+   "pbsb": "5023",
+   "master": "78 65 0a 00 00",
+   "slave": "",
+   "telegram": "ff5250230578650a0000/00",
+   "device": "module3",
+   "expect": {
+    "value": "StandbyFrostProtection"
+   },
+   "decoded": {
+    "value": "StandbyFrostProtection"
+   },
+   "text": "StandbyFrostProtection",
+   "evidence": "write-tests-3-2026-12-27",
+   "date": "2026-12-27"
+  },
+  {
+   "circuit": "ka",
+   "message": "BoilerSequence2First",
+   "type": "write",
+   "qq": "ff",
+   "zz": "15",
+   "pbsb": "5023",
+   "master": "7c d4 fd 00 00",
+   "slave": "",
+   "telegram": "ff155023057cd4fd0000/00",
+   "device": "manager",
+   "expect": {
+    "value": "A"
+   },
+   "decoded": {
+    "value": "A"
+   },
+   "text": "A",
+   "evidence": "write-tests-5-2027-01-01",
+   "date": "2027-01-01"
+  },
+  {
+   "circuit": "ka",
+   "message": "BoilerSequence2Second",
+   "type": "write",
+   "qq": "ff",
+   "zz": "15",
+   "pbsb": "5023",
+   "master": "28 d5 fd 01 00",
+   "slave": "",
+   "telegram": "ff1550230528d5fd0100/00",
+   "device": "manager",
+   "expect": {
+    "value": "B"
+   },
+   "decoded": {
+    "value": "B"
+   },
+   "text": "B",
+   "evidence": "write-tests-5-2027-01-01",
+   "date": "2027-01-01"
+  },
+  {
+   "circuit": "ka",
+   "message": "BoilerSequence2First",
+   "type": "write",
+   "qq": "ff",
+   "zz": "15",
+   "pbsb": "5023",
+   "master": "20 d4 fd 01 00",
+   "slave": "",
+   "telegram": "ff1550230520d4fd0100/00",
+   "device": "manager",
+   "expect": {
+    "value": "B"
+   },
+   "decoded": {
+    "value": "B"
+   },
+   "text": "B",
+   "evidence": "write-tests-5-2027-01-01",
+   "date": "2027-01-01"
+  },
+  {
+   "circuit": "ka",
+   "message": "BoilerSequence2Second",
+   "type": "write",
+   "qq": "ff",
+   "zz": "15",
+   "pbsb": "5023",
+   "master": "74 d5 fd 00 00",
+   "slave": "",
+   "telegram": "ff1550230574d5fd0000/00",
+   "device": "manager",
+   "expect": {
+    "value": "A"
+   },
+   "decoded": {
+    "value": "A"
+   },
+   "text": "A",
+   "evidence": "write-tests-5-2027-01-01",
+   "date": "2027-01-01"
+  },
+  {
+   "circuit": "ka",
+   "message": "BoilerSequence1First",
+   "type": "write",
+   "qq": "ff",
+   "zz": "15",
+   "pbsb": "5023",
+   "master": "d0 ca fd 01 00",
+   "slave": "",
+   "telegram": "ff15502305d0cafd0100/00",
+   "device": "manager",
+   "expect": {
+    "value": "B"
+   },
+   "decoded": {
+    "value": "B"
+   },
+   "text": "B",
+   "evidence": "write-tests-5-2027-01-01",
+   "date": "2027-01-01"
+  },
+  {
+   "circuit": "ka",
+   "message": "BoilerSequence1Second",
+   "type": "write",
+   "qq": "ff",
+   "zz": "15",
+   "pbsb": "5023",
+   "master": "84 cb fd 00 00",
+   "slave": "",
+   "telegram": "ff1550230584cbfd0000/00",
+   "device": "manager",
+   "expect": {
+    "value": "A"
+   },
+   "decoded": {
+    "value": "A"
+   },
+   "text": "A",
+   "evidence": "write-tests-5-2027-01-01",
+   "date": "2027-01-01"
+  },
+  {
+   "circuit": "ka",
+   "message": "BoilerSequence1First",
+   "type": "write",
+   "qq": "ff",
+   "zz": "15",
+   "pbsb": "5023",
+   "master": "8c ca fd 00 00",
+   "slave": "",
+   "telegram": "ff155023058ccafd0000/00",
+   "device": "manager",
+   "expect": {
+    "value": "A"
+   },
+   "decoded": {
+    "value": "A"
+   },
+   "text": "A",
+   "evidence": "write-tests-5-2027-01-01",
+   "date": "2027-01-01"
+  },
+  {
+   "circuit": "ka",
+   "message": "BoilerSequence1Second",
+   "type": "write",
+   "qq": "ff",
+   "zz": "15",
+   "pbsb": "5023",
+   "master": "d8 cb fd 01 00",
+   "slave": "",
+   "telegram": "ff15502305d8cbfd0100/00",
+   "device": "manager",
+   "expect": {
+    "value": "B"
+   },
+   "decoded": {
+    "value": "B"
+   },
+   "text": "B",
    "evidence": "write-tests-5-2027-01-01",
    "date": "2027-01-01"
   },

@@ -46,7 +46,7 @@ def _metadata_with_shared_store(hass) -> None:
     _metadata_beside(hass, change)
 
 
-SHARED_SETTINGS = 25
+SHARED_SETTINGS = 26
 
 
 async def test_a_shared_program_is_never_written_and_says_where_to_change_it(hass, fake, log,

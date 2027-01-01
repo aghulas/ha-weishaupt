@@ -412,10 +412,11 @@ class PutBack:
                 for key in keys}
 
     async def _modes(self, circuit: str) -> dict[str, float | str | None]:
-        """The operating mode of this unit and of every other one that has the same holiday period, by circuit."""
+        """The operating mode of this unit and of every other one that has the same holiday period, by circuit. Not of one
+        whose mode is that of another (`shared_with`, room unit 2 from definitions 5.0.0): it leaves Standby with it."""
         owner = self._owner(circuit)
         others = [m.circuit for m in self.hub.model.messages.values()
-                  if m.name == MODE and m.circuit != circuit and m.key in self.hub.usable
+                  if m.name == MODE and m.circuit != circuit and m.key in self.hub.usable and not m.shared_with
                   and self._owner(m.circuit) == owner]
         found = await self._read_keys([f"{unit}/{MODE}" for unit in (circuit, *others)])
         return {key.partition("/")[0]: held for key, held in found.items()}

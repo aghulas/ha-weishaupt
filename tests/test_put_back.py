@@ -48,10 +48,14 @@ def years(reads: dict, circuit: str = "fs1") -> tuple[str, ...]:
     return tuple(str(reads[f"{circuit}/{name}"]) for name in YEARS)
 
 
-def _metadata() -> dict:
+def _metadata(one_mode: bool = False) -> dict:
+    """The two room units with one holiday period, each with a mode of its own, or (as shipped from 5.0.0) one for both."""
     data = bundled()
+    if not one_mode:
+        data["messages"][MODE_2].pop("shared_with")
     for key, values in OPEN.items():
-        opened(data, key, values, install=values is None)
+        if not one_mode or key != MODE_2:
+            opened(data, key, values, install=values is None)
     return data
 
 
@@ -98,8 +102,8 @@ def _no_delay(monkeypatch):
     monkeypatch.setattr(writer_module, "SIDE_EFFECT_DELAY", 0.0)
 
 
-async def _start(hass, fake, log, reads: dict[str, str], levels: bool = True, **device):
-    data = _metadata()
+async def _start(hass, fake, log, reads: dict[str, str], levels: bool = True, one_mode: bool = False, **device):
+    data = _metadata(one_mode)
     install(hass, data)
     for key, values in OPEN.items():
         load_as_read(fake, key, values)
@@ -428,6 +432,26 @@ async def test_two_units_with_one_store(hass, fake, log):
     assert _keys(writer)[3:] == [MODE_2, "fs1/HolidayStartYear", "fs1/HolidayEndYear"]
     assert years(fake.reads) == years(fake.reads, "fs2") == (str(YEAR),) * 2
     assert _issues(hass) == {} and (await _stored(hass, entry))["periods"] == {}
+
+
+async def test_one_mode_for_both_units(hass, fake, log):
+    """Room unit 2 repeats the mode of room unit 1 too (5.0.0): it leaves Standby with it, and holds nothing up."""
+    entry, writer = await _start(hass, fake, log, dates() | dates("fs2"), one_mode=True)
+    write = fake._write
+
+    def both(source, circuit, text):
+        answer = write(source, circuit, text)
+        fake.reads[MODE_2] = fake.reads[MODE_1]
+        return answer
+
+    fake._write = both
+    await _change(writer, MODE_1, STANDBY)
+    assert fake.reads[MODE_2] == "Standby" and years(fake.reads) == ("0", "0")
+    note = await _change(writer, MODE_1, PROGRAM_1)
+    assert "stands in Standby" not in note and f"Holiday start year: {YEAR}" in note
+    assert _keys(writer) == [MODE_1, MODE_1, "fs1/HolidayStartYear", "fs1/HolidayEndYear"]
+    assert years(fake.reads) == (str(YEAR),) * 2 and _issues(hass) == {}
+    assert (await _stored(hass, entry))["periods"] == {}
 
 
 async def test_the_other_unit_leaves_standby_by_itself(hass, fake, log):

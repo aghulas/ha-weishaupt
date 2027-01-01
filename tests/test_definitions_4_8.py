@@ -53,7 +53,7 @@ def _ebusd_4_7(fake) -> None:
 
 def test_the_release():
     model, data = Model.load(), metadata_3_1()
-    assert release_of(model.version) == "5.0.0" and model.commit == "b00a656b"
+    assert release_of(model.version) == "5.0.0" and model.commit == "7df1537e"
     assert NEW <= set(model.messages) and not NEW & set(model.hypotheses)
     assert not any(model.messages[key].writable for key in NEW)
     assert "ga315/AutomatLoad" in data["alternates"] and "ga315/AutomatLoad" not in model.messages

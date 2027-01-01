@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "5.0.0-rc.1",
-  "commit": "b00a656b",
+  "version": "5.0.0-rc.2",
+  "commit": "7df1537e",
   "messages": 3617,
   "csv_lines": 4087,
   "loaded_by_ebusd": 4158,
-  "sidecar_sha256": "00705bbff94e6eeb3640646db35aa4b62fdd64fa7b34d0a5619d8cdfe3d74bc6"
+  "sidecar_sha256": "1e030b658080332b18718ae0301ffb76b69bead057acbbdb0db128d762b648ef"
  },
  "languages": [
   "en",
@@ -412734,8 +412734,10 @@
     "modules-programs",
     "on-site-displays-2026-11-29",
     "larger-cascades",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "room-units-shared-store"
    ],
+   "shared_with": "fs1/OperatingMode",
    "fields": [
     {
      "name": "value",

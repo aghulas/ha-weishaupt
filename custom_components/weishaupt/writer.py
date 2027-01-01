@@ -644,9 +644,10 @@ class Writer:
         if self.put_back.follows(spec.key):
             return
         keys = {m.key for m in side_effects(spec, value, self.hub.model, before)}
+        # the copies of this setting on another device (its page may be where it was changed), and of those
+        keys |= {m.key for m in self.hub.model.messages.values() if m.shared_with in {spec.key, *keys} and m.key in self.hub.usable}
         if not keys:
             return
-        keys |= {m.key for m in self.hub.model.messages.values() if m.shared_with in keys}
 
         async def read() -> None:
             await self.settle()

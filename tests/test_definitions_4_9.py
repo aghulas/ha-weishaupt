@@ -64,7 +64,7 @@ def _written(key: str) -> list[dict]:
 
 def test_the_release():
     model, data = Model.load(), metadata_3_1()
-    assert release_of(model.version) == "5.0.0" and model.commit == "b00a656b"
+    assert release_of(model.version) == "5.0.0" and model.commit == "7df1537e"
     assert len(OPENED) == 97 and {k for k in OPENED if model.messages[k].write.level != INSTALL_LEVEL} == USER
     assert {model.messages[k].write.risk for k in OPENED} == {"regulation"}  # each waits for a confirmation here
     assert {model.messages[k].write.proof for k in OPENED} == {"change-observed"}

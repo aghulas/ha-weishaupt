@@ -814,8 +814,11 @@
       "gas_boiler_a_installerparameters8_pumpcontinuous": {
         "name": "Praca ciągła pompy (P40)"
       },
-      "gas_boiler_a_status_burnerrunning": {
-        "name": "Palnik pracuje (ogrzewanie)"
+      "gas_boiler_a_status_burnerheating": {
+        "name": "Palnik żądany do ogrzewania"
+      },
+      "gas_boiler_a_status_error": {
+        "name": "Usterka"
       },
       "gas_boiler_a_status_flame": {
         "name": "Płomień"
@@ -1062,6 +1065,9 @@
       "oil_boiler_flamesignal": {
         "name": "Sygnał płomienia (i32)"
       },
+      "oil_boiler_installerparameters1": {
+        "name": "Klapa spalin"
+      },
       "oil_boiler_status_cutoff": {
         "name": "Wyłączenie (W12)"
       },
@@ -1167,6 +1173,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "manager_boilermcboosttemp": {
+        "name": "Podwyższenie temperatury kotła (setting)"
       },
       "manager_calorifierexcesstemp": {
         "name": "Podwyższenie dla bufora (setting)",
@@ -1462,6 +1471,17 @@
       },
       "manager_supplymintemp": {
         "name": "Minimalna temperatura zasilania (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_boilermcboosttemp": {
+        "name": "Podwyższenie temperatury kotła (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -6789,8 +6809,7 @@
           "ignition_speed_achieved": "Osiągnięto prędkość zapłonu",
           "safety_time": "Czas bezpieczeństwa",
           "burner_in_operation": "Palnik pracuje",
-          "gas_valve1_check": "Kontrola zaworu gazowego V1",
-          "gas_valve2_check": "Kontrola zaworu gazowego V2",
+          "gas_valve_check": "Kontrola zaworów gazowych",
           "post_purge": "Przewietrzanie końcowe"
         }
       },
@@ -8190,6 +8209,15 @@
       "oil_boiler_burnerloadstage2": {
         "name": "Moc palnika, stopień 2 (P37)"
       },
+      "oil_boiler_chamberpressurerisestage1": {
+        "name": "Dopuszczalny wzrost ciśnienia w komorze spalania, stopień 1 (A38)"
+      },
+      "oil_boiler_chamberpressurerisestage2": {
+        "name": "Dopuszczalny wzrost ciśnienia w komorze spalania, stopień 2 (A39)"
+      },
+      "oil_boiler_combustionaircorrection": {
+        "name": "Korekta temperatury powietrza do spalania (A17)"
+      },
       "oil_boiler_dhwtemp": {
         "name": "Temperatura CWU (i34)"
       },
@@ -8225,6 +8253,18 @@
       "oil_boiler_faulthistorypointer": {
         "name": "Pamięć błędów, najnowszy wpis"
       },
+      "oil_boiler_flamesensorthreshold": {
+        "name": "Próg czujnika płomienia (A37)"
+      },
+      "oil_boiler_flamestabilisationstage": {
+        "name": "Stopień palnika przy stabilizacji płomienia (A23)"
+      },
+      "oil_boiler_flamestabilisationtime": {
+        "name": "Czas stabilizacji płomienia (A28)"
+      },
+      "oil_boiler_fluegasdampermaxruntime": {
+        "name": "Maksymalny czas ruchu klapy spalin (A43)"
+      },
       "oil_boiler_fluegassafetytemp": {
         "name": "Temperatura bezpieczeństwa spalin (P33)"
       },
@@ -8234,11 +8274,14 @@
       "oil_boiler_heatdemandtemp": {
         "name": "Zadana temperatura zasilania (i13)"
       },
+      "oil_boiler_ignitionfanspeedcorrection": {
+        "name": "Korekta prędkości wentylatora przy zapłonie (A32)"
+      },
+      "oil_boiler_ignitionstage": {
+        "name": "Stopień palnika przy zapłonie (A27)"
+      },
       "oil_boiler_ignitionthreshold": {
         "name": "Próg punktu zapłonu (P63)"
-      },
-      "oil_boiler_installerparameters1": {
-        "name": "Klapa spalin"
       },
       "oil_boiler_installerparameters2_configuration": {
         "name": "Konfiguracja (P10)"
@@ -8250,19 +8293,62 @@
         "name": "Zasilanie eBUS (P71)"
       },
       "oil_boiler_installerparameters2_functionh1": {
-        "name": "Funkcja H1 (P16)"
+        "name": "Funkcja H1 (P16)",
+        "state": {
+          "heating_release": "Zezwolenie ogrzewania",
+          "heating_reduced_normal": "Ogrzewanie obniżone / normalne",
+          "not_used": "Nieużywane",
+          "standby_frost_protection": "Czuwanie z ochroną przed zamarzaniem"
+        }
       },
       "oil_boiler_installerparameters2_functionh2": {
-        "name": "Funkcja H2 (P17)"
+        "name": "Funkcja H2 (P17)",
+        "state": {
+          "dhwrelease": "Zezwolenie CWU",
+          "dhwreduced_normal": "CWU obniżone / normalne",
+          "special_level": "Poziom specjalny",
+          "burner_lock": "Blokada palnika",
+          "circulation_pump": "Pompa cyrkulacyjna"
+        }
       },
       "oil_boiler_installerparameters2_functionmfa1": {
-        "name": "Funkcja MFA1 (P13)"
+        "name": "Funkcja MFA1 (P13)",
+        "state": {
+          "operation_signal": "Sygnał pracy",
+          "fault_signal": "Sygnał usterki",
+          "feed_pump": "Pompa zasilająca",
+          "heating_pump": "Pompa obiegu grzewczego",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump": "Pompa cyrkulacyjna",
+          "circulation_pump_by_room_unit": "Pompa cyrkulacyjna przez WCM-FS",
+          "heating_pump_by_room_unit": "Pompa obiegu grzewczego przez WCM-FS"
+        }
       },
       "oil_boiler_installerparameters2_functionmfa2": {
-        "name": "Funkcja MFA2 (P14)"
+        "name": "Funkcja MFA2 (P14)",
+        "state": {
+          "operation_signal": "Sygnał pracy",
+          "fault_signal": "Sygnał usterki",
+          "feed_pump": "Pompa zasilająca",
+          "heating_pump": "Pompa obiegu grzewczego",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump": "Pompa cyrkulacyjna",
+          "circulation_pump_by_room_unit": "Pompa cyrkulacyjna przez WCM-FS",
+          "heating_pump_by_room_unit": "Pompa obiegu grzewczego przez WCM-FS"
+        }
       },
       "oil_boiler_installerparameters2_functionva1": {
-        "name": "Funkcja VA1 (P15)"
+        "name": "Funkcja VA1 (P15)",
+        "state": {
+          "operation_signal": "Sygnał pracy",
+          "fault_signal": "Sygnał usterki",
+          "feed_pump": "Pompa zasilająca",
+          "heating_pump": "Pompa obiegu grzewczego",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump": "Pompa cyrkulacyjna",
+          "circulation_pump_by_room_unit": "Pompa cyrkulacyjna przez WCM-FS",
+          "heating_pump_by_room_unit": "Pompa obiegu grzewczego przez WCM-FS"
+        }
       },
       "oil_boiler_installerparameters2_pumpcontinuous": {
         "name": "Praca ciągła pompy (P40)"
@@ -8292,7 +8378,12 @@
         "name": "Bezwładność regulacji pompy (P49)"
       },
       "oil_boiler_installerparameters3_pumpcontrolmode": {
-        "name": "Tryb pompy z regulacją obrotów (P46)"
+        "name": "Tryb pompy z regulacją obrotów (P46)",
+        "state": {
+          "not_used": "Nieużywane",
+          "burner_rating": "Według mocy palnika",
+          "flow_return_difference": "Według różnicy zasilanie / powrót"
+        }
       },
       "oil_boiler_installerparameters3_pumprunonheating": {
         "name": "Wybieg pompy, ogrzewanie (P41)"
@@ -8345,6 +8436,12 @@
       "oil_boiler_load": {
         "name": "Moc palnika (i11)"
       },
+      "oil_boiler_modulationdownrate": {
+        "name": "Modulacja w dół (A25)"
+      },
+      "oil_boiler_modulationuprate": {
+        "name": "Modulacja w górę (A24)"
+      },
       "oil_boiler_operatingphaseregister": {
         "name": "Faza pracy, rejestr (i10)",
         "state": {
@@ -8391,50 +8488,8 @@
       "oil_boiler_outsideweightedtemp": {
         "name": "Uśredniona temperatura zewnętrzna (i12)"
       },
-      "oil_boiler_parametera17": {
-        "name": "Korekta temperatury powietrza do spalania (A17), w 0,1 %"
-      },
-      "oil_boiler_parametera23": {
-        "name": "Stopień palnika przy stabilizacji płomienia (A23)"
-      },
-      "oil_boiler_parametera24": {
-        "name": "Modulacja w górę (A24), w 0,1 %/s"
-      },
-      "oil_boiler_parametera25": {
-        "name": "Modulacja w dół (A25), w 0,1 %/s"
-      },
-      "oil_boiler_parametera26": {
-        "name": "Prędkość wentylatora przy przewietrzaniu wstępnym (A26), w 0,1 %"
-      },
-      "oil_boiler_parametera27": {
-        "name": "Stopień palnika przy zapłonie (A27)"
-      },
-      "oil_boiler_parametera28": {
-        "name": "Czas stabilizacji płomienia (A28), w 0,1 s"
-      },
-      "oil_boiler_parametera32": {
-        "name": "Korekta prędkości wentylatora przy zapłonie (A32), w 0,1 %"
-      },
-      "oil_boiler_parametera35": {
-        "name": "Prędkość wentylatora, otwarcie zaworu stopnia 2 (A35), w 0,1 %"
-      },
-      "oil_boiler_parametera36": {
-        "name": "Prędkość wentylatora, zamknięcie zaworu stopnia 2 (A36), w 0,1 %"
-      },
-      "oil_boiler_parametera37": {
-        "name": "Próg czujnika płomienia (A37)"
-      },
-      "oil_boiler_parametera38": {
-        "name": "Dopuszczalny wzrost ciśnienia w komorze spalania, stopień 1 (A38), w 0,1 mbar"
-      },
-      "oil_boiler_parametera39": {
-        "name": "Dopuszczalny wzrost ciśnienia w komorze spalania, stopień 2 (A39), w 0,1 mbar"
-      },
-      "oil_boiler_parametera41": {
-        "name": "Prędkość wentylatora przy przewietrzaniu końcowym (A41), w 0,1 %"
-      },
-      "oil_boiler_parametera43": {
-        "name": "Maksymalny czas ruchu klapy spalin (A43)"
+      "oil_boiler_postpurgefanspeed": {
+        "name": "Prędkość wentylatora przy przewietrzaniu końcowym (A41)"
       },
       "oil_boiler_postpurgetime": {
         "name": "Czas przewietrzania końcowego (P62)"
@@ -8450,6 +8505,9 @@
       },
       "oil_boiler_powerdemand_status": {
         "name": "Stan żądania"
+      },
+      "oil_boiler_prepurgefanspeed": {
+        "name": "Prędkość wentylatora przy przewietrzaniu wstępnym (A26)"
       },
       "oil_boiler_pumpload": {
         "name": "Moc pompy grzewczej (i22)"
@@ -8477,6 +8535,12 @@
       },
       "oil_boiler_sensorvalues_waterpressure": {
         "name": "Ciśnienie w instalacji (i19)"
+      },
+      "oil_boiler_stage2closefanspeed": {
+        "name": "Prędkość wentylatora, zamknięcie zaworu stopnia 2 (A36)"
+      },
+      "oil_boiler_stage2openfanspeed": {
+        "name": "Prędkość wentylatora, otwarcie zaworu stopnia 2 (A35)"
       },
       "oil_boiler_status_dhwtemp": {
         "name": "Temperatura CWU"

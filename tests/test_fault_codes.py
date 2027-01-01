@@ -50,7 +50,7 @@ def test_lists_of_the_release():
     assert fields["bc1/FaultHistorySlot1/number"] == fields["bc2/FaultHistorySlot6/number"] == ("wtc-gb-faults",)
     assert fields["bc3/FaultHistorySlot1/number"] == fields["bc4/FaultHistorySlot6/number"] == ("wtc-gb-faults",)
     for key in ("em1/ErrorCode", "fs1/ErrorCode", "fs2/ErrorCode", "fs3/ErrorCode", "ka/ErrorStatus"):
-        assert fields[f"{key}/value"] == ("wtc-gb-faults", "wcm-faults")
+        assert fields[f"{key}/value"] == ("wcm-faults",)
     of_a = {key: lists for key, lists in fields.items() if key.startswith("ga")}
     assert len(of_a) == 70 and set(of_a.values()) == {("wtc-a-faults",)}
     assert {key.rsplit("/", 1)[0] for key in of_a} <= set(model.hypotheses)
@@ -165,7 +165,7 @@ def test_a_number_is_read_in_the_list_of_the_boiler(value, boilers, found):
     present = None if boilers is None else frozenset(boilers)
     for key in FAULT_FIELDS:
         fld = _field(model, key)
-        assert fld.boiler_code_lists and fld.code_lists == ("wtc-gb-faults", "wcm-faults")
+        assert fld.boiler_code_lists and fld.code_lists == ("wcm-faults",)
         expected = None if found is None else model.code_lists[found].entries[value]
         assert model.fault_code(fld, value, present) == expected, key
     slot = _field(model, "bc1/FaultHistorySlot1", "number")  # the boiler's own memory: its list, as before
@@ -179,7 +179,7 @@ def test_the_lists_by_boiler_of_the_release():
     assert {m.key for m in model.messages.values() for f in m.fields if f.boiler_code_lists} == set(FAULT_FIELDS)
     for key in FAULT_FIELDS:
         fld = _field(model, key)
-        assert fld.boiler_code_lists == BY_BOILER and fld.code_lists == ("wtc-gb-faults", "wcm-faults")
+        assert fld.boiler_code_lists == BY_BOILER and fld.code_lists == ("wcm-faults",)
         shown = {name: model.fault_attributes(fld, 37, "en", boilers=frozenset({name})).get("fault") for name in BY_BOILER}
         assert shown[GB] == "F37 – Return sensor fault" and shown[A] == "W37 – Hot-water flow meter fault"
         assert model.fault_code(fld, 36, frozenset({GB})).codes == ("F36",)

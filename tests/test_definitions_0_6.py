@@ -79,7 +79,7 @@ async def test_a_legionella_start_time_at_midnight(hass, fake, entity_registry_e
 
 
 async def test_a_legionella_start_time_at_midnight_from_a_bridge_before_0_6_9(hass, entity_registry_enabled_by_default):
-    entry, bus, patches = await _mqtt(hass, "4.13.0")
+    entry, bus, patches = await _mqtt(hass, "5.0.0")
     for published in ("-:-", "00:00"):
         bus.emit("weishaupt/ka/state", {"LegionellaStartTime": published})
         await hass.async_block_till_done()
@@ -105,15 +105,15 @@ def _field_renamed_beside(hass) -> None:
     """The shipped metadata as 0.6.1 beside the configuration, with the flow temperature field of the boiler's
     temperatures renamed `flowtemp`, `renamed_from` the former name (ebusd still has the former one)."""
     data = copy.deepcopy(json.loads(METADATA_FILE.read_text()))
-    data["definitions"]["version"] = "4.13.1"
+    data["definitions"]["version"] = "5.0.1"
     for fld in data["messages"]["bc1/Temperatures"]["fields"]:
         if fld["name"] == "supplytemp":
             fld.update(name="flowtemp", renamed_from="supplytemp")
     folder = Path(hass.config.path("weishaupt"))
     folder.mkdir(exist_ok=True)
     text = json.dumps(data).encode()
-    (folder / "weishaupt-metadata-4.13.1.json").write_bytes(text)
-    (folder / "sha256sums-4.13.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-4.13.1.json\n")
+    (folder / "weishaupt-metadata-5.0.1.json").write_bytes(text)
+    (folder / "sha256sums-5.0.1.txt").write_text(f"{hashlib.sha256(text).hexdigest()}  weishaupt-metadata-5.0.1.json\n")
 
 
 async def test_entity_of_a_renamed_field_keeps_its_registry_entry(hass, fake, entity_registry_enabled_by_default):
@@ -124,7 +124,7 @@ async def test_entity_of_a_renamed_field_keeps_its_registry_entry(hass, fake, en
     await setup(hass, entry)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert hub.model.version == "4.13.1" and hub.mismatches == []  # ebusd's former field name is no difference
+    assert hub.model.version == "5.0.1" and hub.mismatches == []  # ebusd's former field name is no difference
     assert registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_bc1/Temperatures/supplytemp") is None
     state = state_of(hass, entry, "bc1/Temperatures/flowtemp")
     assert state.entity_id == old and state.state == fake.reads["bc1/Temperatures"].split(";")[

@@ -153,8 +153,13 @@ def _of_4_11(key: str) -> bool:
 
 
 def test_no_entity_changes_its_key_or_translation_key(before, after):
-    assert release_of(after.version) == "4.13.0"  # the bundled metadata: 2.5.x and what 3.0.x to 4.0.x changed
+    assert release_of(after.version) == "5.0.0"  # the bundled metadata: 2.5.x and what 3.0.x to 4.0.x changed
     old, new = _entities(before), _entities(after)
+    # 5.0.0: fifteen parameters of the oil boiler have names, their entities follow (`renamed_from`)
+    named = {e.former_key: e.key for e in after.value_entities if e.former_key and "/ParameterA" in e.former_key}
+    assert len([key for key in named if key.startswith("ob/")]) == 15 and not set(named) & set(new)
+    old = {key: value for key, value in old.items() if key not in named}
+    new = {key: value for key, value in new.items() if key not in named.values()}
     later = (_of_3_0, _of_3_1, _of_3_2, _of_3_3, _of_3_4, _of_3_9, _of_4_0, _of_4_2, _of_4_3, _of_4_4, _of_4_5,
              _of_4_6, _of_4_7, _of_4_8, _of_4_11)
     old = {key: value for key, value in old.items() if not any(f(key) for f in later)}

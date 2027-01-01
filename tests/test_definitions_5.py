@@ -1,8 +1,8 @@
-"""Ready for the definitions 5.0.0, which are not released: their metadata, and what ebusd lists and answers with them, are
-made here from the bundled release (4.x) with the changes planned.
+"""The step from the definitions 4.x to 5.0.0. The bundled release and the recorded ebusd are on 5.0.0; the metadata of
+4.13, and what ebusd lists and answers with them, are made here by taking the changes back.
 
 - `Status` of the WTC-A 12.00 and 03.15 (`ga12`, `ga315`): `burnerrunning` becomes `burnerheating`, `ukn2_8` becomes
-  `error`, a list of values. `PowerDemand`: `ukn2` becomes `action`, a list of values. Each names the field it was
+  `error`, a list of values; the phases 7 and 8 have other names, 9 is gone. `PowerDemand`: `ukn2` becomes `action`, a list of values. Each names the field it was
   (`renamed_from`).
 - `HcMode` of the heating modules gets `dhwsettemp` before `opmode`: every later value moves by one place.
 
@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import copy
 import json
-import shutil
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,21 +21,22 @@ from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 
+from custom_components.weishaupt import metadata_file
 from custom_components.weishaupt.const import DOMAIN
-from custom_components.weishaupt.model import Model
-from defs31 import metadata_3_1, write_beside
+from custom_components.weishaupt.model import METADATA_FILE, Model
+from defs31 import metadata_3_1
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
 from test_gas_boiler_a import _single_gas_boiler_a
 
-V5 = "5.0.0-rc.1"
-OLD = metadata_3_1()  # the bundled release
-V4 = OLD["definitions"]["version"]
+NEW = metadata_3_1()  # the bundled release
+V5 = NEW["definitions"]["version"]
+V4 = "4.13.1"
 ACTIONS = {"3": "CirculationOff", "4": "CirculationOn", "5": "HeatingOff", "6": "HeatingOn"}
 OFF_ON = {"0": "off", "1": "on"}
 WTC_A = ("ga12", "ga315")
 MODULES = {"em1/HcMode", "em2/HcMode", "em3/HcMode"}  # of the golden installation
-RENAMED = {("Status", "burnerrunning"): "burnerheating", ("Status", "ukn2_8"): "error", ("PowerDemand", "ukn2"): "action"}
+PHASES_4 = {"7": "GasValve1Check", "8": "GasValve2Check", "9": "PostPurge"}
 
 
 def _changed(key: str) -> bool:
@@ -44,73 +44,88 @@ def _changed(key: str) -> bool:
     return name in ("PowerDemand", "HcMode") or name == "Status" and circuit in WTC_A
 
 
-def definitions_5(shown: bool = False) -> dict:
-    """The metadata planned for 5.0.0. `shown`: what may stay hidden (`action`, `error`, `dhwsettemp`) is public."""
-    data = copy.deepcopy(OLD)
-    data["definitions"]["version"] = V5
-
-    def become(fields: list[dict], old: str, new: str, values: dict[str, str], label: str) -> None:
-        (fld,) = (f for f in fields if f["name"] == old)
-        fld.update(name=new, renamed_from=old, values=dict(values), label={"en": label, "fr": label},
-                   value_labels={raw: {"en": name, "fr": name} for raw, name in values.items()})
-        if shown and fld.pop("skip", False):
-            fld["kind"] = "state"
-
+def definitions_4() -> dict:
+    """The metadata of 4.13 as far as this step goes: the bundled one without the changes of 5.0.0."""
+    data = copy.deepcopy(NEW)
+    data["definitions"]["version"] = V4
     for key, message in data["messages"].items():
         if not _changed(key):
             continue
-        fields = message["fields"]
-        if message["name"] == "PowerDemand":
-            become(fields, "ukn2", "action", ACTIONS, "Action")
-        elif message["name"] == "Status":
-            become(fields, "ukn2_8", "error", OFF_ON, "Error")
-            become(fields, "burnerrunning", "burnerheating", OFF_ON, "Burner on for heating")
-        else:
-            at = [f["name"] for f in fields].index("opmode")
-            fields.insert(at, {"name": "dhwsettemp", "type": "D1C", "unit": "°C", "kind": "live",
-                               "label": {"en": "Hot water setpoint", "fr": "Consigne ECS"}, "skip": not shown})
+        fields = {f["name"]: f for f in message["fields"]}
+        if message["name"] == "HcMode":
+            message["fields"].remove(fields["dhwsettemp"])
+            continue
+        renamed = {"action": "ukn2"} if message["name"] == "PowerDemand" else {
+            "error": "ukn2_8", "burnerheating": "burnerrunning"}
+        for new, old in renamed.items():
+            fld = fields[new]
+            assert fld.pop("renamed_from") == old, key
+            fld["name"] = old
+            if old != "burnerrunning":
+                for name in ("values", "value_labels", "label", "kind"):
+                    fld.pop(name, None)
+                fld["skip"] = True
+        if message["name"] == "Status":
+            phase = fields["operatingphase"]
+            phase["values"] = {k: v for k, v in phase["values"].items() if k not in PHASES_4} | PHASES_4
+            phase.pop("value_labels", None)
     return data
 
 
-def _metadata(hass, version: str, shown: bool = False) -> None:
-    """The metadata in use from the next set-up on: the bundled one, or 5.0.0 beside the configuration."""
-    shutil.rmtree(Path(hass.config.path("weishaupt")), ignore_errors=True)
-    if version == V5:
-        write_beside(hass, definitions_5(shown))
+@pytest.fixture(autouse=True)
+def bundled_again():
+    """After a test, the bundled metadata is that of the release again (`_metadata`)."""
+    yield
+    metadata_file.choose.__defaults__ = (METADATA_FILE,)
+
+
+def _metadata(hass, version: str) -> None:
+    """The metadata the integration bundles from the next set-up on. A file beside the configuration would not do: one
+    older than the bundled release is not taken."""
+    path = METADATA_FILE
+    if version == V4:
+        path = Path(hass.config.path("metadata-4.json"))
+        path.write_text(json.dumps(definitions_4()))
+    metadata_file.choose.__defaults__ = (path,)
 
 
 class Bus:
     """The simulated ebusd, on the definitions 4.x or 5.0.0."""
 
-    CSV = {"Status": ((",ukn2_8,m,BI7,,,", ",error,m,BI7,0=off;1=on,,"), (",burnerrunning,", ",burnerheating,")),
-           "PowerDemand": ((",ukn2,m,UCH,,,", ",action,m,UCH," + ";".join(f"{r}={n}" for r, n in ACTIONS.items()) + ",,"),),
-           "HcMode": ((",ign2,m,IGN:1,,,,", ",dhwsettemp,m,D1C,,°C,hot water setpoint,"),)}
+    CSV = {"Status": ((",error,m,BI7,0=off;1=on,", ",ukn2_8,m,BI7,,"), (",burnerheating,", ",burnerrunning,"),
+                      (";7=GasValveCheck;8=PostPurge,", ";7=GasValve1Check;8=GasValve2Check;9=PostPurge,")),
+           "PowerDemand": ((",action,m,UCH," + ";".join(f"{r}={n}" for r, n in ACTIONS.items()) + ",", ",ukn2,m,UCH,,"),),
+           "HcMode": ((",dhwsettemp,m,D1C,,°C,", ",ign2,m,IGN:1,,,"),)}
 
     def __init__(self, fake) -> None:
         self.fake, self.definitions, self.reads = fake, dict(fake.definitions), dict(fake.reads)
 
     def on(self, version: str) -> None:
         self.fake.definitions, self.fake.reads = dict(self.definitions), dict(self.reads)
-        if version != V5:
+        if version != V4:
             return
-        for key, message in OLD["messages"].items():
+        for key, message in NEW["messages"].items():
             circuit, name = key.split("/")
             if not _changed(key) or f",{name}," not in self.definitions.get(circuit, ""):
                 continue
-            for old, new in self.CSV[name]:
+            for new, old in self.CSV[name]:
                 before = self.fake.definitions[circuit]
-                self.fake.edit_message(key, old, new)
-                assert self.fake.definitions[circuit] != before, (key, old)
+                self.fake.edit_message(key, new, old)
+                assert self.fake.definitions[circuit] != before, (key, new)
             if key not in self.reads:
                 continue
             values, names = self.reads[key].split(";"), [f["name"] for f in message["fields"]]
             assert len(values) == len(names), key
             if name == "HcMode":
-                values.insert(names.index("opmode"), "50.0")
+                del values[names.index("dhwsettemp")]
             elif name == "PowerDemand":
-                values[names.index("ukn2")] = ACTIONS.get(values[names.index("ukn2")], values[names.index("ukn2")])
+                number = {n: raw for raw, n in ACTIONS.items()}
+                values[names.index("action")] = number.get(values[names.index("action")], values[names.index("action")])
             else:
-                values[names.index("ukn2_8")] = OFF_ON[values[names.index("ukn2_8")]]
+                at, phase = names.index("error"), names.index("operatingphase")
+                values[at] = {"off": "0", "on": "1"}[values[at]]
+                values[phase] = {"GasValveCheck": "GasValve1Check", "PostPurge": "GasValve2Check"}.get(
+                    values[phase], values[phase])
             self.fake.reads[key] = ";".join(values)
 
 
@@ -151,30 +166,30 @@ ORDERS = {
 
 # ---- the metadata ---------------------------------------------------------------------------------------------------
 
-def test_the_planned_metadata_and_what_its_names_follow():
-    model = Model.from_dict(definitions_5(shown=True))
+def test_what_the_new_names_follow():
+    model = Model.load()
     entities = {d.key: d for d in model.value_entities}
     for circuit in WTC_A:
         burner, error = entities[f"{circuit}/Status/burnerheating"], entities[f"{circuit}/Status/error"]
         assert burner.platform == "binary_sensor" and burner.enabled_default and burner.later_key is None
         assert burner.former_key == f"{circuit}/Status/burnerrunning"
         assert (burner.moved_from, error.moved_from) == ("broadcast/KaStatus/circpump", "broadcast/KaStatus/error")
-    assert not entities["em1/HcMode/dhwsettemp"].enabled_default
-    # with the bundled metadata nothing moves but the one field with a later name
-    later = {d.key: d.later_key for d in Model.load().value_entities if d.later_key}
+    assert not any(key.endswith(("/PowerDemand/action", "/HcMode/dhwsettemp")) for key in entities)  # hidden
+    assert not any(d.later_key for d in model.value_entities)
+    # with the metadata of 4.x nothing moves but the one field with a later name
+    later = {d.key: d.later_key for d in Model.from_dict(definitions_4()).value_entities if d.later_key}
     assert later == {f"{c}/Status/burnerrunning": f"{c}/Status/burnerheating" for c in WTC_A}
 
 
 # ---- over ebusd -----------------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("shown", [False, True], ids=["hidden", "shown"])
 @pytest.mark.parametrize("order", ORDERS)
 @pytest.mark.parametrize("circuit", WTC_A)
-async def test_the_burner_keeps_its_entity_through_ebusd(hass, fake, circuit, order, shown):
+async def test_the_burner_keeps_its_entity_through_ebusd(hass, fake, circuit, order):
     _single_gas_boiler_a(fake, circuit)
     bus, entry = Bus(fake), make_entry(hass, fake)
     for step, (metadata, ebusd) in enumerate(ORDERS[order]):
-        _metadata(hass, metadata, shown)
+        _metadata(hass, metadata)
         bus.on(ebusd)
         if step:
             assert await hass.config_entries.async_reload(entry.entry_id)
@@ -188,7 +203,7 @@ async def test_the_burner_keeps_its_entity_through_ebusd(hass, fake, circuit, or
         assert hub.mismatches == [] and _issue(hass, entry) is None and f"{circuit}/Status" in hub.usable
         _same(hass, entry, circuit, metadata)
         assert float(state_of(hass, entry, f"{circuit}/Status/supplytemp").state) == 38.0
-        if shown and metadata == V5:  # an ebusd on 4.x prints the bit as a number
+        if metadata == V5:  # an ebusd on 4.x prints the bit as a number
             assert state_of(hass, entry, f"{circuit}/Status/error", "binary_sensor").state == "off"
 
 
@@ -198,7 +213,7 @@ async def test_from_2_x_through_ebusd(hass, fake, metadata, ebusd):
     """The status of a single WTC-A was `KaStatus` before 3.1: `circpump` is the burner's bit."""
     _single_gas_boiler_a(fake, "ga12")
     Bus(fake).on(ebusd)
-    _metadata(hass, metadata, shown=True)
+    _metadata(hass, metadata)
     entry = make_entry(hass, fake)
     registry = er.async_get(hass)
     old = {field: registry.async_get_or_create("binary_sensor", DOMAIN, f"{entry.entry_id}_broadcast/KaStatus/{field}",
@@ -219,9 +234,9 @@ async def test_from_2_x_through_ebusd(hass, fake, metadata, ebusd):
 @pytest.mark.parametrize("metadata", [V4, V5])
 async def test_the_fault_of_a_wtc_a_through_ebusd(hass, fake, metadata, ebusd, bit, number, fault):
     _single_gas_boiler_a(fake, "ga12")
-    names = [f["name"] for f in OLD["messages"]["ga12/Status"]["fields"]]
+    names = [f["name"] for f in NEW["messages"]["ga12/Status"]["fields"]]
     values = fake.reads["ga12/Status"].split(";")
-    values[names.index("operatingphase")], values[names.index("ukn2_8")] = number, bit
+    values[names.index("operatingphase")], values[names.index("error")] = number, OFF_ON[bit]
     fake.reads["ga12/Status"] = ";".join(values)
     Bus(fake).on(ebusd)
     _metadata(hass, metadata)
@@ -232,15 +247,14 @@ async def test_the_fault_of_a_wtc_a_through_ebusd(hass, fake, metadata, ebusd, b
     assert hub.phase_fault(hub.model.messages["ga12/Status"], hub.reading("ga12/Status")) == fault
 
 
-@pytest.mark.parametrize("shown", [False, True], ids=["hidden", "shown"])
 @pytest.mark.parametrize("ebusd", [V4, V5])
 @pytest.mark.parametrize("metadata", [V4, V5])
-async def test_the_whole_installation_through_ebusd(hass, fake, metadata, ebusd, shown, entity_registry_enabled_by_default):
+async def test_the_whole_installation_through_ebusd(hass, fake, metadata, ebusd, entity_registry_enabled_by_default):
     """With both sides on one release every value is that of today, and nothing is named. With one side on 5.0.0 only,
     `HcMode` of the modules is not read, and named; its entities stay in the registry."""
-    names = [f["name"] for f in OLD["messages"]["bc1/PowerDemand"]["fields"]]
+    names = [f["name"] for f in NEW["messages"]["bc1/PowerDemand"]["fields"]]
     demand = ["0"] * len(names)
-    demand[names.index("ukn2")], demand[names.index("heatdemandtemp")] = "6", "45.50"
+    demand[names.index("action")], demand[names.index("heatdemandtemp")] = "HeatingOn", "45.50"
     fake.reads["bc1/PowerDemand"] = ";".join(demand)
     entry = make_entry(hass, fake)
     await setup(hass, entry)
@@ -251,7 +265,7 @@ async def test_the_whole_installation_through_ebusd(hass, fake, metadata, ebusd,
     assert sum(1 for uid in before if "/HcMode/" in uid) > 20
 
     Bus(fake).on(ebusd)
-    _metadata(hass, metadata, shown)
+    _metadata(hass, metadata)
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     await settled(hass, entry)
@@ -269,10 +283,25 @@ async def test_the_whole_installation_through_ebusd(hass, fake, metadata, ebusd,
         assert item is not None and item.unique_id == uid
         out = bool(left_out) and "/HcMode/" in uid
         assert hass.states.get(entity_id).state == (STATE_UNAVAILABLE if out else state), uid
-    if metadata == V5 and shown:
-        assert state_of(hass, entry, "bc1/PowerDemand/action").state == "heating_on"
-        if ebusd == V5:
-            assert float(state_of(hass, entry, "em1/HcMode/dhwsettemp").state) == 50.0
+@pytest.mark.parametrize("raw,name_4,name_5", [(7, "GasValve1Check", "GasValveCheck"), (8, "GasValve2Check", "PostPurge")])
+@pytest.mark.parametrize("ebusd", [V4, V5])
+@pytest.mark.parametrize("metadata", [V4, V5])
+async def test_the_phases_7_and_8_whichever_side_names_them(hass, fake, metadata, ebusd, raw, name_4, name_5):
+    _single_gas_boiler_a(fake, "ga12")
+    values = fake.reads["ga12/Status"].split(";")
+    values[[f["name"] for f in NEW["messages"]["ga12/Status"]["fields"]].index("operatingphase")] = name_5
+    fake.reads["ga12/Status"] = ";".join(values)
+    Bus(fake).on(ebusd)
+    _metadata(hass, metadata)
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    assert hub.mismatches == []
+    message = hub.model.messages["ga12/Status"]
+    shown = hub.reading("ga12/Status")[message.field("operatingphase").index]
+    # the name PostPurge was that of 9 in 4.x and is that of 8 now: the metadata of 4.x takes it as it is
+    assert shown == (name_5 if metadata == V5 or (raw, ebusd) == (8, V5) else name_4)
 
 
 @pytest.mark.parametrize("first,then", [(V4, V5), (V5, V4)])
@@ -311,16 +340,15 @@ def _announce(bus, version: str, circuits: list[str], left_out: list[str] | None
     bus.emit("weishaupt/bridge/info", info)
 
 
-@pytest.mark.parametrize("shown", [False, True], ids=["hidden", "shown"])
 @pytest.mark.parametrize("order", ORDERS)
 @pytest.mark.parametrize("circuit", WTC_A)
-async def test_the_burner_keeps_its_entity_through_the_bridge(hass, circuit, order, shown):
+async def test_the_burner_keeps_its_entity_through_the_bridge(hass, circuit, order):
     circuits = [circuit, "broadcast"]
     entry, bus, patches = await _mqtt(hass, V4, circuits)
     try:
         _customise(hass, _burner(hass, entry)[0].entity_id)
         for metadata, bridge in ORDERS[order]:
-            _metadata(hass, metadata, shown)
+            _metadata(hass, metadata)
             _announce(bus, bridge, circuits)
             assert await hass.config_entries.async_reload(entry.entry_id)
             await hass.async_block_till_done()
@@ -344,7 +372,7 @@ async def test_from_2_x_through_the_bridge(hass, metadata, bridge):
         (item,) = _burner(hass, entry)
         assert item.unique_id.endswith("_broadcast/KaStatus/circpump")
         _customise(hass, item.entity_id)
-        _metadata(hass, metadata, shown=True)
+        _metadata(hass, metadata)
         _announce(bus, bridge, circuits)
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()

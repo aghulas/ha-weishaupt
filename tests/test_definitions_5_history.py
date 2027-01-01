@@ -1,4 +1,4 @@
-"""The history of the burner's entity over the rename planned for the definitions 5.0.0 (`burnerrunning`, `burnerheating`),
+"""The history of the burner's entity over the rename of the definitions 5.0.0 (`burnerrunning`, `burnerheating`),
 with Home Assistant's recorder: what was recorded before is there, under the same entity, after either order of update."""
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
 from ha_common import make_entry, settled, setup
-from test_definitions_5 import ORDERS, Bus, _burner, _customise, _metadata, _same
+from test_definitions_5 import ORDERS, Bus, _burner, _customise, _metadata, _same, bundled_again  # noqa: F401
 from test_gas_boiler_a import _single_gas_boiler_a
 
 

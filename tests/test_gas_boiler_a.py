@@ -60,7 +60,7 @@ def test_the_metadata_with_the_automats_loads():
     keys = {d.key: d.translation_key for d in model.value_entities if d.message.device == "gas-boiler-a"}
     assert keys["ga12/Status/flame"] == keys["ga315/Status/flame"] == "gas_boiler_a_status_flame"
     moved = {d.key: d.moved_from for d in model.value_entities if d.message.key == "ga12/Status"}
-    assert moved["ga12/Status/burnerrunning"] == "broadcast/KaStatus/circpump"
+    assert moved["ga12/Status/burnerheating"] == "broadcast/KaStatus/circpump"
     assert moved["ga12/Status/flame"] == "broadcast/KaStatus/flame"
 
 
@@ -82,7 +82,7 @@ async def test_single_gas_boiler_a_with_its_own_file(hass, fake, entity_registry
     assert device.name == metadata_3_1()["devices"]["gas-boiler-a"]["label"]["en"]
     assert state_of(hass, entry, "ga12/Status/operatingphase").state == "burner_in_operation"
     assert state_of(hass, entry, "ga12/Status/flame", "binary_sensor").state == "on"
-    assert state_of(hass, entry, "ga12/Status/burnerrunning", "binary_sensor").state == "on"
+    assert state_of(hass, entry, "ga12/Status/burnerheating", "binary_sensor").state == "on"
     assert float(state_of(hass, entry, "ga12/Status/supplytemp").state) == 38.0
     assert float(state_of(hass, entry, "ga12/Status/outsidetemp").state) == 9.0
     assert state_of(hass, entry, "ga12/Status/storagetemp").state == STATE_UNKNOWN  # 0xff
@@ -114,8 +114,8 @@ async def test_storage_tank_of_the_gas_boiler_a_created_disabled(hass, fake):
 
 async def test_kastatus_entities_move_to_the_boiler(hass, fake):
     """An installation of a single WTC-A boiler set up before 3.1 (its status was `KaStatus`, on the Installation
-    device): flame and the other bits keep their entity ids on the boiler; `circpump` becomes `burnerrunning`; the
-    flue gas byte and the bits the boiler's status does not have are retired."""
+    device): flame and the other bits keep their entity ids on the boiler; `circpump` becomes `burnerheating`, and
+    `error` stays one from 5.0.0 on; the flue gas byte and the bits the boiler's status does not have are retired."""
     _single_gas_boiler_a(fake, "ga12")
     entry = make_entry(hass, fake)
     registry = er.async_get(hass)
@@ -128,9 +128,10 @@ async def test_kastatus_entities_move_to_the_boiler(hass, fake):
     supply, fluegas, error = add("sensor", "supplytemp"), add("sensor", "fluegastemp"), add("binary_sensor", "error")
     await setup(hass, entry)
     assert registry.async_get(flame).unique_id == _uid(entry, "ga12/Status/flame")
-    assert registry.async_get(circpump).unique_id == _uid(entry, "ga12/Status/burnerrunning")
+    assert registry.async_get(circpump).unique_id == _uid(entry, "ga12/Status/burnerheating")
     assert registry.async_get(supply).unique_id == _uid(entry, "ga12/Status/supplytemp")
-    assert registry.async_get(fluegas) is None and registry.async_get(error) is None
+    assert registry.async_get(fluegas) is None
+    assert registry.async_get(error).unique_id == _uid(entry, "ga12/Status/error")
     assert registry.async_get_entity_id("sensor", DOMAIN, _uid(entry, "ga12/Status/storagetemp")) not in (fluegas,)
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"stale_entities_{entry.entry_id}") is None
 
@@ -139,7 +140,7 @@ async def test_an_unknown_device_type_does_not_break_set_up(hass, fake, entity_r
     """A later release may add a device type this version does not know: the device is shown with no model and no
     type-specific handling; nothing is refused."""
     data = metadata_3_1()
-    data["definitions"]["version"] = "4.99.0"
+    data["definitions"]["version"] = "5.99.0"
     data["devices"]["boiler1"].update(type="heat_pump_z", label={"en": "Heat pump Z", "fr": "Pompe à chaleur Z"})
     write_beside(hass, data)
     entry = make_entry(hass, fake)
@@ -147,7 +148,7 @@ async def test_an_unknown_device_type_does_not_break_set_up(hass, fake, entity_r
     await settled(hass, entry)
     hub = entry.runtime_data
     assert not hub.metadata_refused, hub.metadata_refused
-    assert hub.model.version == "4.99.0" and "boiler1" in hub.devices
+    assert hub.model.version == "5.99.0" and "boiler1" in hub.devices
     created = _device(hass, entry, "boiler1")
     assert created is not None and created.model is None  # its name: the shipped translation of its id
     state = state_of(hass, entry, "bc1/SupplyTemp/value")

@@ -74,7 +74,9 @@ def unsigned(data: dict) -> dict:
 def not_by_boiler(data: dict) -> dict:
     data = copy.deepcopy(data)
     for key in FAULT_FIELDS:
-        data["messages"][key]["fields"][0].pop("boiler_code_lists", None)
+        fld = data["messages"][key]["fields"][0]
+        fld.pop("boiler_code_lists", None)
+        fld["code_lists"] = ["wtc-gb-faults", "wcm-faults"]  # as up to 4.13.1; 5.0.0 names the second only
     return data
 
 

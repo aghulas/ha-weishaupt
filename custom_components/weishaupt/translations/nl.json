@@ -814,8 +814,11 @@
       "gas_boiler_a_installerparameters8_pumpcontinuous": {
         "name": "Continue werking van de pomp (P40)"
       },
-      "gas_boiler_a_status_burnerrunning": {
-        "name": "Brander in werking (verwarming)"
+      "gas_boiler_a_status_burnerheating": {
+        "name": "Brander gevraagd voor verwarming"
+      },
+      "gas_boiler_a_status_error": {
+        "name": "Fout"
       },
       "gas_boiler_a_status_flame": {
         "name": "Vlam"
@@ -1062,6 +1065,9 @@
       "oil_boiler_flamesignal": {
         "name": "Vlamsignaal (i32)"
       },
+      "oil_boiler_installerparameters1": {
+        "name": "Rookgasklep"
+      },
       "oil_boiler_status_cutoff": {
         "name": "Uitschakeling (W12)"
       },
@@ -1167,6 +1173,9 @@
             "name": "Codeschema van de fabrikant"
           }
         }
+      },
+      "manager_boilermcboosttemp": {
+        "name": "Ketel-mengkringverhoging (instelling)"
       },
       "manager_calorifierexcesstemp": {
         "name": "Temperatuurverhoging buffervat (instelling)",
@@ -1462,6 +1471,17 @@
       },
       "manager_supplymintemp": {
         "name": "Minimale vertrektemperatuur (instelling)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Fabrikantcode"
+          },
+          "vendor_scheme": {
+            "name": "Codeschema van de fabrikant"
+          }
+        }
+      },
+      "module_boilermcboosttemp": {
+        "name": "Ketel-mengkringverhoging (instelling)",
         "state_attributes": {
           "vendor_code": {
             "name": "Fabrikantcode"
@@ -6789,8 +6809,7 @@
           "ignition_speed_achieved": "Ontstekingstoerental bereiken",
           "safety_time": "Veiligheidstijd",
           "burner_in_operation": "Brander in werking",
-          "gas_valve1_check": "Controle gasventiel V1",
-          "gas_valve2_check": "Controle gasventiel V2",
+          "gas_valve_check": "Relaiscontrole gasventielen",
           "post_purge": "Naventilatie"
         }
       },
@@ -8190,6 +8209,15 @@
       "oil_boiler_burnerloadstage2": {
         "name": "Brandervermogen trap 2 (P37)"
       },
+      "oil_boiler_chamberpressurerisestage1": {
+        "name": "Toegelaten stijging vuurhaarddruk trap 1 (A38)"
+      },
+      "oil_boiler_chamberpressurerisestage2": {
+        "name": "Toegelaten stijging vuurhaarddruk trap 2 (A39)"
+      },
+      "oil_boiler_combustionaircorrection": {
+        "name": "Correctie verbrandingsluchttemperatuur (A17)"
+      },
       "oil_boiler_dhwtemp": {
         "name": "Warmwatertemperatuur (i34)"
       },
@@ -8225,6 +8253,18 @@
       "oil_boiler_faulthistorypointer": {
         "name": "Foutgeheugen, meest recente vermelding"
       },
+      "oil_boiler_flamesensorthreshold": {
+        "name": "Drempel vlamsensor (A37)"
+      },
+      "oil_boiler_flamestabilisationstage": {
+        "name": "Brandertrap vlamstabilisatie (A23)"
+      },
+      "oil_boiler_flamestabilisationtime": {
+        "name": "Vlamstabilisatietijd (A28)"
+      },
+      "oil_boiler_fluegasdampermaxruntime": {
+        "name": "Maximale looptijd rookgasklep (A43)"
+      },
       "oil_boiler_fluegassafetytemp": {
         "name": "Uitschakeltemperatuur rookgasweg (P33)"
       },
@@ -8234,11 +8274,14 @@
       "oil_boiler_heatdemandtemp": {
         "name": "Gewenste vertrekwaarde (i13)"
       },
+      "oil_boiler_ignitionfanspeedcorrection": {
+        "name": "Correctie ventilatortoerental ontsteking (A32)"
+      },
+      "oil_boiler_ignitionstage": {
+        "name": "Brandertrap ontsteking (A27)"
+      },
       "oil_boiler_ignitionthreshold": {
         "name": "Hysterese ontsteking (P63)"
-      },
-      "oil_boiler_installerparameters1": {
-        "name": "Rookgasklep"
       },
       "oil_boiler_installerparameters2_configuration": {
         "name": "Toestelconfiguratie (P10)"
@@ -8250,19 +8293,62 @@
         "name": "eBus-voeding (P71)"
       },
       "oil_boiler_installerparameters2_functionh1": {
-        "name": "Functie ingang H1 (P16)"
+        "name": "Functie ingang H1 (P16)",
+        "state": {
+          "heating_release": "Vrijgave verwarming",
+          "heating_reduced_normal": "Verwarming verlaagd / normaal",
+          "not_used": "Niet gebruikt",
+          "standby_frost_protection": "Stand-by met vorstbeveiliging"
+        }
       },
       "oil_boiler_installerparameters2_functionh2": {
-        "name": "Functie ingang H2 (P17)"
+        "name": "Functie ingang H2 (P17)",
+        "state": {
+          "dhwrelease": "Vrijgave warm water",
+          "dhwreduced_normal": "Warm water verlaagd / normaal",
+          "special_level": "Speciaal niveau",
+          "burner_lock": "Brandervergrendeling",
+          "circulation_pump": "Circulatiepomp"
+        }
       },
       "oil_boiler_installerparameters2_functionmfa1": {
-        "name": "Functie variabele uitgang MFA1 (P13)"
+        "name": "Functie variabele uitgang MFA1 (P13)",
+        "state": {
+          "operation_signal": "Bedrijfsmelding",
+          "fault_signal": "Storingsmelding",
+          "feed_pump": "Toevoerpomp",
+          "heating_pump": "Verwarmingspomp",
+          "dhwpump": "Warmwaterpomp",
+          "circulation_pump": "Circulatiepomp",
+          "circulation_pump_by_room_unit": "Circulatiepomp via WCM-FS",
+          "heating_pump_by_room_unit": "Verwarmingspomp via WCM-FS"
+        }
       },
       "oil_boiler_installerparameters2_functionmfa2": {
-        "name": "Functie variabele uitgang MFA2 (P14)"
+        "name": "Functie variabele uitgang MFA2 (P14)",
+        "state": {
+          "operation_signal": "Bedrijfsmelding",
+          "fault_signal": "Storingsmelding",
+          "feed_pump": "Toevoerpomp",
+          "heating_pump": "Verwarmingspomp",
+          "dhwpump": "Warmwaterpomp",
+          "circulation_pump": "Circulatiepomp",
+          "circulation_pump_by_room_unit": "Circulatiepomp via WCM-FS",
+          "heating_pump_by_room_unit": "Verwarmingspomp via WCM-FS"
+        }
       },
       "oil_boiler_installerparameters2_functionva1": {
-        "name": "Functie variabele uitgang VA1 (P15)"
+        "name": "Functie variabele uitgang VA1 (P15)",
+        "state": {
+          "operation_signal": "Bedrijfsmelding",
+          "fault_signal": "Storingsmelding",
+          "feed_pump": "Toevoerpomp",
+          "heating_pump": "Verwarmingspomp",
+          "dhwpump": "Warmwaterpomp",
+          "circulation_pump": "Circulatiepomp",
+          "circulation_pump_by_room_unit": "Circulatiepomp via WCM-FS",
+          "heating_pump_by_room_unit": "Verwarmingspomp via WCM-FS"
+        }
       },
       "oil_boiler_installerparameters2_pumpcontinuous": {
         "name": "Continue werking van de pomp (P40)"
@@ -8292,7 +8378,12 @@
         "name": "Traagheid verschiltemperatuurregeling (P49)"
       },
       "oil_boiler_installerparameters3_pumpcontrolmode": {
-        "name": "Werking pomp met toerentalregeling (P46)"
+        "name": "Werking pomp met toerentalregeling (P46)",
+        "state": {
+          "not_used": "Niet gebruikt",
+          "burner_rating": "Volgens brandervermogen",
+          "flow_return_difference": "Volgens verschil vertrek / retour"
+        }
       },
       "oil_boiler_installerparameters3_pumprunonheating": {
         "name": "Pompnalooptijd verwarming (P41)"
@@ -8345,6 +8436,12 @@
       "oil_boiler_load": {
         "name": "Vermogen (i11)"
       },
+      "oil_boiler_modulationdownrate": {
+        "name": "Modulatie omlaag (A25)"
+      },
+      "oil_boiler_modulationuprate": {
+        "name": "Modulatie omhoog (A24)"
+      },
       "oil_boiler_operatingphaseregister": {
         "name": "Bedrijfsfase, register (i10)",
         "state": {
@@ -8391,50 +8488,8 @@
       "oil_boiler_outsideweightedtemp": {
         "name": "Gemiddelde buitentemperatuur (i12)"
       },
-      "oil_boiler_parametera17": {
-        "name": "Correctie verbrandingsluchttemperatuur (A17), in 0,1 %"
-      },
-      "oil_boiler_parametera23": {
-        "name": "Brandertrap vlamstabilisatie (A23)"
-      },
-      "oil_boiler_parametera24": {
-        "name": "Modulatie omhoog (A24), in 0,1 %/s"
-      },
-      "oil_boiler_parametera25": {
-        "name": "Modulatie omlaag (A25), in 0,1 %/s"
-      },
-      "oil_boiler_parametera26": {
-        "name": "Ventilatortoerental voorventilatie (A26), in 0,1 %"
-      },
-      "oil_boiler_parametera27": {
-        "name": "Brandertrap ontsteking (A27)"
-      },
-      "oil_boiler_parametera28": {
-        "name": "Vlamstabilisatietijd (A28), in 0,1 s"
-      },
-      "oil_boiler_parametera32": {
-        "name": "Correctie ventilatortoerental ontsteking (A32), in 0,1 %"
-      },
-      "oil_boiler_parametera35": {
-        "name": "Ventilatortoerental magneetventiel trap 2 aan (A35), in 0,1 %"
-      },
-      "oil_boiler_parametera36": {
-        "name": "Ventilatortoerental magneetventiel trap 2 uit (A36), in 0,1 %"
-      },
-      "oil_boiler_parametera37": {
-        "name": "Drempel vlamsensor (A37)"
-      },
-      "oil_boiler_parametera38": {
-        "name": "Toegelaten stijging vuurhaarddruk trap 1 (A38), in 0,1 mbar"
-      },
-      "oil_boiler_parametera39": {
-        "name": "Toegelaten stijging vuurhaarddruk trap 2 (A39), in 0,1 mbar"
-      },
-      "oil_boiler_parametera41": {
-        "name": "Ventilatortoerental naventilatie (A41), in 0,1 %"
-      },
-      "oil_boiler_parametera43": {
-        "name": "Maximale looptijd rookgasklep (A43)"
+      "oil_boiler_postpurgefanspeed": {
+        "name": "Ventilatortoerental naventilatie (A41)"
       },
       "oil_boiler_postpurgetime": {
         "name": "Tijd naventilatie (P62)"
@@ -8450,6 +8505,9 @@
       },
       "oil_boiler_powerdemand_status": {
         "name": "Aanvraagstatus"
+      },
+      "oil_boiler_prepurgefanspeed": {
+        "name": "Ventilatortoerental voorventilatie (A26)"
       },
       "oil_boiler_pumpload": {
         "name": "Pompvermogen verwarming (i22)"
@@ -8477,6 +8535,12 @@
       },
       "oil_boiler_sensorvalues_waterpressure": {
         "name": "Installatiedruk (i19)"
+      },
+      "oil_boiler_stage2closefanspeed": {
+        "name": "Ventilatortoerental magneetventiel trap 2 uit (A36)"
+      },
+      "oil_boiler_stage2openfanspeed": {
+        "name": "Ventilatortoerental magneetventiel trap 2 aan (A35)"
       },
       "oil_boiler_status_dhwtemp": {
         "name": "Warmwatertemperatuur"

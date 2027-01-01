@@ -69,7 +69,7 @@ async def test_over_ebusd(hass, fake, log, hass_ws_client, key, held, value, wor
 @pytest.mark.parametrize(("key", "held", "value", "words", "raw"), WRITES)
 async def test_through_the_bridge(hass, key, held, value, words, raw, answer):
     prepare(hass)
-    entry, bus, patches = await _mqtt(hass, "4.13.0", CIRCUITS, levels=_levels())
+    entry, bus, patches = await _mqtt(hass, "5.0.0", CIRCUITS, levels=_levels())
     try:
         writer = entry.runtime_data.writer
         entry.runtime_data.async_read_now = AsyncMock()  # this bridge does not answer a `refresh`

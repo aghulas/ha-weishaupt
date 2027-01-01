@@ -76,7 +76,7 @@ async def _start(hass, fake):
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "4.13.0" and model.commit == "9dc9a2a"
+    assert release_of(model.version) == "5.0.0" and model.commit == "b00a656b"
     keys = {f"{c}/{key.split('/')[1]}" for c in CIRCUITS for key in (LOCK, VALVE, DEMAND)}
     assert keys <= set(model.messages) and not keys & set(model.hypotheses)
     assert not any(model.messages[key].write for key in keys)
@@ -224,7 +224,7 @@ async def test_an_ebusd_granted_service_lists_it(hass, fake, entity_registry_ena
 
 
 async def test_a_bridge_with_it_in_its_metadata(hass):
-    entry, bus, patches = await _mqtt(hass, "4.13.0", ["bc1", "ka", "fs1", "broadcast"],
+    entry, bus, patches = await _mqtt(hass, "5.0.0", ["bc1", "ka", "fs1", "broadcast"],
                                       levels={"fs1/RoomNormalTemp": "user"})
     try:
         payload = json.loads(bus.retained["weishaupt/bridge/metadata"])

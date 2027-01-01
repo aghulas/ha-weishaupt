@@ -64,11 +64,11 @@ def _written(key: str) -> list[dict]:
 
 def test_the_release():
     model, data = Model.load(), metadata_3_1()
-    assert release_of(model.version) == "4.13.0" and model.commit == "9dc9a2a"
+    assert release_of(model.version) == "5.0.0" and model.commit == "b00a656b"
     assert len(OPENED) == 97 and {k for k in OPENED if model.messages[k].write.level != INSTALL_LEVEL} == USER
     assert {model.messages[k].write.risk for k in OPENED} == {"regulation"}  # each waits for a confirmation here
     assert {model.messages[k].write.proof for k in OPENED} == {"change-observed"}
-    assert Counter(s.message.key in OPENED for s in model.setting_entities) == {True: 97, False: 88}
+    assert Counter(s.message.key in OPENED for s in model.setting_entities) == {True: 97, False: 91}
     assert {model.messages[k].shared_with for k in SHARED} == {k.replace("fs2/", "fs1/") for k in SHARED}
     assert not any(model.messages[k].write for k in SHARED)
     # the hot-water setpoint in force: a second path to a value of the heat demand; no entity of the WRSol's hypothesis
@@ -94,7 +94,7 @@ async def test_each_setting_is_written_as_in_its_test(hass, fake, log, monkeypat
     entry, writer = await writing(hass, fake, log)
     writer.guard.max_per_hour = 200
     await settled(hass, entry)
-    assert OPENED <= set(writer.specs) and len(writer.specs) == 186
+    assert OPENED <= set(writer.specs) and len(writer.specs) == 189
     assert not SHARED & set(writer.specs)
     for key in sorted(OPENED):
         spec, circuit = writer.specs[key], key.partition("/")[0]
@@ -143,10 +143,10 @@ async def test_an_ebusd_on_4_8(hass, fake, log, entity_registry_enabled_by_defau
     entry, writer = await writing(hass, fake, log)
     await settled(hass, entry)
     hub = entry.runtime_data
-    assert len(writer.specs) == 89 and not OPENED & set(writer.specs)
+    assert len(writer.specs) == 92 and not OPENED & set(writer.specs)
     assert OPENED - set(writer.not_writable) <= {H1}
     # it has the installer level, which 41 settings of before need: the reason is its files, not the level
-    assert sum(writer.hub.model.messages[key].write.level == INSTALL_LEVEL for key in writer.specs) == 43  # 41, and the two of 4.9.3
+    assert sum(writer.hub.model.messages[key].write.level == INSTALL_LEVEL for key in writer.specs) == 46  # 41, the two of 4.9.3, the three of 5.0.0
     assert {writer.not_writable[key] for key in OPENED & set(writer.not_writable)} == {
         "ebusd did not load its write definition"}
     assert [(m.key, m.reason) for m in hub.mismatches] == [(H1, "differs")]

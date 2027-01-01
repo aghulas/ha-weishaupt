@@ -814,8 +814,11 @@
       "gas_boiler_a_installerparameters8_pumpcontinuous": {
         "name": "Pump continuous run (P40)"
       },
-      "gas_boiler_a_status_burnerrunning": {
-        "name": "Burner in operation (heating)"
+      "gas_boiler_a_status_burnerheating": {
+        "name": "Burner requested for heating"
+      },
+      "gas_boiler_a_status_error": {
+        "name": "Fault"
       },
       "gas_boiler_a_status_flame": {
         "name": "Flame"
@@ -1062,6 +1065,9 @@
       "oil_boiler_flamesignal": {
         "name": "Flame signal (i32)"
       },
+      "oil_boiler_installerparameters1": {
+        "name": "Flue-gas damper"
+      },
       "oil_boiler_status_cutoff": {
         "name": "Cutoff (W12)"
       },
@@ -1167,6 +1173,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "manager_boilermcboosttemp": {
+        "name": "Boiler boost offset (setting)"
       },
       "manager_calorifierexcesstemp": {
         "name": "Buffer excess (setting)",
@@ -1462,6 +1471,17 @@
       },
       "manager_supplymintemp": {
         "name": "Minimum flow temperature (setting)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Vendor code"
+          },
+          "vendor_scheme": {
+            "name": "Vendor code scheme"
+          }
+        }
+      },
+      "module_boilermcboosttemp": {
+        "name": "Boiler boost offset (setting)",
         "state_attributes": {
           "vendor_code": {
             "name": "Vendor code"
@@ -6789,8 +6809,7 @@
           "ignition_speed_achieved": "Ignition speed achieved",
           "safety_time": "Safety time",
           "burner_in_operation": "Burner in operation",
-          "gas_valve1_check": "Gas valve V1 check",
-          "gas_valve2_check": "Gas valve V2 check",
+          "gas_valve_check": "Gas valve check",
           "post_purge": "Post purge"
         }
       },
@@ -8190,6 +8209,15 @@
       "oil_boiler_burnerloadstage2": {
         "name": "Burner rating, stage 2 (P37)"
       },
+      "oil_boiler_chamberpressurerisestage1": {
+        "name": "Allowed combustion-chamber pressure rise, stage 1 (A38)"
+      },
+      "oil_boiler_chamberpressurerisestage2": {
+        "name": "Allowed combustion-chamber pressure rise, stage 2 (A39)"
+      },
+      "oil_boiler_combustionaircorrection": {
+        "name": "Combustion air temperature correction (A17)"
+      },
       "oil_boiler_dhwtemp": {
         "name": "Hot-water temperature (i34)"
       },
@@ -8225,6 +8253,18 @@
       "oil_boiler_faulthistorypointer": {
         "name": "Fault history, most recent entry"
       },
+      "oil_boiler_flamesensorthreshold": {
+        "name": "Flame sensor threshold (A37)"
+      },
+      "oil_boiler_flamestabilisationstage": {
+        "name": "Burner stage for flame stabilisation (A23)"
+      },
+      "oil_boiler_flamestabilisationtime": {
+        "name": "Flame stabilisation time (A28)"
+      },
+      "oil_boiler_fluegasdampermaxruntime": {
+        "name": "Longest run of the flue-gas damper (A43)"
+      },
       "oil_boiler_fluegassafetytemp": {
         "name": "Flue gas safety temperature (P33)"
       },
@@ -8234,11 +8274,14 @@
       "oil_boiler_heatdemandtemp": {
         "name": "Flow setpoint (i13)"
       },
+      "oil_boiler_ignitionfanspeedcorrection": {
+        "name": "Fan speed correction at ignition (A32)"
+      },
+      "oil_boiler_ignitionstage": {
+        "name": "Burner stage for ignition (A27)"
+      },
       "oil_boiler_ignitionthreshold": {
         "name": "Ignition point threshold (P63)"
-      },
-      "oil_boiler_installerparameters1": {
-        "name": "Flue-gas damper"
       },
       "oil_boiler_installerparameters2_configuration": {
         "name": "Configuration (P10)"
@@ -8250,19 +8293,62 @@
         "name": "eBUS supply (P71)"
       },
       "oil_boiler_installerparameters2_functionh1": {
-        "name": "Function of H1 (P16)"
+        "name": "Function of H1 (P16)",
+        "state": {
+          "heating_release": "Heating release",
+          "heating_reduced_normal": "Heating reduced / normal",
+          "not_used": "Not used",
+          "standby_frost_protection": "Standby with frost protection"
+        }
       },
       "oil_boiler_installerparameters2_functionh2": {
-        "name": "Function of H2 (P17)"
+        "name": "Function of H2 (P17)",
+        "state": {
+          "dhwrelease": "Hot water release",
+          "dhwreduced_normal": "Hot water reduced / normal",
+          "special_level": "Special level",
+          "burner_lock": "Burner lock",
+          "circulation_pump": "Circulation pump"
+        }
       },
       "oil_boiler_installerparameters2_functionmfa1": {
-        "name": "Function of MFA1 (P13)"
+        "name": "Function of MFA1 (P13)",
+        "state": {
+          "operation_signal": "Operation signal",
+          "fault_signal": "Fault signal",
+          "feed_pump": "Feed pump",
+          "heating_pump": "Heating pump",
+          "dhwpump": "Hot water pump",
+          "circulation_pump": "Circulation pump",
+          "circulation_pump_by_room_unit": "Circulation pump by the room unit",
+          "heating_pump_by_room_unit": "Heating pump by the room unit"
+        }
       },
       "oil_boiler_installerparameters2_functionmfa2": {
-        "name": "Function of MFA2 (P14)"
+        "name": "Function of MFA2 (P14)",
+        "state": {
+          "operation_signal": "Operation signal",
+          "fault_signal": "Fault signal",
+          "feed_pump": "Feed pump",
+          "heating_pump": "Heating pump",
+          "dhwpump": "Hot water pump",
+          "circulation_pump": "Circulation pump",
+          "circulation_pump_by_room_unit": "Circulation pump by the room unit",
+          "heating_pump_by_room_unit": "Heating pump by the room unit"
+        }
       },
       "oil_boiler_installerparameters2_functionva1": {
-        "name": "Function of VA1 (P15)"
+        "name": "Function of VA1 (P15)",
+        "state": {
+          "operation_signal": "Operation signal",
+          "fault_signal": "Fault signal",
+          "feed_pump": "Feed pump",
+          "heating_pump": "Heating pump",
+          "dhwpump": "Hot water pump",
+          "circulation_pump": "Circulation pump",
+          "circulation_pump_by_room_unit": "Circulation pump by the room unit",
+          "heating_pump_by_room_unit": "Heating pump by the room unit"
+        }
       },
       "oil_boiler_installerparameters2_pumpcontinuous": {
         "name": "Pump continuous run (P40)"
@@ -8292,7 +8378,12 @@
         "name": "Pump control inertia (P49)"
       },
       "oil_boiler_installerparameters3_pumpcontrolmode": {
-        "name": "Variable-speed pump mode (P46)"
+        "name": "Variable-speed pump mode (P46)",
+        "state": {
+          "not_used": "Not used",
+          "burner_rating": "By burner rating",
+          "flow_return_difference": "By flow / return difference"
+        }
       },
       "oil_boiler_installerparameters3_pumprunonheating": {
         "name": "Pump run-on, heating (P41)"
@@ -8345,6 +8436,12 @@
       "oil_boiler_load": {
         "name": "Burner load (i11)"
       },
+      "oil_boiler_modulationdownrate": {
+        "name": "Modulation downwards (A25)"
+      },
+      "oil_boiler_modulationuprate": {
+        "name": "Modulation upwards (A24)"
+      },
       "oil_boiler_operatingphaseregister": {
         "name": "Operating phase, register (i10)",
         "state": {
@@ -8391,50 +8488,8 @@
       "oil_boiler_outsideweightedtemp": {
         "name": "Weighted outside temperature (i12)"
       },
-      "oil_boiler_parametera17": {
-        "name": "Combustion air temperature correction (A17), in 0.1 %"
-      },
-      "oil_boiler_parametera23": {
-        "name": "Burner stage for flame stabilisation (A23)"
-      },
-      "oil_boiler_parametera24": {
-        "name": "Modulation upwards (A24), in 0.1 %/s"
-      },
-      "oil_boiler_parametera25": {
-        "name": "Modulation downwards (A25), in 0.1 %/s"
-      },
-      "oil_boiler_parametera26": {
-        "name": "Pre-purge fan speed (A26), in 0.1 %"
-      },
-      "oil_boiler_parametera27": {
-        "name": "Burner stage for ignition (A27)"
-      },
-      "oil_boiler_parametera28": {
-        "name": "Flame stabilisation time (A28), in 0.1 s"
-      },
-      "oil_boiler_parametera32": {
-        "name": "Fan speed correction at ignition (A32), in 0.1 %"
-      },
-      "oil_boiler_parametera35": {
-        "name": "Fan speed to open the stage 2 valve (A35), in 0.1 %"
-      },
-      "oil_boiler_parametera36": {
-        "name": "Fan speed to close the stage 2 valve (A36), in 0.1 %"
-      },
-      "oil_boiler_parametera37": {
-        "name": "Flame sensor threshold (A37)"
-      },
-      "oil_boiler_parametera38": {
-        "name": "Allowed combustion-chamber pressure rise, stage 1 (A38), in 0.1 mbar"
-      },
-      "oil_boiler_parametera39": {
-        "name": "Allowed combustion-chamber pressure rise, stage 2 (A39), in 0.1 mbar"
-      },
-      "oil_boiler_parametera41": {
-        "name": "Post-purge fan speed (A41), in 0.1 %"
-      },
-      "oil_boiler_parametera43": {
-        "name": "Longest run of the flue-gas damper (A43)"
+      "oil_boiler_postpurgefanspeed": {
+        "name": "Post-purge fan speed (A41)"
       },
       "oil_boiler_postpurgetime": {
         "name": "Post-purge time (P62)"
@@ -8450,6 +8505,9 @@
       },
       "oil_boiler_powerdemand_status": {
         "name": "Request state"
+      },
+      "oil_boiler_prepurgefanspeed": {
+        "name": "Pre-purge fan speed (A26)"
       },
       "oil_boiler_pumpload": {
         "name": "Heating pump rating (i22)"
@@ -8477,6 +8535,12 @@
       },
       "oil_boiler_sensorvalues_waterpressure": {
         "name": "System pressure (i19)"
+      },
+      "oil_boiler_stage2closefanspeed": {
+        "name": "Fan speed to close the stage 2 valve (A36)"
+      },
+      "oil_boiler_stage2openfanspeed": {
+        "name": "Fan speed to open the stage 2 valve (A35)"
       },
       "oil_boiler_status_dhwtemp": {
         "name": "Hot water temperature"

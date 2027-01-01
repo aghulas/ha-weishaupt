@@ -1,5 +1,6 @@
 """The model built from the metadata file, and its comparison with what ebusd loaded."""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -28,7 +29,7 @@ def loaded(golden):
 
 
 def test_model_of_the_release(model):
-    assert release_of(model.version) == "4.13.0"
+    assert release_of(model.version) == "5.0.0"
     # 3.1.0: fs1/SystemWeekday, 2 messages of ga12 and 4 of ga315; 3.1.1: ob/SensorValues; 3.1.2: ob/PumpLoad;
     # 3.2.1: Inputs and Outputs of bc1 and bc2; 3.3.0: 162 of the boilers C and D (36 each, the file of bc1 and
     # bc2) and of the heating modules 4 to 8 (18 each); 3.4.0: 7 of the WRSol solar controller; 3.5.0: 2 of ga315
@@ -153,7 +154,8 @@ def test_entities(model):
     # 4.7.1: the three total counters of the automat 03.15, at its five addresses
     # 2.16.0: byte 6 of the boilers 3 and 4 as the manager reports them is created disabled, as for the boilers 1 and 2
     # 4.11.0: 18 of the solar controller WCM-SOL, the burner hours and starts of the automat 03.15 at its five addresses
-    assert len(enabled) == 748
+    # 5.0.0: the error bit in the status of the automats 12.00 and 03.15
+    assert len(enabled) == 750
     assert not [e.key for e in enabled if e.key.endswith("Status/storagetemp")]
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
@@ -163,7 +165,7 @@ def test_entities(model):
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
     """The value of a writable setting stays a sensor; the number entity comes on top, with writes enabled."""
     writable = [e for e in model.value_entities if e.message.writable]
-    assert len(writable) == 184 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
+    assert len(writable) == 187 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
     # 4.9.0: 97 more; 4.9.3: the hot-water switching differential of fs1 and fs3; 4.10.0: P42 of the WTC-A 03.15
     assert {e.message.key for e in writable if e.platform == "binary_sensor"} == {
         f"{circuit}/{name}" for circuit in ("ka", "fs1", "fs3") for name in ("CircWithLegionella", "LegionellaSolar")}
@@ -187,7 +189,7 @@ def test_one_number_per_writable_register(model):
     selects = {n.message.key: n for n in model.select_entities}
     # from 3.0.0 the control variation of the three room units is a value list: three selects, not numbers
     times = {n.message.key for n in model.time_entities}
-    assert len(writable) == 186 and len(numbers) == 131 and len(selects) == 51
+    assert len(writable) == 189 and len(numbers) == 134 and len(selects) == 51
     assert times == {f"{circuit}/LegionellaStartTime" for circuit in ("ka", "fs1", "fs3")}
     assert {"fs1/ControlVariation", "fs2/ControlVariation", "fs3/ControlVariation"} <= set(selects)
     variation = selects["fs1/ControlVariation"]
@@ -245,6 +247,7 @@ def test_renamed_message(model):
     # 3.0.0: the two power-request bits of the boiler status, on the manager's view of each boiler and the broadcast
     bits = [("powerrequesttaken", "burnerstatus"), ("powerrequested", "fan")]
     found = [(e.key, e.former_key) for e in renamed]
+    parameters = [(key, former) for key, former in found if re.fullmatch(r"ob(_[2-5])?/ParameterA\d\d/value", former)]
     expected = [
         # 3.2.0: the oil boiler's water pressure, a field and a message (read only: sensors)
         ("ob/SensorValues/waterpressure", "ob/SensorValues/systempressure"),
@@ -266,7 +269,12 @@ def test_renamed_message(model):
             ("CollectorPumpHours", "CollectorPumpHours"), ("CollectorMaxTemp", "CollectorMaxTemp"))),
         *((f"broadcast/KaStatus/{new}", f"broadcast/KaStatus/{old}") for new, old in bits),
         # 4.11.0: the solar controller WCM-SOL shares the fields of `ka/Boiler1Status`; it had no entity before
-        *((f"wcmsol/Boiler1Status/{new}", f"wcmsol/Boiler1Status/{old}") for new, old in bits)]
+        *((f"wcmsol/Boiler1Status/{new}", f"wcmsol/Boiler1Status/{old}") for new, old in bits),
+        # 5.0.0: the status of the WTC-A, and fifteen parameters of the oil boiler at its five places
+        *((f"{c}/Status/{new}", f"{c}/Status/{old}") for c in ("ga12", "ga315") for new, old in (
+            ("error", "ukn2_8"), ("burnerheating", "burnerrunning"))),
+        *parameters]
+    assert len(parameters) == 75
     assert len(found) == len(expected) and set(found) == set(expected)
     assert "ka/DHWOperationMode" not in model.messages and "ka/DHWExceeded" not in model.messages
     assert "ob/SystemPressureMin" not in model.messages
@@ -328,7 +336,7 @@ def test_fixtures_of_the_release(model, golden):
     # 4 of the user settings of ga216 and ga315, 12 of messages already captured
     # 4.12.1: 4 of ga315 beside its panel; 4.13.0: 17 of ga12, its seven requests for stored settings and the two readings
     # it makes public, captured for the first time, and 4 of its status
-    assert len(readings) == 1945 and len(captured) == 919
+    assert len(readings) == 1956 and len(captured) == 919
     # the oil boiler's readings are a third party's: 29 of its messages (43 before 4.11.0) (fault memory entries, some parameters)
     # were not captured (the installer parameters of the WTC-A 12.00 are, from 4.13.0);
     # every other readable message was

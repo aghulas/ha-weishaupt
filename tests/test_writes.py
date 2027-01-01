@@ -67,7 +67,7 @@ def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
     unit 2 are read from room unit 1 (`shared_with`, no write line): not offered."""
     marked = {key for key, message in model.messages.items() if single_setting(message) is not None}
     assert set(specs) == marked - {"ga315/PumpSpeedMin"}  # 4.10.0: a boiler's, by the bridge only
-    assert len(specs) == 186 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
+    assert len(specs) == 189 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
     assert {key for key, spec in specs.items() if spec.values} == CHOICES
     assert {key for key, spec in specs.items() if isinstance(spec, TimeSpec)} == {
         "ka/LegionellaStartTime", "fs1/LegionellaStartTime", "fs3/LegionellaStartTime"}
@@ -77,13 +77,13 @@ def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
     # regulation, at the ebusd level `install` with 40 other settings; 17 regulation settings of the user level
     # (heating curves, frost protection, summer/winter change-over) stay confirmed here. 4.9.0: 97 more regulation
     # settings, 87 of them at the level `install`; the ten of the user level (the operating modes among them) are
-    # confirmed too. 4.9.3: 2 more, at the level `install`
-    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 157, "comfort": 29}
+    # confirmed too. 4.9.3: 2 more, 5.0.0: 3 more, at the level `install`
+    assert Counter(spec.risk for spec in specs.values()) == {"regulation": 160, "comfort": 29}
     assert {key.split("/")[1] for key, spec in specs.items() if spec.risk == "comfort"} == {
         "RoomNormalTemp", "RoomSetbackTemp", "DHWSetpoint", "HolidayStartDay", "HolidayStartMonth",
         "HolidayStartYear", "HolidayEndDay", "HolidayEndMonth", "HolidayEndYear", "HolidayTempLevel"}
     levels = Counter((spec.risk, model.messages[key].write.level) for key, spec in specs.items())
-    assert levels == {("regulation", "install"): 130, ("comfort", None): 29, ("regulation", None): 27}
+    assert levels == {("regulation", "install"): 133, ("comfort", None): 29, ("regulation", None): 27}
     assert model.messages["ka/DHWSetpoint"].write.level == "install"
     for key, spec in specs.items():
         assert spec.risk == model.messages[key].write.risk, key
@@ -148,7 +148,7 @@ def test_every_captured_write_telegram_is_built_byte_for_byte(specs, captured):
     assert covered == set(specs)
     # from 3.0.0 the six captured writes of the control variation too, by the name of the entry; from 3.1.0 the two
     # of the de-couple maximum
-    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 376  # 4.9.3: 4 more; 4.9.0: 217 more; 3.2.1: the write test of the de-couple minimum; 3.9.0: the 12 of the holiday years (24, then 0); 4.0.0-rc.2: not the 12 of room unit 2's holiday dates
+    assert sum(1 for r in captured if f"{r['circuit']}/{r['message']}" in specs) == 383  # 4.9.3: 4 more; 4.9.0: 217 more; 3.2.1: the write test of the de-couple minimum; 3.9.0: the 12 of the holiday years (24, then 0); 4.0.0-rc.2: not the 12 of room unit 2's holiday dates
 
 
 def test_the_changes_of_the_telegram_log(specs):
@@ -240,7 +240,7 @@ def test_the_simulation_answers_writes_as_the_real_ebusd(golden, build):
     recorded = golden["writes"][build]
     # 3.1.0: 8 more, the four forms of the two writes of the de-couple maximum; 3.2.1: 4 of the minimum;
     # 4.9.0: 820 more, four forms of each of the 205 different telegrams its write tests add
-    assert len(recorded) == 1610
+    assert len(recorded) == 1638
     for command, answer in recorded.items():
         assert fake.answer(command) == answer, command
     assert fake.writes == []

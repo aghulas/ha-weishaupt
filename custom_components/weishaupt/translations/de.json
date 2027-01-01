@@ -814,8 +814,11 @@
       "gas_boiler_a_installerparameters8_pumpcontinuous": {
         "name": "Pumpendauerlauf (P40)"
       },
-      "gas_boiler_a_status_burnerrunning": {
-        "name": "Brenner in Betrieb (Heizung)"
+      "gas_boiler_a_status_burnerheating": {
+        "name": "Brenner für Heizung angefordert"
+      },
+      "gas_boiler_a_status_error": {
+        "name": "Fehler"
       },
       "gas_boiler_a_status_flame": {
         "name": "Flamme"
@@ -1062,6 +1065,9 @@
       "oil_boiler_flamesignal": {
         "name": "Flammensignal (i32)"
       },
+      "oil_boiler_installerparameters1": {
+        "name": "Abgasklappe"
+      },
       "oil_boiler_status_cutoff": {
         "name": "Abschaltung (W12)"
       },
@@ -1167,6 +1173,9 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "manager_boilermcboosttemp": {
+        "name": "Kessel-Mischerkreisüberhöhung (Einstellung)"
       },
       "manager_calorifierexcesstemp": {
         "name": "Pufferüberhöhung (Einstellung)",
@@ -1462,6 +1471,17 @@
       },
       "manager_supplymintemp": {
         "name": "Minimale Vorlauftemperatur (Einstellung)",
+        "state_attributes": {
+          "vendor_code": {
+            "name": "Herstellercode"
+          },
+          "vendor_scheme": {
+            "name": "Herstellercode-Schema"
+          }
+        }
+      },
+      "module_boilermcboosttemp": {
+        "name": "Kessel-Mischerkreisüberhöhung (Einstellung)",
         "state_attributes": {
           "vendor_code": {
             "name": "Herstellercode"
@@ -6789,8 +6809,7 @@
           "ignition_speed_achieved": "Zünddrehzahl erreichen",
           "safety_time": "Sicherheitszeit",
           "burner_in_operation": "Brenner in Betrieb",
-          "gas_valve1_check": "Prüfung Gasventil V1",
-          "gas_valve2_check": "Prüfung Gasventil V2",
+          "gas_valve_check": "Relaiskontrolle Gasventile",
           "post_purge": "Nachbelüftung"
         }
       },
@@ -8190,6 +8209,15 @@
       "oil_boiler_burnerloadstage2": {
         "name": "Brennerleistung Stufe 2 (P37)"
       },
+      "oil_boiler_chamberpressurerisestage1": {
+        "name": "Zulässiger Anstieg Feuerraumdruck Stufe 1 (A38)"
+      },
+      "oil_boiler_chamberpressurerisestage2": {
+        "name": "Zulässiger Anstieg Feuerraumdruck Stufe 2 (A39)"
+      },
+      "oil_boiler_combustionaircorrection": {
+        "name": "Korrektur Verbrennungslufttemperatur (A17)"
+      },
       "oil_boiler_dhwtemp": {
         "name": "Warmwassertemperatur (i34)"
       },
@@ -8225,6 +8253,18 @@
       "oil_boiler_faulthistorypointer": {
         "name": "Fehlerspeicher, neuester Eintrag"
       },
+      "oil_boiler_flamesensorthreshold": {
+        "name": "Schwelle Flammenfühler (A37)"
+      },
+      "oil_boiler_flamestabilisationstage": {
+        "name": "Brennerstufe Flammenstabilisierung (A23)"
+      },
+      "oil_boiler_flamestabilisationtime": {
+        "name": "Flammenstabilisierungszeit (A28)"
+      },
+      "oil_boiler_fluegasdampermaxruntime": {
+        "name": "Maximale Laufzeit Abgasklappe (A43)"
+      },
       "oil_boiler_fluegassafetytemp": {
         "name": "Abschalttemperatur Abgasweg (P33)"
       },
@@ -8234,11 +8274,14 @@
       "oil_boiler_heatdemandtemp": {
         "name": "Vorlaufsollwert (i13)"
       },
+      "oil_boiler_ignitionfanspeedcorrection": {
+        "name": "Korrektur Gebläsedrehzahl Zündung (A32)"
+      },
+      "oil_boiler_ignitionstage": {
+        "name": "Brennerstufe Zündung (A27)"
+      },
       "oil_boiler_ignitionthreshold": {
         "name": "Zündstromschwelle (P63)"
-      },
-      "oil_boiler_installerparameters1": {
-        "name": "Abgasklappe"
       },
       "oil_boiler_installerparameters2_configuration": {
         "name": "Gerätekonfiguration (P10)"
@@ -8250,19 +8293,62 @@
         "name": "eBUS-Speisung (P71)"
       },
       "oil_boiler_installerparameters2_functionh1": {
-        "name": "Funktion Eingang H1 (P16)"
+        "name": "Funktion Eingang H1 (P16)",
+        "state": {
+          "heating_release": "Heizungsfreigabe",
+          "heating_reduced_normal": "Heizung Absenk / Normal",
+          "not_used": "Nicht belegt",
+          "standby_frost_protection": "Standby mit Frostschutz"
+        }
       },
       "oil_boiler_installerparameters2_functionh2": {
-        "name": "Funktion Eingang H2 (P17)"
+        "name": "Funktion Eingang H2 (P17)",
+        "state": {
+          "dhwrelease": "Warmwasserfreigabe",
+          "dhwreduced_normal": "Warmwasser Absenk / Normal",
+          "special_level": "Sonderniveau",
+          "burner_lock": "Brennersperre",
+          "circulation_pump": "Zirkulationspumpe"
+        }
       },
       "oil_boiler_installerparameters2_functionmfa1": {
-        "name": "Funktion variabler Ausgang MFA1 (P13)"
+        "name": "Funktion variabler Ausgang MFA1 (P13)",
+        "state": {
+          "operation_signal": "Betriebsmeldung",
+          "fault_signal": "Störmeldung",
+          "feed_pump": "Zubringerpumpe",
+          "heating_pump": "Heizkreispumpe",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "circulation_pump_by_room_unit": "Zirkulationspumpe über WCM-FS",
+          "heating_pump_by_room_unit": "Heizkreispumpe über WCM-FS"
+        }
       },
       "oil_boiler_installerparameters2_functionmfa2": {
-        "name": "Funktion variabler Ausgang MFA2 (P14)"
+        "name": "Funktion variabler Ausgang MFA2 (P14)",
+        "state": {
+          "operation_signal": "Betriebsmeldung",
+          "fault_signal": "Störmeldung",
+          "feed_pump": "Zubringerpumpe",
+          "heating_pump": "Heizkreispumpe",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "circulation_pump_by_room_unit": "Zirkulationspumpe über WCM-FS",
+          "heating_pump_by_room_unit": "Heizkreispumpe über WCM-FS"
+        }
       },
       "oil_boiler_installerparameters2_functionva1": {
-        "name": "Funktion variabler Ausgang VA1 (P15)"
+        "name": "Funktion variabler Ausgang VA1 (P15)",
+        "state": {
+          "operation_signal": "Betriebsmeldung",
+          "fault_signal": "Störmeldung",
+          "feed_pump": "Zubringerpumpe",
+          "heating_pump": "Heizkreispumpe",
+          "dhwpump": "Warmwasserpumpe",
+          "circulation_pump": "Zirkulationspumpe",
+          "circulation_pump_by_room_unit": "Zirkulationspumpe über WCM-FS",
+          "heating_pump_by_room_unit": "Heizkreispumpe über WCM-FS"
+        }
       },
       "oil_boiler_installerparameters2_pumpcontinuous": {
         "name": "Pumpendauerlauf (P40)"
@@ -8292,7 +8378,12 @@
         "name": "Trägheit Differenztemperaturregelung (P49)"
       },
       "oil_boiler_installerparameters3_pumpcontrolmode": {
-        "name": "Funktion drehzahlgeregelte Pumpe (P46)"
+        "name": "Funktion drehzahlgeregelte Pumpe (P46)",
+        "state": {
+          "not_used": "Nicht belegt",
+          "burner_rating": "Nach Brennerleistung",
+          "flow_return_difference": "Nach Spreizung Vorlauf / Rücklauf"
+        }
       },
       "oil_boiler_installerparameters3_pumprunonheating": {
         "name": "Pumpennachlaufzeit Heizbetrieb (P41)"
@@ -8345,6 +8436,12 @@
       "oil_boiler_load": {
         "name": "Leistung (i11)"
       },
+      "oil_boiler_modulationdownrate": {
+        "name": "Modulation abwärts (A25)"
+      },
+      "oil_boiler_modulationuprate": {
+        "name": "Modulation aufwärts (A24)"
+      },
       "oil_boiler_operatingphaseregister": {
         "name": "Betriebsphase, Register (i10)",
         "state": {
@@ -8391,50 +8488,8 @@
       "oil_boiler_outsideweightedtemp": {
         "name": "Gemittelte Außentemperatur (i12)"
       },
-      "oil_boiler_parametera17": {
-        "name": "Korrektur Verbrennungslufttemperatur (A17), in 0,1 %"
-      },
-      "oil_boiler_parametera23": {
-        "name": "Brennerstufe Flammenstabilisierung (A23)"
-      },
-      "oil_boiler_parametera24": {
-        "name": "Modulation aufwärts (A24), in 0,1 %/s"
-      },
-      "oil_boiler_parametera25": {
-        "name": "Modulation abwärts (A25), in 0,1 %/s"
-      },
-      "oil_boiler_parametera26": {
-        "name": "Gebläsedrehzahl Vorbelüftung (A26), in 0,1 %"
-      },
-      "oil_boiler_parametera27": {
-        "name": "Brennerstufe Zündung (A27)"
-      },
-      "oil_boiler_parametera28": {
-        "name": "Flammenstabilisierungszeit (A28), in 0,1 s"
-      },
-      "oil_boiler_parametera32": {
-        "name": "Korrektur Gebläsedrehzahl Zündung (A32), in 0,1 %"
-      },
-      "oil_boiler_parametera35": {
-        "name": "Gebläsedrehzahl Magnetventil Stufe 2 ein (A35), in 0,1 %"
-      },
-      "oil_boiler_parametera36": {
-        "name": "Gebläsedrehzahl Magnetventil Stufe 2 aus (A36), in 0,1 %"
-      },
-      "oil_boiler_parametera37": {
-        "name": "Schwelle Flammenfühler (A37)"
-      },
-      "oil_boiler_parametera38": {
-        "name": "Zulässiger Anstieg Feuerraumdruck Stufe 1 (A38), in 0,1 mbar"
-      },
-      "oil_boiler_parametera39": {
-        "name": "Zulässiger Anstieg Feuerraumdruck Stufe 2 (A39), in 0,1 mbar"
-      },
-      "oil_boiler_parametera41": {
-        "name": "Gebläsedrehzahl Nachbelüftung (A41), in 0,1 %"
-      },
-      "oil_boiler_parametera43": {
-        "name": "Maximale Laufzeit Abgasklappe (A43)"
+      "oil_boiler_postpurgefanspeed": {
+        "name": "Gebläsedrehzahl Nachbelüftung (A41)"
       },
       "oil_boiler_postpurgetime": {
         "name": "Zeit Nachbelüftung (P62)"
@@ -8450,6 +8505,9 @@
       },
       "oil_boiler_powerdemand_status": {
         "name": "Anforderungsstatus"
+      },
+      "oil_boiler_prepurgefanspeed": {
+        "name": "Gebläsedrehzahl Vorbelüftung (A26)"
       },
       "oil_boiler_pumpload": {
         "name": "Pumpenleistung Heizbetrieb (i22)"
@@ -8477,6 +8535,12 @@
       },
       "oil_boiler_sensorvalues_waterpressure": {
         "name": "Anlagendruck (i19)"
+      },
+      "oil_boiler_stage2closefanspeed": {
+        "name": "Gebläsedrehzahl Magnetventil Stufe 2 aus (A36)"
+      },
+      "oil_boiler_stage2openfanspeed": {
+        "name": "Gebläsedrehzahl Magnetventil Stufe 2 ein (A35)"
       },
       "oil_boiler_status_dhwtemp": {
         "name": "Warmwassertemperatur"

@@ -48,7 +48,7 @@ def test_definitions_up_to_the_next_major_are_accepted():
 
 
 def test_levels_and_hypotheses_of_the_bundled_metadata(model):
-    assert release_of(model.version) == "4.13.0" and model.write_levels
+    assert release_of(model.version) == "5.0.0" and model.write_levels
     assert set(model.languages) == {"en", "de", "fr", "nl", "pl", "it"} and model.languages[0] == "en"
     hypotheses = model.hypotheses
     # 61 in the candidate of 2.7.0b1; 4.0.0-rc.1 adds 265: the stored settings and programs of the remote control
@@ -88,7 +88,7 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # the installer level: 130 settings (41 up to 4.8.0, 128 up to 4.9.2), among them the system manager's hot-water setpoint; the holiday dates are
     # user settings (comfort) from 4.0.0
     levels = {k: m.write.level for k, m in model.messages.items() if m.write is not None}
-    assert sum(1 for level in levels.values() if level == INSTALL_LEVEL) == 130
+    assert sum(1 for level in levels.values() if level == INSTALL_LEVEL) == 133
     assert model.messages["ka/DHWSetpoint"].write.level == INSTALL_LEVEL
     assert model.messages["fs1/HolidayStartDay"].write.risk == "comfort"
     assert model.messages["em2/GradientCurve"].write.risk == "regulation"

@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{setting}",
-            "description": "De bridge kon een schrijfactie naar de ketel niet bevestigen en schrijft daarom naar geen enkele ketel meer. Schakel de ketel niet uit vóór stap 2: als de opgeslagen instellingen niet kloppen, kan hij vergrendelen met storing 51.\n\n1. Kijk op het bedieningspaneel van de ketel of hij een storing toont en noteer het nummer. Controleer daar **{setting}**.\n2. Stel daar **{value}** in, de waarde van vóór het schrijven. Wordt die al getoond, wijzig die dan en zet die terug, zodat de ketel zijn instellingen opnieuw opslaat.\n3. Controleer of hij werkt en geen storing meer toont, en bevestig dan hier.\n\nDaarna leest de bridge de opgeslagen instellingen opnieuw; ze weigert zolang een storing wordt gemeld. Er wordt niets geschreven.",
+            "description": "De bridge kon een schrijfactie naar de ketel niet bevestigen en schrijft daarom naar geen enkele ketel meer. Schakel de ketel niet uit vóór stap 2: als de opgeslagen instellingen niet kloppen, kan hij vergrendelen met storing 51.\n\n1. Kijk op het bedieningspaneel van de ketel of hij een storing toont en noteer het nummer. Controleer daar **{setting}**.\n2. Stel daar **{value}** in, de waarde van vóór het schrijven. Wordt die al getoond, wijzig die dan en zet die terug, zodat de ketel zijn instellingen opnieuw opslaat. Toont het bedieningspaneel deze instelling niet, wijzig dan een andere en zet die terug; schrijf daarna de vorige waarde vanuit Home Assistant.\n3. Controleer of hij werkt en geen storing meer toont, en bevestig dan hier.\n\nDaarna leest de bridge de opgeslagen instellingen opnieuw; ze weigert zolang een storing wordt gemeld. Er wordt niets geschreven.",
             "submit": "Ik heb de waarde op de ketel ingesteld"
           }
         },
@@ -3040,6 +3040,9 @@
           "continuous_voltage": "Continue spanning"
         }
       },
+      "boiler_loadheatingdelay": {
+        "name": "Instelling: vermogen tijdens de verwarmingsvertraging (A14)"
+      },
       "boiler_loadmaxdhw": {
         "name": "Instelling: maximaal vermogen warm water (P38)"
       },
@@ -3227,6 +3230,9 @@
       },
       "boiler_pumploadmin": {
         "name": "Instelling: minimaal pompvermogen verwarming (P44)"
+      },
+      "boiler_pumploadprepurge": {
+        "name": "Instelling: pompvermogen tijdens voorventilatie (A33)"
       },
       "boiler_pumprunondhw": {
         "name": "Instelling: pompnalooptijd warm water (P42)"

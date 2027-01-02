@@ -119,7 +119,7 @@ def load(fake, type_: str) -> None:
 # the settings of the gas boilers WTC-GB 1 and 2 that the bridge writes (the WTC-GB has no write line in ebusd)
 # those no real boiler took yet; `FunctionH1`, `FunctionH2` and `FunctionMFA1` only without a flue gas damper
 GB_UNTRIED = ("BurnerBlockingTime", "FunctionMFA2", "FunctionVA1", "PumpControlDiff", "FunctionH1", "FunctionH2", "FunctionMFA1",
-              "FrostProtectionTemp", "LoadMin", "LoadMaxHeating", "LoadMaxDHW")
+              "FrostProtectionTemp", "LoadMin", "LoadMaxHeating", "LoadMaxDHW", "LoadHeatingDelay", "PumpLoadPrePurge")
 GB_SETTINGS = frozenset({
     *GB_UNTRIED,
     "DHWBoostTemp", "DHWSwitchDiff", "FlowReturnDiffTemp", "OutsideTempCorrection", "PumpContinuous", "PumpControlInterval",

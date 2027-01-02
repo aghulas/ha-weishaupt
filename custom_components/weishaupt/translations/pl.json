@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{setting}",
-            "description": "The bridge could not confirm a write to the boiler, so it writes to no boiler any more. Do not switch the boiler off before step 2: with stored settings that do not fit together it may lock with fault 51.\n\n1. Look at the panel of the boiler whether it shows a fault, and note its number. Look at **{setting}** there.\n2. Set it to **{value}** there, the value before the write. If it is shown already, change it and set it back, so that the boiler stores its settings again.\n3. Check that it runs and shows no fault any more, then confirm here.\n\nThe bridge then reads the stored settings again, and refuses while a fault is reported. Nothing is written.",
+            "description": "The bridge could not confirm a write to the boiler, so it writes to no boiler any more. Do not switch the boiler off before step 2: with stored settings that do not fit together it may lock with fault 51.\n\n1. Look at the panel of the boiler whether it shows a fault, and note its number. Look at **{setting}** there.\n2. Set it to **{value}** there, the value before the write. If it is shown already, change it and set it back, so that the boiler stores its settings again. If the panel does not show this setting, change another one and set it back; write the value of before again from Home Assistant afterwards.\n3. Check that it runs and shows no fault any more, then confirm here.\n\nThe bridge then reads the stored settings again, and refuses while a fault is reported. Nothing is written.",
             "submit": "I have set the value at the boiler"
           }
         },
@@ -3040,6 +3040,9 @@
           "continuous_voltage": "Napięcie ciągłe"
         }
       },
+      "boiler_loadheatingdelay": {
+        "name": "Ustawienie: moc podczas opóźnienia ogrzewania (A14)"
+      },
       "boiler_loadmaxdhw": {
         "name": "Ustawienie: maksymalna moc, CWU (P38)"
       },
@@ -3227,6 +3230,9 @@
       },
       "boiler_pumploadmin": {
         "name": "Ustawienie: minimalna moc pompy, ogrzewanie (P44)"
+      },
+      "boiler_pumploadprepurge": {
+        "name": "Ustawienie: moc pompy podczas przewietrzania wstępnego (A33)"
       },
       "boiler_pumprunondhw": {
         "name": "Ustawienie: wybieg pompy, CWU (P42)"

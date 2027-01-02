@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "5.0.0-rc.7",
-  "commit": "090f6b13",
-  "messages": 3673,
-  "csv_lines": 4197,
-  "loaded_by_ebusd": 4268,
-  "sidecar_sha256": "a420b9c98408960b4052285fe54ebd8c36d86725746b14cdea5f85ece2be382a"
+  "version": "5.0.0-rc.8",
+  "commit": "345b2d6e",
+  "messages": 3677,
+  "csv_lines": 4205,
+  "loaded_by_ebusd": 4276,
+  "sidecar_sha256": "00f97cc52d619b78428d19ace67d68675f9d8e6ad347c99df294271c0eb0a06a"
  },
  "languages": [
   "en",
@@ -23251,6 +23251,208 @@
       "nl": "Maximaal vermogen warm water (P38)",
       "pl": "Maksymalna moc, CWU (P38)",
       "it": "Potenza massima, acqua calda sanitaria (P38)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/LoadHeatingDelay": {
+   "circuit": "bc1",
+   "name": "LoadHeatingDelay",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: rating during the heating delay (A14)",
+    "fr": "Réglage : puissance pendant la temporisation de chauffage (A14)",
+    "de": "Einstellung: Leistung während der Heizverzögerung (A14)",
+    "nl": "Instelling: vermogen tijdens de verwarmingsvertraging (A14)",
+    "pl": "Ustawienie: moc podczas opóźnienia ogrzewania (A14)",
+    "it": "Impostazione: potenza durante il ritardo di riscaldamento (A14)"
+   },
+   "description": {
+    "en": "rating during the heating delay (parameter A14)",
+    "fr": "puissance pendant la temporisation de chauffage (paramètre A14)",
+    "de": "Leistung während der Heizverzögerung (Parameter A14)",
+    "nl": "vermogen tijdens de verwarmingsvertraging (parameter A14)",
+    "pl": "moc podczas opóźnienia ogrzewania (parametr A14)",
+    "it": "potenza durante il ritardo di riscaldamento (parametro A14)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 22,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter A14 of the manual 83251704 (p. 60), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 46
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "rating during the heating delay (parameter A14)",
+      "fr": "puissance pendant la temporisation de chauffage (paramètre A14)",
+      "de": "Leistung während der Heizverzögerung (Parameter A14)",
+      "nl": "vermogen tijdens de verwarmingsvertraging (parameter A14)",
+      "pl": "moc podczas opóźnienia ogrzewania (parametr A14)",
+      "it": "potenza durante il ritardo di riscaldamento (parametro A14)"
+     },
+     "label": {
+      "en": "Rating during the heating delay (A14)",
+      "fr": "Puissance pendant la temporisation de chauffage (A14)",
+      "de": "Leistung während der Heizverzögerung (A14)",
+      "nl": "Vermogen tijdens de verwarmingsvertraging (A14)",
+      "pl": "Moc podczas opóźnienia ogrzewania (A14)",
+      "it": "Potenza durante il ritardo di riscaldamento (A14)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpLoadPrePurge": {
+   "circuit": "bc1",
+   "name": "PumpLoadPrePurge",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump rating during pre-purge (A33)",
+    "fr": "Réglage : puissance du circulateur en préventilation (A33)",
+    "de": "Einstellung: Pumpenleistung während der Vorbelüftung (A33)",
+    "nl": "Instelling: pompvermogen tijdens voorventilatie (A33)",
+    "pl": "Ustawienie: moc pompy podczas przewietrzania wstępnego (A33)",
+    "it": "Impostazione: potenza pompa durante la preventilazione (A33)"
+   },
+   "description": {
+    "en": "pump rating during pre-purge (parameter A33)",
+    "fr": "puissance du circulateur en préventilation (paramètre A33)",
+    "de": "Pumpenleistung während der Vorbelüftung (Parameter A33)",
+    "nl": "pompvermogen tijdens voorventilatie (parameter A33)",
+    "pl": "moc pompy podczas przewietrzania wstępnego (parametr A33)",
+    "it": "potenza pompa durante la preventilazione (parametro A33)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter A33 of the form of the vendor tool and its checks before a write; the manual does not list it",
+    "stored": {
+     "address": 48
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "pump rating during pre-purge (parameter A33)",
+      "fr": "puissance du circulateur en préventilation (paramètre A33)",
+      "de": "Pumpenleistung während der Vorbelüftung (Parameter A33)",
+      "nl": "pompvermogen tijdens voorventilatie (parameter A33)",
+      "pl": "moc pompy podczas przewietrzania wstępnego (parametr A33)",
+      "it": "potenza pompa durante la preventilazione (parametro A33)"
+     },
+     "label": {
+      "en": "Pump rating during pre-purge (A33)",
+      "fr": "Puissance du circulateur en préventilation (A33)",
+      "de": "Pumpenleistung während der Vorbelüftung (A33)",
+      "nl": "Pompvermogen tijdens voorventilatie (A33)",
+      "pl": "Moc pompy podczas przewietrzania wstępnego (A33)",
+      "it": "Potenza pompa durante la preventilazione (A33)"
      },
      "kind": "setting"
     }
@@ -140317,6 +140519,208 @@
       "nl": "Maximaal vermogen warm water (P38)",
       "pl": "Maksymalna moc, CWU (P38)",
       "it": "Potenza massima, acqua calda sanitaria (P38)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/LoadHeatingDelay": {
+   "circuit": "bc2",
+   "name": "LoadHeatingDelay",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: rating during the heating delay (A14)",
+    "fr": "Réglage : puissance pendant la temporisation de chauffage (A14)",
+    "de": "Einstellung: Leistung während der Heizverzögerung (A14)",
+    "nl": "Instelling: vermogen tijdens de verwarmingsvertraging (A14)",
+    "pl": "Ustawienie: moc podczas opóźnienia ogrzewania (A14)",
+    "it": "Impostazione: potenza durante il ritardo di riscaldamento (A14)"
+   },
+   "description": {
+    "en": "rating during the heating delay (parameter A14)",
+    "fr": "puissance pendant la temporisation de chauffage (paramètre A14)",
+    "de": "Leistung während der Heizverzögerung (Parameter A14)",
+    "nl": "vermogen tijdens de verwarmingsvertraging (parameter A14)",
+    "pl": "moc podczas opóźnienia ogrzewania (parametr A14)",
+    "it": "potenza durante il ritardo di riscaldamento (parametro A14)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 22,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter A14 of the manual 83251704 (p. 60), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 46
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "rating during the heating delay (parameter A14)",
+      "fr": "puissance pendant la temporisation de chauffage (paramètre A14)",
+      "de": "Leistung während der Heizverzögerung (Parameter A14)",
+      "nl": "vermogen tijdens de verwarmingsvertraging (parameter A14)",
+      "pl": "moc podczas opóźnienia ogrzewania (parametr A14)",
+      "it": "potenza durante il ritardo di riscaldamento (parametro A14)"
+     },
+     "label": {
+      "en": "Rating during the heating delay (A14)",
+      "fr": "Puissance pendant la temporisation de chauffage (A14)",
+      "de": "Leistung während der Heizverzögerung (A14)",
+      "nl": "Vermogen tijdens de verwarmingsvertraging (A14)",
+      "pl": "Moc podczas opóźnienia ogrzewania (A14)",
+      "it": "Potenza durante il ritardo di riscaldamento (A14)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpLoadPrePurge": {
+   "circuit": "bc2",
+   "name": "PumpLoadPrePurge",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump rating during pre-purge (A33)",
+    "fr": "Réglage : puissance du circulateur en préventilation (A33)",
+    "de": "Einstellung: Pumpenleistung während der Vorbelüftung (A33)",
+    "nl": "Instelling: pompvermogen tijdens voorventilatie (A33)",
+    "pl": "Ustawienie: moc pompy podczas przewietrzania wstępnego (A33)",
+    "it": "Impostazione: potenza pompa durante la preventilazione (A33)"
+   },
+   "description": {
+    "en": "pump rating during pre-purge (parameter A33)",
+    "fr": "puissance du circulateur en préventilation (paramètre A33)",
+    "de": "Pumpenleistung während der Vorbelüftung (Parameter A33)",
+    "nl": "pompvermogen tijdens voorventilatie (parameter A33)",
+    "pl": "moc pompy podczas przewietrzania wstępnego (parametr A33)",
+    "it": "potenza pompa durante la preventilazione (parametro A33)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter A33 of the form of the vendor tool and its checks before a write; the manual does not list it",
+    "stored": {
+     "address": 48
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "pump rating during pre-purge (parameter A33)",
+      "fr": "puissance du circulateur en préventilation (paramètre A33)",
+      "de": "Pumpenleistung während der Vorbelüftung (Parameter A33)",
+      "nl": "pompvermogen tijdens voorventilatie (parameter A33)",
+      "pl": "moc pompy podczas przewietrzania wstępnego (parametr A33)",
+      "it": "potenza pompa durante la preventilazione (parametro A33)"
+     },
+     "label": {
+      "en": "Pump rating during pre-purge (A33)",
+      "fr": "Puissance du circulateur en préventilation (A33)",
+      "de": "Pumpenleistung während der Vorbelüftung (A33)",
+      "nl": "Pompvermogen tijdens voorventilatie (A33)",
+      "pl": "Moc pompy podczas przewietrzania wstępnego (A33)",
+      "it": "Potenza pompa durante la preventilazione (A33)"
      },
      "kind": "setting"
     }

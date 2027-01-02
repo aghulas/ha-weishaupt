@@ -63,10 +63,10 @@ def _entity_keys(model: Model) -> set[str]:
 
 
 def test_the_bundled_release(model):
-    assert release_of(model.version) == "5.0.0" and model.commit == "090f6b13"
+    assert release_of(model.version) == "5.0.0" and model.commit == "345b2d6e"
     # 4.0.0: 1329 messages, 326 hypotheses; 4.1.0: 47 more hypotheses, nothing else added, removed or renamed;
     # 4.2.0: test_definitions_4_2.py
-    assert len(model.messages) == 3538 and len(model.hypotheses) == 1006
+    assert len(model.messages) == 3542 and len(model.hypotheses) == 1006
     assert {m.level for m in model.hypotheses.values()} == {HYPOTHESIS_LEVEL}
 
 

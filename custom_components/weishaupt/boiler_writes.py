@@ -132,6 +132,19 @@ NOTE_FAMILY = {
           "uit: een reparatie noemt de waarde die op het bedieningspaneel moet worden ingesteld.",
 }
 NOTES = {"change-observed": NOTE_TRIED, "family": NOTE_FAMILY}
+# Settings the panel of the boiler does not show (A14, A33 of a WTC-GB): said after the note
+NOT_ON_PANEL = frozenset({"LoadHeatingDelay", "PumpLoadPrePurge"})
+NOTE_NOT_ON_PANEL = {
+    "en": " The panel of the boiler does not show this setting. If the check fails, change another setting at the panel and "
+          "set it back, confirm the repair, then write the value of before again from here.",
+    "fr": " Le panneau de la chaudière n'affiche pas ce réglage. Si le contrôle échoue, changez un autre réglage au panneau "
+          "puis remettez-le, confirmez la réparation, puis réécrivez d'ici la valeur d'avant.",
+    "de": " Das Bedienfeld des Kessels zeigt diese Einstellung nicht. Schlägt die Prüfung fehl, ändern Sie dort eine andere "
+          "Einstellung und stellen Sie sie zurück, bestätigen Sie die Reparatur und schreiben Sie dann von hier den "
+          "vorherigen Wert.",
+    "nl": " Het bedieningspaneel van de ketel toont deze instelling niet. Mislukt de controle, wijzig daar dan een andere "
+          "instelling en zet die terug, bevestig de reparatie en schrijf daarna van hieruit de vorige waarde.",
+}
 
 
 def _seconds(value: Any) -> float:
@@ -279,7 +292,10 @@ class BoilerSettings:
         held = self._held(spec)
         self._expected[key] = held
         notes = NOTES.get(spec.proof, NOTE)
-        self.writer._create_pending(spec, value, user_id, True, language, None, notes.get(language, notes["en"]))
+        note = notes.get(language, notes["en"])
+        if key.partition("/")[2] in NOT_ON_PANEL:
+            note += NOTE_NOT_ON_PANEL.get(language, NOTE_NOT_ON_PANEL["en"])
+        self.writer._create_pending(spec, value, user_id, True, language, None, note)
 
     async def async_write(self, key: str, value: float, user_id: str | None, confirmed: bool) -> dict[str, Any]:
         expected = self._expected.pop(key, None)

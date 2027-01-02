@@ -244,7 +244,7 @@
         "step": {
           "confirm": {
             "title": "{setting}",
-            "description": "Die Bridge konnte einen Schreibvorgang an den Kessel nicht bestätigen und schreibt deshalb an keinen Kessel mehr. Schalten Sie den Kessel vor Schritt 2 nicht aus: Passen seine gespeicherten Einstellungen nicht zusammen, kann er mit Störung 51 verriegeln.\n\n1. Sehen Sie am Bedienfeld des Kessels nach, ob er eine Störung anzeigt, und notieren Sie ihre Nummer. Prüfen Sie dort **{setting}**.\n2. Stellen Sie dort **{value}** ein, den Wert vor dem Schreiben. Wird er schon angezeigt, ändern Sie ihn und stellen Sie ihn zurück, damit der Kessel seine Einstellungen neu speichert.\n3. Prüfen Sie, dass er läuft und keine Störung mehr anzeigt, und bestätigen Sie dann hier.\n\nDie Bridge liest danach die gespeicherten Einstellungen erneut und lehnt ab, solange eine Störung gemeldet wird. Es wird nichts geschrieben.",
+            "description": "Die Bridge konnte einen Schreibvorgang an den Kessel nicht bestätigen und schreibt deshalb an keinen Kessel mehr. Schalten Sie den Kessel vor Schritt 2 nicht aus: Passen seine gespeicherten Einstellungen nicht zusammen, kann er mit Störung 51 verriegeln.\n\n1. Sehen Sie am Bedienfeld des Kessels nach, ob er eine Störung anzeigt, und notieren Sie ihre Nummer. Prüfen Sie dort **{setting}**.\n2. Stellen Sie dort **{value}** ein, den Wert vor dem Schreiben. Wird er schon angezeigt, ändern Sie ihn und stellen Sie ihn zurück, damit der Kessel seine Einstellungen neu speichert. Zeigt das Bedienfeld diese Einstellung nicht, ändern Sie eine andere und stellen Sie sie zurück; schreiben Sie danach den vorherigen Wert von Home Assistant aus.\n3. Prüfen Sie, dass er läuft und keine Störung mehr anzeigt, und bestätigen Sie dann hier.\n\nDie Bridge liest danach die gespeicherten Einstellungen erneut und lehnt ab, solange eine Störung gemeldet wird. Es wird nichts geschrieben.",
             "submit": "Ich habe den Wert am Kessel eingestellt"
           }
         },
@@ -3040,6 +3040,9 @@
           "continuous_voltage": "Dauerspannung"
         }
       },
+      "boiler_loadheatingdelay": {
+        "name": "Einstellung: Leistung während der Heizverzögerung (A14)"
+      },
       "boiler_loadmaxdhw": {
         "name": "Einstellung: maximale Leistung Warmwasserbetrieb (P38)"
       },
@@ -3227,6 +3230,9 @@
       },
       "boiler_pumploadmin": {
         "name": "Einstellung: minimale Pumpenleistung Heizbetrieb (P44)"
+      },
+      "boiler_pumploadprepurge": {
+        "name": "Einstellung: Pumpenleistung während der Vorbelüftung (A33)"
       },
       "boiler_pumprunondhw": {
         "name": "Einstellung: Pumpennachlaufzeit Warmwasser (P42)"

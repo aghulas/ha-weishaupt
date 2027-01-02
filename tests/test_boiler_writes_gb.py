@@ -28,7 +28,8 @@ SETTINGS = {
     "BurnerBlockingTime": (0, 5), "PumpControlDiff": (2, 3), "FunctionMFA2": ("FeedPump", "HeatingPump"),
     "FunctionVA1": ("HeatingPumpByRoomUnit", "FeedPump"), "FunctionH1": ("HeatingReducedNormal", "HeatingRelease"),
     "FunctionH2": ("DHWRelease", "BurnerLock"), "FunctionMFA1": ("FeedPump", "FaultSignal"),
-    "FrostProtectionTemp": ("5", "4"), "LoadMin": (23, 24), "LoadMaxHeating": (100, 99), "LoadMaxDHW": (100, 99)}
+    "FrostProtectionTemp": ("5", "4"), "LoadMin": (23, 24), "LoadMaxHeating": (100, 99), "LoadMaxDHW": (100, 99),
+    "LoadHeatingDelay": (23, 24), "PumpLoadPrePurge": (50, 51)}
 
 
 def _offer(message: dict) -> dict:
@@ -70,6 +71,7 @@ async def test_the_value_held_is_the_one_sent_as_expected(hass, name):
         if not options:
             assert told["current"].split()[0] == str(held)
         assert ("never tried" if name in GB_UNTRIED else "one real boiler") in told["note"] and "one owner" not in told["note"].lower()
+        assert ("does not show this setting" in told["note"]) == (name in ("LoadHeatingDelay", "PumpLoadPrePurge"))
         task = asyncio.create_task(hub.writer.async_confirm(asked.value.pending_id, "user"))
         for _ in range(100):
             await asyncio.sleep(0)

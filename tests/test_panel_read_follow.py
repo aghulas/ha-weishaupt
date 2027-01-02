@@ -76,7 +76,7 @@ async def test_a_read_of_the_installation_can_be_stopped(hass, fake, hass_ws_cli
                             "start": True})
     answer = (await client.receive_json())["result"]
     assert answer["queued"] == len(everything) and answer["seconds"] == len(everything) * 5
-    assert answer["queued"] < 430  # the installation: 13 to 14 minutes at the default 2 s; 56 are settings of the two boilers
+    assert answer["queued"] < 434  # the installation: 13 to 14 minutes at the default 2 s; 60 are settings of the two boilers
     job = answer["job"]["id"]
     await client.send_json({"id": 2, "type": "weishaupt/panel/stop_read", "entry_id": entry.entry_id, "job": job})
     stopped = (await client.receive_json())["result"]

@@ -52,7 +52,7 @@ def test_model_of_the_release(model):
     # 4.9.0: the hot-water setpoint in force of the WTC-GB (5 hypotheses) is an alternate, or gone on boiler E; one more of
     # the WRSol. Nothing public is added or removed: 97 more settings are written
     # 28 settings of the boilers WTC-GB 1 and 2, each in a message of its own
-    assert len(model.messages) == 3538 and len(model.hypotheses) == 1006
+    assert len(model.messages) == 3542 and len(model.hypotheses) == 1006
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
                                      *(f"gas-boiler-a-{n}" for n in range(2, 6)), "gas-boiler-a-early", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",

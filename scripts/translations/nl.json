@@ -444,6 +444,9 @@
     "boiler_store_differs": {
       "message": "Er is niets geschreven: de ketel toont voor {setting} een andere waarde dan hij heeft opgeslagen."
     },
+    "boiler_damper": {
+      "message": "Er is niets geschreven: de ketel heeft een rookgasklep (P11) en legt {setting} dan zelf vast."
+    },
     "value_changed": {
       "message": "Er is niets geschreven: {setting} is nu {current}, niet de waarde die u hebt bevestigd."
     },

@@ -36,7 +36,7 @@ GONE = {f"bc{b}/ManufacturerSettings" for b in range(1, 5)} | {"ga12/AutomatPump
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "5.0.0" and model.commit == "58c3f9da"
+    assert release_of(model.version) == "5.0.0" and model.commit == "67dbe223"
     assert ADDED <= set(model.messages) and not ADDED & set(model.hypotheses)
     assert AGAIN <= set(model.hypotheses)
     assert not GONE & set(model.messages)  # all six were hypotheses

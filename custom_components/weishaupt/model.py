@@ -562,7 +562,9 @@ class GroupEntity:
 # `InstallerParameters9` of a boiler only while `InstallerParameters8` gives no flue gas damper, and only once it has
 # read that. Not listed is no difference with the metadata where the message it depends on is listed; it is asked for
 # as the others and has a value as soon as ebusd offers it. Message -> the message its condition tests.
-CONDITIONAL = {f"bc{n}/InstallerParameters9": f"bc{n}/InstallerParameters8" for n in range(1, 6)}
+# The same for the settings P16, P17 and P13 of their own (5.0.0), of the boilers that have them.
+CONDITIONAL = {f"bc{n}/InstallerParameters9": f"bc{n}/InstallerParameters8" for n in range(1, 6)} | {
+    f"bc{n}/{name}": f"bc{n}/InstallerParameters8" for n in (1, 2) for name in ("FunctionH1", "FunctionH2", "FunctionMFA1")}
 
 # Messages ebusd holds only while its scan found an automat of the same make at another address (definitions 4.7.0): the
 # third and fourth boiler as the system manager reports them, the manager's demand to a boiler that can also run alone.

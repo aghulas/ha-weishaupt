@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "5.0.0-rc.5",
-  "commit": "58c3f9da",
-  "messages": 3651,
-  "csv_lines": 4159,
-  "loaded_by_ebusd": 4230,
-  "sidecar_sha256": "8999535682d438fb6809ed32e8c4345ba25354a93d27c95b996eb773bab2847c"
+  "version": "5.0.0-rc.6",
+  "commit": "67dbe223",
+  "messages": 3665,
+  "csv_lines": 4181,
+  "loaded_by_ebusd": 4252,
+  "sidecar_sha256": "e0f3210278562970b31937814328495ae18325935598e23f67daa160df852db0"
  },
  "languages": [
   "en",
@@ -22108,6 +22108,989 @@
       "nl": "Soort pompregeling (P43)",
       "pl": "Tryb regulacji pompy (P43)",
       "it": "Modo di regolazione pompa (P43)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/BurnerBlockingTime": {
+   "circuit": "bc1",
+   "name": "BurnerBlockingTime",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: burner short-cycle lock (P34)",
+    "fr": "Réglage : blocage anti-court-cycle du brûleur (P34)",
+    "de": "Einstellung: Brennertaktsperre (P34)",
+    "nl": "Instelling: uitstel van de branderstart (P34)",
+    "pl": "Ustawienie: blokada taktowania palnika (P34)",
+    "it": "Impostazione: blocco cicli brevi bruciatore (P34)"
+   },
+   "description": {
+    "en": "burner short-cycle lock (parameter P34): 0 where the panel shows ---",
+    "fr": "blocage anti-court-cycle du brûleur (paramètre P34) : 0 lorsque l'afficheur indique ---",
+    "de": "Brenner-Taktsperre (Parameter P34): 0, wo die Anzeige --- zeigt",
+    "nl": "uitstel van de branderstart (parameter P34): 0 waar het display --- toont",
+    "pl": "blokada taktowania palnika (parametr P34): 0 tam, gdzie panel pokazuje ---",
+    "it": "blocco cicli brevi del bruciatore (parametro P34): 0 dove il pannello mostra ---"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24",
+    "heating-run-readings-2026-12-25",
+    "service-tool-pass-2026-11-29"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 0,
+    "max": 15,
+    "step": 1,
+    "range_source": "parameter P34 of the manual 83251704 (pp. 46 to 49)",
+    "stored": {
+     "address": 30
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "min",
+     "description": {
+      "en": "burner short-cycle lock (parameter P34): 0 where the panel shows ---",
+      "fr": "blocage anti-court-cycle du brûleur (paramètre P34) : 0 lorsque l'afficheur indique ---",
+      "de": "Brenner-Taktsperre (Parameter P34): 0, wo die Anzeige --- zeigt",
+      "nl": "uitstel van de branderstart (parameter P34): 0 waar het display --- toont",
+      "pl": "blokada taktowania palnika (parametr P34): 0 tam, gdzie panel pokazuje ---",
+      "it": "blocco cicli brevi del bruciatore (parametro P34): 0 dove il pannello mostra ---"
+     },
+     "label": {
+      "en": "Burner short-cycle lock (P34)",
+      "fr": "Blocage anti-court-cycle du brûleur (P34)",
+      "de": "Brennertaktsperre (P34)",
+      "nl": "Uitstel van de branderstart (P34)",
+      "pl": "Blokada taktowania palnika (P34)",
+      "it": "Blocco cicli brevi bruciatore (P34)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/FunctionMFA2": {
+   "circuit": "bc1",
+   "name": "FunctionMFA2",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of MFA2 (P14)",
+    "fr": "Réglage : fonction de MFA2 (P14)",
+    "de": "Einstellung: Funktion variabler Ausgang MFA2 (P14)",
+    "nl": "Instelling: functie variabele uitgang MFA2 (P14)",
+    "pl": "Ustawienie: funkcja MFA2 (P14)",
+    "it": "Impostazione: funzione di MFA2 (P14)"
+   },
+   "description": {
+    "en": "function of the output MFA2 (parameter P14)",
+    "fr": "fonction de la sortie MFA2 (paramètre P14)",
+    "de": "Funktion des Ausgangs MFA2 (Parameter P14)",
+    "nl": "functie van uitgang MFA2 (parameter P14)",
+    "pl": "funkcja wyjścia MFA2 (parametr P14)",
+    "it": "funzione dell'uscita MFA2 (parametro P14)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 72,
+     "shift": 4,
+     "bits": 4
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI4:4",
+     "values": {
+      "0": "OperationSignal",
+      "1": "FaultSignal",
+      "2": "FeedPump",
+      "3": "HeatingPump",
+      "4": "DHWPump",
+      "6": "CirculationPumpByRoomUnit",
+      "7": "HeatingPumpByRoomUnit",
+      "8": "ContinuousVoltage"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Operation signal",
+       "fr": "Signal de fonctionnement",
+       "de": "Betriebsmeldung",
+       "nl": "Bedrijfsmelding",
+       "pl": "Sygnał pracy",
+       "it": "Segnale di funzionamento"
+      },
+      "1": {
+       "en": "Fault signal",
+       "fr": "Report de défaut",
+       "de": "Störmeldung",
+       "nl": "Storingsmelding",
+       "pl": "Sygnał usterki",
+       "it": "Segnale di guasto"
+      },
+      "2": {
+       "en": "Feed pump",
+       "fr": "Pompe d'alimentation",
+       "de": "Zubringerpumpe",
+       "nl": "Toevoerpomp",
+       "pl": "Pompa zasilająca",
+       "it": "Pompa di alimentazione"
+      },
+      "3": {
+       "en": "Heating pump",
+       "fr": "Circulateur de chauffage",
+       "de": "Heizkreispumpe",
+       "nl": "Verwarmingspomp",
+       "pl": "Pompa obiegu grzewczego",
+       "it": "Pompa riscaldamento"
+      },
+      "4": {
+       "en": "Hot water pump",
+       "fr": "Pompe ECS",
+       "de": "Warmwasserpumpe",
+       "nl": "Warmwaterpomp",
+       "pl": "Pompa CWU",
+       "it": "Pompa acqua calda sanitaria"
+      },
+      "6": {
+       "en": "Circulation pump by the room unit",
+       "fr": "Circulateur de bouclage ECS via WCM-FS",
+       "de": "Zirkulationspumpe über WCM-FS",
+       "nl": "Circulatiepomp via WCM-FS",
+       "pl": "Pompa cyrkulacyjna przez WCM-FS",
+       "it": "Pompa di ricircolo tramite WCM-FS"
+      },
+      "7": {
+       "en": "Heating pump by the room unit",
+       "fr": "Circulateur de chauffage via WCM-FS",
+       "de": "Heizkreispumpe über WCM-FS",
+       "nl": "Verwarmingspomp via WCM-FS",
+       "pl": "Pompa obiegu grzewczego przez WCM-FS",
+       "it": "Pompa riscaldamento tramite WCM-FS"
+      },
+      "8": {
+       "en": "Continuous voltage",
+       "fr": "Tension continue",
+       "de": "Dauerspannung",
+       "nl": "Continue spanning",
+       "pl": "Napięcie ciągłe",
+       "it": "Tensione continua"
+      }
+     },
+     "description": {
+      "en": "function of the output MFA2 (parameter P14)",
+      "fr": "fonction de la sortie MFA2 (paramètre P14)",
+      "de": "Funktion des Ausgangs MFA2 (Parameter P14)",
+      "nl": "functie van uitgang MFA2 (parameter P14)",
+      "pl": "funkcja wyjścia MFA2 (parametr P14)",
+      "it": "funzione dell'uscita MFA2 (parametro P14)"
+     },
+     "label": {
+      "en": "Function of MFA2 (P14)",
+      "fr": "Fonction de MFA2 (P14)",
+      "de": "Funktion variabler Ausgang MFA2 (P14)",
+      "nl": "Functie variabele uitgang MFA2 (P14)",
+      "pl": "Funkcja MFA2 (P14)",
+      "it": "Funzione di MFA2 (P14)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/FunctionVA1": {
+   "circuit": "bc1",
+   "name": "FunctionVA1",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of VA1 (P15)",
+    "fr": "Réglage : fonction de VA1 (P15)",
+    "de": "Einstellung: Funktion variabler Ausgang VA1 (P15)",
+    "nl": "Instelling: functie variabele uitgang VA1 (P15)",
+    "pl": "Ustawienie: funkcja VA1 (P15)",
+    "it": "Impostazione: funzione di VA1 (P15)"
+   },
+   "description": {
+    "en": "function of the output VA1 (parameter P15)",
+    "fr": "fonction de la sortie VA1 (paramètre P15)",
+    "de": "Funktion des Ausgangs VA1 (Parameter P15)",
+    "nl": "functie variabele uitgang VA1 (parameter P15)",
+    "pl": "funkcja wyjścia VA1 (parametr P15)",
+    "it": "funzione dell'uscita VA1 (parametro P15)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 73,
+     "bits": 4
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:4",
+     "values": {
+      "0": "OperationSignal",
+      "1": "FaultSignal",
+      "2": "FeedPump",
+      "3": "HeatingPump",
+      "4": "DHWPump",
+      "6": "CirculationPumpByRoomUnit",
+      "7": "HeatingPumpByRoomUnit"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Operation signal",
+       "fr": "Signal de fonctionnement",
+       "de": "Betriebsmeldung",
+       "nl": "Bedrijfsmelding",
+       "pl": "Sygnał pracy",
+       "it": "Segnale di funzionamento"
+      },
+      "1": {
+       "en": "Fault signal",
+       "fr": "Report de défaut",
+       "de": "Störmeldung",
+       "nl": "Storingsmelding",
+       "pl": "Sygnał usterki",
+       "it": "Segnale di guasto"
+      },
+      "2": {
+       "en": "Feed pump",
+       "fr": "Pompe d'alimentation",
+       "de": "Zubringerpumpe",
+       "nl": "Toevoerpomp",
+       "pl": "Pompa zasilająca",
+       "it": "Pompa di alimentazione"
+      },
+      "3": {
+       "en": "Heating pump",
+       "fr": "Circulateur de chauffage",
+       "de": "Heizkreispumpe",
+       "nl": "Verwarmingspomp",
+       "pl": "Pompa obiegu grzewczego",
+       "it": "Pompa riscaldamento"
+      },
+      "4": {
+       "en": "Hot water pump",
+       "fr": "Pompe ECS",
+       "de": "Warmwasserpumpe",
+       "nl": "Warmwaterpomp",
+       "pl": "Pompa CWU",
+       "it": "Pompa acqua calda sanitaria"
+      },
+      "6": {
+       "en": "Circulation pump by the room unit",
+       "fr": "Circulateur de bouclage ECS via WCM-FS",
+       "de": "Zirkulationspumpe über WCM-FS",
+       "nl": "Circulatiepomp via WCM-FS",
+       "pl": "Pompa cyrkulacyjna przez WCM-FS",
+       "it": "Pompa di ricircolo tramite WCM-FS"
+      },
+      "7": {
+       "en": "Heating pump by the room unit",
+       "fr": "Circulateur de chauffage via WCM-FS",
+       "de": "Heizkreispumpe über WCM-FS",
+       "nl": "Verwarmingspomp via WCM-FS",
+       "pl": "Pompa obiegu grzewczego przez WCM-FS",
+       "it": "Pompa riscaldamento tramite WCM-FS"
+      }
+     },
+     "description": {
+      "en": "function of the output VA1 (parameter P15)",
+      "fr": "fonction de la sortie VA1 (paramètre P15)",
+      "de": "Funktion des Ausgangs VA1 (Parameter P15)",
+      "nl": "functie variabele uitgang VA1 (parameter P15)",
+      "pl": "funkcja wyjścia VA1 (parametr P15)",
+      "it": "funzione dell'uscita VA1 (parametro P15)"
+     },
+     "label": {
+      "en": "Function of VA1 (P15)",
+      "fr": "Fonction de VA1 (P15)",
+      "de": "Funktion variabler Ausgang VA1 (P15)",
+      "nl": "Functie variabele uitgang VA1 (P15)",
+      "pl": "Funkcja VA1 (P15)",
+      "it": "Funzione di VA1 (P15)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpControlDiff": {
+   "circuit": "bc1",
+   "name": "PumpControlDiff",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump control difference, header or plate heat exchanger (P47)",
+    "fr": "Réglage : écart de régulation du circulateur, bouteille ou échangeur (P47)",
+    "de": "Einstellung: Regeldifferenz Pumpe, Weiche oder Plattenwärmetauscher (P47)",
+    "nl": "Instelling: regelverschil pomp, open verdeler of platenwisselaar (P47)",
+    "pl": "Ustawienie: różnica regulacji pompy, sprzęgło lub wymiennik (P47)",
+    "it": "Impostazione: differenza di regolazione pompa, separatore o scambiatore (P47)"
+   },
+   "description": {
+    "en": "control difference at the low-loss header or the plate heat exchanger (parameter P47)",
+    "fr": "écart de régulation à la bouteille de découplage ou à l'échangeur à plaques (paramètre P47)",
+    "de": "Regeldifferenz an der hydraulischen Weiche oder am Plattenwärmetauscher (Parameter P47)",
+    "nl": "regelverschil aan de open verdeler of de platenwisselaar (parameter P47)",
+    "pl": "różnica regulacji na sprzęgle hydraulicznym lub wymienniku płytowym (parametr P47)",
+    "it": "differenza di regolazione al separatore idraulico o allo scambiatore a piastre (parametro P47)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1,
+    "max": 7,
+    "step": 1,
+    "range_source": "parameter P47 of the manual 83251704 (pp. 46 to 49), up to the 7 K the vendor tool reads",
+    "stored": {
+     "address": 75,
+     "bits": 3,
+     "line": "PumpControlMode"
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:3",
+     "unit": "K",
+     "description": {
+      "en": "control difference at the low-loss header or the plate heat exchanger (parameter P47)",
+      "fr": "écart de régulation à la bouteille de découplage ou à l'échangeur à plaques (paramètre P47)",
+      "de": "Regeldifferenz an der hydraulischen Weiche oder am Plattenwärmetauscher (Parameter P47)",
+      "nl": "regelverschil aan de open verdeler of de platenwisselaar (parameter P47)",
+      "pl": "różnica regulacji na sprzęgle hydraulicznym lub wymienniku płytowym (parametr P47)",
+      "it": "differenza di regolazione al separatore idraulico o allo scambiatore a piastre (parametro P47)"
+     },
+     "label": {
+      "en": "Pump control difference, header or plate heat exchanger (P47)",
+      "fr": "Écart de régulation du circulateur, bouteille ou échangeur (P47)",
+      "de": "Regeldifferenz Pumpe, Weiche oder Plattenwärmetauscher (P47)",
+      "nl": "Regelverschil pomp, open verdeler of platenwisselaar (P47)",
+      "pl": "Różnica regulacji pompy, sprzęgło lub wymiennik (P47)",
+      "it": "Differenza di regolazione pompa, separatore o scambiatore (P47)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/FunctionH1": {
+   "circuit": "bc1",
+   "name": "FunctionH1",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of H1 (P16)",
+    "fr": "Réglage : fonction de H1 (P16)",
+    "de": "Einstellung: Funktion Eingang H1 (P16)",
+    "nl": "Instelling: functie ingang H1 (P16)",
+    "pl": "Ustawienie: funkcja H1 (P16)",
+    "it": "Impostazione: funzione di H1 (P16)"
+   },
+   "description": {
+    "en": "function of the input H1 (parameter P16)",
+    "fr": "fonction de l'entrée H1 (paramètre P16)",
+    "de": "Funktion des Eingangs H1 (Parameter P16)",
+    "nl": "functie ingang H1 (parameter P16)",
+    "pl": "funkcja wejścia H1 (parametr P16)",
+    "it": "funzione dell'ingresso H1 (parametro P16)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 71,
+     "bits": 4
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:4",
+     "values": {
+      "0": "HeatingRelease",
+      "1": "HeatingReducedNormal",
+      "2": "StandbyFrostProtection"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Heating release",
+       "fr": "Validation chauffage",
+       "de": "Heizungsfreigabe",
+       "nl": "Vrijgave verwarming",
+       "pl": "Zezwolenie ogrzewania",
+       "it": "Abilitazione riscaldamento"
+      },
+      "1": {
+       "en": "Heating reduced / normal",
+       "fr": "Chauffage réduit / normal",
+       "de": "Heizung Absenk / Normal",
+       "nl": "Verwarming verlaagd / normaal",
+       "pl": "Ogrzewanie obniżone / normalne",
+       "it": "Riscaldamento ridotto / normale"
+      },
+      "2": {
+       "en": "Standby with frost protection",
+       "fr": "Veille avec protection hors-gel",
+       "de": "Standby mit Frostschutz",
+       "nl": "Stand-by met vorstbeveiliging",
+       "pl": "Czuwanie z ochroną przed zamarzaniem",
+       "it": "Standby con protezione antigelo"
+      }
+     },
+     "description": {
+      "en": "function of the input H1 (parameter P16)",
+      "fr": "fonction de l'entrée H1 (paramètre P16)",
+      "de": "Funktion des Eingangs H1 (Parameter P16)",
+      "nl": "functie ingang H1 (parameter P16)",
+      "pl": "funkcja wejścia H1 (parametr P16)",
+      "it": "funzione dell'ingresso H1 (parametro P16)"
+     },
+     "label": {
+      "en": "Function of H1 (P16)",
+      "fr": "Fonction de H1 (P16)",
+      "de": "Funktion Eingang H1 (P16)",
+      "nl": "Functie ingang H1 (P16)",
+      "pl": "Funkcja H1 (P16)",
+      "it": "Funzione di H1 (P16)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/FunctionH2": {
+   "circuit": "bc1",
+   "name": "FunctionH2",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of H2 (P17)",
+    "fr": "Réglage : fonction de H2 (P17)",
+    "de": "Einstellung: Funktion Eingang H2 (P17)",
+    "nl": "Instelling: functie ingang H2 (P17)",
+    "pl": "Ustawienie: funkcja H2 (P17)",
+    "it": "Impostazione: funzione di H2 (P17)"
+   },
+   "description": {
+    "en": "function of the input H2 (parameter P17)",
+    "fr": "fonction de l'entrée H2 (paramètre P17)",
+    "de": "Funktion des Eingangs H2 (Parameter P17)",
+    "nl": "functie ingang H2 (parameter P17)",
+    "pl": "funkcja wejścia H2 (parametr P17)",
+    "it": "funzione dell'ingresso H2 (parametro P17)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 71,
+     "shift": 4,
+     "bits": 4,
+     "line": "FunctionH1"
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI4:4",
+     "values": {
+      "4": "DHWRelease",
+      "5": "SpecialLevel",
+      "6": "BurnerLock"
+     },
+     "value_labels": {
+      "4": {
+       "en": "Hot water release",
+       "fr": "Validation ECS",
+       "de": "Warmwasserfreigabe",
+       "nl": "Vrijgave warm water",
+       "pl": "Zezwolenie CWU",
+       "it": "Abilitazione acqua calda sanitaria"
+      },
+      "5": {
+       "en": "Special level",
+       "fr": "Niveau spécial",
+       "de": "Sonderniveau",
+       "nl": "Speciaal niveau",
+       "pl": "Poziom specjalny",
+       "it": "Livello speciale"
+      },
+      "6": {
+       "en": "Burner lock",
+       "fr": "Verrouillage brûleur",
+       "de": "Brennersperre",
+       "nl": "Brandervergrendeling",
+       "pl": "Blokada palnika",
+       "it": "Blocco bruciatore"
+      }
+     },
+     "description": {
+      "en": "function of the input H2 (parameter P17)",
+      "fr": "fonction de l'entrée H2 (paramètre P17)",
+      "de": "Funktion des Eingangs H2 (Parameter P17)",
+      "nl": "functie ingang H2 (parameter P17)",
+      "pl": "funkcja wejścia H2 (parametr P17)",
+      "it": "funzione dell'ingresso H2 (parametro P17)"
+     },
+     "label": {
+      "en": "Function of H2 (P17)",
+      "fr": "Fonction de H2 (P17)",
+      "de": "Funktion Eingang H2 (P17)",
+      "nl": "Functie ingang H2 (P17)",
+      "pl": "Funkcja H2 (P17)",
+      "it": "Funzione di H2 (P17)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/FunctionMFA1": {
+   "circuit": "bc1",
+   "name": "FunctionMFA1",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of MFA1 (P13)",
+    "fr": "Réglage : fonction de MFA1 (P13)",
+    "de": "Einstellung: Funktion variabler Ausgang MFA1 (P13)",
+    "nl": "Instelling: functie variabele uitgang MFA1 (P13)",
+    "pl": "Ustawienie: funkcja MFA1 (P13)",
+    "it": "Impostazione: funzione di MFA1 (P13)"
+   },
+   "description": {
+    "en": "function of the output MFA1 (parameter P13)",
+    "fr": "fonction de la sortie MFA1 (paramètre P13)",
+    "de": "Funktion des Ausgangs MFA1 (Parameter P13)",
+    "nl": "functie uitgang MFA1 (parameter P13)",
+    "pl": "funkcja wyjścia MFA1 (parametr P13)",
+    "it": "funzione dell'uscita MFA1 (parametro P13)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 72,
+     "bits": 4,
+     "line": "FunctionMFA2"
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:4",
+     "values": {
+      "0": "OperationSignal",
+      "1": "FaultSignal",
+      "2": "FeedPump",
+      "3": "HeatingPump",
+      "4": "DHWPump",
+      "6": "CirculationPumpByRoomUnit",
+      "7": "HeatingPumpByRoomUnit",
+      "8": "ContinuousVoltage"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Operation signal",
+       "fr": "Signal de fonctionnement",
+       "de": "Betriebsmeldung",
+       "nl": "Bedrijfsmelding",
+       "pl": "Sygnał pracy",
+       "it": "Segnale di funzionamento"
+      },
+      "1": {
+       "en": "Fault signal",
+       "fr": "Report de défaut",
+       "de": "Störmeldung",
+       "nl": "Storingsmelding",
+       "pl": "Sygnał usterki",
+       "it": "Segnale di guasto"
+      },
+      "2": {
+       "en": "Feed pump",
+       "fr": "Pompe d'alimentation",
+       "de": "Zubringerpumpe",
+       "nl": "Toevoerpomp",
+       "pl": "Pompa zasilająca",
+       "it": "Pompa di alimentazione"
+      },
+      "3": {
+       "en": "Heating pump",
+       "fr": "Circulateur de chauffage",
+       "de": "Heizkreispumpe",
+       "nl": "Verwarmingspomp",
+       "pl": "Pompa obiegu grzewczego",
+       "it": "Pompa riscaldamento"
+      },
+      "4": {
+       "en": "Hot water pump",
+       "fr": "Pompe ECS",
+       "de": "Warmwasserpumpe",
+       "nl": "Warmwaterpomp",
+       "pl": "Pompa CWU",
+       "it": "Pompa acqua calda sanitaria"
+      },
+      "6": {
+       "en": "Circulation pump by the room unit",
+       "fr": "Circulateur de bouclage ECS via WCM-FS",
+       "de": "Zirkulationspumpe über WCM-FS",
+       "nl": "Circulatiepomp via WCM-FS",
+       "pl": "Pompa cyrkulacyjna przez WCM-FS",
+       "it": "Pompa di ricircolo tramite WCM-FS"
+      },
+      "7": {
+       "en": "Heating pump by the room unit",
+       "fr": "Circulateur de chauffage via WCM-FS",
+       "de": "Heizkreispumpe über WCM-FS",
+       "nl": "Verwarmingspomp via WCM-FS",
+       "pl": "Pompa obiegu grzewczego przez WCM-FS",
+       "it": "Pompa riscaldamento tramite WCM-FS"
+      },
+      "8": {
+       "en": "Continuous voltage",
+       "fr": "Tension continue",
+       "de": "Dauerspannung",
+       "nl": "Continue spanning",
+       "pl": "Napięcie ciągłe",
+       "it": "Tensione continua"
+      }
+     },
+     "description": {
+      "en": "function of the output MFA1 (parameter P13)",
+      "fr": "fonction de la sortie MFA1 (paramètre P13)",
+      "de": "Funktion des Ausgangs MFA1 (Parameter P13)",
+      "nl": "functie uitgang MFA1 (parameter P13)",
+      "pl": "funkcja wyjścia MFA1 (parametr P13)",
+      "it": "funzione dell'uscita MFA1 (parametro P13)"
+     },
+     "label": {
+      "en": "Function of MFA1 (P13)",
+      "fr": "Fonction de MFA1 (P13)",
+      "de": "Funktion variabler Ausgang MFA1 (P13)",
+      "nl": "Functie variabele uitgang MFA1 (P13)",
+      "pl": "Funkcja MFA1 (P13)",
+      "it": "Funzione di MFA1 (P13)"
      },
      "kind": "setting"
     }
@@ -137596,6 +138579,989 @@
       "nl": "Soort pompregeling (P43)",
       "pl": "Tryb regulacji pompy (P43)",
       "it": "Modo di regolazione pompa (P43)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/BurnerBlockingTime": {
+   "circuit": "bc2",
+   "name": "BurnerBlockingTime",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: burner short-cycle lock (P34)",
+    "fr": "Réglage : blocage anti-court-cycle du brûleur (P34)",
+    "de": "Einstellung: Brennertaktsperre (P34)",
+    "nl": "Instelling: uitstel van de branderstart (P34)",
+    "pl": "Ustawienie: blokada taktowania palnika (P34)",
+    "it": "Impostazione: blocco cicli brevi bruciatore (P34)"
+   },
+   "description": {
+    "en": "burner short-cycle lock (parameter P34): 0 where the panel shows ---",
+    "fr": "blocage anti-court-cycle du brûleur (paramètre P34) : 0 lorsque l'afficheur indique ---",
+    "de": "Brenner-Taktsperre (Parameter P34): 0, wo die Anzeige --- zeigt",
+    "nl": "uitstel van de branderstart (parameter P34): 0 waar het display --- toont",
+    "pl": "blokada taktowania palnika (parametr P34): 0 tam, gdzie panel pokazuje ---",
+    "it": "blocco cicli brevi del bruciatore (parametro P34): 0 dove il pannello mostra ---"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24",
+    "heating-run-readings-2026-12-25",
+    "service-tool-pass-2026-11-29"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 0,
+    "max": 15,
+    "step": 1,
+    "range_source": "parameter P34 of the manual 83251704 (pp. 46 to 49)",
+    "stored": {
+     "address": 30
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "min",
+     "description": {
+      "en": "burner short-cycle lock (parameter P34): 0 where the panel shows ---",
+      "fr": "blocage anti-court-cycle du brûleur (paramètre P34) : 0 lorsque l'afficheur indique ---",
+      "de": "Brenner-Taktsperre (Parameter P34): 0, wo die Anzeige --- zeigt",
+      "nl": "uitstel van de branderstart (parameter P34): 0 waar het display --- toont",
+      "pl": "blokada taktowania palnika (parametr P34): 0 tam, gdzie panel pokazuje ---",
+      "it": "blocco cicli brevi del bruciatore (parametro P34): 0 dove il pannello mostra ---"
+     },
+     "label": {
+      "en": "Burner short-cycle lock (P34)",
+      "fr": "Blocage anti-court-cycle du brûleur (P34)",
+      "de": "Brennertaktsperre (P34)",
+      "nl": "Uitstel van de branderstart (P34)",
+      "pl": "Blokada taktowania palnika (P34)",
+      "it": "Blocco cicli brevi bruciatore (P34)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/FunctionMFA2": {
+   "circuit": "bc2",
+   "name": "FunctionMFA2",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of MFA2 (P14)",
+    "fr": "Réglage : fonction de MFA2 (P14)",
+    "de": "Einstellung: Funktion variabler Ausgang MFA2 (P14)",
+    "nl": "Instelling: functie variabele uitgang MFA2 (P14)",
+    "pl": "Ustawienie: funkcja MFA2 (P14)",
+    "it": "Impostazione: funzione di MFA2 (P14)"
+   },
+   "description": {
+    "en": "function of the output MFA2 (parameter P14)",
+    "fr": "fonction de la sortie MFA2 (paramètre P14)",
+    "de": "Funktion des Ausgangs MFA2 (Parameter P14)",
+    "nl": "functie van uitgang MFA2 (parameter P14)",
+    "pl": "funkcja wyjścia MFA2 (parametr P14)",
+    "it": "funzione dell'uscita MFA2 (parametro P14)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 72,
+     "shift": 4,
+     "bits": 4
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI4:4",
+     "values": {
+      "0": "OperationSignal",
+      "1": "FaultSignal",
+      "2": "FeedPump",
+      "3": "HeatingPump",
+      "4": "DHWPump",
+      "6": "CirculationPumpByRoomUnit",
+      "7": "HeatingPumpByRoomUnit",
+      "8": "ContinuousVoltage"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Operation signal",
+       "fr": "Signal de fonctionnement",
+       "de": "Betriebsmeldung",
+       "nl": "Bedrijfsmelding",
+       "pl": "Sygnał pracy",
+       "it": "Segnale di funzionamento"
+      },
+      "1": {
+       "en": "Fault signal",
+       "fr": "Report de défaut",
+       "de": "Störmeldung",
+       "nl": "Storingsmelding",
+       "pl": "Sygnał usterki",
+       "it": "Segnale di guasto"
+      },
+      "2": {
+       "en": "Feed pump",
+       "fr": "Pompe d'alimentation",
+       "de": "Zubringerpumpe",
+       "nl": "Toevoerpomp",
+       "pl": "Pompa zasilająca",
+       "it": "Pompa di alimentazione"
+      },
+      "3": {
+       "en": "Heating pump",
+       "fr": "Circulateur de chauffage",
+       "de": "Heizkreispumpe",
+       "nl": "Verwarmingspomp",
+       "pl": "Pompa obiegu grzewczego",
+       "it": "Pompa riscaldamento"
+      },
+      "4": {
+       "en": "Hot water pump",
+       "fr": "Pompe ECS",
+       "de": "Warmwasserpumpe",
+       "nl": "Warmwaterpomp",
+       "pl": "Pompa CWU",
+       "it": "Pompa acqua calda sanitaria"
+      },
+      "6": {
+       "en": "Circulation pump by the room unit",
+       "fr": "Circulateur de bouclage ECS via WCM-FS",
+       "de": "Zirkulationspumpe über WCM-FS",
+       "nl": "Circulatiepomp via WCM-FS",
+       "pl": "Pompa cyrkulacyjna przez WCM-FS",
+       "it": "Pompa di ricircolo tramite WCM-FS"
+      },
+      "7": {
+       "en": "Heating pump by the room unit",
+       "fr": "Circulateur de chauffage via WCM-FS",
+       "de": "Heizkreispumpe über WCM-FS",
+       "nl": "Verwarmingspomp via WCM-FS",
+       "pl": "Pompa obiegu grzewczego przez WCM-FS",
+       "it": "Pompa riscaldamento tramite WCM-FS"
+      },
+      "8": {
+       "en": "Continuous voltage",
+       "fr": "Tension continue",
+       "de": "Dauerspannung",
+       "nl": "Continue spanning",
+       "pl": "Napięcie ciągłe",
+       "it": "Tensione continua"
+      }
+     },
+     "description": {
+      "en": "function of the output MFA2 (parameter P14)",
+      "fr": "fonction de la sortie MFA2 (paramètre P14)",
+      "de": "Funktion des Ausgangs MFA2 (Parameter P14)",
+      "nl": "functie van uitgang MFA2 (parameter P14)",
+      "pl": "funkcja wyjścia MFA2 (parametr P14)",
+      "it": "funzione dell'uscita MFA2 (parametro P14)"
+     },
+     "label": {
+      "en": "Function of MFA2 (P14)",
+      "fr": "Fonction de MFA2 (P14)",
+      "de": "Funktion variabler Ausgang MFA2 (P14)",
+      "nl": "Functie variabele uitgang MFA2 (P14)",
+      "pl": "Funkcja MFA2 (P14)",
+      "it": "Funzione di MFA2 (P14)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/FunctionVA1": {
+   "circuit": "bc2",
+   "name": "FunctionVA1",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of VA1 (P15)",
+    "fr": "Réglage : fonction de VA1 (P15)",
+    "de": "Einstellung: Funktion variabler Ausgang VA1 (P15)",
+    "nl": "Instelling: functie variabele uitgang VA1 (P15)",
+    "pl": "Ustawienie: funkcja VA1 (P15)",
+    "it": "Impostazione: funzione di VA1 (P15)"
+   },
+   "description": {
+    "en": "function of the output VA1 (parameter P15)",
+    "fr": "fonction de la sortie VA1 (paramètre P15)",
+    "de": "Funktion des Ausgangs VA1 (Parameter P15)",
+    "nl": "functie variabele uitgang VA1 (parameter P15)",
+    "pl": "funkcja wyjścia VA1 (parametr P15)",
+    "it": "funzione dell'uscita VA1 (parametro P15)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 73,
+     "bits": 4
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:4",
+     "values": {
+      "0": "OperationSignal",
+      "1": "FaultSignal",
+      "2": "FeedPump",
+      "3": "HeatingPump",
+      "4": "DHWPump",
+      "6": "CirculationPumpByRoomUnit",
+      "7": "HeatingPumpByRoomUnit"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Operation signal",
+       "fr": "Signal de fonctionnement",
+       "de": "Betriebsmeldung",
+       "nl": "Bedrijfsmelding",
+       "pl": "Sygnał pracy",
+       "it": "Segnale di funzionamento"
+      },
+      "1": {
+       "en": "Fault signal",
+       "fr": "Report de défaut",
+       "de": "Störmeldung",
+       "nl": "Storingsmelding",
+       "pl": "Sygnał usterki",
+       "it": "Segnale di guasto"
+      },
+      "2": {
+       "en": "Feed pump",
+       "fr": "Pompe d'alimentation",
+       "de": "Zubringerpumpe",
+       "nl": "Toevoerpomp",
+       "pl": "Pompa zasilająca",
+       "it": "Pompa di alimentazione"
+      },
+      "3": {
+       "en": "Heating pump",
+       "fr": "Circulateur de chauffage",
+       "de": "Heizkreispumpe",
+       "nl": "Verwarmingspomp",
+       "pl": "Pompa obiegu grzewczego",
+       "it": "Pompa riscaldamento"
+      },
+      "4": {
+       "en": "Hot water pump",
+       "fr": "Pompe ECS",
+       "de": "Warmwasserpumpe",
+       "nl": "Warmwaterpomp",
+       "pl": "Pompa CWU",
+       "it": "Pompa acqua calda sanitaria"
+      },
+      "6": {
+       "en": "Circulation pump by the room unit",
+       "fr": "Circulateur de bouclage ECS via WCM-FS",
+       "de": "Zirkulationspumpe über WCM-FS",
+       "nl": "Circulatiepomp via WCM-FS",
+       "pl": "Pompa cyrkulacyjna przez WCM-FS",
+       "it": "Pompa di ricircolo tramite WCM-FS"
+      },
+      "7": {
+       "en": "Heating pump by the room unit",
+       "fr": "Circulateur de chauffage via WCM-FS",
+       "de": "Heizkreispumpe über WCM-FS",
+       "nl": "Verwarmingspomp via WCM-FS",
+       "pl": "Pompa obiegu grzewczego przez WCM-FS",
+       "it": "Pompa riscaldamento tramite WCM-FS"
+      }
+     },
+     "description": {
+      "en": "function of the output VA1 (parameter P15)",
+      "fr": "fonction de la sortie VA1 (paramètre P15)",
+      "de": "Funktion des Ausgangs VA1 (Parameter P15)",
+      "nl": "functie variabele uitgang VA1 (parameter P15)",
+      "pl": "funkcja wyjścia VA1 (parametr P15)",
+      "it": "funzione dell'uscita VA1 (parametro P15)"
+     },
+     "label": {
+      "en": "Function of VA1 (P15)",
+      "fr": "Fonction de VA1 (P15)",
+      "de": "Funktion variabler Ausgang VA1 (P15)",
+      "nl": "Functie variabele uitgang VA1 (P15)",
+      "pl": "Funkcja VA1 (P15)",
+      "it": "Funzione di VA1 (P15)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpControlDiff": {
+   "circuit": "bc2",
+   "name": "PumpControlDiff",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump control difference, header or plate heat exchanger (P47)",
+    "fr": "Réglage : écart de régulation du circulateur, bouteille ou échangeur (P47)",
+    "de": "Einstellung: Regeldifferenz Pumpe, Weiche oder Plattenwärmetauscher (P47)",
+    "nl": "Instelling: regelverschil pomp, open verdeler of platenwisselaar (P47)",
+    "pl": "Ustawienie: różnica regulacji pompy, sprzęgło lub wymiennik (P47)",
+    "it": "Impostazione: differenza di regolazione pompa, separatore o scambiatore (P47)"
+   },
+   "description": {
+    "en": "control difference at the low-loss header or the plate heat exchanger (parameter P47)",
+    "fr": "écart de régulation à la bouteille de découplage ou à l'échangeur à plaques (paramètre P47)",
+    "de": "Regeldifferenz an der hydraulischen Weiche oder am Plattenwärmetauscher (Parameter P47)",
+    "nl": "regelverschil aan de open verdeler of de platenwisselaar (parameter P47)",
+    "pl": "różnica regulacji na sprzęgle hydraulicznym lub wymienniku płytowym (parametr P47)",
+    "it": "differenza di regolazione al separatore idraulico o allo scambiatore a piastre (parametro P47)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1,
+    "max": 7,
+    "step": 1,
+    "range_source": "parameter P47 of the manual 83251704 (pp. 46 to 49), up to the 7 K the vendor tool reads",
+    "stored": {
+     "address": 75,
+     "bits": 3,
+     "line": "PumpControlMode"
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:3",
+     "unit": "K",
+     "description": {
+      "en": "control difference at the low-loss header or the plate heat exchanger (parameter P47)",
+      "fr": "écart de régulation à la bouteille de découplage ou à l'échangeur à plaques (paramètre P47)",
+      "de": "Regeldifferenz an der hydraulischen Weiche oder am Plattenwärmetauscher (Parameter P47)",
+      "nl": "regelverschil aan de open verdeler of de platenwisselaar (parameter P47)",
+      "pl": "różnica regulacji na sprzęgle hydraulicznym lub wymienniku płytowym (parametr P47)",
+      "it": "differenza di regolazione al separatore idraulico o allo scambiatore a piastre (parametro P47)"
+     },
+     "label": {
+      "en": "Pump control difference, header or plate heat exchanger (P47)",
+      "fr": "Écart de régulation du circulateur, bouteille ou échangeur (P47)",
+      "de": "Regeldifferenz Pumpe, Weiche oder Plattenwärmetauscher (P47)",
+      "nl": "Regelverschil pomp, open verdeler of platenwisselaar (P47)",
+      "pl": "Różnica regulacji pompy, sprzęgło lub wymiennik (P47)",
+      "it": "Differenza di regolazione pompa, separatore o scambiatore (P47)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/FunctionH1": {
+   "circuit": "bc2",
+   "name": "FunctionH1",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of H1 (P16)",
+    "fr": "Réglage : fonction de H1 (P16)",
+    "de": "Einstellung: Funktion Eingang H1 (P16)",
+    "nl": "Instelling: functie ingang H1 (P16)",
+    "pl": "Ustawienie: funkcja H1 (P16)",
+    "it": "Impostazione: funzione di H1 (P16)"
+   },
+   "description": {
+    "en": "function of the input H1 (parameter P16)",
+    "fr": "fonction de l'entrée H1 (paramètre P16)",
+    "de": "Funktion des Eingangs H1 (Parameter P16)",
+    "nl": "functie ingang H1 (parameter P16)",
+    "pl": "funkcja wejścia H1 (parametr P16)",
+    "it": "funzione dell'ingresso H1 (parametro P16)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 71,
+     "bits": 4
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:4",
+     "values": {
+      "0": "HeatingRelease",
+      "1": "HeatingReducedNormal",
+      "2": "StandbyFrostProtection"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Heating release",
+       "fr": "Validation chauffage",
+       "de": "Heizungsfreigabe",
+       "nl": "Vrijgave verwarming",
+       "pl": "Zezwolenie ogrzewania",
+       "it": "Abilitazione riscaldamento"
+      },
+      "1": {
+       "en": "Heating reduced / normal",
+       "fr": "Chauffage réduit / normal",
+       "de": "Heizung Absenk / Normal",
+       "nl": "Verwarming verlaagd / normaal",
+       "pl": "Ogrzewanie obniżone / normalne",
+       "it": "Riscaldamento ridotto / normale"
+      },
+      "2": {
+       "en": "Standby with frost protection",
+       "fr": "Veille avec protection hors-gel",
+       "de": "Standby mit Frostschutz",
+       "nl": "Stand-by met vorstbeveiliging",
+       "pl": "Czuwanie z ochroną przed zamarzaniem",
+       "it": "Standby con protezione antigelo"
+      }
+     },
+     "description": {
+      "en": "function of the input H1 (parameter P16)",
+      "fr": "fonction de l'entrée H1 (paramètre P16)",
+      "de": "Funktion des Eingangs H1 (Parameter P16)",
+      "nl": "functie ingang H1 (parameter P16)",
+      "pl": "funkcja wejścia H1 (parametr P16)",
+      "it": "funzione dell'ingresso H1 (parametro P16)"
+     },
+     "label": {
+      "en": "Function of H1 (P16)",
+      "fr": "Fonction de H1 (P16)",
+      "de": "Funktion Eingang H1 (P16)",
+      "nl": "Functie ingang H1 (P16)",
+      "pl": "Funkcja H1 (P16)",
+      "it": "Funzione di H1 (P16)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/FunctionH2": {
+   "circuit": "bc2",
+   "name": "FunctionH2",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of H2 (P17)",
+    "fr": "Réglage : fonction de H2 (P17)",
+    "de": "Einstellung: Funktion Eingang H2 (P17)",
+    "nl": "Instelling: functie ingang H2 (P17)",
+    "pl": "Ustawienie: funkcja H2 (P17)",
+    "it": "Impostazione: funzione di H2 (P17)"
+   },
+   "description": {
+    "en": "function of the input H2 (parameter P17)",
+    "fr": "fonction de l'entrée H2 (paramètre P17)",
+    "de": "Funktion des Eingangs H2 (Parameter P17)",
+    "nl": "functie ingang H2 (parameter P17)",
+    "pl": "funkcja wejścia H2 (parametr P17)",
+    "it": "funzione dell'ingresso H2 (parametro P17)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 71,
+     "shift": 4,
+     "bits": 4,
+     "line": "FunctionH1"
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI4:4",
+     "values": {
+      "4": "DHWRelease",
+      "5": "SpecialLevel",
+      "6": "BurnerLock"
+     },
+     "value_labels": {
+      "4": {
+       "en": "Hot water release",
+       "fr": "Validation ECS",
+       "de": "Warmwasserfreigabe",
+       "nl": "Vrijgave warm water",
+       "pl": "Zezwolenie CWU",
+       "it": "Abilitazione acqua calda sanitaria"
+      },
+      "5": {
+       "en": "Special level",
+       "fr": "Niveau spécial",
+       "de": "Sonderniveau",
+       "nl": "Speciaal niveau",
+       "pl": "Poziom specjalny",
+       "it": "Livello speciale"
+      },
+      "6": {
+       "en": "Burner lock",
+       "fr": "Verrouillage brûleur",
+       "de": "Brennersperre",
+       "nl": "Brandervergrendeling",
+       "pl": "Blokada palnika",
+       "it": "Blocco bruciatore"
+      }
+     },
+     "description": {
+      "en": "function of the input H2 (parameter P17)",
+      "fr": "fonction de l'entrée H2 (paramètre P17)",
+      "de": "Funktion des Eingangs H2 (Parameter P17)",
+      "nl": "functie ingang H2 (parameter P17)",
+      "pl": "funkcja wejścia H2 (parametr P17)",
+      "it": "funzione dell'ingresso H2 (parametro P17)"
+     },
+     "label": {
+      "en": "Function of H2 (P17)",
+      "fr": "Fonction de H2 (P17)",
+      "de": "Funktion Eingang H2 (P17)",
+      "nl": "Functie ingang H2 (P17)",
+      "pl": "Funkcja H2 (P17)",
+      "it": "Funzione di H2 (P17)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/FunctionMFA1": {
+   "circuit": "bc2",
+   "name": "FunctionMFA1",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: function of MFA1 (P13)",
+    "fr": "Réglage : fonction de MFA1 (P13)",
+    "de": "Einstellung: Funktion variabler Ausgang MFA1 (P13)",
+    "nl": "Instelling: functie variabele uitgang MFA1 (P13)",
+    "pl": "Ustawienie: funkcja MFA1 (P13)",
+    "it": "Impostazione: funzione di MFA1 (P13)"
+   },
+   "description": {
+    "en": "function of the output MFA1 (parameter P13)",
+    "fr": "fonction de la sortie MFA1 (paramètre P13)",
+    "de": "Funktion des Ausgangs MFA1 (Parameter P13)",
+    "nl": "functie uitgang MFA1 (parameter P13)",
+    "pl": "funkcja wyjścia MFA1 (parametr P13)",
+    "it": "funzione dell'uscita MFA1 (parametro P13)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 72,
+     "bits": 4,
+     "line": "FunctionMFA2"
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:4",
+     "values": {
+      "0": "OperationSignal",
+      "1": "FaultSignal",
+      "2": "FeedPump",
+      "3": "HeatingPump",
+      "4": "DHWPump",
+      "6": "CirculationPumpByRoomUnit",
+      "7": "HeatingPumpByRoomUnit",
+      "8": "ContinuousVoltage"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Operation signal",
+       "fr": "Signal de fonctionnement",
+       "de": "Betriebsmeldung",
+       "nl": "Bedrijfsmelding",
+       "pl": "Sygnał pracy",
+       "it": "Segnale di funzionamento"
+      },
+      "1": {
+       "en": "Fault signal",
+       "fr": "Report de défaut",
+       "de": "Störmeldung",
+       "nl": "Storingsmelding",
+       "pl": "Sygnał usterki",
+       "it": "Segnale di guasto"
+      },
+      "2": {
+       "en": "Feed pump",
+       "fr": "Pompe d'alimentation",
+       "de": "Zubringerpumpe",
+       "nl": "Toevoerpomp",
+       "pl": "Pompa zasilająca",
+       "it": "Pompa di alimentazione"
+      },
+      "3": {
+       "en": "Heating pump",
+       "fr": "Circulateur de chauffage",
+       "de": "Heizkreispumpe",
+       "nl": "Verwarmingspomp",
+       "pl": "Pompa obiegu grzewczego",
+       "it": "Pompa riscaldamento"
+      },
+      "4": {
+       "en": "Hot water pump",
+       "fr": "Pompe ECS",
+       "de": "Warmwasserpumpe",
+       "nl": "Warmwaterpomp",
+       "pl": "Pompa CWU",
+       "it": "Pompa acqua calda sanitaria"
+      },
+      "6": {
+       "en": "Circulation pump by the room unit",
+       "fr": "Circulateur de bouclage ECS via WCM-FS",
+       "de": "Zirkulationspumpe über WCM-FS",
+       "nl": "Circulatiepomp via WCM-FS",
+       "pl": "Pompa cyrkulacyjna przez WCM-FS",
+       "it": "Pompa di ricircolo tramite WCM-FS"
+      },
+      "7": {
+       "en": "Heating pump by the room unit",
+       "fr": "Circulateur de chauffage via WCM-FS",
+       "de": "Heizkreispumpe über WCM-FS",
+       "nl": "Verwarmingspomp via WCM-FS",
+       "pl": "Pompa obiegu grzewczego przez WCM-FS",
+       "it": "Pompa riscaldamento tramite WCM-FS"
+      },
+      "8": {
+       "en": "Continuous voltage",
+       "fr": "Tension continue",
+       "de": "Dauerspannung",
+       "nl": "Continue spanning",
+       "pl": "Napięcie ciągłe",
+       "it": "Tensione continua"
+      }
+     },
+     "description": {
+      "en": "function of the output MFA1 (parameter P13)",
+      "fr": "fonction de la sortie MFA1 (paramètre P13)",
+      "de": "Funktion des Ausgangs MFA1 (Parameter P13)",
+      "nl": "functie uitgang MFA1 (parameter P13)",
+      "pl": "funkcja wyjścia MFA1 (parametr P13)",
+      "it": "funzione dell'uscita MFA1 (parametro P13)"
+     },
+     "label": {
+      "en": "Function of MFA1 (P13)",
+      "fr": "Fonction de MFA1 (P13)",
+      "de": "Funktion variabler Ausgang MFA1 (P13)",
+      "nl": "Functie variabele uitgang MFA1 (P13)",
+      "pl": "Funkcja MFA1 (P13)",
+      "it": "Funzione di MFA1 (P13)"
      },
      "kind": "setting"
     }
@@ -650846,6 +652812,11 @@
    "bc1/PumpContinuous",
    "bc1/DHWSwitchDiff",
    "bc1/PumpControlMode",
+   "bc1/FunctionMFA2",
+   "bc1/FunctionVA1",
+   "bc1/FunctionH1",
+   "bc1/FunctionH2",
+   "bc1/FunctionMFA1",
    "ka/OperatingMode",
    "ka/LegionellaSolar",
    "ka/DHWLoadingPriority",
@@ -650868,6 +652839,11 @@
    "bc2/PumpContinuous",
    "bc2/DHWSwitchDiff",
    "bc2/PumpControlMode",
+   "bc2/FunctionMFA2",
+   "bc2/FunctionVA1",
+   "bc2/FunctionH1",
+   "bc2/FunctionH2",
+   "bc2/FunctionMFA1",
    "fs1/OperatingMode",
    "fs1/LegionellaSolar",
    "fs1/CircWithLegionella",
@@ -650916,6 +652892,11 @@
    "bc1/PumpContinuous",
    "bc1/DHWSwitchDiff",
    "bc1/PumpControlMode",
+   "bc1/FunctionMFA2",
+   "bc1/FunctionVA1",
+   "bc1/FunctionH1",
+   "bc1/FunctionH2",
+   "bc1/FunctionMFA1",
    "ka/OperatingMode",
    "ka/LegionellaSolar",
    "ka/DHWLoadingPriority",
@@ -650946,6 +652927,11 @@
    "bc2/PumpContinuous",
    "bc2/DHWSwitchDiff",
    "bc2/PumpControlMode",
+   "bc2/FunctionMFA2",
+   "bc2/FunctionVA1",
+   "bc2/FunctionH1",
+   "bc2/FunctionH2",
+   "bc2/FunctionMFA1",
    "fs1/RoomSensorCorrection",
    "fs1/OperatingMode",
    "fs1/LegionellaSolar",

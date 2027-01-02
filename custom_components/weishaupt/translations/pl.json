@@ -444,6 +444,9 @@
     "boiler_store_differs": {
       "message": "Nothing was written: the boiler shows another value of {setting} than it stores."
     },
+    "boiler_damper": {
+      "message": "Nothing was written: the boiler has a flue gas damper (P11) and then sets {setting} itself."
+    },
     "value_changed": {
       "message": "Nothing was written: {setting} is {current} now, not the value you confirmed."
     },
@@ -2388,6 +2391,9 @@
       }
     },
     "sensor": {
+      "boiler_burnerblockingtime": {
+        "name": "Ustawienie: blokada taktowania palnika (P34)"
+      },
       "boiler_burnerhoursatservice": {
         "name": "Godziny pracy palnika przy ostatnim serwisie"
       },
@@ -2625,6 +2631,60 @@
           "vendor_scheme": {
             "name": "Vendor code scheme"
           }
+        }
+      },
+      "boiler_functionh1": {
+        "name": "Ustawienie: funkcja H1 (P16)",
+        "state": {
+          "heating_release": "Zezwolenie ogrzewania",
+          "heating_reduced_normal": "Ogrzewanie obniżone / normalne",
+          "standby_frost_protection": "Czuwanie z ochroną przed zamarzaniem"
+        }
+      },
+      "boiler_functionh2": {
+        "name": "Ustawienie: funkcja H2 (P17)",
+        "state": {
+          "dhwrelease": "Zezwolenie CWU",
+          "special_level": "Poziom specjalny",
+          "burner_lock": "Blokada palnika"
+        }
+      },
+      "boiler_functionmfa1": {
+        "name": "Ustawienie: funkcja MFA1 (P13)",
+        "state": {
+          "operation_signal": "Sygnał pracy",
+          "fault_signal": "Sygnał usterki",
+          "feed_pump": "Pompa zasilająca",
+          "heating_pump": "Pompa obiegu grzewczego",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump_by_room_unit": "Pompa cyrkulacyjna przez WCM-FS",
+          "heating_pump_by_room_unit": "Pompa obiegu grzewczego przez WCM-FS",
+          "continuous_voltage": "Napięcie ciągłe"
+        }
+      },
+      "boiler_functionmfa2": {
+        "name": "Ustawienie: funkcja MFA2 (P14)",
+        "state": {
+          "operation_signal": "Sygnał pracy",
+          "fault_signal": "Sygnał usterki",
+          "feed_pump": "Pompa zasilająca",
+          "heating_pump": "Pompa obiegu grzewczego",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump_by_room_unit": "Pompa cyrkulacyjna przez WCM-FS",
+          "heating_pump_by_room_unit": "Pompa obiegu grzewczego przez WCM-FS",
+          "continuous_voltage": "Napięcie ciągłe"
+        }
+      },
+      "boiler_functionva1": {
+        "name": "Ustawienie: funkcja VA1 (P15)",
+        "state": {
+          "operation_signal": "Sygnał pracy",
+          "fault_signal": "Sygnał usterki",
+          "feed_pump": "Pompa zasilająca",
+          "heating_pump": "Pompa obiegu grzewczego",
+          "dhwpump": "Pompa CWU",
+          "circulation_pump_by_room_unit": "Pompa cyrkulacyjna przez WCM-FS",
+          "heating_pump_by_room_unit": "Pompa obiegu grzewczego przez WCM-FS"
         }
       },
       "boiler_hydraulicseparatortemp": {
@@ -3085,6 +3145,9 @@
       },
       "boiler_powerdemand_status": {
         "name": "Stan żądania"
+      },
+      "boiler_pumpcontroldiff": {
+        "name": "Ustawienie: różnica regulacji pompy, sprzęgło lub wymiennik (P47)"
       },
       "boiler_pumpcontrolinterval": {
         "name": "Ustawienie: interwał regulacji pompy (P49)",

@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+from pathlib import Path
 
 import pytest
 
-from custom_components.weishaupt.guard import WriteRefused
+from custom_components.weishaupt.boiler_writes import REFUSALS
+from custom_components.weishaupt.guard import REASONS, WriteRefused
 from custom_components.weishaupt.model import Model, same_number, signed_values
 from custom_components.weishaupt.panel import tree
 from custom_components.weishaupt.writer import ConfirmationPending
-from defs471 import GB_SETTINGS, bundled
+from defs471 import GB_SETTINGS, GB_UNTRIED, bundled
 from test_boiler_writes import ON
 from test_definitions_3_0 import _close, _mqtt
 
@@ -21,7 +23,10 @@ SETTINGS = {
     "SupplySwitchDiff": (4, 5), "PumpContinuous": ("off", "on"), "PumpRunOnHeating": (1, 2), "PumpRunOnDHW": (3, 4),
     "PumpControlMode": ("PlateHeatExchanger", "BurnerRating"), "PumpLoadMin": (50, 51), "PumpLoadMax": (100, 99),
     "PumpLoadDHW": (100, 99), "FlowReturnDiffTemp": (20, 21), "PumpControlInterval": ("4", "6"), "DHWBoostTemp": (10, 11),
-    "DHWSwitchDiff": ("-5", "-4"), "ServiceInterval": (4000, 4100)}
+    "DHWSwitchDiff": ("-5", "-4"), "ServiceInterval": (4000, 4100),
+    "BurnerBlockingTime": (0, 5), "PumpControlDiff": (2, 3), "FunctionMFA2": ("FeedPump", "HeatingPump"),
+    "FunctionVA1": ("HeatingPumpByRoomUnit", "FeedPump"), "FunctionH1": ("HeatingReducedNormal", "HeatingRelease"),
+    "FunctionH2": ("DHWRelease", "BurnerLock"), "FunctionMFA1": ("FeedPump", "FaultSignal")}
 
 
 def _offer(message: dict) -> dict:
@@ -62,7 +67,7 @@ async def test_the_value_held_is_the_one_sent_as_expected(hass, name):
         told = asked.value.placeholders
         if not options:
             assert told["current"].split()[0] == str(held)
-        assert "one real boiler" in told["note"] and "one owner" not in told["note"].lower()
+        assert ("never tried" if name in GB_UNTRIED else "one real boiler") in told["note"] and "one owner" not in told["note"].lower()
         task = asyncio.create_task(hub.writer.async_confirm(asked.value.pending_id, "user"))
         for _ in range(100):
             await asyncio.sleep(0)
@@ -117,3 +122,15 @@ async def test_a_range_left_by_the_other_settings_is_told_as_one(hass):
         assert refused.value.placeholders == {"value": "84", "minimum": "9", "maximum": "81"}
     finally:
         await _close(hass, entry, patches)
+
+
+def test_every_refusal_of_the_bridge_has_its_text():
+    """A reason without a text is an error of the integration in place of the refusal."""
+    assert set(REASONS) >= REFUSALS
+    folder = Path(__file__).parents[1] / "custom_components/weishaupt/translations"
+    for language in ("en", "fr", "de", "nl"):
+        told = json.loads((folder / f"{language}.json").read_text())["exceptions"]
+        assert not REFUSALS - set(told), language
+        for code in REFUSALS:
+            told[code]["message"].format(setting="x", reason="y", current="z")
+    assert "damper" in str(WriteRefused("boiler_damper", setting="bc1/FunctionH1"))

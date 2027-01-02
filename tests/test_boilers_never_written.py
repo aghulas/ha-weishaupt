@@ -1,6 +1,6 @@
 """Nothing is ever written to a boiler, whatever the metadata says: with an ebusd that computes the run-time checksum, with a
 stock one and its option on, and through the bridge's ordinary topics. The releases have writable settings of a boiler (4.10.0: P42 of
-the WTC-A 03.15; 5.0.0: 17 of the WTC-GB): only the bridge's own sequence writes it (test_boiler_writes.py), nothing here does. For the other cases the metadata calls room unit 1, which has settings and weekly programs, a boiler. Simulated, nothing goes to a bus."""
+the WTC-A 03.15; 5.0.0: 24 of the WTC-GB): only the bridge's own sequence writes it (test_boiler_writes.py), nothing here does. For the other cases the metadata calls room unit 1, which has settings and weekly programs, a boiler. Simulated, nothing goes to a bus."""
 from __future__ import annotations
 
 import copy
@@ -145,7 +145,7 @@ def test_no_spec_is_built_for_the_address_of_a_boiler(golden, address):
 
 
 def test_the_settings_of_a_boiler_are_never_written_on_a_direct_connection():
-    """P42 of the automat 03.15 and the 17 settings of the WTC-GB, all of the risk `boiler`: no spec is made of them."""
+    """P42 of the automat 03.15 and the 24 settings of the WTC-GB, all of the risk `boiler`: no spec is made of them."""
     model = Model.load()
     assert boiler_addresses(model) == BOILER_ADDRESSES
     written = {key: m.write.risk for key, m in model.messages.items() if m.write and m.address.lower() in BOILER_ADDRESSES}
@@ -158,5 +158,5 @@ def test_the_settings_of_a_boiler_are_never_written_on_a_direct_connection():
         names = sorted(key.split("/")[1] for key in GB_KEYS if key.startswith(circuit))
         lines = "\n".join(f"w,{circuit},{name},,,{address},5001,80021c,value,m,UCH,,," for name in names)
         specs, refused, _ = write_specs(model, {circuit: parse_definitions(lines)})
-        assert len(names) == 17 and specs == {}
+        assert len(names) == 24 and specs == {}
         assert {f"{circuit}/{name}: {BOILER_REASON}" for name in names} <= {f"{r.key}: {r.reason}" for r in refused}

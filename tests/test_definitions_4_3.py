@@ -11,6 +11,7 @@ from custom_components.weishaupt.const import DOMAIN
 from custom_components.weishaupt.hub import RETRY_INTERVAL
 from custom_components.weishaupt.model import CONDITIONAL, Model
 from defs31 import release_of
+from defs471 import GB_KEYS
 from ha_common import make_entry, settled, setup, state_of
 from test_definitions_3_0 import _close, _mqtt
 
@@ -34,7 +35,7 @@ BOILER_5 = "bc5/InstallerParameters9"  # definitions 4.7.0
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "5.0.0" and ADDED <= set(model.messages) and set(CONDITIONAL) - {BOILER_5} <= ADDED
+    assert release_of(model.version) == "5.0.0" and ADDED <= set(model.messages) and set(CONDITIONAL) - {BOILER_5} - GB_KEYS <= ADDED
     entities = [e for e in model.value_entities if e.message.key in ADDED]
     assert {e.message.key for e in entities} == ADDED and len(entities) == 4 * 14
     assert not any(e.enabled_default for e in entities)
@@ -89,7 +90,7 @@ async def test_an_ebusd_still_on_4_2_is_named_in_a_repair(hass, fake):
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     hub = entry.runtime_data
-    assert {m.key for m in hub.mismatches} == HERE and {m.reason for m in hub.mismatches} == {"missing"}
+    assert {m.key for m in hub.mismatches} == HERE | (GB_KEYS & set(CONDITIONAL)) and {m.reason for m in hub.mismatches} == {"missing"}
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
     assert issue is not None and issue.severity is ir.IssueSeverity.WARNING
 

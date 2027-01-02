@@ -45,7 +45,7 @@ OUTCOME_KEPT = 900.0  # an outcome that did not come by then is not coming any m
 # the refusals of the bridge with a text of their own; any other is told with its detail
 REFUSALS = frozenset({"boiler_writes_disabled", "boiler_writes_blocked", "boiler_state_unreadable", "boiler_write_running",
                       "boiler_busy", "boiler_fault", "boiler_dhw", "boiler_status_unknown", "boiler_check_byte",
-                      "boiler_store_differs", "value_changed"})
+                      "boiler_store_differs", "boiler_damper", "value_changed"})
 LINKED = re.compile(r"\[(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)\]")
 NOTE = {
     "en": "This is a setting of the boiler. This project did not try this write on a real boiler: one owner "
@@ -99,6 +99,35 @@ NOTE_TRIED = {
           "geladen, en controleert na twee minuten: reken op ongeveer drie. Mislukt de controle, schakel de ketel dan "
           "niet uit: een reparatie noemt de waarde die op het bedieningspaneel moet worden ingesteld.",
 }
+
+# For a setting never written, of a boiler whose other settings were, by the same telegram (`family`, 5.0.0)
+NOTE_FAMILY = {
+    "en": "This is a setting of the boiler. This write was never tried on a real boiler; others of the same boiler were, in "
+          "the same way, and put back. Note the present value first and stay at the boiler. The function of an output or an "
+          "input must match what is wired to it: a wrong one may stop or start a pump. The bridge writes only while the "
+          "burner is off and no hot water is being heated, and checks after two minutes: allow about three. If the check "
+          "fails, do not switch the boiler off: a repair says which value to set at its panel.",
+    "fr": "C'est un réglage de la chaudière. Cette écriture n'a jamais été essayée sur une vraie chaudière ; d'autres réglages "
+          "du même modèle l'ont été, de la même façon, puis remis. Notez d'abord la valeur actuelle et restez près d'elle. La "
+          "fonction d'une sortie ou d'une entrée doit correspondre à ce qui y est raccordé : une erreur peut arrêter ou "
+          "lancer une pompe. Le pont n'écrit que brûleur éteint et sans charge d'eau chaude, puis contrôle après deux "
+          "minutes : comptez-en trois. Si le contrôle échoue, n'éteignez pas la chaudière : une réparation indique la valeur "
+          "à remettre à son panneau.",
+    "de": "Dies ist eine Einstellung des Kessels. Dieser Schreibvorgang wurde noch nie an einem echten Kessel erprobt; andere "
+          "Einstellungen dieses Kesseltyps wurden auf dieselbe Weise geschrieben und zurückgesetzt. Notieren Sie zuerst den "
+          "jetzigen Wert und bleiben Sie am Kessel. Die Funktion eines Ausgangs oder Eingangs muss zu dem passen, was "
+          "angeschlossen ist: Eine falsche kann eine Pumpe ausschalten oder einschalten. Die Bridge schreibt nur bei "
+          "ausgeschaltetem Brenner und ohne Warmwasserladung und prüft nach zwei Minuten: Das dauert etwa drei. Schlägt die "
+          "Prüfung fehl, schalten Sie den Kessel nicht aus: Eine Reparatur nennt den Wert, der an seinem Bedienfeld "
+          "einzustellen ist.",
+    "nl": "Dit is een instelling van de ketel. Deze schrijfactie is nog nooit op een echte ketel geprobeerd; andere "
+          "instellingen van dit keteltype wel, op dezelfde manier, en daarna teruggezet. Noteer eerst de huidige waarde en "
+          "blijf bij de ketel. De functie van een uitgang of ingang moet kloppen met wat erop is aangesloten: een verkeerde "
+          "kan een pomp stoppen of starten. De bridge schrijft alleen als de brander uit is en er geen warm water wordt "
+          "geladen, en controleert na twee minuten: reken op ongeveer drie. Mislukt de controle, schakel de ketel dan niet "
+          "uit: een reparatie noemt de waarde die op het bedieningspaneel moet worden ingesteld.",
+}
+NOTES = {"change-observed": NOTE_TRIED, "family": NOTE_FAMILY}
 
 
 def _seconds(value: Any) -> float:
@@ -245,7 +274,7 @@ class BoilerSettings:
             raise WriteRefused("boiler_never_written", setting=key)
         held = self._held(spec)
         self._expected[key] = held
-        notes = NOTE_TRIED if spec.proof == "change-observed" else NOTE
+        notes = NOTES.get(spec.proof, NOTE)
         self.writer._create_pending(spec, value, user_id, True, language, None, notes.get(language, notes["en"]))
 
     async def async_write(self, key: str, value: float, user_id: str | None, confirmed: bool) -> dict[str, Any]:

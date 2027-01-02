@@ -66,6 +66,7 @@ REASONS = {
     "boiler_status_unknown": "the state of the boiler is not known ({reason}): nothing written",
     "boiler_check_byte": "the check byte of the stored settings of the boiler does not fit: nothing written",
     "boiler_store_differs": "{setting}: the boiler shows another value than it stores: nothing written",
+    "boiler_damper": "{setting}: the boiler has a flue gas damper (P11) and sets this itself, nothing was written",
     "value_changed": "{setting} is {current} now, not the value confirmed: nothing written",
     "heating_module": "{setting}: a heating module answers at this address, not a room unit: nothing is written there",
     "version_unread": "whether a room unit or a heating module answers is not known, {version} could not be read: write "

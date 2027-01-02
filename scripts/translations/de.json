@@ -444,6 +444,9 @@
     "boiler_store_differs": {
       "message": "Es wurde nichts geschrieben: Der Kessel zeigt für {setting} einen anderen Wert an, als er gespeichert hat."
     },
+    "boiler_damper": {
+      "message": "Es wurde nichts geschrieben: Der Kessel hat eine Abgasklappe (P11) und gibt {setting} dann selbst vor."
+    },
     "value_changed": {
       "message": "Es wurde nichts geschrieben: {setting} ist jetzt {current}, nicht der Wert, den Sie bestätigt haben."
     },

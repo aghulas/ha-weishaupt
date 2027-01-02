@@ -1292,7 +1292,7 @@ export class WeishauptPanel extends LitElement {
         ${this._curvePreviewLine(row)}
         ${row.edited_on
           ? html`<div class="message warning" data-shared>${t(lang, "shared_setting_note", { device: label(row.edited_on.device, lang) })}</div>` : nothing}
-        <div class="secondary">${t(lang, writable.risk === "comfort" ? "comfort_note" : writable.risk === "boiler" ? writable.proof === "change-observed" ? "boiler_note_tried" : "boiler_note" : "regulation_note")}</div>
+        <div class="secondary">${t(lang, writable.risk === "comfort" ? "comfort_note" : writable.risk === "boiler" ? writable.proof === "change-observed" ? "boiler_note_tried" : writable.proof === "family" ? "boiler_note_family" : "boiler_note" : "regulation_note")}</div>
         ${this._technical(t(lang, "path_short", {
           address: writable.address ?? "", register: writable.register ?? "", source: writable.source,
         }))}

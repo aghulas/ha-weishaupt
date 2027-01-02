@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "5.0.0-rc.5",
-  "commit": "58c3f9da",
-  "messages": 3651
+  "version": "5.0.0-rc.6",
+  "commit": "67dbe223",
+  "messages": 3665
  },
  "verified": {
   "by": "ebusd",
@@ -11,7 +11,7 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 3651,
+  "messages": 3665,
   "covered": 988,
   "readings": 2069,
   "by_kind": {
@@ -24,7 +24,7 @@
     "covered": 45
    },
    "setting": {
-    "messages": 924,
+    "messages": 938,
     "covered": 288
    },
    "diagnostic": {
@@ -42,7 +42,7 @@
   },
   "by_device": {
    "boiler1": {
-    "messages": 73,
+    "messages": 80,
     "covered": 46
    },
    "gas-boiler-a": {
@@ -66,7 +66,7 @@
     "covered": 1
    },
    "boiler2": {
-    "messages": 73,
+    "messages": 80,
     "covered": 44
    },
    "gas-boiler-a-2": {
@@ -201,6 +201,13 @@
    "bc1/PumpLoadDHW",
    "bc1/PumpRunOnDHW",
    "bc1/PumpControlMode",
+   "bc1/BurnerBlockingTime",
+   "bc1/FunctionMFA2",
+   "bc1/FunctionVA1",
+   "bc1/PumpControlDiff",
+   "bc1/FunctionH1",
+   "bc1/FunctionH2",
+   "bc1/FunctionMFA1",
    "bc1/AutomatDHWDemand",
    "bc1/AutomatHeatingRelease",
    "bc1/AutomatFaultCode",
@@ -405,6 +412,13 @@
    "bc2/PumpLoadDHW",
    "bc2/PumpRunOnDHW",
    "bc2/PumpControlMode",
+   "bc2/BurnerBlockingTime",
+   "bc2/FunctionMFA2",
+   "bc2/FunctionVA1",
+   "bc2/PumpControlDiff",
+   "bc2/FunctionH1",
+   "bc2/FunctionH2",
+   "bc2/FunctionMFA1",
    "bc2/AutomatDHWDemand",
    "bc2/AutomatHeatingRelease",
    "bc2/AutomatFaultCode",

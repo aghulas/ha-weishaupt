@@ -444,6 +444,9 @@
     "boiler_store_differs": {
       "message": "Rien n'a été écrit : la chaudière affiche pour {setting} une autre valeur que celle qu'elle a enregistrée."
     },
+    "boiler_damper": {
+      "message": "Rien n'a été écrit : la chaudière a un clapet de fumées (P11) et impose alors elle-même {setting}."
+    },
     "value_changed": {
       "message": "Rien n'a été écrit : {setting} vaut maintenant {current}, et non la valeur que vous avez confirmée."
     },
@@ -2388,6 +2391,9 @@
       }
     },
     "sensor": {
+      "boiler_burnerblockingtime": {
+        "name": "Réglage : blocage anti-court-cycle du brûleur (P34)"
+      },
       "boiler_burnerhoursatservice": {
         "name": "Heures du brûleur au dernier entretien"
       },
@@ -2625,6 +2631,60 @@
           "vendor_scheme": {
             "name": "Numérotation du code constructeur"
           }
+        }
+      },
+      "boiler_functionh1": {
+        "name": "Réglage : fonction de H1 (P16)",
+        "state": {
+          "heating_release": "Validation chauffage",
+          "heating_reduced_normal": "Chauffage réduit / normal",
+          "standby_frost_protection": "Veille avec protection hors-gel"
+        }
+      },
+      "boiler_functionh2": {
+        "name": "Réglage : fonction de H2 (P17)",
+        "state": {
+          "dhwrelease": "Validation ECS",
+          "special_level": "Niveau spécial",
+          "burner_lock": "Verrouillage brûleur"
+        }
+      },
+      "boiler_functionmfa1": {
+        "name": "Réglage : fonction de MFA1 (P13)",
+        "state": {
+          "operation_signal": "Signal de fonctionnement",
+          "fault_signal": "Report de défaut",
+          "feed_pump": "Pompe d'alimentation",
+          "heating_pump": "Circulateur de chauffage",
+          "dhwpump": "Pompe ECS",
+          "circulation_pump_by_room_unit": "Circulateur de bouclage ECS via WCM-FS",
+          "heating_pump_by_room_unit": "Circulateur de chauffage via WCM-FS",
+          "continuous_voltage": "Tension continue"
+        }
+      },
+      "boiler_functionmfa2": {
+        "name": "Réglage : fonction de MFA2 (P14)",
+        "state": {
+          "operation_signal": "Signal de fonctionnement",
+          "fault_signal": "Report de défaut",
+          "feed_pump": "Pompe d'alimentation",
+          "heating_pump": "Circulateur de chauffage",
+          "dhwpump": "Pompe ECS",
+          "circulation_pump_by_room_unit": "Circulateur de bouclage ECS via WCM-FS",
+          "heating_pump_by_room_unit": "Circulateur de chauffage via WCM-FS",
+          "continuous_voltage": "Tension continue"
+        }
+      },
+      "boiler_functionva1": {
+        "name": "Réglage : fonction de VA1 (P15)",
+        "state": {
+          "operation_signal": "Signal de fonctionnement",
+          "fault_signal": "Report de défaut",
+          "feed_pump": "Pompe d'alimentation",
+          "heating_pump": "Circulateur de chauffage",
+          "dhwpump": "Pompe ECS",
+          "circulation_pump_by_room_unit": "Circulateur de bouclage ECS via WCM-FS",
+          "heating_pump_by_room_unit": "Circulateur de chauffage via WCM-FS"
         }
       },
       "boiler_hydraulicseparatortemp": {
@@ -3085,6 +3145,9 @@
       },
       "boiler_powerdemand_status": {
         "name": "État de la demande"
+      },
+      "boiler_pumpcontroldiff": {
+        "name": "Réglage : écart de régulation du circulateur, bouteille ou échangeur (P47)"
       },
       "boiler_pumpcontrolinterval": {
         "name": "Réglage : pas de régulation du circulateur (P49)",

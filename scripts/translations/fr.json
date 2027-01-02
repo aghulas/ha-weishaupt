@@ -444,6 +444,9 @@
     "boiler_store_differs": {
       "message": "Rien n'a été écrit : la chaudière affiche pour {setting} une autre valeur que celle qu'elle a enregistrée."
     },
+    "boiler_damper": {
+      "message": "Rien n'a été écrit : la chaudière a un clapet de fumées (P11) et impose alors elle-même {setting}."
+    },
     "value_changed": {
       "message": "Rien n'a été écrit : {setting} vaut maintenant {current}, et non la valeur que vous avez confirmée."
     },

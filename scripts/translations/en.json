@@ -444,6 +444,9 @@
     "boiler_store_differs": {
       "message": "Nothing was written: the boiler shows another value of {setting} than it stores."
     },
+    "boiler_damper": {
+      "message": "Nothing was written: the boiler has a flue gas damper (P11) and then sets {setting} itself."
+    },
     "value_changed": {
       "message": "Nothing was written: {setting} is {current} now, not the value you confirmed."
     },

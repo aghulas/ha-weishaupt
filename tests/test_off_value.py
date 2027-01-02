@@ -89,8 +89,8 @@ def test_the_off_text_of_each_language():
 
     class Spec:  # what `_current` asks of a write spec
         @staticmethod
-        def raw_of_text(text):
-            return round(float(text) * 10)
+        def raw_of_values(values):
+            return round(float(values[0]) * 10)
 
         @staticmethod
         def value_of(raw):

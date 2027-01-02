@@ -115,3 +115,10 @@ def load(fake, type_: str) -> None:
             table[circuit] = "\n".join(
                 re.sub(",(UIN|SIN),", f",{type_},", line)
                 if f"{circuit}/{(line.split(',') + ['', '', ''])[2]}" in keys else line for line in text.splitlines())
+
+# the settings of the gas boilers WTC-GB 1 and 2 that the bridge writes (the WTC-GB has no write line in ebusd)
+GB_SETTINGS = frozenset({
+    "DHWBoostTemp", "DHWSwitchDiff", "FlowReturnDiffTemp", "OutsideTempCorrection", "PumpContinuous", "PumpControlInterval",
+    "PumpControlMode", "PumpLoadDHW", "PumpLoadMax", "PumpLoadMin", "PumpRunOnDHW", "PumpRunOnHeating", "ServiceInterval",
+    "SpecialLevelTemp", "SupplyMaxTemp", "SupplyMinTemp", "SupplySwitchDiff"})
+GB_KEYS = frozenset(f"{circuit}/{name}" for circuit in ("bc1", "bc2") for name in GB_SETTINGS)

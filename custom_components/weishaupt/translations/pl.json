@@ -790,6 +790,9 @@
           }
         }
       },
+      "boiler_pumpcontinuous": {
+        "name": "Ustawienie: praca ciągła pompy (P40)"
+      },
       "gas_boiler_a_automatchangeovervalve": {
         "name": "Wysterowanie zaworu przełączającego (automat)"
       },
@@ -2424,6 +2427,22 @@
       "boiler_counters_operatinghours": {
         "name": "Godziny pracy"
       },
+      "boiler_dhwboosttemp": {
+        "name": "Ustawienie: podwyższenie zasilania przy ładowaniu CWU (P50)"
+      },
+      "boiler_dhwswitchdiff": {
+        "name": "Ustawienie: histereza CWU (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
       "boiler_dhwtemp": {
         "name": "Temperatura CWU (i34)",
         "state_attributes": {
@@ -2593,6 +2612,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "boiler_flowreturndifftemp": {
+        "name": "Ustawienie: różnica zasilanie–powrót (P48)"
       },
       "boiler_fluegastemp": {
         "name": "Temperatura spalin (i31)",
@@ -3049,6 +3071,9 @@
           }
         }
       },
+      "boiler_outsidetempcorrection": {
+        "name": "Ustawienie: korekta czujnika zewnętrznego (P20)"
+      },
       "boiler_powerdemand_dhwsettemp": {
         "name": "Zadana temperatura CWU"
       },
@@ -3061,6 +3086,66 @@
       "boiler_powerdemand_status": {
         "name": "Stan żądania"
       },
+      "boiler_pumpcontrolinterval": {
+        "name": "Ustawienie: interwał regulacji pompy (P49)",
+        "state": {
+          "2": "2",
+          "4": "4",
+          "6": "6",
+          "8": "8",
+          "10": "10",
+          "12": "12",
+          "14": "14",
+          "16": "16",
+          "18": "18",
+          "20": "20",
+          "22": "22",
+          "24": "24",
+          "26": "26",
+          "28": "28",
+          "30": "30",
+          "32": "32",
+          "34": "34",
+          "36": "36",
+          "38": "38",
+          "40": "40",
+          "42": "42",
+          "44": "44",
+          "46": "46",
+          "48": "48",
+          "50": "50",
+          "52": "52",
+          "54": "54",
+          "56": "56",
+          "58": "58",
+          "60": "60",
+          "62": "62"
+        }
+      },
+      "boiler_pumpcontrolmode": {
+        "name": "Ustawienie: tryb regulacji pompy (P43)",
+        "state": {
+          "burner_rating": "Według mocy palnika",
+          "flow_return_difference": "Według różnicy zasilanie / powrót",
+          "low_loss_header": "Według sprzęgła hydraulicznego",
+          "plate_heat_exchanger": "Według wymiennika płytowego"
+        }
+      },
+      "boiler_pumploaddhw": {
+        "name": "Ustawienie: moc pompy, CWU (P46)"
+      },
+      "boiler_pumploadmax": {
+        "name": "Ustawienie: maksymalna moc pompy, ogrzewanie (P45)"
+      },
+      "boiler_pumploadmin": {
+        "name": "Ustawienie: minimalna moc pompy, ogrzewanie (P44)"
+      },
+      "boiler_pumprunondhw": {
+        "name": "Ustawienie: wybieg pompy, CWU (P42)"
+      },
+      "boiler_pumprunonheating": {
+        "name": "Ustawienie: wybieg pompy, ogrzewanie (P41)"
+      },
       "boiler_returntemp": {
         "name": "Temperatura powrotu (i37)",
         "state_attributes": {
@@ -3071,6 +3156,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "boiler_serviceinterval": {
+        "name": "Ustawienie: interwał serwisowy (P70)"
       },
       "boiler_shortcyclelock": {
         "name": "Blokada krótkich cykli",
@@ -3104,6 +3192,18 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "boiler_specialleveltemp": {
+        "name": "Ustawienie: poziom specjalny, ogrzewanie (P18)"
+      },
+      "boiler_supplymaxtemp": {
+        "name": "Ustawienie: maksymalna temperatura zasilania (P31)"
+      },
+      "boiler_supplymintemp": {
+        "name": "Ustawienie: minimalna temperatura zasilania (P30)"
+      },
+      "boiler_supplyswitchdiff": {
+        "name": "Ustawienie: histereza temperatury zasilania (P32)"
       },
       "boiler_supplytemp": {
         "name": "Temperatura zasilania (i35)",

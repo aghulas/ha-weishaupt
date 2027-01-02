@@ -790,6 +790,9 @@
           }
         }
       },
+      "boiler_pumpcontinuous": {
+        "name": "Instelling: continue werking van de pomp (P40)"
+      },
       "gas_boiler_a_automatchangeovervalve": {
         "name": "Aansturing omschakelklep (automaat)"
       },
@@ -2424,6 +2427,22 @@
       "boiler_counters_operatinghours": {
         "name": "Werkingsuren"
       },
+      "boiler_dhwboosttemp": {
+        "name": "Instelling: temperatuurverhoging vertrek bij warmwaterlading (P50)"
+      },
+      "boiler_dhwswitchdiff": {
+        "name": "Instelling: schakeldifferentieel warm water (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
       "boiler_dhwtemp": {
         "name": "Warmwatertemperatuur (i34)",
         "state_attributes": {
@@ -2593,6 +2612,9 @@
             "name": "Codeschema van de fabrikant"
           }
         }
+      },
+      "boiler_flowreturndifftemp": {
+        "name": "Instelling: verschiltemperatuur vertrek/terugloop (P48)"
       },
       "boiler_fluegastemp": {
         "name": "Rookgastemperatuur (i31)",
@@ -3049,6 +3071,9 @@
           }
         }
       },
+      "boiler_outsidetempcorrection": {
+        "name": "Instelling: buitenvoeler-correctie (P20)"
+      },
       "boiler_powerdemand_dhwsettemp": {
         "name": "Gewenste warmwatertemperatuur"
       },
@@ -3061,6 +3086,66 @@
       "boiler_powerdemand_status": {
         "name": "Aanvraagstatus"
       },
+      "boiler_pumpcontrolinterval": {
+        "name": "Instelling: regelinterval pomp (P49)",
+        "state": {
+          "2": "2",
+          "4": "4",
+          "6": "6",
+          "8": "8",
+          "10": "10",
+          "12": "12",
+          "14": "14",
+          "16": "16",
+          "18": "18",
+          "20": "20",
+          "22": "22",
+          "24": "24",
+          "26": "26",
+          "28": "28",
+          "30": "30",
+          "32": "32",
+          "34": "34",
+          "36": "36",
+          "38": "38",
+          "40": "40",
+          "42": "42",
+          "44": "44",
+          "46": "46",
+          "48": "48",
+          "50": "50",
+          "52": "52",
+          "54": "54",
+          "56": "56",
+          "58": "58",
+          "60": "60",
+          "62": "62"
+        }
+      },
+      "boiler_pumpcontrolmode": {
+        "name": "Instelling: soort pompregeling (P43)",
+        "state": {
+          "burner_rating": "Volgens brandervermogen",
+          "flow_return_difference": "Volgens verschil vertrek / retour",
+          "low_loss_header": "Volgens evenwichtsfles",
+          "plate_heat_exchanger": "Volgens platenwisselaar"
+        }
+      },
+      "boiler_pumploaddhw": {
+        "name": "Instelling: pompvermogen warm water (P46)"
+      },
+      "boiler_pumploadmax": {
+        "name": "Instelling: maximaal pompvermogen verwarming (P45)"
+      },
+      "boiler_pumploadmin": {
+        "name": "Instelling: minimaal pompvermogen verwarming (P44)"
+      },
+      "boiler_pumprunondhw": {
+        "name": "Instelling: pompnalooptijd warm water (P42)"
+      },
+      "boiler_pumprunonheating": {
+        "name": "Instelling: pompnalooptijd verwarming (P41)"
+      },
       "boiler_returntemp": {
         "name": "Teruglooptemperatuur (i37)",
         "state_attributes": {
@@ -3071,6 +3156,9 @@
             "name": "Codeschema van de fabrikant"
           }
         }
+      },
+      "boiler_serviceinterval": {
+        "name": "Instelling: onderhoudsinterval (P70)"
       },
       "boiler_shortcyclelock": {
         "name": "Cyclusblokkering",
@@ -3104,6 +3192,18 @@
             "name": "Codeschema van de fabrikant"
           }
         }
+      },
+      "boiler_specialleveltemp": {
+        "name": "Instelling: speciaal niveau verwarming (P18)"
+      },
+      "boiler_supplymaxtemp": {
+        "name": "Instelling: maximale vertrektemperatuur (P31)"
+      },
+      "boiler_supplymintemp": {
+        "name": "Instelling: minimale vertrektemperatuur (P30)"
+      },
+      "boiler_supplyswitchdiff": {
+        "name": "Instelling: schakeldifferentieel vertrektemperatuur (P32)"
       },
       "boiler_supplytemp": {
         "name": "Vertrektemperatuur (i35)",

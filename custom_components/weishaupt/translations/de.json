@@ -790,6 +790,9 @@
           }
         }
       },
+      "boiler_pumpcontinuous": {
+        "name": "Einstellung: Pumpendauerlauf (P40)"
+      },
       "gas_boiler_a_automatchangeovervalve": {
         "name": "Ansteuerung Umschaltventil (Automat)"
       },
@@ -2424,6 +2427,22 @@
       "boiler_counters_operatinghours": {
         "name": "Betriebsstunden"
       },
+      "boiler_dhwboosttemp": {
+        "name": "Einstellung: Vorlaufüberhöhung bei Warmwasserladung (P50)"
+      },
+      "boiler_dhwswitchdiff": {
+        "name": "Einstellung: Schaltdifferenz Warmwasser (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
       "boiler_dhwtemp": {
         "name": "Warmwassertemperatur (i34)",
         "state_attributes": {
@@ -2593,6 +2612,9 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "boiler_flowreturndifftemp": {
+        "name": "Einstellung: Differenztemperatur Vorlauf/Rücklauf (P48)"
       },
       "boiler_fluegastemp": {
         "name": "Abgastemperatur (i31)",
@@ -3049,6 +3071,9 @@
           }
         }
       },
+      "boiler_outsidetempcorrection": {
+        "name": "Einstellung: Außenfühler-Korrektur (P20)"
+      },
       "boiler_powerdemand_dhwsettemp": {
         "name": "Warmwasser-Solltemperatur"
       },
@@ -3061,6 +3086,66 @@
       "boiler_powerdemand_status": {
         "name": "Anforderungsstatus"
       },
+      "boiler_pumpcontrolinterval": {
+        "name": "Einstellung: Regelintervall Pumpe (P49)",
+        "state": {
+          "2": "2",
+          "4": "4",
+          "6": "6",
+          "8": "8",
+          "10": "10",
+          "12": "12",
+          "14": "14",
+          "16": "16",
+          "18": "18",
+          "20": "20",
+          "22": "22",
+          "24": "24",
+          "26": "26",
+          "28": "28",
+          "30": "30",
+          "32": "32",
+          "34": "34",
+          "36": "36",
+          "38": "38",
+          "40": "40",
+          "42": "42",
+          "44": "44",
+          "46": "46",
+          "48": "48",
+          "50": "50",
+          "52": "52",
+          "54": "54",
+          "56": "56",
+          "58": "58",
+          "60": "60",
+          "62": "62"
+        }
+      },
+      "boiler_pumpcontrolmode": {
+        "name": "Einstellung: Art der Pumpenregelung (P43)",
+        "state": {
+          "burner_rating": "Nach Brennerleistung",
+          "flow_return_difference": "Nach Spreizung Vorlauf / Rücklauf",
+          "low_loss_header": "Nach hydraulischer Weiche",
+          "plate_heat_exchanger": "Nach Plattenwärmetauscher"
+        }
+      },
+      "boiler_pumploaddhw": {
+        "name": "Einstellung: Pumpenleistung Warmwasserbetrieb (P46)"
+      },
+      "boiler_pumploadmax": {
+        "name": "Einstellung: maximale Pumpenleistung Heizbetrieb (P45)"
+      },
+      "boiler_pumploadmin": {
+        "name": "Einstellung: minimale Pumpenleistung Heizbetrieb (P44)"
+      },
+      "boiler_pumprunondhw": {
+        "name": "Einstellung: Pumpennachlaufzeit Warmwasser (P42)"
+      },
+      "boiler_pumprunonheating": {
+        "name": "Einstellung: Pumpennachlaufzeit Heizbetrieb (P41)"
+      },
       "boiler_returntemp": {
         "name": "Rücklauftemperatur (i37)",
         "state_attributes": {
@@ -3071,6 +3156,9 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "boiler_serviceinterval": {
+        "name": "Einstellung: Wartungsintervall (P70)"
       },
       "boiler_shortcyclelock": {
         "name": "Taktsperre",
@@ -3104,6 +3192,18 @@
             "name": "Herstellercode-Schema"
           }
         }
+      },
+      "boiler_specialleveltemp": {
+        "name": "Einstellung: Sonderniveau Heizbetrieb (P18)"
+      },
+      "boiler_supplymaxtemp": {
+        "name": "Einstellung: maximale Vorlauftemperatur (P31)"
+      },
+      "boiler_supplymintemp": {
+        "name": "Einstellung: minimale Vorlauftemperatur (P30)"
+      },
+      "boiler_supplyswitchdiff": {
+        "name": "Einstellung: Schaltdifferenz Vorlauftemperatur (P32)"
       },
       "boiler_supplytemp": {
         "name": "Vorlauftemperatur (i35)",

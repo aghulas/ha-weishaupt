@@ -281,7 +281,7 @@ async def test_ebusd_still_on_3_5_loses_no_entity(hass, golden, socket_enabled):
     later = {key for key in now - before if key.split("/")[1] == "HistorySelector"
              or key.rsplit("/", 1)[0] in {m.key for m in mismatches if m.reason == "missing"}}
     later |= {key for key in now if "/HcMode/" in key}  # 5.0.0: one field more in the middle (test_definitions_5.py)
-    assert now - later == before and len(later) == 183 + 3 * 13  # 5.0.0: `HcMode` of three modules; 4.11.0: 2; 3.9.0: 25 settings, 4 history selectors; 4.2.0: 42; 4.3.0: 28 values; 4.4.0: 1; 4.6.0: 68; 4.7.0: 13
+    assert now - later == before and len(later) == 183 + 3 * 13 + 2 * 17  # 5.0.0: 17 settings of two boilers; 5.0.0: `HcMode` of three modules; 4.11.0: 2; 3.9.0: 25 settings, 4 history selectors; 4.2.0: 42; 4.3.0: 28 values; 4.4.0: 1; 4.6.0: 68; 4.7.0: 13
     assert {m.key for m in mismatches if m.reason == "differs"} == {"em1/HcMode", "em2/HcMode", "em3/HcMode"}
     assert {"fs1/OperatingMode/value", "em2/OperatingMode/value"} & now
 

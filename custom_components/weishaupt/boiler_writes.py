@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import re
 import time
 import uuid
 from collections.abc import Callable
@@ -45,6 +46,7 @@ OUTCOME_KEPT = 900.0  # an outcome that did not come by then is not coming any m
 REFUSALS = frozenset({"boiler_writes_disabled", "boiler_writes_blocked", "boiler_state_unreadable", "boiler_write_running",
                       "boiler_busy", "boiler_fault", "boiler_dhw", "boiler_status_unknown", "boiler_check_byte",
                       "boiler_store_differs", "value_changed"})
+LINKED = re.compile(r"\[(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)\]")
 NOTE = {
     "en": "This is a setting of the boiler. This project did not try this write on a real boiler: one owner "
           "reports writing it and reading it back. Whether the boiler renews the check byte of its settings was "
@@ -72,6 +74,30 @@ NOTE = {
           "bridge schrijft alleen als de brander uit is en er geen warm water wordt geladen, en controleert na "
           "twee minuten: reken op ongeveer drie. Mislukt de controle, schakel de ketel dan niet uit: een reparatie "
           "noemt de waarde die op het bedieningspaneel moet worden ingesteld.",
+}
+# For a setting written on a real boiler and put back (`change-observed` in the definitions, 5.0.0)
+NOTE_TRIED = {
+    "en": "This is a setting of the boiler. The write was tried on one real boiler and put back. Whether the boiler "
+          "then works with the new value was not seen: watch it afterwards. Note the present value first and stay at the "
+          "boiler. The bridge writes only while the burner is off and no hot water is being heated, and checks after "
+          "two minutes: allow about three. If the check fails, do not switch the boiler off: a repair says which value "
+          "to set at its panel.",
+    "fr": "C'est un réglage de la chaudière. Cette écriture a été essayée sur une vraie chaudière, puis remise. Personne n'a "
+          "vu si la chaudière fonctionne ensuite avec la nouvelle valeur : surveillez-la après. Notez d'abord la valeur "
+          "actuelle et restez près d'elle. Le pont n'écrit que brûleur éteint et sans charge d'eau chaude, puis "
+          "contrôle après deux minutes : comptez-en trois. Si le contrôle échoue, n'éteignez pas la chaudière : une "
+          "réparation indique la valeur à remettre à son panneau.",
+    "de": "Dies ist eine Einstellung des Kessels. Dieser Schreibvorgang wurde an einem echten Kessel erprobt und "
+          "zurückgesetzt. Ob der Kessel danach mit dem neuen Wert arbeitet, wurde nicht gesehen: Beobachten Sie ihn "
+          "anschließend. Notieren Sie zuerst den jetzigen Wert und bleiben Sie am Kessel. Die Bridge schreibt nur bei "
+          "ausgeschaltetem Brenner und ohne Warmwasserladung und prüft nach zwei Minuten: Das dauert etwa drei. "
+          "Schlägt die Prüfung fehl, schalten Sie den Kessel nicht aus: Eine Reparatur nennt den Wert, der an seinem "
+          "Bedienfeld einzustellen ist.",
+    "nl": "Dit is een instelling van de ketel. Deze schrijfactie is op één echte ketel geprobeerd en teruggezet. Of de "
+          "ketel daarna met de nieuwe waarde werkt, is niet gezien: houd hem daarna in de gaten. Noteer eerst de huidige "
+          "waarde en blijf bij de ketel. De bridge schrijft alleen als de brander uit is en er geen warm water wordt "
+          "geladen, en controleert na twee minuten: reken op ongeveer drie. Mislukt de controle, schakel de ketel dan "
+          "niet uit: een reparatie noemt de waarde die op het bedieningspaneel moet worden ingesteld.",
 }
 
 
@@ -159,6 +185,7 @@ class BoilerSettings:
             labels = {int(raw): label for raw, label in (fld.value_labels or {}).items()}
             if not values:
                 return None
+            low, high = float(min(values)), float(max(values))  # the guard holds every write to a range
         else:
             try:
                 low, high, step = (float(offer[name]) for name in ("min", "max", "step"))
@@ -170,7 +197,8 @@ class BoilerSettings:
             key, message.circuit, message.name, message.address.lower(), message.name, fld.type, fld.divisor or 1,
             low, high, step, fld.unit, message.write.source, RISK, message.write.proof, tuple(message.write.open),
             "definitions", values=values, value_labels=labels, below=message.write.below, above=message.write.above,
-            installer=True, read_values=None if fld.values is None else {int(r): n for r, n in fld.values.items()})
+            installer=True, index=message.fields.index(fld),
+            read_values=None if fld.values is None else {int(r): n for r, n in fld.values.items()})
 
     def why_not(self) -> str | None:
         """Why no setting of a boiler can be written now, None when one can."""
@@ -217,7 +245,8 @@ class BoilerSettings:
             raise WriteRefused("boiler_never_written", setting=key)
         held = self._held(spec)
         self._expected[key] = held
-        self.writer._create_pending(spec, value, user_id, True, language, None, NOTE.get(language, NOTE["en"]))
+        notes = NOTE_TRIED if spec.proof == "change-observed" else NOTE
+        self.writer._create_pending(spec, value, user_id, True, language, None, notes.get(language, notes["en"]))
 
     async def async_write(self, key: str, value: float, user_id: str | None, confirmed: bool) -> dict[str, Any]:
         expected = self._expected.pop(key, None)
@@ -317,6 +346,9 @@ class BoilerSettings:
         self._trace(spec, value, expected, user_id, topic, result)
         writer, key = self.writer, spec.key
         status, after = str(result.get("status", "error")), result.get("after")
+        if (seen := result.get("current") if after is None else after) is not None and key in self.hub.usable:
+            # what the bridge just read in the boiler; its state comes a moment later, and the next change starts from here
+            self.hub.store(key, tuple("0" if f.guard else str(seen) for f in self.hub.model.messages[key].fields))
         entry = writer.journal[-1]
         if status in ("ok", "unchanged"):
             return entry
@@ -326,6 +358,10 @@ class BoilerSettings:
             detail = result.get("detail") or reason
             if reason in REFUSALS:
                 raise WriteRefused(reason, setting=key, reason=detail, current=result.get("current", "?"))
+            # the range left by the other settings of the boiler, which the bridge gives in its sentence only
+            if reason == "linked_bound" and (left := LINKED.search(str(detail))):
+                low, high = (f"{float(number):g}" for number in left.groups())
+                raise WriteRefused("out_of_bounds", value=f"{value:g}", minimum=low, maximum=high)
             raise WriteFailed("write_failed", setting=key, reason=detail)
         if status == "not_taken":
             back = self._number(spec, after)

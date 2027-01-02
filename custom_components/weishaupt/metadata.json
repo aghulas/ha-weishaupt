@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "5.0.0-rc.4",
-  "commit": "ce899d82",
-  "messages": 3617,
-  "csv_lines": 4093,
-  "loaded_by_ebusd": 4164,
-  "sidecar_sha256": "2ad80ccb8bf4b26a0e6154bfe0ef481fbb2a01d59d463da9656c1ca783a20bd5"
+  "version": "5.0.0-rc.5",
+  "commit": "58c3f9da",
+  "messages": 3651,
+  "csv_lines": 4159,
+  "loaded_by_ebusd": 4230,
+  "sidecar_sha256": "8999535682d438fb6809ed32e8c4345ba25354a93d27c95b996eb773bab2847c"
  },
  "languages": [
   "en",
@@ -18211,7 +18211,7 @@
     },
     {
      "name": "pumprunonheating",
-     "type": "UCH",
+     "type": "BI0:7",
      "unit": "min",
      "description": {
       "en": "pump run-on time after heating operation (parameter P41)",
@@ -20001,6 +20001,2113 @@
       "nl": "Functie variabele uitgang MFA1 (P13)",
       "pl": "Funkcja MFA1 (P13)",
       "it": "Funzione di MFA1 (P13)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/SupplySwitchDiff": {
+   "circuit": "bc1",
+   "name": "SupplySwitchDiff",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: flow switching difference (P32)",
+    "fr": "Réglage : différentiel de départ (P32)",
+    "de": "Einstellung: Schaltdifferenz Vorlauftemperatur (P32)",
+    "nl": "Instelling: schakeldifferentieel vertrektemperatuur (P32)",
+    "pl": "Ustawienie: histereza temperatury zasilania (P32)",
+    "it": "Impostazione: differenziale di commutazione mandata (P32)"
+   },
+   "description": {
+    "en": "flow switching difference (parameter P32)",
+    "fr": "différentiel de commutation du départ (paramètre P32)",
+    "de": "Schaltdifferenz Vorlauf (Parameter P32)",
+    "nl": "schakeldifferentieel vertrektemperatuur (parameter P32)",
+    "pl": "histereza temperatury zasilania (parametr P32)",
+    "it": "differenziale di commutazione mandata (parametro P32)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-p32-memory-write-2027-01-01",
+    "on-site-displays-2026-11-29",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1,
+    "max": 7,
+    "step": 1,
+    "range_source": "vendor-tool-simulator-2026-12-22, the checks of the vendor tool before a write",
+    "stored": {
+     "address": 29,
+     "bits": 4
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:4",
+     "unit": "K",
+     "description": {
+      "en": "flow switching difference (parameter P32)",
+      "fr": "différentiel de commutation du départ (paramètre P32)",
+      "de": "Schaltdifferenz Vorlauf (Parameter P32)",
+      "nl": "schakeldifferentieel vertrektemperatuur (parameter P32)",
+      "pl": "histereza temperatury zasilania (parametr P32)",
+      "it": "differenziale di commutazione mandata (parametro P32)"
+     },
+     "label": {
+      "en": "Flow switching difference (P32)",
+      "fr": "Différentiel de départ (P32)",
+      "de": "Schaltdifferenz Vorlauftemperatur (P32)",
+      "nl": "Schakeldifferentieel vertrektemperatuur (P32)",
+      "pl": "Histereza temperatury zasilania (P32)",
+      "it": "Differenziale di commutazione mandata (P32)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/SupplyMaxTemp": {
+   "circuit": "bc1",
+   "name": "SupplyMaxTemp",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: maximum flow temperature (P31)",
+    "fr": "Réglage : température de départ maximale (P31)",
+    "de": "Einstellung: maximale Vorlauftemperatur (P31)",
+    "nl": "Instelling: maximale vertrektemperatuur (P31)",
+    "pl": "Ustawienie: maksymalna temperatura zasilania (P31)",
+    "it": "Impostazione: temperatura di mandata massima (P31)"
+   },
+   "description": {
+    "en": "maximum flow temperature (parameter P31)",
+    "fr": "température de départ maximale (paramètre P31)",
+    "de": "maximale Vorlauftemperatur (Parameter P31)",
+    "nl": "maximale vertrektemperatuur (parameter P31)",
+    "pl": "maksymalna temperatura zasilania (parametr P31)",
+    "it": "temperatura di mandata massima (parametro P31)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 9,
+    "max": 84,
+    "step": 1,
+    "range_source": "parameter P31 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 27
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "maximum flow temperature (parameter P31)",
+      "fr": "température de départ maximale (paramètre P31)",
+      "de": "maximale Vorlauftemperatur (Parameter P31)",
+      "nl": "maximale vertrektemperatuur (parameter P31)",
+      "pl": "maksymalna temperatura zasilania (parametr P31)",
+      "it": "temperatura di mandata massima (parametro P31)"
+     },
+     "label": {
+      "en": "Maximum flow temperature (P31)",
+      "fr": "Température de départ maximale (P31)",
+      "de": "Maximale Vorlauftemperatur (P31)",
+      "nl": "Maximale vertrektemperatuur (P31)",
+      "pl": "Maksymalna temperatura zasilania (P31)",
+      "it": "Temperatura di mandata massima (P31)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/SupplyMinTemp": {
+   "circuit": "bc1",
+   "name": "SupplyMinTemp",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: minimum flow temperature (P30)",
+    "fr": "Réglage : température de départ minimale (P30)",
+    "de": "Einstellung: minimale Vorlauftemperatur (P30)",
+    "nl": "Instelling: minimale vertrektemperatuur (P30)",
+    "pl": "Ustawienie: minimalna temperatura zasilania (P30)",
+    "it": "Impostazione: temperatura di mandata minima (P30)"
+   },
+   "description": {
+    "en": "minimum flow temperature (parameter P30)",
+    "fr": "température de départ minimale (paramètre P30)",
+    "de": "minimale Vorlauftemperatur (Parameter P30)",
+    "nl": "minimale vertrektemperatuur (parameter P30)",
+    "pl": "minimalna temperatura zasilania (parametr P30)",
+    "it": "temperatura di mandata minima (parametro P30)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 8,
+    "max": 84,
+    "step": 1,
+    "range_source": "parameter P30 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 28
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "minimum flow temperature (parameter P30)",
+      "fr": "température de départ minimale (paramètre P30)",
+      "de": "minimale Vorlauftemperatur (Parameter P30)",
+      "nl": "minimale vertrektemperatuur (parameter P30)",
+      "pl": "minimalna temperatura zasilania (parametr P30)",
+      "it": "temperatura di mandata minima (parametro P30)"
+     },
+     "label": {
+      "en": "Minimum flow temperature (P30)",
+      "fr": "Température de départ minimale (P30)",
+      "de": "Minimale Vorlauftemperatur (P30)",
+      "nl": "Minimale vertrektemperatuur (P30)",
+      "pl": "Minimalna temperatura zasilania (P30)",
+      "it": "Temperatura di mandata minima (P30)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/SpecialLevelTemp": {
+   "circuit": "bc1",
+   "name": "SpecialLevelTemp",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: special level, heating (P18)",
+    "fr": "Réglage : niveau spécial, chauffage (P18)",
+    "de": "Einstellung: Sonderniveau Heizbetrieb (P18)",
+    "nl": "Instelling: speciaal niveau verwarming (P18)",
+    "pl": "Ustawienie: poziom specjalny, ogrzewanie (P18)",
+    "it": "Impostazione: livello speciale, riscaldamento (P18)"
+   },
+   "description": {
+    "en": "special level in heating operation (parameter P18)",
+    "fr": "niveau spécial en mode chauffage (paramètre P18)",
+    "de": "Sonderniveau Heizbetrieb (Parameter P18)",
+    "nl": "speciaal niveau verwarming (parameter P18)",
+    "pl": "poziom specjalny w trybie ogrzewania (parametr P18)",
+    "it": "livello speciale in funzionamento riscaldamento (parametro P18)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 8,
+    "max": 84,
+    "step": 1,
+    "range_source": "parameter P18 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 34
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "special level in heating operation (parameter P18)",
+      "fr": "niveau spécial en mode chauffage (paramètre P18)",
+      "de": "Sonderniveau Heizbetrieb (Parameter P18)",
+      "nl": "speciaal niveau verwarming (parameter P18)",
+      "pl": "poziom specjalny w trybie ogrzewania (parametr P18)",
+      "it": "livello speciale in funzionamento riscaldamento (parametro P18)"
+     },
+     "label": {
+      "en": "Special level, heating (P18)",
+      "fr": "Niveau spécial, chauffage (P18)",
+      "de": "Sonderniveau Heizbetrieb (P18)",
+      "nl": "Speciaal niveau verwarming (P18)",
+      "pl": "Poziom specjalny, ogrzewanie (P18)",
+      "it": "Livello speciale, riscaldamento (P18)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/OutsideTempCorrection": {
+   "circuit": "bc1",
+   "name": "OutsideTempCorrection",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: outside sensor correction (P20)",
+    "fr": "Réglage : correction de la sonde extérieure (P20)",
+    "de": "Einstellung: Außenfühler-Korrektur (P20)",
+    "nl": "Instelling: buitenvoeler-correctie (P20)",
+    "pl": "Ustawienie: korekta czujnika zewnętrznego (P20)",
+    "it": "Impostazione: correzione sonda esterna (P20)"
+   },
+   "description": {
+    "en": "outside sensor correction (parameter P20)",
+    "fr": "correction de la sonde extérieure (paramètre P20)",
+    "de": "Korrektur des Außenfühlers (Parameter P20)",
+    "nl": "buitenvoeler-correctie (parameter P20)",
+    "pl": "korekta czujnika zewnętrznego (parametr P20)",
+    "it": "correzione sonda esterna (parametro P20)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": -4,
+    "max": 4,
+    "step": 1,
+    "range_source": "parameter P20 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 35
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "SCH",
+     "unit": "K",
+     "description": {
+      "en": "outside sensor correction (parameter P20)",
+      "fr": "correction de la sonde extérieure (paramètre P20)",
+      "de": "Korrektur des Außenfühlers (Parameter P20)",
+      "nl": "buitenvoeler-correctie (parameter P20)",
+      "pl": "korekta czujnika zewnętrznego (parametr P20)",
+      "it": "correzione sonda esterna (parametro P20)"
+     },
+     "label": {
+      "en": "Outside sensor correction (P20)",
+      "fr": "Correction de la sonde extérieure (P20)",
+      "de": "Außenfühler-Korrektur (P20)",
+      "nl": "Buitenvoeler-correctie (P20)",
+      "pl": "Korekta czujnika zewnętrznego (P20)",
+      "it": "Correzione sonda esterna (P20)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/ServiceInterval": {
+   "circuit": "bc1",
+   "name": "ServiceInterval",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: service interval (P70)",
+    "fr": "Réglage : intervalle d'entretien (P70)",
+    "de": "Einstellung: Wartungsintervall (P70)",
+    "nl": "Instelling: onderhoudsinterval (P70)",
+    "pl": "Ustawienie: interwał serwisowy (P70)",
+    "it": "Impostazione: intervallo di manutenzione (P70)"
+   },
+   "description": {
+    "en": "service interval, in burner hours (parameter P70)",
+    "fr": "intervalle d'entretien, en heures brûleur (paramètre P70)",
+    "de": "Wartungsintervall, in Brennerstunden (Parameter P70)",
+    "nl": "onderhoudsinterval, in werkingsuren van de brander (parameter P70)",
+    "pl": "interwał serwisowy, w godzinach pracy palnika (parametr P70)",
+    "it": "intervallo di manutenzione, in ore bruciatore (parametro P70)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1000,
+    "max": 5000,
+    "step": 100,
+    "range_source": "parameter P70 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 36
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "divisor": -100,
+     "unit": "h",
+     "description": {
+      "en": "service interval, in burner hours (parameter P70)",
+      "fr": "intervalle d'entretien, en heures brûleur (paramètre P70)",
+      "de": "Wartungsintervall, in Brennerstunden (Parameter P70)",
+      "nl": "onderhoudsinterval, in werkingsuren van de brander (parameter P70)",
+      "pl": "interwał serwisowy, w godzinach pracy palnika (parametr P70)",
+      "it": "intervallo di manutenzione, in ore bruciatore (parametro P70)"
+     },
+     "label": {
+      "en": "Service interval (P70)",
+      "fr": "Intervalle d'entretien (P70)",
+      "de": "Wartungsintervall (P70)",
+      "nl": "Onderhoudsinterval (P70)",
+      "pl": "Interwał serwisowy (P70)",
+      "it": "Intervallo di manutenzione (P70)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpLoadMin": {
+   "circuit": "bc1",
+   "name": "PumpLoadMin",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: minimum pump rating, heating (P44)",
+    "fr": "Réglage : puissance minimale circulateur, chauffage (P44)",
+    "de": "Einstellung: minimale Pumpenleistung Heizbetrieb (P44)",
+    "nl": "Instelling: minimaal pompvermogen verwarming (P44)",
+    "pl": "Ustawienie: minimalna moc pompy, ogrzewanie (P44)",
+    "it": "Impostazione: potenza minima pompa, riscaldamento (P44)"
+   },
+   "description": {
+    "en": "minimum pump rating in heating operation (parameter P44)",
+    "fr": "puissance minimale du circulateur en mode chauffage (paramètre P44)",
+    "de": "minimale Leistung der drehzahlgeregelten Pumpe im Heizbetrieb (Parameter P44)",
+    "nl": "minimaal vermogen van de pomp met toerentalregeling in verwarmingsmodus (parameter P44)",
+    "pl": "minimalna moc pompy w trybie ogrzewania (parametr P44)",
+    "it": "potenza minima pompa in funzionamento riscaldamento (parametro P44)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P44 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 49
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "minimum pump rating in heating operation (parameter P44)",
+      "fr": "puissance minimale du circulateur en mode chauffage (paramètre P44)",
+      "de": "minimale Leistung der drehzahlgeregelten Pumpe im Heizbetrieb (Parameter P44)",
+      "nl": "minimaal vermogen van de pomp met toerentalregeling in verwarmingsmodus (parameter P44)",
+      "pl": "minimalna moc pompy w trybie ogrzewania (parametr P44)",
+      "it": "potenza minima pompa in funzionamento riscaldamento (parametro P44)"
+     },
+     "label": {
+      "en": "Minimum pump rating, heating (P44)",
+      "fr": "Puissance minimale circulateur, chauffage (P44)",
+      "de": "Minimale Pumpenleistung Heizbetrieb (P44)",
+      "nl": "Minimaal pompvermogen verwarming (P44)",
+      "pl": "Minimalna moc pompy, ogrzewanie (P44)",
+      "it": "Potenza minima pompa, riscaldamento (P44)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpLoadMax": {
+   "circuit": "bc1",
+   "name": "PumpLoadMax",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: maximum pump rating, heating (P45)",
+    "fr": "Réglage : puissance maximale circulateur, chauffage (P45)",
+    "de": "Einstellung: maximale Pumpenleistung Heizbetrieb (P45)",
+    "nl": "Instelling: maximaal pompvermogen verwarming (P45)",
+    "pl": "Ustawienie: maksymalna moc pompy, ogrzewanie (P45)",
+    "it": "Impostazione: potenza massima pompa, riscaldamento (P45)"
+   },
+   "description": {
+    "en": "maximum pump rating in heating operation (parameter P45)",
+    "fr": "puissance maximale du circulateur en mode chauffage (paramètre P45)",
+    "de": "maximale Leistung der drehzahlgeregelten Pumpe im Heizbetrieb (Parameter P45)",
+    "nl": "maximaal vermogen van de pomp met toerentalregeling in verwarmingsmodus (parameter P45)",
+    "pl": "maksymalna moc pompy w trybie ogrzewania (parametr P45)",
+    "it": "potenza massima pompa in funzionamento riscaldamento (parametro P45)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P45 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 50
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "maximum pump rating in heating operation (parameter P45)",
+      "fr": "puissance maximale du circulateur en mode chauffage (paramètre P45)",
+      "de": "maximale Leistung der drehzahlgeregelten Pumpe im Heizbetrieb (Parameter P45)",
+      "nl": "maximaal vermogen van de pomp met toerentalregeling in verwarmingsmodus (parameter P45)",
+      "pl": "maksymalna moc pompy w trybie ogrzewania (parametr P45)",
+      "it": "potenza massima pompa in funzionamento riscaldamento (parametro P45)"
+     },
+     "label": {
+      "en": "Maximum pump rating, heating (P45)",
+      "fr": "Puissance maximale circulateur, chauffage (P45)",
+      "de": "Maximale Pumpenleistung Heizbetrieb (P45)",
+      "nl": "Maximaal pompvermogen verwarming (P45)",
+      "pl": "Maksymalna moc pompy, ogrzewanie (P45)",
+      "it": "Potenza massima pompa, riscaldamento (P45)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpControlInterval": {
+   "circuit": "bc1",
+   "name": "PumpControlInterval",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump control interval (P49)",
+    "fr": "Réglage : pas de régulation du circulateur (P49)",
+    "de": "Einstellung: Regelintervall Pumpe (P49)",
+    "nl": "Instelling: regelinterval pomp (P49)",
+    "pl": "Ustawienie: interwał regulacji pompy (P49)",
+    "it": "Impostazione: intervallo regolazione pompa (P49)"
+   },
+   "description": {
+    "en": "interval of the pump control (parameter P49)",
+    "fr": "pas de régulation du circulateur (paramètre P49)",
+    "de": "Regelintervall der Pumpe (Parameter P49)",
+    "nl": "regelinterval van de pomp (parameter P49)",
+    "pl": "interwał regulacji pompy (parametr P49)",
+    "it": "intervallo di regolazione della pompa (parametro P49)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 51,
+     "bits": 5
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:5",
+     "unit": "s",
+     "values": {
+      "1": "2",
+      "2": "4",
+      "3": "6",
+      "4": "8",
+      "5": "10",
+      "6": "12",
+      "7": "14",
+      "8": "16",
+      "9": "18",
+      "10": "20",
+      "11": "22",
+      "12": "24",
+      "13": "26",
+      "14": "28",
+      "15": "30",
+      "16": "32",
+      "17": "34",
+      "18": "36",
+      "19": "38",
+      "20": "40",
+      "21": "42",
+      "22": "44",
+      "23": "46",
+      "24": "48",
+      "25": "50",
+      "26": "52",
+      "27": "54",
+      "28": "56",
+      "29": "58",
+      "30": "60",
+      "31": "62"
+     },
+     "value_labels": {
+      "1": {
+       "en": "2",
+       "fr": "2",
+       "de": "2",
+       "nl": "2",
+       "pl": "2",
+       "it": "2"
+      },
+      "2": {
+       "en": "4",
+       "fr": "4",
+       "de": "4",
+       "nl": "4",
+       "pl": "4",
+       "it": "4"
+      },
+      "3": {
+       "en": "6",
+       "fr": "6",
+       "de": "6",
+       "nl": "6",
+       "pl": "6",
+       "it": "6"
+      },
+      "4": {
+       "en": "8",
+       "fr": "8",
+       "de": "8",
+       "nl": "8",
+       "pl": "8",
+       "it": "8"
+      },
+      "5": {
+       "en": "10",
+       "fr": "10",
+       "de": "10",
+       "nl": "10",
+       "pl": "10",
+       "it": "10"
+      },
+      "6": {
+       "en": "12",
+       "fr": "12",
+       "de": "12",
+       "nl": "12",
+       "pl": "12",
+       "it": "12"
+      },
+      "7": {
+       "en": "14",
+       "fr": "14",
+       "de": "14",
+       "nl": "14",
+       "pl": "14",
+       "it": "14"
+      },
+      "8": {
+       "en": "16",
+       "fr": "16",
+       "de": "16",
+       "nl": "16",
+       "pl": "16",
+       "it": "16"
+      },
+      "9": {
+       "en": "18",
+       "fr": "18",
+       "de": "18",
+       "nl": "18",
+       "pl": "18",
+       "it": "18"
+      },
+      "10": {
+       "en": "20",
+       "fr": "20",
+       "de": "20",
+       "nl": "20",
+       "pl": "20",
+       "it": "20"
+      },
+      "11": {
+       "en": "22",
+       "fr": "22",
+       "de": "22",
+       "nl": "22",
+       "pl": "22",
+       "it": "22"
+      },
+      "12": {
+       "en": "24",
+       "fr": "24",
+       "de": "24",
+       "nl": "24",
+       "pl": "24",
+       "it": "24"
+      },
+      "13": {
+       "en": "26",
+       "fr": "26",
+       "de": "26",
+       "nl": "26",
+       "pl": "26",
+       "it": "26"
+      },
+      "14": {
+       "en": "28",
+       "fr": "28",
+       "de": "28",
+       "nl": "28",
+       "pl": "28",
+       "it": "28"
+      },
+      "15": {
+       "en": "30",
+       "fr": "30",
+       "de": "30",
+       "nl": "30",
+       "pl": "30",
+       "it": "30"
+      },
+      "16": {
+       "en": "32",
+       "fr": "32",
+       "de": "32",
+       "nl": "32",
+       "pl": "32",
+       "it": "32"
+      },
+      "17": {
+       "en": "34",
+       "fr": "34",
+       "de": "34",
+       "nl": "34",
+       "pl": "34",
+       "it": "34"
+      },
+      "18": {
+       "en": "36",
+       "fr": "36",
+       "de": "36",
+       "nl": "36",
+       "pl": "36",
+       "it": "36"
+      },
+      "19": {
+       "en": "38",
+       "fr": "38",
+       "de": "38",
+       "nl": "38",
+       "pl": "38",
+       "it": "38"
+      },
+      "20": {
+       "en": "40",
+       "fr": "40",
+       "de": "40",
+       "nl": "40",
+       "pl": "40",
+       "it": "40"
+      },
+      "21": {
+       "en": "42",
+       "fr": "42",
+       "de": "42",
+       "nl": "42",
+       "pl": "42",
+       "it": "42"
+      },
+      "22": {
+       "en": "44",
+       "fr": "44",
+       "de": "44",
+       "nl": "44",
+       "pl": "44",
+       "it": "44"
+      },
+      "23": {
+       "en": "46",
+       "fr": "46",
+       "de": "46",
+       "nl": "46",
+       "pl": "46",
+       "it": "46"
+      },
+      "24": {
+       "en": "48",
+       "fr": "48",
+       "de": "48",
+       "nl": "48",
+       "pl": "48",
+       "it": "48"
+      },
+      "25": {
+       "en": "50",
+       "fr": "50",
+       "de": "50",
+       "nl": "50",
+       "pl": "50",
+       "it": "50"
+      },
+      "26": {
+       "en": "52",
+       "fr": "52",
+       "de": "52",
+       "nl": "52",
+       "pl": "52",
+       "it": "52"
+      },
+      "27": {
+       "en": "54",
+       "fr": "54",
+       "de": "54",
+       "nl": "54",
+       "pl": "54",
+       "it": "54"
+      },
+      "28": {
+       "en": "56",
+       "fr": "56",
+       "de": "56",
+       "nl": "56",
+       "pl": "56",
+       "it": "56"
+      },
+      "29": {
+       "en": "58",
+       "fr": "58",
+       "de": "58",
+       "nl": "58",
+       "pl": "58",
+       "it": "58"
+      },
+      "30": {
+       "en": "60",
+       "fr": "60",
+       "de": "60",
+       "nl": "60",
+       "pl": "60",
+       "it": "60"
+      },
+      "31": {
+       "en": "62",
+       "fr": "62",
+       "de": "62",
+       "nl": "62",
+       "pl": "62",
+       "it": "62"
+      }
+     },
+     "description": {
+      "en": "interval of the pump control (parameter P49)",
+      "fr": "pas de régulation du circulateur (paramètre P49)",
+      "de": "Regelintervall der Pumpe (Parameter P49)",
+      "nl": "regelinterval van de pomp (parameter P49)",
+      "pl": "interwał regulacji pompy (parametr P49)",
+      "it": "intervallo di regolazione della pompa (parametro P49)"
+     },
+     "label": {
+      "en": "Pump control interval (P49)",
+      "fr": "Pas de régulation du circulateur (P49)",
+      "de": "Regelintervall Pumpe (P49)",
+      "nl": "Regelinterval pomp (P49)",
+      "pl": "Interwał regulacji pompy (P49)",
+      "it": "Intervallo regolazione pompa (P49)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/FlowReturnDiffTemp": {
+   "circuit": "bc1",
+   "name": "FlowReturnDiffTemp",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: flow to return difference (P48)",
+    "fr": "Réglage : écart départ-retour (P48)",
+    "de": "Einstellung: Differenztemperatur Vorlauf/Rücklauf (P48)",
+    "nl": "Instelling: verschiltemperatuur vertrek/terugloop (P48)",
+    "pl": "Ustawienie: różnica zasilanie–powrót (P48)",
+    "it": "Impostazione: differenza mandata-ritorno (P48)"
+   },
+   "description": {
+    "en": "flow to return temperature difference of the pump control (parameter P48)",
+    "fr": "écart de température départ-retour de la régulation du circulateur (paramètre P48)",
+    "de": "Differenztemperaturregelung der Pumpe, Vorlauf-/Rücklauftemperatur (Parameter P48)",
+    "nl": "verschiltemperatuurregeling van de pomp, vertrek-/teruglooptemperatuur (parameter P48)",
+    "pl": "różnica temperatur zasilania i powrotu dla regulacji pompy (parametr P48)",
+    "it": "differenza di temperatura mandata-ritorno della regolazione pompa (parametro P48)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 10,
+    "max": 22,
+    "step": 1,
+    "range_source": "parameter P48 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 53
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "K",
+     "description": {
+      "en": "flow to return temperature difference of the pump control (parameter P48)",
+      "fr": "écart de température départ-retour de la régulation du circulateur (paramètre P48)",
+      "de": "Differenztemperaturregelung der Pumpe, Vorlauf-/Rücklauftemperatur (Parameter P48)",
+      "nl": "verschiltemperatuurregeling van de pomp, vertrek-/teruglooptemperatuur (parameter P48)",
+      "pl": "różnica temperatur zasilania i powrotu dla regulacji pompy (parametr P48)",
+      "it": "differenza di temperatura mandata-ritorno della regolazione pompa (parametro P48)"
+     },
+     "label": {
+      "en": "Flow to return difference (P48)",
+      "fr": "Écart départ-retour (P48)",
+      "de": "Differenztemperatur Vorlauf/Rücklauf (P48)",
+      "nl": "Verschiltemperatuur vertrek/terugloop (P48)",
+      "pl": "Różnica zasilanie–powrót (P48)",
+      "it": "Differenza mandata-ritorno (P48)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpContinuous": {
+   "circuit": "bc1",
+   "name": "PumpContinuous",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump continuous run (P40)",
+    "fr": "Réglage : circulateur en marche continue (P40)",
+    "de": "Einstellung: Pumpendauerlauf (P40)",
+    "nl": "Instelling: continue werking van de pomp (P40)",
+    "pl": "Ustawienie: praca ciągła pompy (P40)",
+    "it": "Impostazione: pompa in funzionamento continuo (P40)"
+   },
+   "description": {
+    "en": "continuous run of the pump in heating operation (parameter P40)",
+    "fr": "marche continue du circulateur en mode chauffage (paramètre P40)",
+    "de": "Pumpendauerlauf im Heizbetrieb (Parameter P40)",
+    "nl": "continue werking van de pomp bij verwarming (parameter P40)",
+    "pl": "praca ciągła pompy w trybie ogrzewania (parametr P40)",
+    "it": "funzionamento continuo della pompa in riscaldamento (parametro P40)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 56,
+     "shift": 7,
+     "bits": 1,
+     "line": "PumpRunOnHeating"
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI7",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "continuous run of the pump in heating operation (parameter P40)",
+      "fr": "marche continue du circulateur en mode chauffage (paramètre P40)",
+      "de": "Pumpendauerlauf im Heizbetrieb (Parameter P40)",
+      "nl": "continue werking van de pomp bij verwarming (parameter P40)",
+      "pl": "praca ciągła pompy w trybie ogrzewania (parametr P40)",
+      "it": "funzionamento continuo della pompa in riscaldamento (parametro P40)"
+     },
+     "label": {
+      "en": "Pump continuous run (P40)",
+      "fr": "Circulateur en marche continue (P40)",
+      "de": "Pumpendauerlauf (P40)",
+      "nl": "Continue werking van de pomp (P40)",
+      "pl": "Praca ciągła pompy (P40)",
+      "it": "Pompa in funzionamento continuo (P40)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpRunOnHeating": {
+   "circuit": "bc1",
+   "name": "PumpRunOnHeating",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump run-on, heating (P41)",
+    "fr": "Réglage : post-fonctionnement circulateur, chauffage (P41)",
+    "de": "Einstellung: Pumpennachlaufzeit Heizbetrieb (P41)",
+    "nl": "Instelling: pompnalooptijd verwarming (P41)",
+    "pl": "Ustawienie: wybieg pompy, ogrzewanie (P41)",
+    "it": "Impostazione: postcircolazione pompa, riscaldamento (P41)"
+   },
+   "description": {
+    "en": "pump run-on time after heating operation (parameter P41)",
+    "fr": "durée de post-fonctionnement du circulateur après le mode chauffage (paramètre P41)",
+    "de": "Pumpennachlaufzeit Heizbetrieb (Parameter P41)",
+    "nl": "pompnalooptijd verwarming (parameter P41)",
+    "pl": "czas wybiegu pompy po trybie ogrzewania (parametr P41)",
+    "it": "tempo di postcircolazione pompa dopo il funzionamento riscaldamento (parametro P41)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "range_source": "parameter P41 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 56,
+     "bits": 7
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:7",
+     "unit": "min",
+     "description": {
+      "en": "pump run-on time after heating operation (parameter P41)",
+      "fr": "durée de post-fonctionnement du circulateur après le mode chauffage (paramètre P41)",
+      "de": "Pumpennachlaufzeit Heizbetrieb (Parameter P41)",
+      "nl": "pompnalooptijd verwarming (parameter P41)",
+      "pl": "czas wybiegu pompy po trybie ogrzewania (parametr P41)",
+      "it": "tempo di postcircolazione pompa dopo il funzionamento riscaldamento (parametro P41)"
+     },
+     "label": {
+      "en": "Pump run-on, heating (P41)",
+      "fr": "Post-fonctionnement circulateur, chauffage (P41)",
+      "de": "Pumpennachlaufzeit Heizbetrieb (P41)",
+      "nl": "Pompnalooptijd verwarming (P41)",
+      "pl": "Wybieg pompy, ogrzewanie (P41)",
+      "it": "Postcircolazione pompa, riscaldamento (P41)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/DHWSwitchDiff": {
+   "circuit": "bc1",
+   "name": "DHWSwitchDiff",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: hot-water switching difference (P51)",
+    "fr": "Réglage : différentiel ECS (P51)",
+    "de": "Einstellung: Schaltdifferenz Warmwasser (P51)",
+    "nl": "Instelling: schakeldifferentieel warm water (P51)",
+    "pl": "Ustawienie: histereza CWU (P51)",
+    "it": "Impostazione: differenziale di commutazione ACS (P51)"
+   },
+   "description": {
+    "en": "hot-water switching difference (parameter P51), as the panel shows it",
+    "fr": "différentiel de commutation ECS (paramètre P51), tel que l'afficheur l'indique",
+    "de": "Schaltdifferenz Warmwasser (Parameter P51), wie die Anzeige sie zeigt",
+    "nl": "schakeldifferentieel warm water (parameter P51), zoals het display het toont",
+    "pl": "histereza CWU (parametr P51), tak jak pokazuje ją panel",
+    "it": "differenziale di commutazione ACS (parametro P51), come lo mostra il pannello"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 59,
+     "shift": 4,
+     "bits": 4
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI4:4",
+     "unit": "K",
+     "values": {
+      "3": "-3",
+      "4": "-4",
+      "5": "-5",
+      "6": "-6",
+      "7": "-7",
+      "8": "-8",
+      "9": "-9",
+      "10": "-10"
+     },
+     "value_labels": {
+      "3": {
+       "en": "-3",
+       "fr": "-3",
+       "de": "-3",
+       "nl": "-3",
+       "pl": "-3",
+       "it": "-3"
+      },
+      "4": {
+       "en": "-4",
+       "fr": "-4",
+       "de": "-4",
+       "nl": "-4",
+       "pl": "-4",
+       "it": "-4"
+      },
+      "5": {
+       "en": "-5",
+       "fr": "-5",
+       "de": "-5",
+       "nl": "-5",
+       "pl": "-5",
+       "it": "-5"
+      },
+      "6": {
+       "en": "-6",
+       "fr": "-6",
+       "de": "-6",
+       "nl": "-6",
+       "pl": "-6",
+       "it": "-6"
+      },
+      "7": {
+       "en": "-7",
+       "fr": "-7",
+       "de": "-7",
+       "nl": "-7",
+       "pl": "-7",
+       "it": "-7"
+      },
+      "8": {
+       "en": "-8",
+       "fr": "-8",
+       "de": "-8",
+       "nl": "-8",
+       "pl": "-8",
+       "it": "-8"
+      },
+      "9": {
+       "en": "-9",
+       "fr": "-9",
+       "de": "-9",
+       "nl": "-9",
+       "pl": "-9",
+       "it": "-9"
+      },
+      "10": {
+       "en": "-10",
+       "fr": "-10",
+       "de": "-10",
+       "nl": "-10",
+       "pl": "-10",
+       "it": "-10"
+      }
+     },
+     "description": {
+      "en": "hot-water switching difference (parameter P51), as the panel shows it",
+      "fr": "différentiel de commutation ECS (paramètre P51), tel que l'afficheur l'indique",
+      "de": "Schaltdifferenz Warmwasser (Parameter P51), wie die Anzeige sie zeigt",
+      "nl": "schakeldifferentieel warm water (parameter P51), zoals het display het toont",
+      "pl": "histereza CWU (parametr P51), tak jak pokazuje ją panel",
+      "it": "differenziale di commutazione ACS (parametro P51), come lo mostra il pannello"
+     },
+     "label": {
+      "en": "Hot-water switching difference (P51)",
+      "fr": "Différentiel ECS (P51)",
+      "de": "Schaltdifferenz Warmwasser (P51)",
+      "nl": "Schakeldifferentieel warm water (P51)",
+      "pl": "Histereza CWU (P51)",
+      "it": "Differenziale di commutazione ACS (P51)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/DHWBoostTemp": {
+   "circuit": "bc1",
+   "name": "DHWBoostTemp",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: hot-water excess (P50)",
+    "fr": "Réglage : surélévation ECS (P50)",
+    "de": "Einstellung: Vorlaufüberhöhung bei Warmwasserladung (P50)",
+    "nl": "Instelling: temperatuurverhoging vertrek bij warmwaterlading (P50)",
+    "pl": "Ustawienie: podwyższenie zasilania przy ładowaniu CWU (P50)",
+    "it": "Impostazione: sovratemperatura acqua calda sanitaria (P50)"
+   },
+   "description": {
+    "en": "flow temperature excess while the hot water is loaded (parameter P50)",
+    "fr": "surélévation de la température de départ pendant la charge ECS (paramètre P50)",
+    "de": "Vorlaufüberhöhung bei Warmwasserladung (Parameter P50)",
+    "nl": "temperatuurverhoging vertrek bij warmwaterlading (parameter P50)",
+    "pl": "podwyższenie temperatury zasilania podczas ładowania CWU (parametr P50)",
+    "it": "sovratemperatura di mandata durante la carica dell'acqua calda sanitaria (parametro P50)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 10,
+    "max": 30,
+    "step": 1,
+    "range_source": "parameter P50 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 60
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "K",
+     "description": {
+      "en": "flow temperature excess while the hot water is loaded (parameter P50)",
+      "fr": "surélévation de la température de départ pendant la charge ECS (paramètre P50)",
+      "de": "Vorlaufüberhöhung bei Warmwasserladung (Parameter P50)",
+      "nl": "temperatuurverhoging vertrek bij warmwaterlading (parameter P50)",
+      "pl": "podwyższenie temperatury zasilania podczas ładowania CWU (parametr P50)",
+      "it": "sovratemperatura di mandata durante la carica dell'acqua calda sanitaria (parametro P50)"
+     },
+     "label": {
+      "en": "Hot-water excess (P50)",
+      "fr": "Surélévation ECS (P50)",
+      "de": "Vorlaufüberhöhung bei Warmwasserladung (P50)",
+      "nl": "Temperatuurverhoging vertrek bij warmwaterlading (P50)",
+      "pl": "Podwyższenie zasilania przy ładowaniu CWU (P50)",
+      "it": "Sovratemperatura acqua calda sanitaria (P50)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpLoadDHW": {
+   "circuit": "bc1",
+   "name": "PumpLoadDHW",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump rating, hot water (P46)",
+    "fr": "Réglage : puissance circulateur, ECS (P46)",
+    "de": "Einstellung: Pumpenleistung Warmwasserbetrieb (P46)",
+    "nl": "Instelling: pompvermogen warm water (P46)",
+    "pl": "Ustawienie: moc pompy, CWU (P46)",
+    "it": "Impostazione: potenza pompa, acqua calda sanitaria (P46)"
+   },
+   "description": {
+    "en": "pump rating in hot-water operation (parameter P46)",
+    "fr": "puissance du circulateur en mode ECS (paramètre P46)",
+    "de": "Leistung der drehzahlgeregelten Pumpe im Warmwasserbetrieb (Parameter P46)",
+    "nl": "vermogen van de pomp met toerentalregeling in warmwatermodus (parameter P46)",
+    "pl": "moc pompy w trybie CWU (parametr P46)",
+    "it": "potenza pompa in funzionamento ACS (parametro P46)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P46 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 64
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "pump rating in hot-water operation (parameter P46)",
+      "fr": "puissance du circulateur en mode ECS (paramètre P46)",
+      "de": "Leistung der drehzahlgeregelten Pumpe im Warmwasserbetrieb (Parameter P46)",
+      "nl": "vermogen van de pomp met toerentalregeling in warmwatermodus (parameter P46)",
+      "pl": "moc pompy w trybie CWU (parametr P46)",
+      "it": "potenza pompa in funzionamento ACS (parametro P46)"
+     },
+     "label": {
+      "en": "Pump rating, hot water (P46)",
+      "fr": "Puissance circulateur, ECS (P46)",
+      "de": "Pumpenleistung Warmwasserbetrieb (P46)",
+      "nl": "Pompvermogen warm water (P46)",
+      "pl": "Moc pompy, CWU (P46)",
+      "it": "Potenza pompa, acqua calda sanitaria (P46)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpRunOnDHW": {
+   "circuit": "bc1",
+   "name": "PumpRunOnDHW",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump run-on, hot water (P42)",
+    "fr": "Réglage : post-fonctionnement circulateur, ECS (P42)",
+    "de": "Einstellung: Pumpennachlaufzeit Warmwasser (P42)",
+    "nl": "Instelling: pompnalooptijd warm water (P42)",
+    "pl": "Ustawienie: wybieg pompy, CWU (P42)",
+    "it": "Impostazione: postcircolazione pompa, acqua calda sanitaria (P42)"
+   },
+   "description": {
+    "en": "pump run-on time after hot-water operation (parameter P42)",
+    "fr": "durée de post-fonctionnement du circulateur après le mode ECS (paramètre P42)",
+    "de": "Pumpennachlaufzeit Warmwasser (Parameter P42)",
+    "nl": "pompnalooptijd warm water (parameter P42)",
+    "pl": "czas wybiegu pompy po trybie CWU (parametr P42)",
+    "it": "tempo di postcircolazione pompa dopo il funzionamento ACS (parametro P42)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "range_source": "parameter P42 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 65
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "min",
+     "description": {
+      "en": "pump run-on time after hot-water operation (parameter P42)",
+      "fr": "durée de post-fonctionnement du circulateur après le mode ECS (paramètre P42)",
+      "de": "Pumpennachlaufzeit Warmwasser (Parameter P42)",
+      "nl": "pompnalooptijd warm water (parameter P42)",
+      "pl": "czas wybiegu pompy po trybie CWU (parametr P42)",
+      "it": "tempo di postcircolazione pompa dopo il funzionamento ACS (parametro P42)"
+     },
+     "label": {
+      "en": "Pump run-on, hot water (P42)",
+      "fr": "Post-fonctionnement circulateur, ECS (P42)",
+      "de": "Pumpennachlaufzeit Warmwasser (P42)",
+      "nl": "Pompnalooptijd warm water (P42)",
+      "pl": "Wybieg pompy, CWU (P42)",
+      "it": "Postcircolazione pompa, acqua calda sanitaria (P42)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/PumpControlMode": {
+   "circuit": "bc1",
+   "name": "PumpControlMode",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump control mode (P43)",
+    "fr": "Réglage : mode de régulation du circulateur (P43)",
+    "de": "Einstellung: Art der Pumpenregelung (P43)",
+    "nl": "Instelling: soort pompregeling (P43)",
+    "pl": "Ustawienie: tryb regulacji pompy (P43)",
+    "it": "Impostazione: modo di regolazione pompa (P43)"
+   },
+   "description": {
+    "en": "mode of the pump control (parameter P43)",
+    "fr": "mode de régulation du circulateur (paramètre P43)",
+    "de": "Art der Pumpenregelung (Parameter P43)",
+    "nl": "soort pompregeling (parameter P43)",
+    "pl": "tryb regulacji pompy (parametr P43)",
+    "it": "modo di regolazione della pompa (parametro P43)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 75,
+     "shift": 6,
+     "bits": 2
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI6:2",
+     "values": {
+      "0": "BurnerRating",
+      "1": "FlowReturnDifference",
+      "2": "LowLossHeader",
+      "3": "PlateHeatExchanger"
+     },
+     "value_labels": {
+      "0": {
+       "en": "By burner rating",
+       "fr": "Selon la puissance du brûleur",
+       "de": "Nach Brennerleistung",
+       "nl": "Volgens brandervermogen",
+       "pl": "Według mocy palnika",
+       "it": "Secondo la potenza del bruciatore"
+      },
+      "1": {
+       "en": "By flow / return difference",
+       "fr": "Selon l'écart départ / retour",
+       "de": "Nach Spreizung Vorlauf / Rücklauf",
+       "nl": "Volgens verschil vertrek / retour",
+       "pl": "Według różnicy zasilanie / powrót",
+       "it": "Secondo la differenza mandata / ritorno"
+      },
+      "2": {
+       "en": "By low-loss header",
+       "fr": "Selon la bouteille de découplage",
+       "de": "Nach hydraulischer Weiche",
+       "nl": "Volgens evenwichtsfles",
+       "pl": "Według sprzęgła hydraulicznego",
+       "it": "Secondo il separatore idraulico"
+      },
+      "3": {
+       "en": "By plate heat exchanger",
+       "fr": "Selon l'échangeur à plaques",
+       "de": "Nach Plattenwärmetauscher",
+       "nl": "Volgens platenwisselaar",
+       "pl": "Według wymiennika płytowego",
+       "it": "Secondo lo scambiatore a piastre"
+      }
+     },
+     "description": {
+      "en": "mode of the pump control (parameter P43)",
+      "fr": "mode de régulation du circulateur (paramètre P43)",
+      "de": "Art der Pumpenregelung (Parameter P43)",
+      "nl": "soort pompregeling (parameter P43)",
+      "pl": "tryb regulacji pompy (parametr P43)",
+      "it": "modo di regolazione della pompa (parametro P43)"
+     },
+     "label": {
+      "en": "Pump control mode (P43)",
+      "fr": "Mode de régulation du circulateur (P43)",
+      "de": "Art der Pumpenregelung (P43)",
+      "nl": "Soort pompregeling (P43)",
+      "pl": "Tryb regulacji pompy (P43)",
+      "it": "Modo di regolazione pompa (P43)"
      },
      "kind": "setting"
     }
@@ -131592,7 +133699,7 @@
     },
     {
      "name": "pumprunonheating",
-     "type": "UCH",
+     "type": "BI0:7",
      "unit": "min",
      "description": {
       "en": "pump run-on time after heating operation (parameter P41)",
@@ -133382,6 +135489,2113 @@
       "nl": "Functie variabele uitgang MFA1 (P13)",
       "pl": "Funkcja MFA1 (P13)",
       "it": "Funzione di MFA1 (P13)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/SupplySwitchDiff": {
+   "circuit": "bc2",
+   "name": "SupplySwitchDiff",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: flow switching difference (P32)",
+    "fr": "Réglage : différentiel de départ (P32)",
+    "de": "Einstellung: Schaltdifferenz Vorlauftemperatur (P32)",
+    "nl": "Instelling: schakeldifferentieel vertrektemperatuur (P32)",
+    "pl": "Ustawienie: histereza temperatury zasilania (P32)",
+    "it": "Impostazione: differenziale di commutazione mandata (P32)"
+   },
+   "description": {
+    "en": "flow switching difference (parameter P32)",
+    "fr": "différentiel de commutation du départ (paramètre P32)",
+    "de": "Schaltdifferenz Vorlauf (Parameter P32)",
+    "nl": "schakeldifferentieel vertrektemperatuur (parameter P32)",
+    "pl": "histereza temperatury zasilania (parametr P32)",
+    "it": "differenziale di commutazione mandata (parametro P32)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-p32-memory-write-2027-01-01",
+    "on-site-displays-2026-11-29",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1,
+    "max": 7,
+    "step": 1,
+    "range_source": "vendor-tool-simulator-2026-12-22, the checks of the vendor tool before a write",
+    "stored": {
+     "address": 29,
+     "bits": 4
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:4",
+     "unit": "K",
+     "description": {
+      "en": "flow switching difference (parameter P32)",
+      "fr": "différentiel de commutation du départ (paramètre P32)",
+      "de": "Schaltdifferenz Vorlauf (Parameter P32)",
+      "nl": "schakeldifferentieel vertrektemperatuur (parameter P32)",
+      "pl": "histereza temperatury zasilania (parametr P32)",
+      "it": "differenziale di commutazione mandata (parametro P32)"
+     },
+     "label": {
+      "en": "Flow switching difference (P32)",
+      "fr": "Différentiel de départ (P32)",
+      "de": "Schaltdifferenz Vorlauftemperatur (P32)",
+      "nl": "Schakeldifferentieel vertrektemperatuur (P32)",
+      "pl": "Histereza temperatury zasilania (P32)",
+      "it": "Differenziale di commutazione mandata (P32)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/SupplyMaxTemp": {
+   "circuit": "bc2",
+   "name": "SupplyMaxTemp",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: maximum flow temperature (P31)",
+    "fr": "Réglage : température de départ maximale (P31)",
+    "de": "Einstellung: maximale Vorlauftemperatur (P31)",
+    "nl": "Instelling: maximale vertrektemperatuur (P31)",
+    "pl": "Ustawienie: maksymalna temperatura zasilania (P31)",
+    "it": "Impostazione: temperatura di mandata massima (P31)"
+   },
+   "description": {
+    "en": "maximum flow temperature (parameter P31)",
+    "fr": "température de départ maximale (paramètre P31)",
+    "de": "maximale Vorlauftemperatur (Parameter P31)",
+    "nl": "maximale vertrektemperatuur (parameter P31)",
+    "pl": "maksymalna temperatura zasilania (parametr P31)",
+    "it": "temperatura di mandata massima (parametro P31)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 9,
+    "max": 84,
+    "step": 1,
+    "range_source": "parameter P31 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 27
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "maximum flow temperature (parameter P31)",
+      "fr": "température de départ maximale (paramètre P31)",
+      "de": "maximale Vorlauftemperatur (Parameter P31)",
+      "nl": "maximale vertrektemperatuur (parameter P31)",
+      "pl": "maksymalna temperatura zasilania (parametr P31)",
+      "it": "temperatura di mandata massima (parametro P31)"
+     },
+     "label": {
+      "en": "Maximum flow temperature (P31)",
+      "fr": "Température de départ maximale (P31)",
+      "de": "Maximale Vorlauftemperatur (P31)",
+      "nl": "Maximale vertrektemperatuur (P31)",
+      "pl": "Maksymalna temperatura zasilania (P31)",
+      "it": "Temperatura di mandata massima (P31)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/SupplyMinTemp": {
+   "circuit": "bc2",
+   "name": "SupplyMinTemp",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: minimum flow temperature (P30)",
+    "fr": "Réglage : température de départ minimale (P30)",
+    "de": "Einstellung: minimale Vorlauftemperatur (P30)",
+    "nl": "Instelling: minimale vertrektemperatuur (P30)",
+    "pl": "Ustawienie: minimalna temperatura zasilania (P30)",
+    "it": "Impostazione: temperatura di mandata minima (P30)"
+   },
+   "description": {
+    "en": "minimum flow temperature (parameter P30)",
+    "fr": "température de départ minimale (paramètre P30)",
+    "de": "minimale Vorlauftemperatur (Parameter P30)",
+    "nl": "minimale vertrektemperatuur (parameter P30)",
+    "pl": "minimalna temperatura zasilania (parametr P30)",
+    "it": "temperatura di mandata minima (parametro P30)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 8,
+    "max": 84,
+    "step": 1,
+    "range_source": "parameter P30 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 28
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "minimum flow temperature (parameter P30)",
+      "fr": "température de départ minimale (paramètre P30)",
+      "de": "minimale Vorlauftemperatur (Parameter P30)",
+      "nl": "minimale vertrektemperatuur (parameter P30)",
+      "pl": "minimalna temperatura zasilania (parametr P30)",
+      "it": "temperatura di mandata minima (parametro P30)"
+     },
+     "label": {
+      "en": "Minimum flow temperature (P30)",
+      "fr": "Température de départ minimale (P30)",
+      "de": "Minimale Vorlauftemperatur (P30)",
+      "nl": "Minimale vertrektemperatuur (P30)",
+      "pl": "Minimalna temperatura zasilania (P30)",
+      "it": "Temperatura di mandata minima (P30)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/SpecialLevelTemp": {
+   "circuit": "bc2",
+   "name": "SpecialLevelTemp",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: special level, heating (P18)",
+    "fr": "Réglage : niveau spécial, chauffage (P18)",
+    "de": "Einstellung: Sonderniveau Heizbetrieb (P18)",
+    "nl": "Instelling: speciaal niveau verwarming (P18)",
+    "pl": "Ustawienie: poziom specjalny, ogrzewanie (P18)",
+    "it": "Impostazione: livello speciale, riscaldamento (P18)"
+   },
+   "description": {
+    "en": "special level in heating operation (parameter P18)",
+    "fr": "niveau spécial en mode chauffage (paramètre P18)",
+    "de": "Sonderniveau Heizbetrieb (Parameter P18)",
+    "nl": "speciaal niveau verwarming (parameter P18)",
+    "pl": "poziom specjalny w trybie ogrzewania (parametr P18)",
+    "it": "livello speciale in funzionamento riscaldamento (parametro P18)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 8,
+    "max": 84,
+    "step": 1,
+    "range_source": "parameter P18 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 34
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "special level in heating operation (parameter P18)",
+      "fr": "niveau spécial en mode chauffage (paramètre P18)",
+      "de": "Sonderniveau Heizbetrieb (Parameter P18)",
+      "nl": "speciaal niveau verwarming (parameter P18)",
+      "pl": "poziom specjalny w trybie ogrzewania (parametr P18)",
+      "it": "livello speciale in funzionamento riscaldamento (parametro P18)"
+     },
+     "label": {
+      "en": "Special level, heating (P18)",
+      "fr": "Niveau spécial, chauffage (P18)",
+      "de": "Sonderniveau Heizbetrieb (P18)",
+      "nl": "Speciaal niveau verwarming (P18)",
+      "pl": "Poziom specjalny, ogrzewanie (P18)",
+      "it": "Livello speciale, riscaldamento (P18)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/OutsideTempCorrection": {
+   "circuit": "bc2",
+   "name": "OutsideTempCorrection",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: outside sensor correction (P20)",
+    "fr": "Réglage : correction de la sonde extérieure (P20)",
+    "de": "Einstellung: Außenfühler-Korrektur (P20)",
+    "nl": "Instelling: buitenvoeler-correctie (P20)",
+    "pl": "Ustawienie: korekta czujnika zewnętrznego (P20)",
+    "it": "Impostazione: correzione sonda esterna (P20)"
+   },
+   "description": {
+    "en": "outside sensor correction (parameter P20)",
+    "fr": "correction de la sonde extérieure (paramètre P20)",
+    "de": "Korrektur des Außenfühlers (Parameter P20)",
+    "nl": "buitenvoeler-correctie (parameter P20)",
+    "pl": "korekta czujnika zewnętrznego (parametr P20)",
+    "it": "correzione sonda esterna (parametro P20)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": -4,
+    "max": 4,
+    "step": 1,
+    "range_source": "parameter P20 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 35
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "SCH",
+     "unit": "K",
+     "description": {
+      "en": "outside sensor correction (parameter P20)",
+      "fr": "correction de la sonde extérieure (paramètre P20)",
+      "de": "Korrektur des Außenfühlers (Parameter P20)",
+      "nl": "buitenvoeler-correctie (parameter P20)",
+      "pl": "korekta czujnika zewnętrznego (parametr P20)",
+      "it": "correzione sonda esterna (parametro P20)"
+     },
+     "label": {
+      "en": "Outside sensor correction (P20)",
+      "fr": "Correction de la sonde extérieure (P20)",
+      "de": "Außenfühler-Korrektur (P20)",
+      "nl": "Buitenvoeler-correctie (P20)",
+      "pl": "Korekta czujnika zewnętrznego (P20)",
+      "it": "Correzione sonda esterna (P20)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/ServiceInterval": {
+   "circuit": "bc2",
+   "name": "ServiceInterval",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: service interval (P70)",
+    "fr": "Réglage : intervalle d'entretien (P70)",
+    "de": "Einstellung: Wartungsintervall (P70)",
+    "nl": "Instelling: onderhoudsinterval (P70)",
+    "pl": "Ustawienie: interwał serwisowy (P70)",
+    "it": "Impostazione: intervallo di manutenzione (P70)"
+   },
+   "description": {
+    "en": "service interval, in burner hours (parameter P70)",
+    "fr": "intervalle d'entretien, en heures brûleur (paramètre P70)",
+    "de": "Wartungsintervall, in Brennerstunden (Parameter P70)",
+    "nl": "onderhoudsinterval, in werkingsuren van de brander (parameter P70)",
+    "pl": "interwał serwisowy, w godzinach pracy palnika (parametr P70)",
+    "it": "intervallo di manutenzione, in ore bruciatore (parametro P70)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1000,
+    "max": 5000,
+    "step": 100,
+    "range_source": "parameter P70 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 36
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "divisor": -100,
+     "unit": "h",
+     "description": {
+      "en": "service interval, in burner hours (parameter P70)",
+      "fr": "intervalle d'entretien, en heures brûleur (paramètre P70)",
+      "de": "Wartungsintervall, in Brennerstunden (Parameter P70)",
+      "nl": "onderhoudsinterval, in werkingsuren van de brander (parameter P70)",
+      "pl": "interwał serwisowy, w godzinach pracy palnika (parametr P70)",
+      "it": "intervallo di manutenzione, in ore bruciatore (parametro P70)"
+     },
+     "label": {
+      "en": "Service interval (P70)",
+      "fr": "Intervalle d'entretien (P70)",
+      "de": "Wartungsintervall (P70)",
+      "nl": "Onderhoudsinterval (P70)",
+      "pl": "Interwał serwisowy (P70)",
+      "it": "Intervallo di manutenzione (P70)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpLoadMin": {
+   "circuit": "bc2",
+   "name": "PumpLoadMin",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: minimum pump rating, heating (P44)",
+    "fr": "Réglage : puissance minimale circulateur, chauffage (P44)",
+    "de": "Einstellung: minimale Pumpenleistung Heizbetrieb (P44)",
+    "nl": "Instelling: minimaal pompvermogen verwarming (P44)",
+    "pl": "Ustawienie: minimalna moc pompy, ogrzewanie (P44)",
+    "it": "Impostazione: potenza minima pompa, riscaldamento (P44)"
+   },
+   "description": {
+    "en": "minimum pump rating in heating operation (parameter P44)",
+    "fr": "puissance minimale du circulateur en mode chauffage (paramètre P44)",
+    "de": "minimale Leistung der drehzahlgeregelten Pumpe im Heizbetrieb (Parameter P44)",
+    "nl": "minimaal vermogen van de pomp met toerentalregeling in verwarmingsmodus (parameter P44)",
+    "pl": "minimalna moc pompy w trybie ogrzewania (parametr P44)",
+    "it": "potenza minima pompa in funzionamento riscaldamento (parametro P44)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P44 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 49
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "minimum pump rating in heating operation (parameter P44)",
+      "fr": "puissance minimale du circulateur en mode chauffage (paramètre P44)",
+      "de": "minimale Leistung der drehzahlgeregelten Pumpe im Heizbetrieb (Parameter P44)",
+      "nl": "minimaal vermogen van de pomp met toerentalregeling in verwarmingsmodus (parameter P44)",
+      "pl": "minimalna moc pompy w trybie ogrzewania (parametr P44)",
+      "it": "potenza minima pompa in funzionamento riscaldamento (parametro P44)"
+     },
+     "label": {
+      "en": "Minimum pump rating, heating (P44)",
+      "fr": "Puissance minimale circulateur, chauffage (P44)",
+      "de": "Minimale Pumpenleistung Heizbetrieb (P44)",
+      "nl": "Minimaal pompvermogen verwarming (P44)",
+      "pl": "Minimalna moc pompy, ogrzewanie (P44)",
+      "it": "Potenza minima pompa, riscaldamento (P44)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpLoadMax": {
+   "circuit": "bc2",
+   "name": "PumpLoadMax",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: maximum pump rating, heating (P45)",
+    "fr": "Réglage : puissance maximale circulateur, chauffage (P45)",
+    "de": "Einstellung: maximale Pumpenleistung Heizbetrieb (P45)",
+    "nl": "Instelling: maximaal pompvermogen verwarming (P45)",
+    "pl": "Ustawienie: maksymalna moc pompy, ogrzewanie (P45)",
+    "it": "Impostazione: potenza massima pompa, riscaldamento (P45)"
+   },
+   "description": {
+    "en": "maximum pump rating in heating operation (parameter P45)",
+    "fr": "puissance maximale du circulateur en mode chauffage (paramètre P45)",
+    "de": "maximale Leistung der drehzahlgeregelten Pumpe im Heizbetrieb (Parameter P45)",
+    "nl": "maximaal vermogen van de pomp met toerentalregeling in verwarmingsmodus (parameter P45)",
+    "pl": "maksymalna moc pompy w trybie ogrzewania (parametr P45)",
+    "it": "potenza massima pompa in funzionamento riscaldamento (parametro P45)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P45 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 50
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "maximum pump rating in heating operation (parameter P45)",
+      "fr": "puissance maximale du circulateur en mode chauffage (paramètre P45)",
+      "de": "maximale Leistung der drehzahlgeregelten Pumpe im Heizbetrieb (Parameter P45)",
+      "nl": "maximaal vermogen van de pomp met toerentalregeling in verwarmingsmodus (parameter P45)",
+      "pl": "maksymalna moc pompy w trybie ogrzewania (parametr P45)",
+      "it": "potenza massima pompa in funzionamento riscaldamento (parametro P45)"
+     },
+     "label": {
+      "en": "Maximum pump rating, heating (P45)",
+      "fr": "Puissance maximale circulateur, chauffage (P45)",
+      "de": "Maximale Pumpenleistung Heizbetrieb (P45)",
+      "nl": "Maximaal pompvermogen verwarming (P45)",
+      "pl": "Maksymalna moc pompy, ogrzewanie (P45)",
+      "it": "Potenza massima pompa, riscaldamento (P45)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpControlInterval": {
+   "circuit": "bc2",
+   "name": "PumpControlInterval",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump control interval (P49)",
+    "fr": "Réglage : pas de régulation du circulateur (P49)",
+    "de": "Einstellung: Regelintervall Pumpe (P49)",
+    "nl": "Instelling: regelinterval pomp (P49)",
+    "pl": "Ustawienie: interwał regulacji pompy (P49)",
+    "it": "Impostazione: intervallo regolazione pompa (P49)"
+   },
+   "description": {
+    "en": "interval of the pump control (parameter P49)",
+    "fr": "pas de régulation du circulateur (paramètre P49)",
+    "de": "Regelintervall der Pumpe (Parameter P49)",
+    "nl": "regelinterval van de pomp (parameter P49)",
+    "pl": "interwał regulacji pompy (parametr P49)",
+    "it": "intervallo di regolazione della pompa (parametro P49)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 51,
+     "bits": 5
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:5",
+     "unit": "s",
+     "values": {
+      "1": "2",
+      "2": "4",
+      "3": "6",
+      "4": "8",
+      "5": "10",
+      "6": "12",
+      "7": "14",
+      "8": "16",
+      "9": "18",
+      "10": "20",
+      "11": "22",
+      "12": "24",
+      "13": "26",
+      "14": "28",
+      "15": "30",
+      "16": "32",
+      "17": "34",
+      "18": "36",
+      "19": "38",
+      "20": "40",
+      "21": "42",
+      "22": "44",
+      "23": "46",
+      "24": "48",
+      "25": "50",
+      "26": "52",
+      "27": "54",
+      "28": "56",
+      "29": "58",
+      "30": "60",
+      "31": "62"
+     },
+     "value_labels": {
+      "1": {
+       "en": "2",
+       "fr": "2",
+       "de": "2",
+       "nl": "2",
+       "pl": "2",
+       "it": "2"
+      },
+      "2": {
+       "en": "4",
+       "fr": "4",
+       "de": "4",
+       "nl": "4",
+       "pl": "4",
+       "it": "4"
+      },
+      "3": {
+       "en": "6",
+       "fr": "6",
+       "de": "6",
+       "nl": "6",
+       "pl": "6",
+       "it": "6"
+      },
+      "4": {
+       "en": "8",
+       "fr": "8",
+       "de": "8",
+       "nl": "8",
+       "pl": "8",
+       "it": "8"
+      },
+      "5": {
+       "en": "10",
+       "fr": "10",
+       "de": "10",
+       "nl": "10",
+       "pl": "10",
+       "it": "10"
+      },
+      "6": {
+       "en": "12",
+       "fr": "12",
+       "de": "12",
+       "nl": "12",
+       "pl": "12",
+       "it": "12"
+      },
+      "7": {
+       "en": "14",
+       "fr": "14",
+       "de": "14",
+       "nl": "14",
+       "pl": "14",
+       "it": "14"
+      },
+      "8": {
+       "en": "16",
+       "fr": "16",
+       "de": "16",
+       "nl": "16",
+       "pl": "16",
+       "it": "16"
+      },
+      "9": {
+       "en": "18",
+       "fr": "18",
+       "de": "18",
+       "nl": "18",
+       "pl": "18",
+       "it": "18"
+      },
+      "10": {
+       "en": "20",
+       "fr": "20",
+       "de": "20",
+       "nl": "20",
+       "pl": "20",
+       "it": "20"
+      },
+      "11": {
+       "en": "22",
+       "fr": "22",
+       "de": "22",
+       "nl": "22",
+       "pl": "22",
+       "it": "22"
+      },
+      "12": {
+       "en": "24",
+       "fr": "24",
+       "de": "24",
+       "nl": "24",
+       "pl": "24",
+       "it": "24"
+      },
+      "13": {
+       "en": "26",
+       "fr": "26",
+       "de": "26",
+       "nl": "26",
+       "pl": "26",
+       "it": "26"
+      },
+      "14": {
+       "en": "28",
+       "fr": "28",
+       "de": "28",
+       "nl": "28",
+       "pl": "28",
+       "it": "28"
+      },
+      "15": {
+       "en": "30",
+       "fr": "30",
+       "de": "30",
+       "nl": "30",
+       "pl": "30",
+       "it": "30"
+      },
+      "16": {
+       "en": "32",
+       "fr": "32",
+       "de": "32",
+       "nl": "32",
+       "pl": "32",
+       "it": "32"
+      },
+      "17": {
+       "en": "34",
+       "fr": "34",
+       "de": "34",
+       "nl": "34",
+       "pl": "34",
+       "it": "34"
+      },
+      "18": {
+       "en": "36",
+       "fr": "36",
+       "de": "36",
+       "nl": "36",
+       "pl": "36",
+       "it": "36"
+      },
+      "19": {
+       "en": "38",
+       "fr": "38",
+       "de": "38",
+       "nl": "38",
+       "pl": "38",
+       "it": "38"
+      },
+      "20": {
+       "en": "40",
+       "fr": "40",
+       "de": "40",
+       "nl": "40",
+       "pl": "40",
+       "it": "40"
+      },
+      "21": {
+       "en": "42",
+       "fr": "42",
+       "de": "42",
+       "nl": "42",
+       "pl": "42",
+       "it": "42"
+      },
+      "22": {
+       "en": "44",
+       "fr": "44",
+       "de": "44",
+       "nl": "44",
+       "pl": "44",
+       "it": "44"
+      },
+      "23": {
+       "en": "46",
+       "fr": "46",
+       "de": "46",
+       "nl": "46",
+       "pl": "46",
+       "it": "46"
+      },
+      "24": {
+       "en": "48",
+       "fr": "48",
+       "de": "48",
+       "nl": "48",
+       "pl": "48",
+       "it": "48"
+      },
+      "25": {
+       "en": "50",
+       "fr": "50",
+       "de": "50",
+       "nl": "50",
+       "pl": "50",
+       "it": "50"
+      },
+      "26": {
+       "en": "52",
+       "fr": "52",
+       "de": "52",
+       "nl": "52",
+       "pl": "52",
+       "it": "52"
+      },
+      "27": {
+       "en": "54",
+       "fr": "54",
+       "de": "54",
+       "nl": "54",
+       "pl": "54",
+       "it": "54"
+      },
+      "28": {
+       "en": "56",
+       "fr": "56",
+       "de": "56",
+       "nl": "56",
+       "pl": "56",
+       "it": "56"
+      },
+      "29": {
+       "en": "58",
+       "fr": "58",
+       "de": "58",
+       "nl": "58",
+       "pl": "58",
+       "it": "58"
+      },
+      "30": {
+       "en": "60",
+       "fr": "60",
+       "de": "60",
+       "nl": "60",
+       "pl": "60",
+       "it": "60"
+      },
+      "31": {
+       "en": "62",
+       "fr": "62",
+       "de": "62",
+       "nl": "62",
+       "pl": "62",
+       "it": "62"
+      }
+     },
+     "description": {
+      "en": "interval of the pump control (parameter P49)",
+      "fr": "pas de régulation du circulateur (paramètre P49)",
+      "de": "Regelintervall der Pumpe (Parameter P49)",
+      "nl": "regelinterval van de pomp (parameter P49)",
+      "pl": "interwał regulacji pompy (parametr P49)",
+      "it": "intervallo di regolazione della pompa (parametro P49)"
+     },
+     "label": {
+      "en": "Pump control interval (P49)",
+      "fr": "Pas de régulation du circulateur (P49)",
+      "de": "Regelintervall Pumpe (P49)",
+      "nl": "Regelinterval pomp (P49)",
+      "pl": "Interwał regulacji pompy (P49)",
+      "it": "Intervallo regolazione pompa (P49)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/FlowReturnDiffTemp": {
+   "circuit": "bc2",
+   "name": "FlowReturnDiffTemp",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: flow to return difference (P48)",
+    "fr": "Réglage : écart départ-retour (P48)",
+    "de": "Einstellung: Differenztemperatur Vorlauf/Rücklauf (P48)",
+    "nl": "Instelling: verschiltemperatuur vertrek/terugloop (P48)",
+    "pl": "Ustawienie: różnica zasilanie–powrót (P48)",
+    "it": "Impostazione: differenza mandata-ritorno (P48)"
+   },
+   "description": {
+    "en": "flow to return temperature difference of the pump control (parameter P48)",
+    "fr": "écart de température départ-retour de la régulation du circulateur (paramètre P48)",
+    "de": "Differenztemperaturregelung der Pumpe, Vorlauf-/Rücklauftemperatur (Parameter P48)",
+    "nl": "verschiltemperatuurregeling van de pomp, vertrek-/teruglooptemperatuur (parameter P48)",
+    "pl": "różnica temperatur zasilania i powrotu dla regulacji pompy (parametr P48)",
+    "it": "differenza di temperatura mandata-ritorno della regolazione pompa (parametro P48)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 10,
+    "max": 22,
+    "step": 1,
+    "range_source": "parameter P48 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 53
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "K",
+     "description": {
+      "en": "flow to return temperature difference of the pump control (parameter P48)",
+      "fr": "écart de température départ-retour de la régulation du circulateur (paramètre P48)",
+      "de": "Differenztemperaturregelung der Pumpe, Vorlauf-/Rücklauftemperatur (Parameter P48)",
+      "nl": "verschiltemperatuurregeling van de pomp, vertrek-/teruglooptemperatuur (parameter P48)",
+      "pl": "różnica temperatur zasilania i powrotu dla regulacji pompy (parametr P48)",
+      "it": "differenza di temperatura mandata-ritorno della regolazione pompa (parametro P48)"
+     },
+     "label": {
+      "en": "Flow to return difference (P48)",
+      "fr": "Écart départ-retour (P48)",
+      "de": "Differenztemperatur Vorlauf/Rücklauf (P48)",
+      "nl": "Verschiltemperatuur vertrek/terugloop (P48)",
+      "pl": "Różnica zasilanie–powrót (P48)",
+      "it": "Differenza mandata-ritorno (P48)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpContinuous": {
+   "circuit": "bc2",
+   "name": "PumpContinuous",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump continuous run (P40)",
+    "fr": "Réglage : circulateur en marche continue (P40)",
+    "de": "Einstellung: Pumpendauerlauf (P40)",
+    "nl": "Instelling: continue werking van de pomp (P40)",
+    "pl": "Ustawienie: praca ciągła pompy (P40)",
+    "it": "Impostazione: pompa in funzionamento continuo (P40)"
+   },
+   "description": {
+    "en": "continuous run of the pump in heating operation (parameter P40)",
+    "fr": "marche continue du circulateur en mode chauffage (paramètre P40)",
+    "de": "Pumpendauerlauf im Heizbetrieb (Parameter P40)",
+    "nl": "continue werking van de pomp bij verwarming (parameter P40)",
+    "pl": "praca ciągła pompy w trybie ogrzewania (parametr P40)",
+    "it": "funzionamento continuo della pompa in riscaldamento (parametro P40)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 56,
+     "shift": 7,
+     "bits": 1,
+     "line": "PumpRunOnHeating"
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI7",
+     "values": {
+      "0": "off",
+      "1": "on"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "continuous run of the pump in heating operation (parameter P40)",
+      "fr": "marche continue du circulateur en mode chauffage (paramètre P40)",
+      "de": "Pumpendauerlauf im Heizbetrieb (Parameter P40)",
+      "nl": "continue werking van de pomp bij verwarming (parameter P40)",
+      "pl": "praca ciągła pompy w trybie ogrzewania (parametr P40)",
+      "it": "funzionamento continuo della pompa in riscaldamento (parametro P40)"
+     },
+     "label": {
+      "en": "Pump continuous run (P40)",
+      "fr": "Circulateur en marche continue (P40)",
+      "de": "Pumpendauerlauf (P40)",
+      "nl": "Continue werking van de pomp (P40)",
+      "pl": "Praca ciągła pompy (P40)",
+      "it": "Pompa in funzionamento continuo (P40)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpRunOnHeating": {
+   "circuit": "bc2",
+   "name": "PumpRunOnHeating",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump run-on, heating (P41)",
+    "fr": "Réglage : post-fonctionnement circulateur, chauffage (P41)",
+    "de": "Einstellung: Pumpennachlaufzeit Heizbetrieb (P41)",
+    "nl": "Instelling: pompnalooptijd verwarming (P41)",
+    "pl": "Ustawienie: wybieg pompy, ogrzewanie (P41)",
+    "it": "Impostazione: postcircolazione pompa, riscaldamento (P41)"
+   },
+   "description": {
+    "en": "pump run-on time after heating operation (parameter P41)",
+    "fr": "durée de post-fonctionnement du circulateur après le mode chauffage (paramètre P41)",
+    "de": "Pumpennachlaufzeit Heizbetrieb (Parameter P41)",
+    "nl": "pompnalooptijd verwarming (parameter P41)",
+    "pl": "czas wybiegu pompy po trybie ogrzewania (parametr P41)",
+    "it": "tempo di postcircolazione pompa dopo il funzionamento riscaldamento (parametro P41)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "range_source": "parameter P41 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 56,
+     "bits": 7
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:7",
+     "unit": "min",
+     "description": {
+      "en": "pump run-on time after heating operation (parameter P41)",
+      "fr": "durée de post-fonctionnement du circulateur après le mode chauffage (paramètre P41)",
+      "de": "Pumpennachlaufzeit Heizbetrieb (Parameter P41)",
+      "nl": "pompnalooptijd verwarming (parameter P41)",
+      "pl": "czas wybiegu pompy po trybie ogrzewania (parametr P41)",
+      "it": "tempo di postcircolazione pompa dopo il funzionamento riscaldamento (parametro P41)"
+     },
+     "label": {
+      "en": "Pump run-on, heating (P41)",
+      "fr": "Post-fonctionnement circulateur, chauffage (P41)",
+      "de": "Pumpennachlaufzeit Heizbetrieb (P41)",
+      "nl": "Pompnalooptijd verwarming (P41)",
+      "pl": "Wybieg pompy, ogrzewanie (P41)",
+      "it": "Postcircolazione pompa, riscaldamento (P41)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/DHWSwitchDiff": {
+   "circuit": "bc2",
+   "name": "DHWSwitchDiff",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: hot-water switching difference (P51)",
+    "fr": "Réglage : différentiel ECS (P51)",
+    "de": "Einstellung: Schaltdifferenz Warmwasser (P51)",
+    "nl": "Instelling: schakeldifferentieel warm water (P51)",
+    "pl": "Ustawienie: histereza CWU (P51)",
+    "it": "Impostazione: differenziale di commutazione ACS (P51)"
+   },
+   "description": {
+    "en": "hot-water switching difference (parameter P51), as the panel shows it",
+    "fr": "différentiel de commutation ECS (paramètre P51), tel que l'afficheur l'indique",
+    "de": "Schaltdifferenz Warmwasser (Parameter P51), wie die Anzeige sie zeigt",
+    "nl": "schakeldifferentieel warm water (parameter P51), zoals het display het toont",
+    "pl": "histereza CWU (parametr P51), tak jak pokazuje ją panel",
+    "it": "differenziale di commutazione ACS (parametro P51), come lo mostra il pannello"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 59,
+     "shift": 4,
+     "bits": 4
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI4:4",
+     "unit": "K",
+     "values": {
+      "3": "-3",
+      "4": "-4",
+      "5": "-5",
+      "6": "-6",
+      "7": "-7",
+      "8": "-8",
+      "9": "-9",
+      "10": "-10"
+     },
+     "value_labels": {
+      "3": {
+       "en": "-3",
+       "fr": "-3",
+       "de": "-3",
+       "nl": "-3",
+       "pl": "-3",
+       "it": "-3"
+      },
+      "4": {
+       "en": "-4",
+       "fr": "-4",
+       "de": "-4",
+       "nl": "-4",
+       "pl": "-4",
+       "it": "-4"
+      },
+      "5": {
+       "en": "-5",
+       "fr": "-5",
+       "de": "-5",
+       "nl": "-5",
+       "pl": "-5",
+       "it": "-5"
+      },
+      "6": {
+       "en": "-6",
+       "fr": "-6",
+       "de": "-6",
+       "nl": "-6",
+       "pl": "-6",
+       "it": "-6"
+      },
+      "7": {
+       "en": "-7",
+       "fr": "-7",
+       "de": "-7",
+       "nl": "-7",
+       "pl": "-7",
+       "it": "-7"
+      },
+      "8": {
+       "en": "-8",
+       "fr": "-8",
+       "de": "-8",
+       "nl": "-8",
+       "pl": "-8",
+       "it": "-8"
+      },
+      "9": {
+       "en": "-9",
+       "fr": "-9",
+       "de": "-9",
+       "nl": "-9",
+       "pl": "-9",
+       "it": "-9"
+      },
+      "10": {
+       "en": "-10",
+       "fr": "-10",
+       "de": "-10",
+       "nl": "-10",
+       "pl": "-10",
+       "it": "-10"
+      }
+     },
+     "description": {
+      "en": "hot-water switching difference (parameter P51), as the panel shows it",
+      "fr": "différentiel de commutation ECS (paramètre P51), tel que l'afficheur l'indique",
+      "de": "Schaltdifferenz Warmwasser (Parameter P51), wie die Anzeige sie zeigt",
+      "nl": "schakeldifferentieel warm water (parameter P51), zoals het display het toont",
+      "pl": "histereza CWU (parametr P51), tak jak pokazuje ją panel",
+      "it": "differenziale di commutazione ACS (parametro P51), come lo mostra il pannello"
+     },
+     "label": {
+      "en": "Hot-water switching difference (P51)",
+      "fr": "Différentiel ECS (P51)",
+      "de": "Schaltdifferenz Warmwasser (P51)",
+      "nl": "Schakeldifferentieel warm water (P51)",
+      "pl": "Histereza CWU (P51)",
+      "it": "Differenziale di commutazione ACS (P51)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/DHWBoostTemp": {
+   "circuit": "bc2",
+   "name": "DHWBoostTemp",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: hot-water excess (P50)",
+    "fr": "Réglage : surélévation ECS (P50)",
+    "de": "Einstellung: Vorlaufüberhöhung bei Warmwasserladung (P50)",
+    "nl": "Instelling: temperatuurverhoging vertrek bij warmwaterlading (P50)",
+    "pl": "Ustawienie: podwyższenie zasilania przy ładowaniu CWU (P50)",
+    "it": "Impostazione: sovratemperatura acqua calda sanitaria (P50)"
+   },
+   "description": {
+    "en": "flow temperature excess while the hot water is loaded (parameter P50)",
+    "fr": "surélévation de la température de départ pendant la charge ECS (paramètre P50)",
+    "de": "Vorlaufüberhöhung bei Warmwasserladung (Parameter P50)",
+    "nl": "temperatuurverhoging vertrek bij warmwaterlading (parameter P50)",
+    "pl": "podwyższenie temperatury zasilania podczas ładowania CWU (parametr P50)",
+    "it": "sovratemperatura di mandata durante la carica dell'acqua calda sanitaria (parametro P50)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 10,
+    "max": 30,
+    "step": 1,
+    "range_source": "parameter P50 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 60
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "K",
+     "description": {
+      "en": "flow temperature excess while the hot water is loaded (parameter P50)",
+      "fr": "surélévation de la température de départ pendant la charge ECS (paramètre P50)",
+      "de": "Vorlaufüberhöhung bei Warmwasserladung (Parameter P50)",
+      "nl": "temperatuurverhoging vertrek bij warmwaterlading (parameter P50)",
+      "pl": "podwyższenie temperatury zasilania podczas ładowania CWU (parametr P50)",
+      "it": "sovratemperatura di mandata durante la carica dell'acqua calda sanitaria (parametro P50)"
+     },
+     "label": {
+      "en": "Hot-water excess (P50)",
+      "fr": "Surélévation ECS (P50)",
+      "de": "Vorlaufüberhöhung bei Warmwasserladung (P50)",
+      "nl": "Temperatuurverhoging vertrek bij warmwaterlading (P50)",
+      "pl": "Podwyższenie zasilania przy ładowaniu CWU (P50)",
+      "it": "Sovratemperatura acqua calda sanitaria (P50)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpLoadDHW": {
+   "circuit": "bc2",
+   "name": "PumpLoadDHW",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump rating, hot water (P46)",
+    "fr": "Réglage : puissance circulateur, ECS (P46)",
+    "de": "Einstellung: Pumpenleistung Warmwasserbetrieb (P46)",
+    "nl": "Instelling: pompvermogen warm water (P46)",
+    "pl": "Ustawienie: moc pompy, CWU (P46)",
+    "it": "Impostazione: potenza pompa, acqua calda sanitaria (P46)"
+   },
+   "description": {
+    "en": "pump rating in hot-water operation (parameter P46)",
+    "fr": "puissance du circulateur en mode ECS (paramètre P46)",
+    "de": "Leistung der drehzahlgeregelten Pumpe im Warmwasserbetrieb (Parameter P46)",
+    "nl": "vermogen van de pomp met toerentalregeling in warmwatermodus (parameter P46)",
+    "pl": "moc pompy w trybie CWU (parametr P46)",
+    "it": "potenza pompa in funzionamento ACS (parametro P46)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 20,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P46 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 64
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "pump rating in hot-water operation (parameter P46)",
+      "fr": "puissance du circulateur en mode ECS (paramètre P46)",
+      "de": "Leistung der drehzahlgeregelten Pumpe im Warmwasserbetrieb (Parameter P46)",
+      "nl": "vermogen van de pomp met toerentalregeling in warmwatermodus (parameter P46)",
+      "pl": "moc pompy w trybie CWU (parametr P46)",
+      "it": "potenza pompa in funzionamento ACS (parametro P46)"
+     },
+     "label": {
+      "en": "Pump rating, hot water (P46)",
+      "fr": "Puissance circulateur, ECS (P46)",
+      "de": "Pumpenleistung Warmwasserbetrieb (P46)",
+      "nl": "Pompvermogen warm water (P46)",
+      "pl": "Moc pompy, CWU (P46)",
+      "it": "Potenza pompa, acqua calda sanitaria (P46)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpRunOnDHW": {
+   "circuit": "bc2",
+   "name": "PumpRunOnDHW",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump run-on, hot water (P42)",
+    "fr": "Réglage : post-fonctionnement circulateur, ECS (P42)",
+    "de": "Einstellung: Pumpennachlaufzeit Warmwasser (P42)",
+    "nl": "Instelling: pompnalooptijd warm water (P42)",
+    "pl": "Ustawienie: wybieg pompy, CWU (P42)",
+    "it": "Impostazione: postcircolazione pompa, acqua calda sanitaria (P42)"
+   },
+   "description": {
+    "en": "pump run-on time after hot-water operation (parameter P42)",
+    "fr": "durée de post-fonctionnement du circulateur après le mode ECS (paramètre P42)",
+    "de": "Pumpennachlaufzeit Warmwasser (Parameter P42)",
+    "nl": "pompnalooptijd warm water (parameter P42)",
+    "pl": "czas wybiegu pompy po trybie CWU (parametr P42)",
+    "it": "tempo di postcircolazione pompa dopo il funzionamento ACS (parametro P42)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "range_source": "parameter P42 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 65
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "min",
+     "description": {
+      "en": "pump run-on time after hot-water operation (parameter P42)",
+      "fr": "durée de post-fonctionnement du circulateur après le mode ECS (paramètre P42)",
+      "de": "Pumpennachlaufzeit Warmwasser (Parameter P42)",
+      "nl": "pompnalooptijd warm water (parameter P42)",
+      "pl": "czas wybiegu pompy po trybie CWU (parametr P42)",
+      "it": "tempo di postcircolazione pompa dopo il funzionamento ACS (parametro P42)"
+     },
+     "label": {
+      "en": "Pump run-on, hot water (P42)",
+      "fr": "Post-fonctionnement circulateur, ECS (P42)",
+      "de": "Pumpennachlaufzeit Warmwasser (P42)",
+      "nl": "Pompnalooptijd warm water (P42)",
+      "pl": "Wybieg pompy, CWU (P42)",
+      "it": "Postcircolazione pompa, acqua calda sanitaria (P42)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/PumpControlMode": {
+   "circuit": "bc2",
+   "name": "PumpControlMode",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: pump control mode (P43)",
+    "fr": "Réglage : mode de régulation du circulateur (P43)",
+    "de": "Einstellung: Art der Pumpenregelung (P43)",
+    "nl": "Instelling: soort pompregeling (P43)",
+    "pl": "Ustawienie: tryb regulacji pompy (P43)",
+    "it": "Impostazione: modo di regolazione pompa (P43)"
+   },
+   "description": {
+    "en": "mode of the pump control (parameter P43)",
+    "fr": "mode de régulation du circulateur (paramètre P43)",
+    "de": "Art der Pumpenregelung (Parameter P43)",
+    "nl": "soort pompregeling (parameter P43)",
+    "pl": "tryb regulacji pompy (parametr P43)",
+    "it": "modo di regolazione della pompa (parametro P43)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-2027-01-02",
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "change-observed",
+    "open": [
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 75,
+     "shift": 6,
+     "bits": 2
+    }
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI6:2",
+     "values": {
+      "0": "BurnerRating",
+      "1": "FlowReturnDifference",
+      "2": "LowLossHeader",
+      "3": "PlateHeatExchanger"
+     },
+     "value_labels": {
+      "0": {
+       "en": "By burner rating",
+       "fr": "Selon la puissance du brûleur",
+       "de": "Nach Brennerleistung",
+       "nl": "Volgens brandervermogen",
+       "pl": "Według mocy palnika",
+       "it": "Secondo la potenza del bruciatore"
+      },
+      "1": {
+       "en": "By flow / return difference",
+       "fr": "Selon l'écart départ / retour",
+       "de": "Nach Spreizung Vorlauf / Rücklauf",
+       "nl": "Volgens verschil vertrek / retour",
+       "pl": "Według różnicy zasilanie / powrót",
+       "it": "Secondo la differenza mandata / ritorno"
+      },
+      "2": {
+       "en": "By low-loss header",
+       "fr": "Selon la bouteille de découplage",
+       "de": "Nach hydraulischer Weiche",
+       "nl": "Volgens evenwichtsfles",
+       "pl": "Według sprzęgła hydraulicznego",
+       "it": "Secondo il separatore idraulico"
+      },
+      "3": {
+       "en": "By plate heat exchanger",
+       "fr": "Selon l'échangeur à plaques",
+       "de": "Nach Plattenwärmetauscher",
+       "nl": "Volgens platenwisselaar",
+       "pl": "Według wymiennika płytowego",
+       "it": "Secondo lo scambiatore a piastre"
+      }
+     },
+     "description": {
+      "en": "mode of the pump control (parameter P43)",
+      "fr": "mode de régulation du circulateur (paramètre P43)",
+      "de": "Art der Pumpenregelung (Parameter P43)",
+      "nl": "soort pompregeling (parameter P43)",
+      "pl": "tryb regulacji pompy (parametr P43)",
+      "it": "modo di regolazione della pompa (parametro P43)"
+     },
+     "label": {
+      "en": "Pump control mode (P43)",
+      "fr": "Mode de régulation du circulateur (P43)",
+      "de": "Art der Pumpenregelung (P43)",
+      "nl": "Soort pompregeling (P43)",
+      "pl": "Tryb regulacji pompy (P43)",
+      "it": "Modo di regolazione pompa (P43)"
      },
      "kind": "setting"
     }
@@ -287211,7 +291425,7 @@
     },
     {
      "name": "pumprunonheating",
-     "type": "UCH",
+     "type": "BI0:7",
      "unit": "min",
      "description": {
       "en": "pump run-on time after heating operation (parameter P41)",
@@ -444236,7 +448450,7 @@
     },
     {
      "name": "pumprunonheating",
-     "type": "UCH",
+     "type": "BI0:7",
      "unit": "min",
      "description": {
       "en": "pump run-on time after heating operation (parameter P41)",
@@ -555406,7 +559620,7 @@
     },
     {
      "name": "pumprunonheating",
-     "type": "UCH",
+     "type": "BI0:7",
      "unit": "min",
      "description": {
       "en": "pump run-on time after heating operation (parameter P41)",
@@ -646628,6 +650842,10 @@
    "wrsol/ErrorBits"
   ],
   "range": [
+   "bc1/PumpControlInterval",
+   "bc1/PumpContinuous",
+   "bc1/DHWSwitchDiff",
+   "bc1/PumpControlMode",
    "ka/OperatingMode",
    "ka/LegionellaSolar",
    "ka/DHWLoadingPriority",
@@ -646646,6 +650864,10 @@
    "ka/InputH1Function",
    "ka/InputN1Signal",
    "ka/SequenceChange",
+   "bc2/PumpControlInterval",
+   "bc2/PumpContinuous",
+   "bc2/DHWSwitchDiff",
+   "bc2/PumpControlMode",
    "fs1/OperatingMode",
    "fs1/LegionellaSolar",
    "fs1/CircWithLegionella",
@@ -646690,6 +650912,10 @@
    "fs3/BuildingConstruction"
   ],
   "step": [
+   "bc1/PumpControlInterval",
+   "bc1/PumpContinuous",
+   "bc1/DHWSwitchDiff",
+   "bc1/PumpControlMode",
    "ka/OperatingMode",
    "ka/LegionellaSolar",
    "ka/DHWLoadingPriority",
@@ -646716,6 +650942,10 @@
    "ka/InputH1Function",
    "ka/InputN1Signal",
    "ka/SequenceChange",
+   "bc2/PumpControlInterval",
+   "bc2/PumpContinuous",
+   "bc2/DHWSwitchDiff",
+   "bc2/PumpControlMode",
    "fs1/RoomSensorCorrection",
    "fs1/OperatingMode",
    "fs1/LegionellaSolar",

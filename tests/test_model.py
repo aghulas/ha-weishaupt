@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from defs471 import GB_KEYS, GB_SETTINGS
 
 from defs31 import release_of
 from weishaupt_core.ebusd import parse_definitions, parse_info
@@ -50,7 +51,8 @@ def test_model_of_the_release(model):
     # 124 more hypotheses of the manager and the room units
     # 4.9.0: the hot-water setpoint in force of the WTC-GB (5 hypotheses) is an alternate, or gone on boiler E; one more of
     # the WRSol. Nothing public is added or removed: 97 more settings are written
-    assert len(model.messages) == 3482 and len(model.hypotheses) == 1006
+    # 17 settings of the boilers WTC-GB 1 and 2, each in a message of its own
+    assert len(model.messages) == 3516 and len(model.hypotheses) == 1006
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
                                      *(f"gas-boiler-a-{n}" for n in range(2, 6)), "gas-boiler-a-early", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
@@ -92,7 +94,7 @@ def test_missing_and_different_definitions_are_found(model, fake):
 
 def test_a_circuit_ebusd_did_not_load_is_all_missing(model):
     found = model.compare({"bc2"}, {})
-    assert len(found) == 46 and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32; 4.3.0: 4; 4.6.0: 3; 4.7.0: P34; 4.11.0: P10
+    assert len(found) == 46 + len(GB_SETTINGS) and {m.reason for m in found} == {"missing"}  # 3.2.1: Inputs and Outputs; 4.2.0: P32; 4.3.0: 4; 4.6.0: 3; 4.7.0: P34; 4.11.0: P10
 
 
 def test_present_devices(model, golden):
@@ -165,10 +167,11 @@ def test_entities(model):
 def test_no_written_setting_becomes_anything_else_than_a_sensor(model):
     """The value of a writable setting stays a sensor; the number entity comes on top, with writes enabled."""
     writable = [e for e in model.value_entities if e.message.writable]
-    assert len(writable) == 193 and {e.platform for e in writable} == {"sensor", "binary_sensor"}
+    assert len(writable) == 193 + len(GB_KEYS) and {e.platform for e in writable} == {"sensor", "binary_sensor"}
     # 4.9.0: 97 more; 4.9.3: the hot-water switching differential of fs1 and fs3; 4.10.0: P42 of the WTC-A 03.15
     assert {e.message.key for e in writable if e.platform == "binary_sensor"} == {
-        f"{circuit}/{name}" for circuit in ("ka", "fs1", "fs3") for name in ("CircWithLegionella", "LegionellaSolar")}
+        f"{circuit}/{name}" for circuit in ("ka", "fs1", "fs3") for name in ("CircWithLegionella", "LegionellaSolar")} | {
+        "bc1/PumpContinuous", "bc2/PumpContinuous"}
     # the date and time broadcast has no read: no sensor
     assert not [e for e in model.value_entities if e.message.key == "broadcast/Datetime"]
 
@@ -184,7 +187,8 @@ def test_one_number_per_writable_register(model):
     of the sensor of ka."""
     writable = {k for k, m in model.messages.items() if m.writable and single_setting(m) is not None}
     assert P42 in writable
-    writable -= {P42}  # 4.10.0: P42 of a boiler has no entity to set it, only the panel
+    assert GB_KEYS <= writable
+    writable -= {P42, *GB_KEYS}  # 4.10.0: a setting of a boiler has no entity to set it, only the panel
     numbers = {n.message.key: n for n in model.number_entities}
     selects = {n.message.key: n for n in model.select_entities}
     # from 3.0.0 the control variation of the three room units is a value list: three selects, not numbers
@@ -370,7 +374,7 @@ def test_fixtures_of_the_release(model, golden):
     # 4.6.0: the five of ga315 are captured (a third party's)
     # 4.8.0: the user settings of the WTC-A automats, of which the fixtures hold no telegram
     # (4.11.0: those of ga216 and ga315 are captured)
-    settings = {"ga12/UserSettings"}
+    settings = {"ga12/UserSettings", *GB_KEYS}  # the settings of a WTC-GB are captured with InstallerParameters1 to 8
     assert settings <= uncaptured
     uncaptured -= settings
     assert len(uncaptured) == 30 and {key.split("/")[0] for key in uncaptured} == {"ob", "bc2"}

@@ -705,7 +705,7 @@ class Writer:
     @staticmethod
     def _current(spec: WriteSpec, reading: tuple[str, ...] | None, language: str,
                  message: Message | None = None) -> str:
-        raw = spec.raw_of_text(reading[0]) if reading and reading[0] not in ("", "-") else None
+        raw = spec.raw_of_values(reading) if reading else None
         if raw is None:
             return "-"
         fld = single_setting(message) if message is not None else None

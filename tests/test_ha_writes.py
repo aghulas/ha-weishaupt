@@ -15,6 +15,8 @@ from custom_components.weishaupt.const import DOMAIN, EVENT_CHANGE, EVENT_WRITE
 from custom_components.weishaupt.ebusd import EbusdClient
 from custom_components.weishaupt.guard import WriteRefused
 from custom_components.weishaupt.writer import ConfirmationPending, WriteFailed
+from custom_components.weishaupt.writes import BOILER_REASON
+from defs471 import GB_KEYS
 from ha_common import make_entry, paced, settled, setup, slots_of, state_of
 
 TRANSLATIONS = Path(__file__).parent.parent / "custom_components" / "weishaupt" / "translations"
@@ -91,7 +93,8 @@ async def test_entities_when_writes_are_enabled(hass, fake, log):
     assert writer.capability == "present"
     # the programs of room unit 1 and heating program 1 of room unit 3, and the clock, are offered too; from 3.9.0
     # the six holiday years of the room units have a range (0 to 99): every setting of one value is offered
-    assert writer.not_writable == {}
+    # but the settings of the boilers: only the bridge writes them
+    assert writer.not_writable == dict.fromkeys(GB_KEYS, BOILER_REASON)
     assert writer.clock_writable
     assert len(writer.programs) == 12 and not [k for k in writer.programs if k.startswith("fs2/")]
     selects = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "select"]
@@ -108,7 +111,7 @@ async def test_entities_when_writes_are_enabled(hass, fake, log):
     assert fake.writes == []
     # the read side is the one of phase 1: the sensors of the settings stay as they were
     assert len([e for e in er.async_entries_for_config_entry(registry, entry.entry_id)
-                if e.domain in ("sensor", "binary_sensor")]) == 756  # 4.11.0: 2; 4.7.0: 13; 3.2.1: 14 bits; 3.9.0: 25 settings; 4.2.0: 42; 4.3.0: 28; 4.4.0: 1; 4.6.0: 68
+                if e.domain in ("sensor", "binary_sensor")]) == 756 + len(GB_KEYS)  # 4.11.0: 2; 4.7.0: 13; 3.2.1: 14 bits; 3.9.0: 25 settings; 4.2.0: 42; 4.3.0: 28; 4.4.0: 1; 4.6.0: 68
     await settled(hass, entry)
     number = hass.states.get(number_id(hass, entry, "em2/RoomNormalTemp"))
     assert number.state == "21.5" and number.attributes["min"] == 16 and number.attributes["max"] == 35

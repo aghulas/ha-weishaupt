@@ -23,6 +23,7 @@ from custom_components.weishaupt.const import (
     MODELS,
     TRANSPORT_MQTT,
 )
+from defs471 import GB_KEYS
 from test_mqtt import _bridge_info, _FakeMqttBus
 from test_oil_boiler import _entities_of
 from defs31 import release_of
@@ -65,7 +66,8 @@ def test_the_new_devices_in_the_bundled_metadata():
     for new, old in (("bc3", "bc1"), ("em5", "em3")):
         keys = {d.key.split("/", 1)[1]: d.translation_key for d in model.value_entities if d.message.circuit == new}
         assert keys and keys == {d.key.split("/", 1)[1]: d.translation_key for d in model.value_entities
-                                 if d.message.circuit == old and d.message.name not in LATER}, new
+                                 if d.message.circuit == old and d.message.name not in LATER
+                                 and d.message.key not in GB_KEYS}, new
 
 
 def test_no_write_spec_for_the_new_devices():
@@ -112,7 +114,8 @@ async def test_four_boilers_and_eight_circuits_with_the_bridge(hass):
             # the entities of boiler 1, by their keys; nothing to write to an automat
             assert sorted(e.unique_id.split("_", 1)[1].split("/", 1)[1] for e in entities) == sorted(
                 e.unique_id.split("_", 1)[1].split("/", 1)[1] for e in of_bc1
-                if e.unique_id.split("/")[1] not in LATER)
+                if e.unique_id.split("/")[1] not in LATER
+                and e.unique_id.split("_", 1)[1].rsplit("/", 1)[0] not in GB_KEYS)
             assert {e.domain for e in entities} <= READ_ONLY
         _, of_em3 = _entities_of(hass, entry, "module3")
         for device in NEW_MODULES:

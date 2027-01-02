@@ -790,6 +790,9 @@
           }
         }
       },
+      "boiler_pumpcontinuous": {
+        "name": "Réglage : circulateur en marche continue (P40)"
+      },
       "gas_boiler_a_automatchangeovervalve": {
         "name": "Commande de la vanne d'inversion (automate)"
       },
@@ -2424,6 +2427,22 @@
       "boiler_counters_operatinghours": {
         "name": "Heures de fonctionnement"
       },
+      "boiler_dhwboosttemp": {
+        "name": "Réglage : surélévation ECS (P50)"
+      },
+      "boiler_dhwswitchdiff": {
+        "name": "Réglage : différentiel ECS (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
       "boiler_dhwtemp": {
         "name": "Température ECS (i34)",
         "state_attributes": {
@@ -2593,6 +2612,9 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "boiler_flowreturndifftemp": {
+        "name": "Réglage : écart départ-retour (P48)"
       },
       "boiler_fluegastemp": {
         "name": "Température des fumées (i31)",
@@ -3049,6 +3071,9 @@
           }
         }
       },
+      "boiler_outsidetempcorrection": {
+        "name": "Réglage : correction de la sonde extérieure (P20)"
+      },
       "boiler_powerdemand_dhwsettemp": {
         "name": "Consigne de température ECS"
       },
@@ -3061,6 +3086,66 @@
       "boiler_powerdemand_status": {
         "name": "État de la demande"
       },
+      "boiler_pumpcontrolinterval": {
+        "name": "Réglage : pas de régulation du circulateur (P49)",
+        "state": {
+          "2": "2",
+          "4": "4",
+          "6": "6",
+          "8": "8",
+          "10": "10",
+          "12": "12",
+          "14": "14",
+          "16": "16",
+          "18": "18",
+          "20": "20",
+          "22": "22",
+          "24": "24",
+          "26": "26",
+          "28": "28",
+          "30": "30",
+          "32": "32",
+          "34": "34",
+          "36": "36",
+          "38": "38",
+          "40": "40",
+          "42": "42",
+          "44": "44",
+          "46": "46",
+          "48": "48",
+          "50": "50",
+          "52": "52",
+          "54": "54",
+          "56": "56",
+          "58": "58",
+          "60": "60",
+          "62": "62"
+        }
+      },
+      "boiler_pumpcontrolmode": {
+        "name": "Réglage : mode de régulation du circulateur (P43)",
+        "state": {
+          "burner_rating": "Selon la puissance du brûleur",
+          "flow_return_difference": "Selon l'écart départ / retour",
+          "low_loss_header": "Selon la bouteille de découplage",
+          "plate_heat_exchanger": "Selon l'échangeur à plaques"
+        }
+      },
+      "boiler_pumploaddhw": {
+        "name": "Réglage : puissance circulateur, ECS (P46)"
+      },
+      "boiler_pumploadmax": {
+        "name": "Réglage : puissance maximale circulateur, chauffage (P45)"
+      },
+      "boiler_pumploadmin": {
+        "name": "Réglage : puissance minimale circulateur, chauffage (P44)"
+      },
+      "boiler_pumprunondhw": {
+        "name": "Réglage : post-fonctionnement circulateur, ECS (P42)"
+      },
+      "boiler_pumprunonheating": {
+        "name": "Réglage : post-fonctionnement circulateur, chauffage (P41)"
+      },
       "boiler_returntemp": {
         "name": "Température retour (i37)",
         "state_attributes": {
@@ -3071,6 +3156,9 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "boiler_serviceinterval": {
+        "name": "Réglage : intervalle d'entretien (P70)"
       },
       "boiler_shortcyclelock": {
         "name": "Blocage anti-cyclage",
@@ -3104,6 +3192,18 @@
             "name": "Numérotation du code constructeur"
           }
         }
+      },
+      "boiler_specialleveltemp": {
+        "name": "Réglage : niveau spécial, chauffage (P18)"
+      },
+      "boiler_supplymaxtemp": {
+        "name": "Réglage : température de départ maximale (P31)"
+      },
+      "boiler_supplymintemp": {
+        "name": "Réglage : température de départ minimale (P30)"
+      },
+      "boiler_supplyswitchdiff": {
+        "name": "Réglage : différentiel de départ (P32)"
       },
       "boiler_supplytemp": {
         "name": "Température de départ (i35)",

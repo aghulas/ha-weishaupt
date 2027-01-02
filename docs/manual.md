@@ -819,17 +819,23 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
 - **A write acknowledged is not always a value taken.** A device can acknowledge a write and keep its value, for
   example when it comes from another source address than the one the definitions give: the read-back shows it, and
   the integration reports *not taken over*.
-- **Boilers: one setting of one automat, through the bridge only.** The minimum pump speed (P42) of a gas
-  boiler WTC-A of software 03.15, with the bridge 0.8.0, the definitions 4.10.0 and the bridge's option
-  `boiler_writes_enabled` (off by default, on top of its two other switches). It is changed in the panel only,
-  after a confirmation: no entity, no action, no automation. The bridge writes only while the burner is off and no hot
-  water is being heated, and refuses otherwise and beside a system manager; it checks the value and the boiler's stored
-  settings again after two minutes, and that the boiler reports no fault. A fault that shows up only after this check, at the next start
-  of the boiler for example, is not seen: watch the boiler through its next start. If it cannot confirm the write, it writes to no boiler any more, and a repair names the
-  value to set at the panel of the boiler. **This write was not tried on a real boiler by this project**: one owner reports it and its
-  read-back, without the raw answers, and nobody has seen whether the boiler renews the check byte of its stored settings. If not, it may lock
-  with fault 51 (settings not valid), at once or at its next start. Note all its settings first, and stay at the boiler. With your own ebusd, and for every other boiler and setting, nothing is sent to the
-  address of a boiler (`08`, `18`, `38`, `78`, `f8`), whatever the definitions say: a write asked for is refused.
+- **Boilers: 17 settings of the WTC-GB and one of the WTC-A 03.15, through the bridge only.** Of the WTC-GB, with the definitions
+  that carry them and a bridge that offers them: P18, P20, P30, P31, P32, P40 to P46, P48, P49, P50, P51 and P70. Of the WTC-A of
+  software 03.15: the minimum pump speed (P42). They need the bridge's option `boiler_writes_enabled` (off by default, on top of its
+  two other switches; the integration never switches it on). They are changed in the panel only, after a confirmation: no entity, no
+  action, no automation. The value has to be known first: read the page of the boiler once (*Read*). The bridge writes only while
+  the burner is off and no hot water is being heated, and refuses otherwise; it checks the value and the boiler's stored settings
+  again after two minutes, and that the boiler reports no fault. A fault that shows up only after this check, at the next start of
+  the boiler for example, is not seen: watch the boiler through its next start. If it cannot confirm the write, it writes to no
+  boiler any more, and a repair names the value to set at the panel of the boiler. Note all the settings of the boiler first, and
+  stay near it.
+  - WTC-GB: each of the 17 was written and put back on one real boiler, without a fault, and its stored settings were the same at the
+    end as before. **Whether the boiler then works with the new value was not seen.**
+  - WTC-A 03.15: **not tried on a real boiler by this project.** One owner reports the write and its read-back, without the raw
+    answers, and nobody has seen whether the boiler renews the check byte of its stored settings. If not, it may lock with fault 51
+    (settings not valid), at once or at its next start.
+  - With your own ebusd, and for every other boiler and setting, nothing is sent to the address of a boiler (`08`, `18`, `38`, `78`,
+    `f8`), whatever the definitions say: a write asked for is refused.
 - **No entity of its own**: a setting a device keeps in another device's store (room unit 2's setback and frost
   protection temperatures, from definitions 4.0.0 its holiday dates, from 4.9.0 eleven more
   (the legionella protection but its start time, the dates of summer time, the boiler delay, the function of input H1) and from 4.9.3
@@ -1187,7 +1193,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 
 | Device | Bus address(es) | Read | Written (run-time checksum build, or stock ebusd with *Allow writes on a stock ebusd* for the non-boiler controllers) |
 |---|---|---|---|
-| WTC gas condensing boiler (automat W-FM, one per boiler; boilers 3 and 4 from definitions 3.3.0, 5 from 4.7.0) | 08, 18, 38, 78, f8 | live values, statistics and counters, fault memory and fault counters | — |
+| WTC gas condensing boiler (automat W-FM, one per boiler; boilers 3 and 4 from definitions 3.3.0, 5 from 4.7.0) | 08, 18, 38, 78, f8 | live values, statistics and counters, fault memory and fault counters | 17 settings, through the bridge only |
 | WTC oil boiler WTC-OB (definitions 2.4.0 and later; from 4.7.0 also as boiler 2 to 5) | 08, 18, 38, 78, f8 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
 | Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals); from 4.7.1 the total burner starts, burner hours and operating hours of 03.15, its flue gas temperature and ionisation signal; from 4.8.0 its fan speed and pump signal and, as boiler 2 to 5, its burner load; from 4.9.1 the time left of its burner cycle lock, the command of its changeover valve and its hot-water demand; the user settings of 12.00 and 03.15 at `08` | — |
 | Gas boiler WTC-A, automat software 02.16 (definitions 4.8.0 and later); its status is the status broadcast of the *Installation* device | 08 | user settings (summer/winter changeover, room, flow and hot-water setpoints), created disabled | — |

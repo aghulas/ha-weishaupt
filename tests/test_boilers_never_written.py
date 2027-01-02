@@ -1,6 +1,6 @@
 """Nothing is ever written to a boiler, whatever the metadata says: with an ebusd that computes the run-time checksum, with a
-stock one and its option on, and through the bridge's ordinary topics. One release has one writable setting of a boiler (4.10.0, P42 of
-the WTC-A 03.15): only the bridge's own sequence writes it (test_boiler_writes.py), nothing here does. For the other cases the metadata calls room unit 1, which has settings and weekly programs, a boiler. Simulated, nothing goes to a bus."""
+stock one and its option on, and through the bridge's ordinary topics. The releases have writable settings of a boiler (4.10.0: P42 of
+the WTC-A 03.15; 5.0.0: 17 of the WTC-GB): only the bridge's own sequence writes it (test_boiler_writes.py), nothing here does. For the other cases the metadata calls room unit 1, which has settings and weekly programs, a boiler. Simulated, nothing goes to a bus."""
 from __future__ import annotations
 
 import copy
@@ -18,7 +18,7 @@ from custom_components.weishaupt.panel import tree
 from custom_components.weishaupt.programs import program_specs
 from custom_components.weishaupt.writer import ConfirmationPending
 from custom_components.weishaupt.writes import BOILER_REASON, boiler_addresses, write_specs
-from defs471 import bundled, install
+from defs471 import GB_KEYS, bundled, install
 from ha_common import make_entry, setup
 from test_definitions_3_0 import _close, _mqtt
 from test_ha_writes import log, sent  # noqa: F401 (the fixture)
@@ -144,13 +144,19 @@ def test_no_spec_is_built_for_the_address_of_a_boiler(golden, address):
     assert f"{PROGRAM}: {BOILER_REASON}" in refused_programs
 
 
-def test_one_message_of_the_release_is_writable_at_a_boiler():
-    """P42 of the automat 03.15, of the risk `boiler`; and no spec is made of it on a direct connection."""
+def test_the_settings_of_a_boiler_are_never_written_on_a_direct_connection():
+    """P42 of the automat 03.15 and the 17 settings of the WTC-GB, all of the risk `boiler`: no spec is made of them."""
     model = Model.load()
     assert boiler_addresses(model) == BOILER_ADDRESSES
     written = {key: m.write.risk for key, m in model.messages.items() if m.write and m.address.lower() in BOILER_ADDRESSES}
-    assert written == {"ga315/PumpSpeedMin": "boiler"}
+    assert written == dict.fromkeys({"ga315/PumpSpeedMin", *GB_KEYS}, "boiler")
     key, message = "ga315/PumpSpeedMin", model.messages["ga315/PumpSpeedMin"]
     line = "w,ga315,PumpSpeedMin,,,03,5004,2a,value,m,UCH,,%,"
     specs, refused, _ = write_specs(model, {"ga315": parse_definitions(line)})
     assert specs == {} and f"{key}: {BOILER_REASON}" in {f"{r.key}: {r.reason}" for r in refused} and message.writable
+    for circuit, address in (("bc1", "08"), ("bc2", "18")):
+        names = sorted(key.split("/")[1] for key in GB_KEYS if key.startswith(circuit))
+        lines = "\n".join(f"w,{circuit},{name},,,{address},5001,80021c,value,m,UCH,,," for name in names)
+        specs, refused, _ = write_specs(model, {circuit: parse_definitions(lines)})
+        assert len(names) == 17 and specs == {}
+        assert {f"{circuit}/{name}: {BOILER_REASON}" for name in names} <= {f"{r.key}: {r.reason}" for r in refused}

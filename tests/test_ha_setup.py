@@ -23,8 +23,8 @@ async def test_entities_enabled_when_created(hass, fake):
     # former hypotheses, 7 of them enabled (test_definitions_4_2.py); 4.3.0: 28 settings of the two gas boilers, disabled;
     # 4.4.0: the room sensor correction of room unit 1, disabled; 4.6.0: 68, of which the burner hours at the
     # last service of the two boilers enabled; 4.7.0: 13, the mixer opening and closing of em2 and em3 enabled;
-    # 4.11.0: P10 of the two boilers, disabled
-    assert (len(entities), len(enabled)) == (757, 208)
+    # 4.11.0: P10 of the two boilers, disabled; 5.0.0: 17 settings of each of them, disabled
+    assert (len(entities), len(enabled)) == (757 + 2 * 17, 208)
     assert {"bc1/SupplyTemp/value", "ka/Boiler1Status/flame", "bc1/Counters/burnerstarts",
             "bc1/group/fault_history"} <= enabled
     assert not enabled & {"ka/BlockingTime/value", "fs1/group/heating1", "em1/group/dhw",
@@ -42,7 +42,7 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     # `ka/Status` replaces under the system manager from definitions 3.0.0 (3.2.1: Inputs and Outputs of bc1 and bc2)
     # 3.9.0: 25 read-only settings more; 4.2.0: 42 messages that were hypotheses; 4.3.0: 4 of each gas boiler;
     # 4.4.0: fs1/RoomSensorCorrection; 4.6.0: 18 (test_definitions_4_6.py)
-    assert hub.mismatches == [] and len(hub.usable) == 820  # 4.7.0: 13; 4.11.0: 2
+    assert hub.mismatches == [] and len(hub.usable) == 820 + 2 * 17  # 4.7.0: 13; 4.11.0: 2
     assert "ka/Status" in hub.usable and "broadcast/KaStatus" not in hub.usable
     assert not ir.async_get(hass).issues
 
@@ -63,7 +63,7 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     # the button of the installation report
     present = ([e for e in hub.model.value_entities if e.message.key in hub.usable]
                + [g for g in hub.model.group_entities if g.group.circuit in hub.circuits])
-    assert "ob" not in hub.circuits and len(entities) == len(present) + 2 == 757
+    assert "ob" not in hub.circuits and len(entities) == len(present) + 2 == 757 + 2 * 17
     assert {e.domain for e in entities} == {"sensor", "binary_sensor", "button"}  # nothing that can be set
     assert [e.unique_id for e in entities if e.domain == "button"] == [f"{entry.entry_id}_prepare_report"]
     assert len({e.unique_id for e in entities}) == len(entities)
@@ -227,7 +227,7 @@ async def test_ebusd_with_other_definitions(hass, fake):
     entry = make_entry(hass, fake)
     await setup(hass, entry)
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"definitions_mismatch_{entry.entry_id}")
-    assert issue.severity is ir.IssueSeverity.ERROR and issue.translation_placeholders["count"] == "821"
+    assert issue.severity is ir.IssueSeverity.ERROR and issue.translation_placeholders["count"] == str(821 + 2 * 17)
     # only the installation report's button, which reads nothing until pressed: what such a report is for
     assert [e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)] == [
         f"{entry.entry_id}_prepare_report"]
@@ -422,8 +422,8 @@ async def test_diagnostics_hold_nothing_of_the_site(hass, fake):
     assert data["entry"]["data"]["host"] == "**REDACTED**"
     assert data["definitions"]["metadata_version"] == VERSION and data["definitions"]["mismatches"] == []
     assert not [key for key in data["readings"] if "Program" in key or key == "ka/BlockingTime"]  # disabled, not read
-    assert data["ebusd"]["commands_sent"]["info"] == 1 and data["ebusd"]["commands_sent"]["find"] == 20
-    # ten circuits, the clock, the time of receipt of the passive messages, and the write definitions of eight circuits for the probe of the build
+    assert data["ebusd"]["commands_sent"]["info"] == 1 and data["ebusd"]["commands_sent"]["find"] == 22
+    # ten circuits, the clock, the time of receipt of the passive messages, and the write definitions of ten circuits for the probe of the build
     assert data["reader"]["invalid_first_byte"] == 0 and data["reader"]["failed"] == 0
     assert data["readings"]["bc1/Temperatures"] == "0;60;52;63;15"
     assert len(data["ebusd"]["addresses"]) == 17

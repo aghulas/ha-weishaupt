@@ -59,6 +59,7 @@ PHASES_FROM_5 = {"GasValve1Check": "GasValveCheck", "GasValve2Check": "PostPurge
 # ebusd access levels of the definitions 4.0.0
 INSTALL_LEVEL = "install"
 HYPOTHESIS_LEVEL = "NOT_YET_CONFIRMED"
+LOW_BITS = "BI0:7"  # type of a number in the bits 0 to 6 of a byte
 TIME_OF_DAY = "TTQ"  # type of a time in quarters of an hour since midnight
 
 # The status broadcast of a boiler (`50 0a` from its master address) as a device's own file decodes it, from
@@ -1225,15 +1226,19 @@ def same_number(loaded: str, ours: str) -> bool:
     """Whether ebusd reads a field with the type of the metadata, or with the other of the two types of a 16-bit
     number: releases of the definitions change registers from UIN to SIN (the summer/winter changeover for its "off",
     -40.0, in 4.7.0; in 4.7.1 those a device answers 0x8000 for when it has no value), and ebusd may run the release
-    before or after the metadata's. Both decode 0 to 0x7fff alike; `signed_text` settles the rest."""
-    return loaded == ours or {loaded, ours} == {"UIN", "SIN"}
+    before or after the metadata's. Both decode 0 to 0x7fff alike; `signed_text` settles the rest. The pump run-on P41 of a
+    WTC-GB was read as a whole byte up to 4.x; from 5.0.0 without its bit 7, which is another setting."""
+    return loaded == ours or {loaded, ours} in ({"UIN", "SIN"}, {"UCH", LOW_BITS})
 
 
 def signed_text(fld: Field, text: str) -> str:
     """What ebusd answers for a field the metadata reads signed, as the definitions of the metadata give it: ebusd on
     a release that reads the field unsigned prints 0x8000, "no value", as 32768 (3276.8 with divisor 10), here `-`,
     and a negative value as one above it (6513.6), here -40.0. SIN itself never gives such a number. Any other text,
-    and every text of a field the metadata does not read signed, is returned as it is."""
+    and every text of a field the metadata does not read signed, is returned as it is. A whole byte read for the lower seven
+    bits of it loses its bit 7 (`same_number`)."""
+    if fld.type == LOW_BITS and text.isdecimal() and int(text) > 0x7F:
+        return str(int(text) & 0x7F)
     if _base_type(fld.type) != "SIN":
         return text
     divisor = 1 if fld.values else fld.divisor or 1  # a number a value list does not hold is printed bare

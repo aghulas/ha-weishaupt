@@ -790,6 +790,9 @@
           }
         }
       },
+      "boiler_pumpcontinuous": {
+        "name": "Setting: pump continuous run (P40)"
+      },
       "gas_boiler_a_automatchangeovervalve": {
         "name": "Changeover valve command (automat)"
       },
@@ -2424,6 +2427,22 @@
       "boiler_counters_operatinghours": {
         "name": "Operating hours"
       },
+      "boiler_dhwboosttemp": {
+        "name": "Setting: hot-water excess (P50)"
+      },
+      "boiler_dhwswitchdiff": {
+        "name": "Setting: hot-water switching difference (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
       "boiler_dhwtemp": {
         "name": "Hot water temperature (i34)",
         "state_attributes": {
@@ -2593,6 +2612,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "boiler_flowreturndifftemp": {
+        "name": "Setting: flow to return difference (P48)"
       },
       "boiler_fluegastemp": {
         "name": "Flue gas temperature (i31)",
@@ -3049,6 +3071,9 @@
           }
         }
       },
+      "boiler_outsidetempcorrection": {
+        "name": "Setting: outside sensor correction (P20)"
+      },
       "boiler_powerdemand_dhwsettemp": {
         "name": "Hot water setpoint"
       },
@@ -3061,6 +3086,66 @@
       "boiler_powerdemand_status": {
         "name": "Request state"
       },
+      "boiler_pumpcontrolinterval": {
+        "name": "Setting: pump control interval (P49)",
+        "state": {
+          "2": "2",
+          "4": "4",
+          "6": "6",
+          "8": "8",
+          "10": "10",
+          "12": "12",
+          "14": "14",
+          "16": "16",
+          "18": "18",
+          "20": "20",
+          "22": "22",
+          "24": "24",
+          "26": "26",
+          "28": "28",
+          "30": "30",
+          "32": "32",
+          "34": "34",
+          "36": "36",
+          "38": "38",
+          "40": "40",
+          "42": "42",
+          "44": "44",
+          "46": "46",
+          "48": "48",
+          "50": "50",
+          "52": "52",
+          "54": "54",
+          "56": "56",
+          "58": "58",
+          "60": "60",
+          "62": "62"
+        }
+      },
+      "boiler_pumpcontrolmode": {
+        "name": "Setting: pump control mode (P43)",
+        "state": {
+          "burner_rating": "By burner rating",
+          "flow_return_difference": "By flow / return difference",
+          "low_loss_header": "By low-loss header",
+          "plate_heat_exchanger": "By plate heat exchanger"
+        }
+      },
+      "boiler_pumploaddhw": {
+        "name": "Setting: pump rating, hot water (P46)"
+      },
+      "boiler_pumploadmax": {
+        "name": "Setting: maximum pump rating, heating (P45)"
+      },
+      "boiler_pumploadmin": {
+        "name": "Setting: minimum pump rating, heating (P44)"
+      },
+      "boiler_pumprunondhw": {
+        "name": "Setting: pump run-on, hot water (P42)"
+      },
+      "boiler_pumprunonheating": {
+        "name": "Setting: pump run-on, heating (P41)"
+      },
       "boiler_returntemp": {
         "name": "Return temperature (i37)",
         "state_attributes": {
@@ -3071,6 +3156,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "boiler_serviceinterval": {
+        "name": "Setting: service interval (P70)"
       },
       "boiler_shortcyclelock": {
         "name": "Short-cycle lock",
@@ -3104,6 +3192,18 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "boiler_specialleveltemp": {
+        "name": "Setting: special level, heating (P18)"
+      },
+      "boiler_supplymaxtemp": {
+        "name": "Setting: maximum flow temperature (P31)"
+      },
+      "boiler_supplymintemp": {
+        "name": "Setting: minimum flow temperature (P30)"
+      },
+      "boiler_supplyswitchdiff": {
+        "name": "Setting: flow switching difference (P32)"
       },
       "boiler_supplytemp": {
         "name": "Flow temperature (i35)",

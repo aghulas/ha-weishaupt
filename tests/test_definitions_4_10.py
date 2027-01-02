@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from custom_components.weishaupt.model import INSTALL_LEVEL, Model
+from defs471 import GB_KEYS
 from defs31 import release_of
 
 MIN, MAX = "ga315/PumpSpeedMin", "ga315/PumpSpeedMax"
@@ -17,10 +18,10 @@ def test_a_setting_of_a_boiler_has_no_entity_to_set_it():
     model = Model.load()
     assert release_of(model.version) == "5.0.0"
     writable = {m.key for m in model.messages.values() if m.write is not None and m.write.risk == "boiler"}
-    assert writable == {MIN} and model.messages[MAX].write is None
-    assert not {MIN, MAX} & {d.message.key for d in model.setting_entities}
-    entities = {e.message.key: e for e in model.value_entities if e.message.key in (MIN, MAX)}
-    assert set(entities) == {MIN, MAX} and not any(e.enabled_default for e in entities.values())
+    assert writable == {MIN, *GB_KEYS} and model.messages[MAX].write is None
+    assert not {MIN, MAX, *GB_KEYS} & {d.message.key for d in model.setting_entities}
+    entities = {e.message.key: e for e in model.value_entities if e.message.key in {MIN, MAX, *GB_KEYS}}
+    assert set(entities) == {MIN, MAX, *GB_KEYS} and not any(e.enabled_default for e in entities.values())
 
 
 def test_the_room_units():

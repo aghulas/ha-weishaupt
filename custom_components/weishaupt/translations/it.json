@@ -790,6 +790,9 @@
           }
         }
       },
+      "boiler_pumpcontinuous": {
+        "name": "Impostazione: pompa in funzionamento continuo (P40)"
+      },
       "gas_boiler_a_automatchangeovervalve": {
         "name": "Comando valvola deviatrice (centralina)"
       },
@@ -2424,6 +2427,22 @@
       "boiler_counters_operatinghours": {
         "name": "Ore di funzionamento"
       },
+      "boiler_dhwboosttemp": {
+        "name": "Impostazione: sovratemperatura acqua calda sanitaria (P50)"
+      },
+      "boiler_dhwswitchdiff": {
+        "name": "Impostazione: differenziale di commutazione ACS (P51)",
+        "state": {
+          "3": "-3",
+          "4": "-4",
+          "5": "-5",
+          "6": "-6",
+          "7": "-7",
+          "8": "-8",
+          "9": "-9",
+          "10": "-10"
+        }
+      },
       "boiler_dhwtemp": {
         "name": "Temperatura acqua calda sanitaria (i34)",
         "state_attributes": {
@@ -2593,6 +2612,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "boiler_flowreturndifftemp": {
+        "name": "Impostazione: differenza mandata-ritorno (P48)"
       },
       "boiler_fluegastemp": {
         "name": "Temperatura fumi (i31)",
@@ -3049,6 +3071,9 @@
           }
         }
       },
+      "boiler_outsidetempcorrection": {
+        "name": "Impostazione: correzione sonda esterna (P20)"
+      },
       "boiler_powerdemand_dhwsettemp": {
         "name": "Setpoint acqua calda sanitaria"
       },
@@ -3061,6 +3086,66 @@
       "boiler_powerdemand_status": {
         "name": "Stato della richiesta"
       },
+      "boiler_pumpcontrolinterval": {
+        "name": "Impostazione: intervallo regolazione pompa (P49)",
+        "state": {
+          "2": "2",
+          "4": "4",
+          "6": "6",
+          "8": "8",
+          "10": "10",
+          "12": "12",
+          "14": "14",
+          "16": "16",
+          "18": "18",
+          "20": "20",
+          "22": "22",
+          "24": "24",
+          "26": "26",
+          "28": "28",
+          "30": "30",
+          "32": "32",
+          "34": "34",
+          "36": "36",
+          "38": "38",
+          "40": "40",
+          "42": "42",
+          "44": "44",
+          "46": "46",
+          "48": "48",
+          "50": "50",
+          "52": "52",
+          "54": "54",
+          "56": "56",
+          "58": "58",
+          "60": "60",
+          "62": "62"
+        }
+      },
+      "boiler_pumpcontrolmode": {
+        "name": "Impostazione: modo di regolazione pompa (P43)",
+        "state": {
+          "burner_rating": "Secondo la potenza del bruciatore",
+          "flow_return_difference": "Secondo la differenza mandata / ritorno",
+          "low_loss_header": "Secondo il separatore idraulico",
+          "plate_heat_exchanger": "Secondo lo scambiatore a piastre"
+        }
+      },
+      "boiler_pumploaddhw": {
+        "name": "Impostazione: potenza pompa, acqua calda sanitaria (P46)"
+      },
+      "boiler_pumploadmax": {
+        "name": "Impostazione: potenza massima pompa, riscaldamento (P45)"
+      },
+      "boiler_pumploadmin": {
+        "name": "Impostazione: potenza minima pompa, riscaldamento (P44)"
+      },
+      "boiler_pumprunondhw": {
+        "name": "Impostazione: postcircolazione pompa, acqua calda sanitaria (P42)"
+      },
+      "boiler_pumprunonheating": {
+        "name": "Impostazione: postcircolazione pompa, riscaldamento (P41)"
+      },
       "boiler_returntemp": {
         "name": "Temperatura di ritorno (i37)",
         "state_attributes": {
@@ -3071,6 +3156,9 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "boiler_serviceinterval": {
+        "name": "Impostazione: intervallo di manutenzione (P70)"
       },
       "boiler_shortcyclelock": {
         "name": "Blocco anticiclo breve",
@@ -3104,6 +3192,18 @@
             "name": "Vendor code scheme"
           }
         }
+      },
+      "boiler_specialleveltemp": {
+        "name": "Impostazione: livello speciale, riscaldamento (P18)"
+      },
+      "boiler_supplymaxtemp": {
+        "name": "Impostazione: temperatura di mandata massima (P31)"
+      },
+      "boiler_supplymintemp": {
+        "name": "Impostazione: temperatura di mandata minima (P30)"
+      },
+      "boiler_supplyswitchdiff": {
+        "name": "Impostazione: differenziale di commutazione mandata (P32)"
       },
       "boiler_supplytemp": {
         "name": "Temperatura di mandata (i35)",

@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from defs471 import GB_KEYS
 
 from fake_ebusd import FakeEbusd
 from weishaupt_core.ebusd import Definition, FieldDefinition, parse_definitions
@@ -29,8 +30,8 @@ def specs(model, loaded):
     specs, refused, placeholders = write_specs(model, loaded)
     # settings the definitions give no range: read only. From 3.0.0 ControlVariation is a value list (a select);
     # from 3.9.0 the holiday years have the range 0 to 99: no setting is left without one
-    # 4.10.0: P42 of a boiler is written by the bridge's own sequence, never from here
-    assert [(r.key, r.reason) for r in refused if r.exposed] == [("ga315/PumpSpeedMin", BOILER_REASON)]
+    # 4.10.0: P42 of a boiler, and 17 settings of two WTC-GB, are written by the bridge's own sequence, never from here
+    assert {r.key: r.reason for r in refused if r.exposed} == dict.fromkeys({"ga315/PumpSpeedMin", *GB_KEYS}, BOILER_REASON)
     assert specs["fs1/ControlVariation"].values == {0: "ConstantFlow", 1: "Outside", 2: "OutsideAndRoom", 3: "Room"}
     # program slots and the date and time broadcast: writable in the definitions, not offered here
     assert len([r for r in refused if not r.exposed]) == 253
@@ -67,7 +68,7 @@ def test_exactly_the_settings_the_metadata_marks_writable(model, specs):
     manager (`ka/DeCoupleMaxTemp`, parameter 553) is writable too. From 4.0.0-rc.2 the six holiday dates of room
     unit 2 are read from room unit 1 (`shared_with`, no write line): not offered."""
     marked = {key for key, message in model.messages.items() if single_setting(message) is not None}
-    assert set(specs) == marked - {"ga315/PumpSpeedMin"}  # 4.10.0: a boiler's, by the bridge only
+    assert set(specs) == marked - {"ga315/PumpSpeedMin", *GB_KEYS}  # those of a boiler, by the bridge only
     assert len(specs) == 195 and "ka/DeCoupleMaxTemp" in specs and "fs2/RoomSetbackTemp" not in specs and "fs2/RoomFrostProtectionTemp" not in specs
     assert {key for key, spec in specs.items() if spec.values} == CHOICES
     assert {key for key, spec in specs.items() if isinstance(spec, TimeSpec)} == {

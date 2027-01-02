@@ -111,6 +111,8 @@ class WriteSpec:
     installer: bool = False
     # every entry the device may hold, those that may not be written included; `values` is part of it
     read_values: dict[int, str] | None = None
+    # where the value is among the fields of its message: an answer may have a byte of its own before it, never shown
+    index: int = 0
 
     @property
     def decimals(self) -> int:
@@ -178,8 +180,8 @@ class WriteSpec:
         return round_half_away(number * self.divisor)
 
     def raw_of_values(self, values: tuple[str, ...]) -> int | None:
-        """Register value from all the fields ebusd answers (one, for a setting)."""
-        return self.raw_of_text(values[0]) if values else None
+        """Register value from all the fields ebusd answers."""
+        return self.raw_of_text(values[self.index]) if len(values) > self.index else None
 
     def on_step(self, value: float) -> bool:
         if self.values is not None:
@@ -393,11 +395,11 @@ class LinkedSetting:
     def value(self, values: tuple[str, ...]) -> float | None:
         """The number ebusd answers to a read, None when there is none: the bound is not known then."""
         shown = [f for f in self.message.fields if f.shown] if self.message is not None else []
-        if len(shown) != 1 or shown[0].type not in TYPES or shown[0].values or not values:
+        if len(shown) != 1 or shown[0].type not in TYPES or shown[0].values:
             return None
         try:
-            number = float(values[0])
-        except ValueError:
+            number = float(values[self.message.fields.index(shown[0])])
+        except (IndexError, ValueError):
             return None
         return number if math.isfinite(number) else None
 

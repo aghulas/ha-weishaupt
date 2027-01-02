@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "5.0.0-rc.4",
-  "commit": "ce899d82",
-  "messages": 3617
+  "version": "5.0.0-rc.5",
+  "commit": "58c3f9da",
+  "messages": 3651
  },
  "verified": {
   "by": "ebusd",
@@ -11,7 +11,7 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 3617,
+  "messages": 3651,
   "covered": 988,
   "readings": 2069,
   "by_kind": {
@@ -24,7 +24,7 @@
     "covered": 45
    },
    "setting": {
-    "messages": 890,
+    "messages": 924,
     "covered": 288
    },
    "diagnostic": {
@@ -42,7 +42,7 @@
   },
   "by_device": {
    "boiler1": {
-    "messages": 56,
+    "messages": 73,
     "covered": 46
    },
    "gas-boiler-a": {
@@ -66,7 +66,7 @@
     "covered": 1
    },
    "boiler2": {
-    "messages": 56,
+    "messages": 73,
     "covered": 44
    },
    "gas-boiler-a-2": {
@@ -184,6 +184,23 @@
   },
   "not_covered": [
    "bc1/InstallerParameters9",
+   "bc1/SupplySwitchDiff",
+   "bc1/SupplyMaxTemp",
+   "bc1/SupplyMinTemp",
+   "bc1/SpecialLevelTemp",
+   "bc1/OutsideTempCorrection",
+   "bc1/ServiceInterval",
+   "bc1/PumpLoadMin",
+   "bc1/PumpLoadMax",
+   "bc1/PumpControlInterval",
+   "bc1/FlowReturnDiffTemp",
+   "bc1/PumpContinuous",
+   "bc1/PumpRunOnHeating",
+   "bc1/DHWSwitchDiff",
+   "bc1/DHWBoostTemp",
+   "bc1/PumpLoadDHW",
+   "bc1/PumpRunOnDHW",
+   "bc1/PumpControlMode",
    "bc1/AutomatDHWDemand",
    "bc1/AutomatHeatingRelease",
    "bc1/AutomatFaultCode",
@@ -371,6 +388,23 @@
    "ka/BoilerSequence2Fifth",
    "bc2/Inputs",
    "bc2/InstallerParameters9",
+   "bc2/SupplySwitchDiff",
+   "bc2/SupplyMaxTemp",
+   "bc2/SupplyMinTemp",
+   "bc2/SpecialLevelTemp",
+   "bc2/OutsideTempCorrection",
+   "bc2/ServiceInterval",
+   "bc2/PumpLoadMin",
+   "bc2/PumpLoadMax",
+   "bc2/PumpControlInterval",
+   "bc2/FlowReturnDiffTemp",
+   "bc2/PumpContinuous",
+   "bc2/PumpRunOnHeating",
+   "bc2/DHWSwitchDiff",
+   "bc2/DHWBoostTemp",
+   "bc2/PumpLoadDHW",
+   "bc2/PumpRunOnDHW",
+   "bc2/PumpControlMode",
    "bc2/AutomatDHWDemand",
    "bc2/AutomatHeatingRelease",
    "bc2/AutomatFaultCode",

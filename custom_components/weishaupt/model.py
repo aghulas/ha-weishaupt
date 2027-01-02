@@ -52,6 +52,7 @@ QUESTION_LEVELS = ("display", "user", "installer")  # of the display's menus: a 
 # (message, field up to 4.x) -> the name of that field from the definitions 5.0.0: the same value at the same place. The
 # metadata of 5.0.0 says so (`renamed_from`); the one before cannot, and ebusd or the bridge may be updated first.
 NAMES_FROM_5 = {("Status", "burnerrunning"): "burnerheating", ("Status", "ukn2_8"): "error",
+                ("Status", "ukn3_5"): "frostprotection", ("Status", "ukn3_8"): "dhwoperation",
                 ("PowerDemand", "ukn2"): "action"}
 # The phases 7 to 9 of a WTC-A up to 4.x, and from 5.0.0 on: the same numbers, 7 and 8, under other names; 9 was never
 # seen and is gone. ebusd or the bridge may have the other list (`_phases_of_5`, `signed_values`).
@@ -81,7 +82,8 @@ KA_STATUS_FIELDS = {"boilerdemand": "flame", "dhwload": "dhwpump", "decoupletemp
 # operation on these boilers). The other fields keep their names and meaning; byte 6 (`storagetemp`) is not moved
 # (see `DISABLED_WHEN_CREATED`). From 5.0.0 `burnerrunning` is `burnerheating`, and the bit `KaStatus` names `error` has
 # that name here too: an installation that comes from 2.x keeps both.
-GAS_A_STATUS_FIELDS = {"burnerrunning": "circpump", "burnerheating": "circpump", "error": "error"}
+GAS_A_STATUS_FIELDS = {"burnerrunning": "circpump", "burnerheating": "circpump", "error": "error",
+                       "dhwoperation": "dhwpump"}
 MOVES_FROM = {"ka/Status": ("broadcast/KaStatus", KA_STATUS_FIELDS),
               "ga12/Status": ("broadcast/KaStatus", GAS_A_STATUS_FIELDS),
               "ga315/Status": ("broadcast/KaStatus", GAS_A_STATUS_FIELDS)}

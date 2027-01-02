@@ -823,11 +823,17 @@
       "gas_boiler_a_status_burnerheating": {
         "name": "Palnik żądany do ogrzewania"
       },
+      "gas_boiler_a_status_dhwoperation": {
+        "name": "Praca na CWU"
+      },
       "gas_boiler_a_status_error": {
         "name": "Usterka"
       },
       "gas_boiler_a_status_flame": {
         "name": "Płomień"
+      },
+      "gas_boiler_a_status_frostprotection": {
+        "name": "Ochrona przed zamarzaniem aktywna"
       },
       "gas_boiler_a_status_gasvalve1": {
         "name": "Zawór gazowy 1"

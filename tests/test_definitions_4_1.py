@@ -63,23 +63,23 @@ def _entity_keys(model: Model) -> set[str]:
 
 
 def test_the_bundled_release(model):
-    assert release_of(model.version) == "5.0.0" and model.commit == "345b2d6e"
+    assert release_of(model.version) == "5.0.0" and model.commit == "987b381c"
     # 4.0.0: 1329 messages, 326 hypotheses; 4.1.0: 47 more hypotheses, nothing else added, removed or renamed;
     # 4.2.0: test_definitions_4_2.py
-    assert len(model.messages) == 3542 and len(model.hypotheses) == 1006
+    assert len(model.messages) == 3593 and len(model.hypotheses) == 1044
     assert {m.level for m in model.hypotheses.values()} == {HYPOTHESIS_LEVEL}
 
 
 def test_the_alternates_are_ignored(data, model):
-    """135 alternates (4.11.0: 4 of ga216; 4.9.2: the flow temperature of the boiler at fs1 to fs3; 4.9.1: the clock of fs1 to fs3 in one register; ka 42, ob 13, bc1 and bc2 2, bc3 and bc4 1; 4.9.0: the hot-water setpoint in force of the four WTC-GB; 4.8.0: 2 of each room unit and the load of ga315; 4.7.1: 3 temperatures of ga315; 4.7.0: 11 on each of ob_2 to ob_5; 4.1.0: 54, ob 10), all at the level `service`, each naming its twin in `messages`.
+    """137 alternates (5.0.0: outside and flow temperature of ga12; 4.11.0: 4 of ga216; 4.9.2: the flow temperature of the boiler at fs1 to fs3; 4.9.1: the clock of fs1 to fs3 in one register; ka 42, ob 13, bc1 and bc2 2, bc3 and bc4 1; 4.9.0: the hot-water setpoint in force of the four WTC-GB; 4.8.0: 2 of each room unit and the load of ga315; 4.7.1: 3 temperatures of ga315; 4.7.0: 11 on each of ob_2 to ob_5; 4.1.0: 54, ob 10), all at the level `service`, each naming its twin in `messages`.
     None is a message of the model, none an entity, none a member of a group; the model is the same without the
     key."""
     alternates = data["alternates"]
-    assert len(alternates) == 135
+    assert len(alternates) == 137
     by_circuit: dict[str, int] = {}
     for key in alternates:
         by_circuit[key.split("/")[0]] = by_circuit.get(key.split("/")[0], 0) + 1
-    assert by_circuit == {"ka": 42, "ob": 13, "bc1": 2, "bc2": 2, "bc3": 1, "bc4": 1, "ga315": 4, "ga216": 4, **{f"ob_{n}": 11 for n in range(2, 6)},
+    assert by_circuit == {"ka": 42, "ob": 13, "bc1": 2, "bc2": 2, "bc3": 1, "bc4": 1, "ga315": 4, "ga216": 4, "ga12": 2, **{f"ob_{n}": 11 for n in range(2, 6)},
                           **{f"fs{n}": 4 if n <= 3 else 2 for n in range(1, 9)}}
     assert {a["level"] for a in alternates.values()} == {"service"}
     assert all(a["alternate"]["message"] in model.messages for a in alternates.values())

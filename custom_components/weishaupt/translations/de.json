@@ -823,11 +823,17 @@
       "gas_boiler_a_status_burnerheating": {
         "name": "Brenner für Heizung angefordert"
       },
+      "gas_boiler_a_status_dhwoperation": {
+        "name": "Warmwasserbetrieb"
+      },
       "gas_boiler_a_status_error": {
         "name": "Fehler"
       },
       "gas_boiler_a_status_flame": {
         "name": "Flamme"
+      },
+      "gas_boiler_a_status_frostprotection": {
+        "name": "Frostschutz aktiv"
       },
       "gas_boiler_a_status_gasvalve1": {
         "name": "Gasventil 1"

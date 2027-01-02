@@ -60,7 +60,7 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
     # 4.8.0: 22 public or alternates, 168 more: 44 of the automat 02.16 (test_definitions_4_8.py);
     # 4.9.0: 5 less, 1 more (test_definitions_4_9.py); 4.9.1: 15 less (test_definitions_4_9_1.py); 4.11.0: 19 less (test_definitions_4_11.py);
     # 4.13.0: 10 less, two of ga12 at its five addresses (test_definitions_4_13.py)
-    assert len(hypotheses) == 1006 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
+    assert len(hypotheses) == 1044 and {m.level for m in hypotheses.values()} == {HYPOTHESIS_LEVEL}
     # never written, never compared with ebusd's definitions, never a normal entity
     assert all(m.write is None and m.hypothesis.get("id") for m in hypotheses.values())
     assert not {d.message.key for d in model.value_entities} & set(hypotheses)
@@ -79,7 +79,8 @@ def test_levels_and_hypotheses_of_the_bundled_metadata(model):
                  "h032", "h035", "h525",  # 4.9.1: demand bits, changeover valve and cycle lock of the 03.15
                  # 4.11.0: I41 and I40 of the 03.15; ten readings of the 02.16, four more are alternates
                  "h477", *(f"h{n}" for n in range(586, 601) if n != 590),
-                 "h048", "h053"}  # 4.13.0: changeover valve and flue gas temperature of the 12.00
+                 "h048", "h053",  # 4.13.0: changeover valve and flue gas temperature of the 12.00
+                 "h045", "h052", "h055"}  # 5.0.0: demand bits, outside and flow temperature of the 12.00
     assert set(memory) == {f"h{n:03}" for n in range(26, 56)} - {"h030"} - confirmed | {"h443", "h660"} | {
         f"h{n}" for n in (*range(444, 495), *range(498, 531), *range(533, 541), 545, 546, *range(579, 625))} - confirmed  # 4.7.0: from h498
     assert {i for i, c in memory.items() if c.startswith("ga")} == {

@@ -52,7 +52,7 @@ def test_model_of_the_release(model):
     # 4.9.0: the hot-water setpoint in force of the WTC-GB (5 hypotheses) is an alternate, or gone on boiler E; one more of
     # the WRSol. Nothing public is added or removed: 97 more settings are written
     # 28 settings of the boilers WTC-GB 1 and 2, each in a message of its own
-    assert len(model.messages) == 3542 and len(model.hypotheses) == 1006
+    assert len(model.messages) == 3593 and len(model.hypotheses) == 1044
     assert sorted(model.devices) == ["boiler1", "boiler2", "boiler3", "boiler4", "boiler5", "gas-boiler-a",
                                      *(f"gas-boiler-a-{n}" for n in range(2, 6)), "gas-boiler-a-early", "manager",
                                      "module2", "module3", "module4", "module5", "module6", "module7", "module8",
@@ -157,7 +157,7 @@ def test_entities(model):
     # 2.16.0: byte 6 of the boilers 3 and 4 as the manager reports them is created disabled, as for the boilers 1 and 2
     # 4.11.0: 18 of the solar controller WCM-SOL, the burner hours and starts of the automat 03.15 at its five addresses
     # 5.0.0: the error bit in the status of the automats 12.00 and 03.15
-    assert len(enabled) == 750
+    assert len(enabled) == 754
     assert not [e.key for e in enabled if e.key.endswith("Status/storagetemp")]
     # the oil boiler's: 28 values of its own messages (3.1.1: 6 of ob/SensorValues; 3.1.2: ob/PumpLoad) and 14 of
     # its status broadcast `ob/Status` (3.0.0; 3.1.0 without byte 6)
@@ -276,7 +276,7 @@ def test_renamed_message(model):
         *((f"wcmsol/Boiler1Status/{new}", f"wcmsol/Boiler1Status/{old}") for new, old in bits),
         # 5.0.0: the status of the WTC-A, and fifteen parameters of the oil boiler at its five places
         *((f"{c}/Status/{new}", f"{c}/Status/{old}") for c in ("ga12", "ga315") for new, old in (
-            ("error", "ukn2_8"), ("burnerheating", "burnerrunning"))),
+            ("error", "ukn2_8"), ("burnerheating", "burnerrunning"), ("frostprotection", "ukn3_5"), ("dhwoperation", "ukn3_8"))),
         *parameters]
     assert len(parameters) == 75
     assert len(found) == len(expected) and set(found) == set(expected)
@@ -296,7 +296,7 @@ def test_fixtures_of_the_release(model, golden):
     metadata = json.loads((ROOT / "custom_components" / "weishaupt" / "metadata.json").read_text(encoding="utf-8"))
     alternates = {key: _message(key, a) for key, a in metadata["alternates"].items()}
     of_alternates = [r for r in fixtures["readings"] if f"{r['circuit']}/{r['message']}" in alternates]
-    assert len(of_alternates) == 90 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
+    assert len(of_alternates) == 93 and {f"{r['circuit']}/{r['message']}" for r in of_alternates} == {
         key for key in alternates if not key.startswith("ob_")  # 4.7.0: no oil boiler 2 to 5 was read
         and not key.endswith("/AutomatDHWSetpoint")  # 4.9.0: read inside longer requests only
         and (not key.startswith("fs") or key.startswith("fs1/"))}  # 4.8.0: read on one room unit at 35
@@ -340,8 +340,8 @@ def test_fixtures_of_the_release(model, golden):
     # 4 of the user settings of ga216 and ga315, 12 of messages already captured
     # 4.12.1: 4 of ga315 beside its panel; 4.13.0: 17 of ga12, its seven requests for stored settings and the two readings
     # it makes public, captured for the first time, and 4 of its status
-    # 5.0.0: the writes of the boiler sequences (8) and of the input H1 of the modules (4)
-    assert len(readings) == 1968 and len(captured) == 919
+    # 5.0.0: the writes of the boiler sequences (8) and of the input H1 of the modules (4), the demand bits of ga12 (3)
+    assert len(readings) == 1971 and len(captured) == 920
     # the oil boiler's readings are a third party's: 29 of its messages (43 before 4.11.0) (fault memory entries, some parameters)
     # were not captured (the installer parameters of the WTC-A 12.00 are, from 4.13.0);
     # every other readable message was

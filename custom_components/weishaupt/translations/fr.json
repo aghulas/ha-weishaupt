@@ -823,11 +823,17 @@
       "gas_boiler_a_status_burnerheating": {
         "name": "Brûleur demandé pour le chauffage"
       },
+      "gas_boiler_a_status_dhwoperation": {
+        "name": "Mode eau chaude"
+      },
       "gas_boiler_a_status_error": {
         "name": "Défaut"
       },
       "gas_boiler_a_status_flame": {
         "name": "Flamme"
+      },
+      "gas_boiler_a_status_frostprotection": {
+        "name": "Protection hors-gel active"
       },
       "gas_boiler_a_status_gasvalve1": {
         "name": "Vanne gaz 1"

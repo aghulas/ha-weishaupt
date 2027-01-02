@@ -823,11 +823,17 @@
       "gas_boiler_a_status_burnerheating": {
         "name": "Brander gevraagd voor verwarming"
       },
+      "gas_boiler_a_status_dhwoperation": {
+        "name": "Warmwaterbedrijf"
+      },
       "gas_boiler_a_status_error": {
         "name": "Fout"
       },
       "gas_boiler_a_status_flame": {
         "name": "Vlam"
+      },
+      "gas_boiler_a_status_frostprotection": {
+        "name": "Vorstbeveiliging actief"
       },
       "gas_boiler_a_status_gasvalve1": {
         "name": "Gasventiel 1"

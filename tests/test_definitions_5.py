@@ -2,7 +2,7 @@
 4.13, and what ebusd lists and answers with them, are made here by taking the changes back.
 
 - `Status` of the WTC-A 12.00 and 03.15 (`ga12`, `ga315`): `burnerrunning` becomes `burnerheating`, `ukn2_8` becomes
-  `error`, a list of values; the phases 7 and 8 have other names, 9 is gone. `PowerDemand`: `ukn2` becomes `action`, a list of values. Each names the field it was
+  `error`, `ukn3_5` `frostprotection` and `ukn3_8` `dhwoperation`, lists of values; the phases 7 and 8 have other names, 9 is gone. `PowerDemand`: `ukn2` becomes `action`, a list of values. Each names the field it was
   (`renamed_from`).
 - `HcMode` of the heating modules gets `dhwsettemp` before `opmode`: every later value moves by one place.
 
@@ -56,7 +56,8 @@ def definitions_4() -> dict:
             message["fields"].remove(fields["dhwsettemp"])
             continue
         renamed = {"action": "ukn2"} if message["name"] == "PowerDemand" else {
-            "error": "ukn2_8", "burnerheating": "burnerrunning"}
+            "error": "ukn2_8", "burnerheating": "burnerrunning",
+            "frostprotection": "ukn3_5", "dhwoperation": "ukn3_8"}
         for new, old in renamed.items():
             fld = fields[new]
             assert fld.pop("renamed_from") == old, key
@@ -93,6 +94,8 @@ class Bus:
     """The simulated ebusd, on the definitions 4.x or 5.0.0."""
 
     CSV = {"Status": ((",error,m,BI7,0=off;1=on,", ",ukn2_8,m,BI7,,"), (",burnerheating,", ",burnerrunning,"),
+                      (",frostprotection,m,BI4:1,0=off;1=on,", ",ukn3_5,m,BI4:1,,"),
+                      (",dhwoperation,m,BI7,0=off;1=on,", ",ukn3_8,m,BI7,,"),
                       (";7=GasValveCheck;8=PostPurge,", ";7=GasValve1Check;8=GasValve2Check;9=PostPurge,")),
            "PowerDemand": ((",action,m,UCH," + ";".join(f"{r}={n}" for r, n in ACTIONS.items()) + ",", ",ukn2,m,UCH,,"),),
            "HcMode": ((",dhwsettemp,m,D1C,,°C,", ",ign2,m,IGN:1,,,"),)}
@@ -122,8 +125,9 @@ class Bus:
                 number = {n: raw for raw, n in ACTIONS.items()}
                 values[names.index("action")] = number.get(values[names.index("action")], values[names.index("action")])
             else:
-                at, phase = names.index("error"), names.index("operatingphase")
-                values[at] = {"off": "0", "on": "1"}[values[at]]
+                phase = names.index("operatingphase")
+                for at in map(names.index, ("error", "frostprotection", "dhwoperation")):
+                    values[at] = {"off": "0", "on": "1"}[values[at]]
                 values[phase] = {"GasValveCheck": "GasValve1Check", "PostPurge": "GasValve2Check"}.get(
                     values[phase], values[phase])
             self.fake.reads[key] = ";".join(values)
@@ -173,6 +177,9 @@ def test_what_the_new_names_follow():
         burner, error = entities[f"{circuit}/Status/burnerheating"], entities[f"{circuit}/Status/error"]
         assert burner.platform == "binary_sensor" and burner.enabled_default and burner.later_key is None
         assert burner.former_key == f"{circuit}/Status/burnerrunning"
+        frost, dhw = entities[f"{circuit}/Status/frostprotection"], entities[f"{circuit}/Status/dhwoperation"]
+        assert frost.platform == dhw.platform == "binary_sensor" and frost.moved_from == "broadcast/KaStatus/ukn3_5"  # hidden there
+        assert dhw.moved_from == "broadcast/KaStatus/dhwpump"
         assert (burner.moved_from, error.moved_from) == ("broadcast/KaStatus/circpump", "broadcast/KaStatus/error")
     assert not any(key.endswith(("/PowerDemand/action", "/HcMode/dhwsettemp")) for key in entities)  # hidden
     assert not any(d.later_key for d in model.value_entities)

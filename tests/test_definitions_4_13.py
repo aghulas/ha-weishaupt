@@ -10,7 +10,8 @@ def test_two_readings_of_the_wtc_a_12_00_are_public():
     for circuit in ("ga12", "ga12_2", "ga12_3", "ga12_4", "ga12_5"):
         for message in ("AutomatFlueGasTemp", "AutomatChangeoverValve"):
             assert f"{circuit}/{message}" in model.messages and f"{circuit}/{message}" not in model.hypotheses
-        assert f"{circuit}/AutomatDemandBits" in model.hypotheses
+        # a hypothesis until 5.0.0, which shows its hot-water bit
+        assert f"{circuit}/AutomatDemandBits" in model.messages and f"{circuit}/AutomatDemandBits" not in model.hypotheses
 
 
 def test_the_settings_named_for_a_write_trial():

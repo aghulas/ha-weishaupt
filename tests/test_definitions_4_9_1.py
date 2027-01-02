@@ -76,7 +76,7 @@ async def _start(hass, fake):
 
 def test_the_release():
     model = Model.load()
-    assert release_of(model.version) == "5.0.0" and model.commit == "345b2d6e"
+    assert release_of(model.version) == "5.0.0" and model.commit == "987b381c"
     keys = {f"{c}/{key.split('/')[1]}" for c in CIRCUITS for key in (LOCK, VALVE, DEMAND)}
     assert keys <= set(model.messages) and not keys & set(model.hypotheses)
     assert not any(model.messages[key].write for key in keys)

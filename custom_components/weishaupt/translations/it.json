@@ -823,11 +823,17 @@
       "gas_boiler_a_status_burnerheating": {
         "name": "Bruciatore richiesto per il riscaldamento"
       },
+      "gas_boiler_a_status_dhwoperation": {
+        "name": "Funzionamento ACS"
+      },
       "gas_boiler_a_status_error": {
         "name": "Guasto"
       },
       "gas_boiler_a_status_flame": {
         "name": "Fiamma"
+      },
+      "gas_boiler_a_status_frostprotection": {
+        "name": "Protezione antigelo attiva"
       },
       "gas_boiler_a_status_gasvalve1": {
         "name": "Valvola gas 1"

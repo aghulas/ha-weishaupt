@@ -4,7 +4,7 @@ The release notes on GitHub give each version in full; here only what changed wh
 
 From 2027.1.0 on, the number is the year, the month and a count, as in Home Assistant.
 
-- Next version, with the definitions 5.0.0: **the settings of room unit 2 that room unit 1 keeps are changed from either page**; the change is written to room unit 1
+- 2027.1.3 (2027-01-02), with the definitions 5.0.0: **the settings of room unit 2 that room unit 1 keeps are changed from either page**; the change is written to room unit 1
   and both heating circuits follow. The order of two boilers (533, 534: two places, one after the other) and the function of input H1 of the heating modules 2 and 3 can be changed.
   **30 settings of the boilers WTC-GB** (P13 to P18, P20, P23, P30 to P32, P34, P36 to P38, P40 to P51, P70, A14, A33; P13, P16, P17, A14 and A33 never tried on a real boiler) can be changed in the panel, through a bridge that offers them and
   only once its option `boiler_writes_enabled` is on.

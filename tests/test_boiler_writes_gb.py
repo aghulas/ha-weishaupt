@@ -10,6 +10,7 @@ import pytest
 
 from custom_components.weishaupt.boiler_writes import REFUSALS
 from custom_components.weishaupt.guard import REASONS, WriteRefused
+from custom_components.weishaupt.writes import in_order
 from custom_components.weishaupt.model import Model, same_number, signed_values
 from custom_components.weishaupt.panel import tree
 from custom_components.weishaupt.writer import ConfirmationPending
@@ -26,7 +27,8 @@ SETTINGS = {
     "DHWSwitchDiff": ("-5", "-4"), "ServiceInterval": (4000, 4100),
     "BurnerBlockingTime": (0, 5), "PumpControlDiff": (2, 3), "FunctionMFA2": ("FeedPump", "HeatingPump"),
     "FunctionVA1": ("HeatingPumpByRoomUnit", "FeedPump"), "FunctionH1": ("HeatingReducedNormal", "HeatingRelease"),
-    "FunctionH2": ("DHWRelease", "BurnerLock"), "FunctionMFA1": ("FeedPump", "FaultSignal")}
+    "FunctionH2": ("DHWRelease", "BurnerLock"), "FunctionMFA1": ("FeedPump", "FaultSignal"),
+    "FrostProtectionTemp": ("5", "4"), "LoadMin": (23, 24), "LoadMaxHeating": (100, 99), "LoadMaxDHW": (100, 99)}
 
 
 def _offer(message: dict) -> dict:
@@ -134,3 +136,12 @@ def test_every_refusal_of_the_bridge_has_its_text():
         for code in REFUSALS:
             told[code]["message"].format(setting="x", reason="y", current="z")
     assert "damper" in str(WriteRefused("boiler_damper", setting="bc1/FunctionH1"))
+
+
+def test_a_list_of_numbers_is_offered_by_value():
+    """P23 is stored plus 4 in five bits: -10 is 26, after 10, which is 14. A list of words keeps the order of the device."""
+    messages = bundled()["messages"]
+    frost, output = ({int(raw): told for raw, told in next(f for f in messages[f"bc2/{name}"]["fields"] if f.get("values"))["values"].items()}
+                     for name in ("FrostProtectionTemp", "FunctionMFA2"))
+    assert [name for _, name in in_order(frost)] == [str(n) for n in range(-10, 11)]
+    assert [raw for raw, _ in in_order(output)] == sorted(output)

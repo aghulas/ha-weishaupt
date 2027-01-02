@@ -67,7 +67,7 @@ from .programs import DayError, Program, SlotSpec, format_day, parse_day, progra
 from .guard import MAX_PER_HOUR, WriteGuard, WriteRefused, hourly_limit, read_service_tool_state
 from .model import MODULE_REASON, ROOM_OR_MODULE, Message, in_language, language_of, signed_values, single_setting
 from .put_back import Plan, PutBack
-from .writes import (BOILER_REASON, LinkedSetting, TimeSpec, WriteSpec, boiler_addresses, capability, linked, side_effects,
+from .writes import (BOILER_REASON, LinkedSetting, TimeSpec, WriteSpec, boiler_addresses, capability, in_order, linked, side_effects,
                      write_specs)
 
 if TYPE_CHECKING:
@@ -717,7 +717,7 @@ class Writer:
     def _allowed(spec: WriteSpec, language: str) -> str:
         """The values the setting takes: its range and step, or the entries of its value list that may be written."""
         if spec.values is not None:
-            return ", ".join(_text(spec, raw, language) for raw in sorted(spec.values))
+            return ", ".join(_text(spec, raw, language) for raw, _ in in_order(spec.values))
         word, step = RANGE_WORDS[language]
         return f"{_text(spec, spec.minimum)} {word} {_text(spec, spec.maximum)}, {step} {Writer._step(spec, language)}"
 

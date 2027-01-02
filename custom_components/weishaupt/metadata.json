@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "5.0.0-rc.6",
-  "commit": "67dbe223",
-  "messages": 3665,
-  "csv_lines": 4181,
-  "loaded_by_ebusd": 4252,
-  "sidecar_sha256": "e0f3210278562970b31937814328495ae18325935598e23f67daa160df852db0"
+  "version": "5.0.0-rc.7",
+  "commit": "090f6b13",
+  "messages": 3673,
+  "csv_lines": 4197,
+  "loaded_by_ebusd": 4268,
+  "sidecar_sha256": "a420b9c98408960b4052285fe54ebd8c36d86725746b14cdea5f85ece2be382a"
  },
  "languages": [
   "en",
@@ -22656,6 +22656,601 @@
       "nl": "Regelverschil pomp, open verdeler of platenwisselaar (P47)",
       "pl": "Różnica regulacji pompy, sprzęgło lub wymiennik (P47)",
       "it": "Differenza di regolazione pompa, separatore o scambiatore (P47)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/FrostProtectionTemp": {
+   "circuit": "bc1",
+   "name": "FrostProtectionTemp",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: frost protection of the installation (P23)",
+    "fr": "Réglage : protection hors-gel de l'installation (P23)",
+    "de": "Einstellung: Anlagenfrostschutz (P23)",
+    "nl": "Instelling: vorstbeveiliging installatie (P23)",
+    "pl": "Ustawienie: ochrona instalacji przed zamarzaniem (P23)",
+    "it": "Impostazione: protezione antigelo impianto (P23)"
+   },
+   "description": {
+    "en": "frost protection of the installation (parameter P23)",
+    "fr": "protection hors-gel de l'installation (paramètre P23)",
+    "de": "Anlagenfrostschutz (Parameter P23)",
+    "nl": "vorstbeveiliging van de installatie (parameter P23)",
+    "pl": "ochrona instalacji przed zamarzaniem (parametr P23)",
+    "it": "protezione antigelo dell'impianto (parametro P23)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 66,
+     "bits": 5
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:5",
+     "unit": "°C",
+     "values": {
+      "26": "-10",
+      "27": "-9",
+      "28": "-8",
+      "29": "-7",
+      "30": "-6",
+      "31": "-5",
+      "0": "-4",
+      "1": "-3",
+      "2": "-2",
+      "3": "-1",
+      "4": "0",
+      "5": "1",
+      "6": "2",
+      "7": "3",
+      "8": "4",
+      "9": "5",
+      "10": "6",
+      "11": "7",
+      "12": "8",
+      "13": "9",
+      "14": "10"
+     },
+     "value_labels": {
+      "26": {
+       "en": "-10",
+       "fr": "-10",
+       "de": "-10",
+       "nl": "-10",
+       "pl": "-10",
+       "it": "-10"
+      },
+      "27": {
+       "en": "-9",
+       "fr": "-9",
+       "de": "-9",
+       "nl": "-9",
+       "pl": "-9",
+       "it": "-9"
+      },
+      "28": {
+       "en": "-8",
+       "fr": "-8",
+       "de": "-8",
+       "nl": "-8",
+       "pl": "-8",
+       "it": "-8"
+      },
+      "29": {
+       "en": "-7",
+       "fr": "-7",
+       "de": "-7",
+       "nl": "-7",
+       "pl": "-7",
+       "it": "-7"
+      },
+      "30": {
+       "en": "-6",
+       "fr": "-6",
+       "de": "-6",
+       "nl": "-6",
+       "pl": "-6",
+       "it": "-6"
+      },
+      "31": {
+       "en": "-5",
+       "fr": "-5",
+       "de": "-5",
+       "nl": "-5",
+       "pl": "-5",
+       "it": "-5"
+      },
+      "0": {
+       "en": "-4",
+       "fr": "-4",
+       "de": "-4",
+       "nl": "-4",
+       "pl": "-4",
+       "it": "-4"
+      },
+      "1": {
+       "en": "-3",
+       "fr": "-3",
+       "de": "-3",
+       "nl": "-3",
+       "pl": "-3",
+       "it": "-3"
+      },
+      "2": {
+       "en": "-2",
+       "fr": "-2",
+       "de": "-2",
+       "nl": "-2",
+       "pl": "-2",
+       "it": "-2"
+      },
+      "3": {
+       "en": "-1",
+       "fr": "-1",
+       "de": "-1",
+       "nl": "-1",
+       "pl": "-1",
+       "it": "-1"
+      },
+      "4": {
+       "en": "0",
+       "fr": "0",
+       "de": "0",
+       "nl": "0",
+       "pl": "0",
+       "it": "0"
+      },
+      "5": {
+       "en": "1",
+       "fr": "1",
+       "de": "1",
+       "nl": "1",
+       "pl": "1",
+       "it": "1"
+      },
+      "6": {
+       "en": "2",
+       "fr": "2",
+       "de": "2",
+       "nl": "2",
+       "pl": "2",
+       "it": "2"
+      },
+      "7": {
+       "en": "3",
+       "fr": "3",
+       "de": "3",
+       "nl": "3",
+       "pl": "3",
+       "it": "3"
+      },
+      "8": {
+       "en": "4",
+       "fr": "4",
+       "de": "4",
+       "nl": "4",
+       "pl": "4",
+       "it": "4"
+      },
+      "9": {
+       "en": "5",
+       "fr": "5",
+       "de": "5",
+       "nl": "5",
+       "pl": "5",
+       "it": "5"
+      },
+      "10": {
+       "en": "6",
+       "fr": "6",
+       "de": "6",
+       "nl": "6",
+       "pl": "6",
+       "it": "6"
+      },
+      "11": {
+       "en": "7",
+       "fr": "7",
+       "de": "7",
+       "nl": "7",
+       "pl": "7",
+       "it": "7"
+      },
+      "12": {
+       "en": "8",
+       "fr": "8",
+       "de": "8",
+       "nl": "8",
+       "pl": "8",
+       "it": "8"
+      },
+      "13": {
+       "en": "9",
+       "fr": "9",
+       "de": "9",
+       "nl": "9",
+       "pl": "9",
+       "it": "9"
+      },
+      "14": {
+       "en": "10",
+       "fr": "10",
+       "de": "10",
+       "nl": "10",
+       "pl": "10",
+       "it": "10"
+      }
+     },
+     "description": {
+      "en": "frost protection of the installation (parameter P23)",
+      "fr": "protection hors-gel de l'installation (paramètre P23)",
+      "de": "Anlagenfrostschutz (Parameter P23)",
+      "nl": "vorstbeveiliging van de installatie (parameter P23)",
+      "pl": "ochrona instalacji przed zamarzaniem (parametr P23)",
+      "it": "protezione antigelo dell'impianto (parametro P23)"
+     },
+     "label": {
+      "en": "Frost protection of the installation (P23)",
+      "fr": "Protection hors-gel de l'installation (P23)",
+      "de": "Anlagenfrostschutz (P23)",
+      "nl": "Vorstbeveiliging installatie (P23)",
+      "pl": "Ochrona instalacji przed zamarzaniem (P23)",
+      "it": "Protezione antigelo impianto (P23)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/LoadMin": {
+   "circuit": "bc1",
+   "name": "LoadMin",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: minimum boiler rating (P36)",
+    "fr": "Réglage : puissance minimale chaudière (P36)",
+    "de": "Einstellung: minimale Leistung (P36)",
+    "nl": "Instelling: minimaal vermogen (P36)",
+    "pl": "Ustawienie: minimalna moc kotła (P36)",
+    "it": "Impostazione: potenza minima caldaia (P36)"
+   },
+   "description": {
+    "en": "minimum boiler rating (parameter P36)",
+    "fr": "puissance minimale de la chaudière (paramètre P36)",
+    "de": "minimale Leistung des Kessels (Parameter P36)",
+    "nl": "minimaal vermogen van de ketel (parameter P36)",
+    "pl": "minimalna moc kotła (parametr P36)",
+    "it": "potenza minima caldaia (parametro P36)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 22,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P36 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 45
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "minimum boiler rating (parameter P36)",
+      "fr": "puissance minimale de la chaudière (paramètre P36)",
+      "de": "minimale Leistung des Kessels (Parameter P36)",
+      "nl": "minimaal vermogen van de ketel (parameter P36)",
+      "pl": "minimalna moc kotła (parametr P36)",
+      "it": "potenza minima caldaia (parametro P36)"
+     },
+     "label": {
+      "en": "Minimum boiler rating (P36)",
+      "fr": "Puissance minimale chaudière (P36)",
+      "de": "Minimale Leistung (P36)",
+      "nl": "Minimaal vermogen (P36)",
+      "pl": "Minimalna moc kotła (P36)",
+      "it": "Potenza minima caldaia (P36)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/LoadMaxHeating": {
+   "circuit": "bc1",
+   "name": "LoadMaxHeating",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: maximum rating, heating (P37)",
+    "fr": "Réglage : puissance maximale, chauffage (P37)",
+    "de": "Einstellung: maximale Leistung Heizbetrieb (P37)",
+    "nl": "Instelling: maximaal vermogen verwarming (P37)",
+    "pl": "Ustawienie: maksymalna moc, ogrzewanie (P37)",
+    "it": "Impostazione: potenza massima, riscaldamento (P37)"
+   },
+   "description": {
+    "en": "maximum rating in heating operation (parameter P37)",
+    "fr": "puissance maximale en mode chauffage (paramètre P37)",
+    "de": "maximale Leistung Heizbetrieb (Parameter P37)",
+    "nl": "maximaal vermogen verwarming (parameter P37)",
+    "pl": "maksymalna moc w trybie ogrzewania (parametr P37)",
+    "it": "potenza massima in funzionamento riscaldamento (parametro P37)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 22,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P37 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 47
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "maximum rating in heating operation (parameter P37)",
+      "fr": "puissance maximale en mode chauffage (paramètre P37)",
+      "de": "maximale Leistung Heizbetrieb (Parameter P37)",
+      "nl": "maximaal vermogen verwarming (parameter P37)",
+      "pl": "maksymalna moc w trybie ogrzewania (parametr P37)",
+      "it": "potenza massima in funzionamento riscaldamento (parametro P37)"
+     },
+     "label": {
+      "en": "Maximum rating, heating (P37)",
+      "fr": "Puissance maximale, chauffage (P37)",
+      "de": "Maximale Leistung Heizbetrieb (P37)",
+      "nl": "Maximaal vermogen verwarming (P37)",
+      "pl": "Maksymalna moc, ogrzewanie (P37)",
+      "it": "Potenza massima, riscaldamento (P37)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc1/LoadMaxDHW": {
+   "circuit": "bc1",
+   "name": "LoadMaxDHW",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: maximum rating, hot water (P38)",
+    "fr": "Réglage : puissance maximale, ECS (P38)",
+    "de": "Einstellung: maximale Leistung Warmwasserbetrieb (P38)",
+    "nl": "Instelling: maximaal vermogen warm water (P38)",
+    "pl": "Ustawienie: maksymalna moc, CWU (P38)",
+    "it": "Impostazione: potenza massima, acqua calda sanitaria (P38)"
+   },
+   "description": {
+    "en": "maximum rating in hot-water operation (parameter P38)",
+    "fr": "puissance maximale en mode ECS (paramètre P38)",
+    "de": "maximale Leistung Warmwasserbetrieb (Parameter P38)",
+    "nl": "maximaal vermogen warm water (parameter P38)",
+    "pl": "maksymalna moc w trybie CWU (parametr P38)",
+    "it": "potenza massima in funzionamento ACS (parametro P38)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 22,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P38 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 63
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "maximum rating in hot-water operation (parameter P38)",
+      "fr": "puissance maximale en mode ECS (paramètre P38)",
+      "de": "maximale Leistung Warmwasserbetrieb (Parameter P38)",
+      "nl": "maximaal vermogen warm water (parameter P38)",
+      "pl": "maksymalna moc w trybie CWU (parametr P38)",
+      "it": "potenza massima in funzionamento ACS (parametro P38)"
+     },
+     "label": {
+      "en": "Maximum rating, hot water (P38)",
+      "fr": "Puissance maximale, ECS (P38)",
+      "de": "Maximale Leistung Warmwasserbetrieb (P38)",
+      "nl": "Maximaal vermogen warm water (P38)",
+      "pl": "Maksymalna moc, CWU (P38)",
+      "it": "Potenza massima, acqua calda sanitaria (P38)"
      },
      "kind": "setting"
     }
@@ -139127,6 +139722,601 @@
       "nl": "Regelverschil pomp, open verdeler of platenwisselaar (P47)",
       "pl": "Różnica regulacji pompy, sprzęgło lub wymiennik (P47)",
       "it": "Differenza di regolazione pompa, separatore o scambiatore (P47)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/FrostProtectionTemp": {
+   "circuit": "bc2",
+   "name": "FrostProtectionTemp",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: frost protection of the installation (P23)",
+    "fr": "Réglage : protection hors-gel de l'installation (P23)",
+    "de": "Einstellung: Anlagenfrostschutz (P23)",
+    "nl": "Instelling: vorstbeveiliging installatie (P23)",
+    "pl": "Ustawienie: ochrona instalacji przed zamarzaniem (P23)",
+    "it": "Impostazione: protezione antigelo impianto (P23)"
+   },
+   "description": {
+    "en": "frost protection of the installation (parameter P23)",
+    "fr": "protection hors-gel de l'installation (paramètre P23)",
+    "de": "Anlagenfrostschutz (Parameter P23)",
+    "nl": "vorstbeveiliging van de installatie (parameter P23)",
+    "pl": "ochrona instalacji przed zamarzaniem (parametr P23)",
+    "it": "protezione antigelo dell'impianto (parametro P23)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "bc-packed-parameters",
+    "bc-packed-parameters-simulator-2026-12-24"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "stored": {
+     "address": 66,
+     "bits": 5
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "BI0:5",
+     "unit": "°C",
+     "values": {
+      "26": "-10",
+      "27": "-9",
+      "28": "-8",
+      "29": "-7",
+      "30": "-6",
+      "31": "-5",
+      "0": "-4",
+      "1": "-3",
+      "2": "-2",
+      "3": "-1",
+      "4": "0",
+      "5": "1",
+      "6": "2",
+      "7": "3",
+      "8": "4",
+      "9": "5",
+      "10": "6",
+      "11": "7",
+      "12": "8",
+      "13": "9",
+      "14": "10"
+     },
+     "value_labels": {
+      "26": {
+       "en": "-10",
+       "fr": "-10",
+       "de": "-10",
+       "nl": "-10",
+       "pl": "-10",
+       "it": "-10"
+      },
+      "27": {
+       "en": "-9",
+       "fr": "-9",
+       "de": "-9",
+       "nl": "-9",
+       "pl": "-9",
+       "it": "-9"
+      },
+      "28": {
+       "en": "-8",
+       "fr": "-8",
+       "de": "-8",
+       "nl": "-8",
+       "pl": "-8",
+       "it": "-8"
+      },
+      "29": {
+       "en": "-7",
+       "fr": "-7",
+       "de": "-7",
+       "nl": "-7",
+       "pl": "-7",
+       "it": "-7"
+      },
+      "30": {
+       "en": "-6",
+       "fr": "-6",
+       "de": "-6",
+       "nl": "-6",
+       "pl": "-6",
+       "it": "-6"
+      },
+      "31": {
+       "en": "-5",
+       "fr": "-5",
+       "de": "-5",
+       "nl": "-5",
+       "pl": "-5",
+       "it": "-5"
+      },
+      "0": {
+       "en": "-4",
+       "fr": "-4",
+       "de": "-4",
+       "nl": "-4",
+       "pl": "-4",
+       "it": "-4"
+      },
+      "1": {
+       "en": "-3",
+       "fr": "-3",
+       "de": "-3",
+       "nl": "-3",
+       "pl": "-3",
+       "it": "-3"
+      },
+      "2": {
+       "en": "-2",
+       "fr": "-2",
+       "de": "-2",
+       "nl": "-2",
+       "pl": "-2",
+       "it": "-2"
+      },
+      "3": {
+       "en": "-1",
+       "fr": "-1",
+       "de": "-1",
+       "nl": "-1",
+       "pl": "-1",
+       "it": "-1"
+      },
+      "4": {
+       "en": "0",
+       "fr": "0",
+       "de": "0",
+       "nl": "0",
+       "pl": "0",
+       "it": "0"
+      },
+      "5": {
+       "en": "1",
+       "fr": "1",
+       "de": "1",
+       "nl": "1",
+       "pl": "1",
+       "it": "1"
+      },
+      "6": {
+       "en": "2",
+       "fr": "2",
+       "de": "2",
+       "nl": "2",
+       "pl": "2",
+       "it": "2"
+      },
+      "7": {
+       "en": "3",
+       "fr": "3",
+       "de": "3",
+       "nl": "3",
+       "pl": "3",
+       "it": "3"
+      },
+      "8": {
+       "en": "4",
+       "fr": "4",
+       "de": "4",
+       "nl": "4",
+       "pl": "4",
+       "it": "4"
+      },
+      "9": {
+       "en": "5",
+       "fr": "5",
+       "de": "5",
+       "nl": "5",
+       "pl": "5",
+       "it": "5"
+      },
+      "10": {
+       "en": "6",
+       "fr": "6",
+       "de": "6",
+       "nl": "6",
+       "pl": "6",
+       "it": "6"
+      },
+      "11": {
+       "en": "7",
+       "fr": "7",
+       "de": "7",
+       "nl": "7",
+       "pl": "7",
+       "it": "7"
+      },
+      "12": {
+       "en": "8",
+       "fr": "8",
+       "de": "8",
+       "nl": "8",
+       "pl": "8",
+       "it": "8"
+      },
+      "13": {
+       "en": "9",
+       "fr": "9",
+       "de": "9",
+       "nl": "9",
+       "pl": "9",
+       "it": "9"
+      },
+      "14": {
+       "en": "10",
+       "fr": "10",
+       "de": "10",
+       "nl": "10",
+       "pl": "10",
+       "it": "10"
+      }
+     },
+     "description": {
+      "en": "frost protection of the installation (parameter P23)",
+      "fr": "protection hors-gel de l'installation (paramètre P23)",
+      "de": "Anlagenfrostschutz (Parameter P23)",
+      "nl": "vorstbeveiliging van de installatie (parameter P23)",
+      "pl": "ochrona instalacji przed zamarzaniem (parametr P23)",
+      "it": "protezione antigelo dell'impianto (parametro P23)"
+     },
+     "label": {
+      "en": "Frost protection of the installation (P23)",
+      "fr": "Protection hors-gel de l'installation (P23)",
+      "de": "Anlagenfrostschutz (P23)",
+      "nl": "Vorstbeveiliging installatie (P23)",
+      "pl": "Ochrona instalacji przed zamarzaniem (P23)",
+      "it": "Protezione antigelo impianto (P23)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/LoadMin": {
+   "circuit": "bc2",
+   "name": "LoadMin",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: minimum boiler rating (P36)",
+    "fr": "Réglage : puissance minimale chaudière (P36)",
+    "de": "Einstellung: minimale Leistung (P36)",
+    "nl": "Instelling: minimaal vermogen (P36)",
+    "pl": "Ustawienie: minimalna moc kotła (P36)",
+    "it": "Impostazione: potenza minima caldaia (P36)"
+   },
+   "description": {
+    "en": "minimum boiler rating (parameter P36)",
+    "fr": "puissance minimale de la chaudière (paramètre P36)",
+    "de": "minimale Leistung des Kessels (Parameter P36)",
+    "nl": "minimaal vermogen van de ketel (parameter P36)",
+    "pl": "minimalna moc kotła (parametr P36)",
+    "it": "potenza minima caldaia (parametro P36)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 22,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P36 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 45
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "minimum boiler rating (parameter P36)",
+      "fr": "puissance minimale de la chaudière (paramètre P36)",
+      "de": "minimale Leistung des Kessels (Parameter P36)",
+      "nl": "minimaal vermogen van de ketel (parameter P36)",
+      "pl": "minimalna moc kotła (parametr P36)",
+      "it": "potenza minima caldaia (parametro P36)"
+     },
+     "label": {
+      "en": "Minimum boiler rating (P36)",
+      "fr": "Puissance minimale chaudière (P36)",
+      "de": "Minimale Leistung (P36)",
+      "nl": "Minimaal vermogen (P36)",
+      "pl": "Minimalna moc kotła (P36)",
+      "it": "Potenza minima caldaia (P36)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/LoadMaxHeating": {
+   "circuit": "bc2",
+   "name": "LoadMaxHeating",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: maximum rating, heating (P37)",
+    "fr": "Réglage : puissance maximale, chauffage (P37)",
+    "de": "Einstellung: maximale Leistung Heizbetrieb (P37)",
+    "nl": "Instelling: maximaal vermogen verwarming (P37)",
+    "pl": "Ustawienie: maksymalna moc, ogrzewanie (P37)",
+    "it": "Impostazione: potenza massima, riscaldamento (P37)"
+   },
+   "description": {
+    "en": "maximum rating in heating operation (parameter P37)",
+    "fr": "puissance maximale en mode chauffage (paramètre P37)",
+    "de": "maximale Leistung Heizbetrieb (Parameter P37)",
+    "nl": "maximaal vermogen verwarming (parameter P37)",
+    "pl": "maksymalna moc w trybie ogrzewania (parametr P37)",
+    "it": "potenza massima in funzionamento riscaldamento (parametro P37)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 22,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P37 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 47
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "maximum rating in heating operation (parameter P37)",
+      "fr": "puissance maximale en mode chauffage (paramètre P37)",
+      "de": "maximale Leistung Heizbetrieb (Parameter P37)",
+      "nl": "maximaal vermogen verwarming (parameter P37)",
+      "pl": "maksymalna moc w trybie ogrzewania (parametr P37)",
+      "it": "potenza massima in funzionamento riscaldamento (parametro P37)"
+     },
+     "label": {
+      "en": "Maximum rating, heating (P37)",
+      "fr": "Puissance maximale, chauffage (P37)",
+      "de": "Maximale Leistung Heizbetrieb (P37)",
+      "nl": "Maximaal vermogen verwarming (P37)",
+      "pl": "Maksymalna moc, ogrzewanie (P37)",
+      "it": "Potenza massima, riscaldamento (P37)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "bc2/LoadMaxDHW": {
+   "circuit": "bc2",
+   "name": "LoadMaxDHW",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Setting: maximum rating, hot water (P38)",
+    "fr": "Réglage : puissance maximale, ECS (P38)",
+    "de": "Einstellung: maximale Leistung Warmwasserbetrieb (P38)",
+    "nl": "Instelling: maximaal vermogen warm water (P38)",
+    "pl": "Ustawienie: maksymalna moc, CWU (P38)",
+    "it": "Impostazione: potenza massima, acqua calda sanitaria (P38)"
+   },
+   "description": {
+    "en": "maximum rating in hot-water operation (parameter P38)",
+    "fr": "puissance maximale en mode ECS (paramètre P38)",
+    "de": "maximale Leistung Warmwasserbetrieb (Parameter P38)",
+    "nl": "maximaal vermogen warm water (parameter P38)",
+    "pl": "maksymalna moc w trybie CWU (parametr P38)",
+    "it": "potenza massima in funzionamento ACS (parametro P38)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "bc-settings-memory-write-simulated-2027-01-02",
+    "bc-p32-memory-write-2027-01-01",
+    "bc-installer-parameters",
+    "bc-parameter-block-check-byte",
+    "vendor-tool-simulator-2026-12-22"
+   ],
+   "compose": false,
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "boiler",
+    "proof": "family",
+    "open": [
+     "not-tried",
+     "regulation-follows"
+    ],
+    "level": "boiler",
+    "min": 22,
+    "max": 100,
+    "step": 1,
+    "range_source": "parameter P38 of the manual 83251704 (pp. 46 to 49), the checks of the vendor tool before a write",
+    "stored": {
+     "address": 63
+    },
+    "proof_slot": "SupplySwitchDiff"
+   },
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "description": {
+      "en": "maximum rating in hot-water operation (parameter P38)",
+      "fr": "puissance maximale en mode ECS (paramètre P38)",
+      "de": "maximale Leistung Warmwasserbetrieb (Parameter P38)",
+      "nl": "maximaal vermogen warm water (parameter P38)",
+      "pl": "maksymalna moc w trybie CWU (parametr P38)",
+      "it": "potenza massima in funzionamento ACS (parametro P38)"
+     },
+     "label": {
+      "en": "Maximum rating, hot water (P38)",
+      "fr": "Puissance maximale, ECS (P38)",
+      "de": "Maximale Leistung Warmwasserbetrieb (P38)",
+      "nl": "Maximaal vermogen warm water (P38)",
+      "pl": "Maksymalna moc, CWU (P38)",
+      "it": "Potenza massima, acqua calda sanitaria (P38)"
      },
      "kind": "setting"
     }
@@ -652814,6 +654004,7 @@
    "bc1/PumpControlMode",
    "bc1/FunctionMFA2",
    "bc1/FunctionVA1",
+   "bc1/FrostProtectionTemp",
    "bc1/FunctionH1",
    "bc1/FunctionH2",
    "bc1/FunctionMFA1",
@@ -652841,6 +654032,7 @@
    "bc2/PumpControlMode",
    "bc2/FunctionMFA2",
    "bc2/FunctionVA1",
+   "bc2/FrostProtectionTemp",
    "bc2/FunctionH1",
    "bc2/FunctionH2",
    "bc2/FunctionMFA1",
@@ -652894,6 +654086,7 @@
    "bc1/PumpControlMode",
    "bc1/FunctionMFA2",
    "bc1/FunctionVA1",
+   "bc1/FrostProtectionTemp",
    "bc1/FunctionH1",
    "bc1/FunctionH2",
    "bc1/FunctionMFA1",
@@ -652929,6 +654122,7 @@
    "bc2/PumpControlMode",
    "bc2/FunctionMFA2",
    "bc2/FunctionVA1",
+   "bc2/FrostProtectionTemp",
    "bc2/FunctionH1",
    "bc2/FunctionH2",
    "bc2/FunctionMFA1",

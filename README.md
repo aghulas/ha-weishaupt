@@ -27,7 +27,7 @@ Your devices appear by themselves.
 
 | Device | See | Change |
 |---|---|---|
-| WTC gas boilers (WTC-GB, WTC-A) | yes | through the bridge, off by default: 24 settings of the WTC-GB, one of the WTC-A 03.15 |
+| WTC gas boilers (WTC-GB, WTC-A) | yes | through the bridge, off by default: 28 settings of the WTC-GB, one of the WTC-A 03.15 |
 | WTC-OB oil boiler | yes | no |
 | WCM-KA system manager, WCM-EM modules, WCM-FS room units | yes | yes, heating circuits 1 to 3 |
 | WRSol 2.0 solar controller | yes | no |

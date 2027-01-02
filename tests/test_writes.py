@@ -30,7 +30,7 @@ def specs(model, loaded):
     specs, refused, placeholders = write_specs(model, loaded)
     # settings the definitions give no range: read only. From 3.0.0 ControlVariation is a value list (a select);
     # from 3.9.0 the holiday years have the range 0 to 99: no setting is left without one
-    # 4.10.0: P42 of a boiler, and 24 settings of two WTC-GB, are written by the bridge's own sequence, never from here
+    # 4.10.0: P42 of a boiler, and 28 settings of two WTC-GB, are written by the bridge's own sequence, never from here
     assert {r.key: r.reason for r in refused if r.exposed} == dict.fromkeys({"ga315/PumpSpeedMin", *GB_KEYS}, BOILER_REASON)
     assert specs["fs1/ControlVariation"].values == {0: "ConstantFlow", 1: "Outside", 2: "OutsideAndRoom", 3: "Room"}
     # program slots and the date and time broadcast: writable in the definitions, not offered here

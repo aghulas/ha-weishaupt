@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "5.0.0-rc.6",
-  "commit": "67dbe223",
-  "messages": 3665
+  "version": "5.0.0-rc.7",
+  "commit": "090f6b13",
+  "messages": 3673
  },
  "verified": {
   "by": "ebusd",
@@ -11,7 +11,7 @@
   "loaded": "lot files only, no scan"
  },
  "coverage": {
-  "messages": 3665,
+  "messages": 3673,
   "covered": 988,
   "readings": 2069,
   "by_kind": {
@@ -24,7 +24,7 @@
     "covered": 45
    },
    "setting": {
-    "messages": 938,
+    "messages": 946,
     "covered": 288
    },
    "diagnostic": {
@@ -42,7 +42,7 @@
   },
   "by_device": {
    "boiler1": {
-    "messages": 80,
+    "messages": 84,
     "covered": 46
    },
    "gas-boiler-a": {
@@ -66,7 +66,7 @@
     "covered": 1
    },
    "boiler2": {
-    "messages": 80,
+    "messages": 84,
     "covered": 44
    },
    "gas-boiler-a-2": {
@@ -205,6 +205,10 @@
    "bc1/FunctionMFA2",
    "bc1/FunctionVA1",
    "bc1/PumpControlDiff",
+   "bc1/FrostProtectionTemp",
+   "bc1/LoadMin",
+   "bc1/LoadMaxHeating",
+   "bc1/LoadMaxDHW",
    "bc1/FunctionH1",
    "bc1/FunctionH2",
    "bc1/FunctionMFA1",
@@ -416,6 +420,10 @@
    "bc2/FunctionMFA2",
    "bc2/FunctionVA1",
    "bc2/PumpControlDiff",
+   "bc2/FrostProtectionTemp",
+   "bc2/LoadMin",
+   "bc2/LoadMaxHeating",
+   "bc2/LoadMaxDHW",
    "bc2/FunctionH1",
    "bc2/FunctionH2",
    "bc2/FunctionMFA1",

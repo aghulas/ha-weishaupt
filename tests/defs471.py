@@ -117,8 +117,9 @@ def load(fake, type_: str) -> None:
                 if f"{circuit}/{(line.split(',') + ['', '', ''])[2]}" in keys else line for line in text.splitlines())
 
 # the settings of the gas boilers WTC-GB 1 and 2 that the bridge writes (the WTC-GB has no write line in ebusd)
-# those no real boiler took yet; the last three only without a flue gas damper
-GB_UNTRIED = ("BurnerBlockingTime", "FunctionMFA2", "FunctionVA1", "PumpControlDiff", "FunctionH1", "FunctionH2", "FunctionMFA1")
+# those no real boiler took yet; `FunctionH1`, `FunctionH2` and `FunctionMFA1` only without a flue gas damper
+GB_UNTRIED = ("BurnerBlockingTime", "FunctionMFA2", "FunctionVA1", "PumpControlDiff", "FunctionH1", "FunctionH2", "FunctionMFA1",
+              "FrostProtectionTemp", "LoadMin", "LoadMaxHeating", "LoadMaxDHW")
 GB_SETTINGS = frozenset({
     *GB_UNTRIED,
     "DHWBoostTemp", "DHWSwitchDiff", "FlowReturnDiffTemp", "OutsideTempCorrection", "PumpContinuous", "PumpControlInterval",

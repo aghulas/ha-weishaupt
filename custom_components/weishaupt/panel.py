@@ -43,7 +43,7 @@ from .panel_snapshots import (
 from .programs import range_of_fields
 from .questions import ws_question_answered, ws_question_forget, ws_questions
 from .sensor import phase_number
-from .writes import TimeSpec, boiler_addresses
+from .writes import TimeSpec, boiler_addresses, in_order
 
 PANEL_URL = DOMAIN  # /weishaupt
 PANEL_ELEMENT = "weishaupt-panel"
@@ -631,7 +631,7 @@ def _writable(hub: Hub, message: Message, write, through: Message | None, fld: F
         "step": ranged.step if ranged else None,
         "options": None if spec is None or choices is None else [
             {"raw": raw, "name": name, "label": (spec.value_labels or {}).get(raw, {"en": name})}
-            for raw, name in sorted(choices.items())],
+            for raw, name in in_order(choices)],
     }
 
 

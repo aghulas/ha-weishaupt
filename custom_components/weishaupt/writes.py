@@ -80,6 +80,15 @@ def time_text(quarters: float) -> str:
     return f"{text}:{seconds % 60:02d}" if seconds % 60 else text
 
 
+def in_order(choices: dict[int, str]) -> list[tuple[int, str]]:
+    """The entries of a value list as they are offered: numbers by their value (the frost protection of a boiler holds
+    -10 above 10), anything else as the device counts it."""
+    try:
+        return sorted(choices.items(), key=lambda entry: float(entry[1]))
+    except ValueError:
+        return sorted(choices.items())
+
+
 @dataclass(frozen=True)
 class WriteSpec:
     """A writable setting, as the metadata describes it and ebusd loaded it."""

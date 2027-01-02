@@ -819,8 +819,8 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
 - **A write acknowledged is not always a value taken.** A device can acknowledge a write and keep its value, for
   example when it comes from another source address than the one the definitions give: the read-back shows it, and
   the integration reports *not taken over*.
-- **Boilers: 24 settings of the WTC-GB and one of the WTC-A 03.15, through the bridge only.** Of the WTC-GB, with the definitions
-  that carry them and a bridge that offers them: P13 to P18, P20, P30, P31, P32, P34, P40 to P51 and P70. Of the WTC-A of
+- **Boilers: 28 settings of the WTC-GB and one of the WTC-A 03.15, through the bridge only.** Of the WTC-GB, with the definitions
+  that carry them and a bridge that offers them: P13 to P18, P20, P23, P30, P31, P32, P34, P36 to P38, P40 to P51 and P70. Of the WTC-A of
   software 03.15: the minimum pump speed (P42). They need the bridge's option `boiler_writes_enabled` (off by default, on top of its
   two other switches; the integration never switches it on). They are changed in the panel only, after a confirmation: no entity, no
   action, no automation. The value has to be known first: read the page of the boiler once (*Read*). The bridge writes only while
@@ -831,8 +831,10 @@ write conditions in the definitions is read only. Details: [Writing settings](#w
   stay near it.
   - WTC-GB: P18, P20, P30, P31, P32, P40 to P46, P48 to P51 and P70 were each written and put back on one real boiler, without a fault, and its stored settings were the same at the
     end as before. **Whether the boiler then works with the new value was not seen.**
-  - WTC-GB: **P13 to P17, P34 and P47 were never written on a real boiler.** P13, P16 and P17 are offered only without a flue gas
+  - WTC-GB: **P13 to P17, P23, P34, P36, P37, P38 and P47 were never written on a real boiler.** P13, P16 and P17 are offered only without a flue gas
     damper: with one the boiler sets them itself. P13 to P17 must match what is wired to the boiler. P47 goes from 1 to 7 K.
+    A lower frost protection (P23) starts later: pipes may freeze. The lowest burner rating (P36) depends on the model of the
+    boiler, and P36, P37 and P38 bound each other: the bridge checks it on the boiler and refuses a value outside.
   - WTC-A 03.15: **not tried on a real boiler by this project.** One owner reports the write and its read-back, without the raw
     answers, and nobody has seen whether the boiler renews the check byte of its stored settings. If not, it may lock with fault 51
     (settings not valid), at once or at its next start.
@@ -1195,7 +1197,7 @@ Weishaupt heating systems whose controllers speak eBUS, as the definitions descr
 
 | Device | Bus address(es) | Read | Written (run-time checksum build, or stock ebusd with *Allow writes on a stock ebusd* for the non-boiler controllers) |
 |---|---|---|---|
-| WTC gas condensing boiler (automat W-FM, one per boiler; boilers 3 and 4 from definitions 3.3.0, 5 from 4.7.0) | 08, 18, 38, 78, f8 | live values, statistics and counters, fault memory and fault counters | 24 settings, through the bridge only |
+| WTC gas condensing boiler (automat W-FM, one per boiler; boilers 3 and 4 from definitions 3.3.0, 5 from 4.7.0) | 08, 18, 38, 78, f8 | live values, statistics and counters, fault memory and fault counters | 28 settings, through the bridge only |
 | WTC oil boiler WTC-OB (definitions 2.4.0 and later; from 4.7.0 also as boiler 2 to 5) | 08, 18, 38, 78, f8 | live values (from 2.5.0 also burner load, flow setpoint, flue gas, outside and hot-water temperatures, pump, fault code; from 3.1.1 also the combustion air temperature, system pressure and combustion-chamber pressure; from 3.1.2 the heating pump rating), parameters, statistics, the F12/W12 counters, fault memory (16 entries, oil burner phases, `W`/`F` kinds) | — |
 | Gas boiler WTC-A, automat software 12.00 or 03.15 (definitions 3.1.0 and later) or 03.06 (4.0.0 and later); from 4.7.0, 12.00 and 03.15 also as boiler 2 to 5 | 08, 18, 38, 78, f8 | status broadcast (phase, flame, valves, pump, load, temperatures; not of 03.06), installer parameters (most of them from 4.6.0), the burner starts and hours of 03.06 (from 4.6.0 also the totals); from 4.7.1 the total burner starts, burner hours and operating hours of 03.15, its flue gas temperature and ionisation signal; from 4.8.0 its fan speed and pump signal and, as boiler 2 to 5, its burner load; from 4.9.1 the time left of its burner cycle lock, the command of its changeover valve and its hot-water demand; the user settings of 12.00 and 03.15 at `08` | — |
 | Gas boiler WTC-A, automat software 02.16 (definitions 4.8.0 and later); its status is the status broadcast of the *Installation* device | 08 | user settings (summer/winter changeover, room, flow and hot-water setpoints), created disabled | — |

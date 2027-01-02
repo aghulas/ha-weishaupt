@@ -2633,6 +2633,22 @@
           }
         }
       },
+      "boiler_frostprotectiontemp": {
+        "name": "Einstellung: Anlagenfrostschutz (P23)",
+        "state": {
+          "10": "10",
+          "9": "9",
+          "8": "8",
+          "7": "7",
+          "6": "6",
+          "5": "5",
+          "4": "4",
+          "3": "3",
+          "2": "2",
+          "1": "1",
+          "0": "0"
+        }
+      },
       "boiler_functionh1": {
         "name": "Einstellung: Funktion Eingang H1 (P16)",
         "state": {
@@ -3023,6 +3039,15 @@
           "heating_pump_by_room_unit": "Heizkreispumpe über WCM-FS",
           "continuous_voltage": "Dauerspannung"
         }
+      },
+      "boiler_loadmaxdhw": {
+        "name": "Einstellung: maximale Leistung Warmwasserbetrieb (P38)"
+      },
+      "boiler_loadmaxheating": {
+        "name": "Einstellung: maximale Leistung Heizbetrieb (P37)"
+      },
+      "boiler_loadmin": {
+        "name": "Einstellung: minimale Leistung (P36)"
       },
       "boiler_manufacturersettings1_fanconfig": {
         "name": "S55 Konfigurationsbyte Gebläse"

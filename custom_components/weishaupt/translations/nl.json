@@ -2633,6 +2633,22 @@
           }
         }
       },
+      "boiler_frostprotectiontemp": {
+        "name": "Instelling: vorstbeveiliging installatie (P23)",
+        "state": {
+          "10": "10",
+          "9": "9",
+          "8": "8",
+          "7": "7",
+          "6": "6",
+          "5": "5",
+          "4": "4",
+          "3": "3",
+          "2": "2",
+          "1": "1",
+          "0": "0"
+        }
+      },
       "boiler_functionh1": {
         "name": "Instelling: functie ingang H1 (P16)",
         "state": {
@@ -3023,6 +3039,15 @@
           "heating_pump_by_room_unit": "Verwarmingspomp via WCM-FS",
           "continuous_voltage": "Continue spanning"
         }
+      },
+      "boiler_loadmaxdhw": {
+        "name": "Instelling: maximaal vermogen warm water (P38)"
+      },
+      "boiler_loadmaxheating": {
+        "name": "Instelling: maximaal vermogen verwarming (P37)"
+      },
+      "boiler_loadmin": {
+        "name": "Instelling: minimaal vermogen (P36)"
       },
       "boiler_manufacturersettings1_fanconfig": {
         "name": "S55 configuratiebyte ventilator"

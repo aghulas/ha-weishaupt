@@ -111,7 +111,7 @@ async def test_entities_when_writes_are_enabled(hass, fake, log):
     assert fake.writes == []
     # the read side is the one of phase 1: the sensors of the settings stay as they were
     assert len([e for e in er.async_entries_for_config_entry(registry, entry.entry_id)
-                if e.domain in ("sensor", "binary_sensor")]) == 756 + len(GB_KEYS)  # 4.11.0: 2; 4.7.0: 13; 3.2.1: 14 bits; 3.9.0: 25 settings; 4.2.0: 42; 4.3.0: 28; 4.4.0: 1; 4.6.0: 68
+                if e.domain in ("sensor", "binary_sensor")]) == 764 + len(GB_KEYS)  # 5.0.0: 8 bits; 4.11.0: 2; 4.7.0: 13; 3.2.1: 14 bits; 3.9.0: 25 settings; 4.2.0: 42; 4.3.0: 28; 4.4.0: 1; 4.6.0: 68
     await settled(hass, entry)
     number = hass.states.get(number_id(hass, entry, "em2/RoomNormalTemp"))
     assert number.state == "21.5" and number.attributes["min"] == 16 and number.attributes["max"] == 35

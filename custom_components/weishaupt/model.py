@@ -53,7 +53,9 @@ QUESTION_LEVELS = ("display", "user", "installer")  # of the display's menus: a 
 # metadata of 5.0.0 says so (`renamed_from`); the one before cannot, and ebusd or the bridge may be updated first.
 NAMES_FROM_5 = {("Status", "burnerrunning"): "burnerheating", ("Status", "ukn2_8"): "error",
                 ("Status", "ukn3_5"): "frostprotection", ("Status", "ukn3_8"): "dhwoperation",
-                ("PowerDemand", "ukn2"): "action"}
+                ("PowerDemand", "ukn2"): "action",
+                ("Inputs", "ukn4"): "inputh1", ("Inputs", "ukn5"): "inputh2",
+                ("Outputs", "ukn5"): "mfa2", ("Outputs", "ukn6"): "pump"}
 # The phases 7 to 9 of a WTC-A up to 4.x, and from 5.0.0 on: the same numbers, 7 and 8, under other names; 9 was never
 # seen and is gone. ebusd or the bridge may have the other list (`_phases_of_5`, `signed_values`).
 PHASES_FROM_5 = {"GasValve1Check": "GasValveCheck", "GasValve2Check": "PostPurge"}

@@ -4,6 +4,7 @@
 - `Status` of the WTC-A 12.00 and 03.15 (`ga12`, `ga315`): `burnerrunning` becomes `burnerheating`, `ukn2_8` becomes
   `error`, `ukn3_5` `frostprotection` and `ukn3_8` `dhwoperation`, lists of values; the phases 7 and 8 have other names, 9 is gone. `PowerDemand`: `ukn2` becomes `action`, a list of values. Each names the field it was
   (`renamed_from`).
+- `Inputs` and `Outputs` of the boilers WTC-GB (`bc1` to `bc5`): four hidden bits get a name, `inputh1`, `inputh2`, `mfa2`, `pump`.
 - `HcMode` of the heating modules gets `dhwsettemp` before `opmode`: every later value moves by one place.
 
 The entity of `burnerrunning` keeps its entity id, its history and what the user set, over ebusd and over the bridge,
@@ -36,12 +37,13 @@ ACTIONS = {"3": "CirculationOff", "4": "CirculationOn", "5": "HeatingOff", "6": 
 OFF_ON = {"0": "off", "1": "on"}
 WTC_A = ("ga12", "ga315")
 MODULES = {"em1/HcMode", "em2/HcMode", "em3/HcMode"}  # of the golden installation
+BITS_GB = {"Inputs": {"inputh1": "ukn4", "inputh2": "ukn5"}, "Outputs": {"mfa2": "ukn5", "pump": "ukn6"}}
 PHASES_4 = {"7": "GasValve1Check", "8": "GasValve2Check", "9": "PostPurge"}
 
 
 def _changed(key: str) -> bool:
     circuit, name = key.split("/")
-    return name in ("PowerDemand", "HcMode") or name == "Status" and circuit in WTC_A
+    return name in ("PowerDemand", "HcMode", *BITS_GB) or name == "Status" and circuit in WTC_A
 
 
 def definitions_4() -> dict:
@@ -55,7 +57,7 @@ def definitions_4() -> dict:
         if message["name"] == "HcMode":
             message["fields"].remove(fields["dhwsettemp"])
             continue
-        renamed = {"action": "ukn2"} if message["name"] == "PowerDemand" else {
+        renamed = BITS_GB.get(message["name"]) or {"action": "ukn2"} if message["name"] != "Status" else {
             "error": "ukn2_8", "burnerheating": "burnerrunning",
             "frostprotection": "ukn3_5", "dhwoperation": "ukn3_8"}
         for new, old in renamed.items():
@@ -98,6 +100,8 @@ class Bus:
                       (",dhwoperation,m,BI7,0=off;1=on,", ",ukn3_8,m,BI7,,"),
                       (";7=GasValveCheck;8=PostPurge,", ";7=GasValve1Check;8=GasValve2Check;9=PostPurge,")),
            "PowerDemand": ((",action,m,UCH," + ";".join(f"{r}={n}" for r, n in ACTIONS.items()) + ",", ",ukn2,m,UCH,,"),),
+           "Inputs": ((",inputh1,s,BI4:1,0=off;1=on,", ",ukn4,s,BI4:1,,"), (",inputh2,s,BI5:1,0=off;1=on,", ",ukn5,s,BI5:1,,")),
+           "Outputs": ((",mfa2,s,BI5:1,0=off;1=on,", ",ukn5,s,BI5:1,,"), (",pump,s,BI6:1,0=off;1=on,", ",ukn6,s,BI6:1,,")),
            "HcMode": ((",dhwsettemp,m,D1C,,°C,", ",ign2,m,IGN:1,,,"),)}
 
     def __init__(self, fake) -> None:
@@ -124,6 +128,9 @@ class Bus:
             elif name == "PowerDemand":
                 number = {n: raw for raw, n in ACTIONS.items()}
                 values[names.index("action")] = number.get(values[names.index("action")], values[names.index("action")])
+            elif name in BITS_GB:
+                for at in map(names.index, BITS_GB[name]):
+                    values[at] = {"off": "0", "on": "1"}[values[at]]
             else:
                 phase = names.index("operatingphase")
                 for at in map(names.index, ("error", "frostprotection", "dhwoperation")):
@@ -181,6 +188,11 @@ def test_what_the_new_names_follow():
         assert frost.platform == dhw.platform == "binary_sensor" and frost.moved_from == "broadcast/KaStatus/ukn3_5"  # hidden there
         assert dhw.moved_from == "broadcast/KaStatus/dhwpump"
         assert (burner.moved_from, error.moved_from) == ("broadcast/KaStatus/circpump", "broadcast/KaStatus/error")
+    for number in range(1, 6):
+        for name, bits in BITS_GB.items():
+            for new, old in bits.items():
+                bit = entities[f"bc{number}/{name}/{new}"]
+                assert (bit.platform, bit.enabled_default, bit.former_key) == ("binary_sensor", False, f"bc{number}/{name}/{old}")
     assert not any(key.endswith(("/PowerDemand/action", "/HcMode/dhwsettemp")) for key in entities)  # hidden
     assert not any(d.later_key for d in model.value_entities)
     # with the metadata of 4.x nothing moves but the one field with a later name
@@ -255,6 +267,28 @@ async def test_the_fault_of_a_wtc_a_through_ebusd(hass, fake, metadata, ebusd, b
 
 
 @pytest.mark.parametrize("ebusd", [V4, V5])
+async def test_the_bits_of_a_wtc_gb_through_ebusd(hass, fake, ebusd, entity_registry_enabled_by_default):
+    """An ebusd on 4.x gives the four bits as numbers, under their neutral names."""
+    bus = Bus(fake)
+    for name, on in (("Inputs", "inputh1"), ("Outputs", "pump")):
+        names, values = [f["name"] for f in NEW["messages"][f"bc1/{name}"]["fields"]], bus.reads[f"bc1/{name}"].split(";")
+        for bit in BITS_GB[name]:
+            values[names.index(bit)] = OFF_ON[str(int(bit == on))]
+        bus.reads[f"bc1/{name}"] = ";".join(values)
+    fake.reads = dict(bus.reads)
+    bus.on(ebusd)
+    entry = make_entry(hass, fake)
+    await setup(hass, entry)
+    await settled(hass, entry)
+    hub = entry.runtime_data
+    assert {m.key for m in hub.mismatches} == (MODULES if ebusd == V4 else set())  # `HcMode`, nothing of the boilers
+    await hub.async_read_now(["bc1/Inputs", "bc1/Outputs"])  # on demand
+    await hass.async_block_till_done()
+    assert {bit: state_of(hass, entry, f"bc1/{name}/{bit}", "binary_sensor").state for name in BITS_GB for bit in BITS_GB[name]} == {
+        "inputh1": "on", "inputh2": "off", "mfa2": "off", "pump": "on"}
+
+
+@pytest.mark.parametrize("ebusd", [V4, V5])
 @pytest.mark.parametrize("metadata", [V4, V5])
 async def test_the_whole_installation_through_ebusd(hass, fake, metadata, ebusd, entity_registry_enabled_by_default):
     """With both sides on one release every value is that of today, and nothing is named. With one side on 5.0.0 only,
@@ -285,8 +319,13 @@ async def test_the_whole_installation_through_ebusd(hass, fake, metadata, ebusd,
     if issue is not None:
         assert issue.translation_key == "definitions_mismatch" and issue.translation_placeholders["different"] == "3"
     registry = er.async_get(hass)
+    named = tuple(f"/{name}/{bit}" for name, bits in BITS_GB.items() for bit in bits)
+    assert sum(1 for uid in before if uid.endswith(named)) == 8  # two boilers
     for uid, (entity_id, state) in before.items():
         item = registry.async_get(entity_id)
+        if metadata == V4 and uid.endswith(named):  # hidden in 4.x: nothing stands for them there
+            assert item is None
+            continue
         assert item is not None and item.unique_id == uid
         out = bool(left_out) and "/HcMode/" in uid
         assert hass.states.get(entity_id).state == (STATE_UNAVAILABLE if out else state), uid

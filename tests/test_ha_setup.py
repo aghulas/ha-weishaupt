@@ -24,7 +24,7 @@ async def test_entities_enabled_when_created(hass, fake):
     # 4.4.0: the room sensor correction of room unit 1, disabled; 4.6.0: 68, of which the burner hours at the
     # last service of the two boilers enabled; 4.7.0: 13, the mixer opening and closing of em2 and em3 enabled;
     # 4.11.0: P10 of the two boilers, disabled; 5.0.0: 28 settings of each of them, disabled
-    assert (len(entities), len(enabled)) == (757 + 2 * 30, 208)
+    assert (len(entities), len(enabled)) == (765 + 2 * 30, 208)
     assert {"bc1/SupplyTemp/value", "ka/Boiler1Status/flame", "bc1/Counters/burnerstarts",
             "bc1/group/fault_history"} <= enabled
     assert not enabled & {"ka/BlockingTime/value", "fs1/group/heating1", "em1/group/dhw",
@@ -41,7 +41,7 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     # 793 readable, less the 75 of the oil boiler, the 6 of the gas boiler WTC-A and `broadcast/KaStatus`, which
     # `ka/Status` replaces under the system manager from definitions 3.0.0 (3.2.1: Inputs and Outputs of bc1 and bc2)
     # 3.9.0: 25 read-only settings more; 4.2.0: 42 messages that were hypotheses; 4.3.0: 4 of each gas boiler;
-    # 4.4.0: fs1/RoomSensorCorrection; 4.6.0: 18 (test_definitions_4_6.py)
+    # 4.4.0: fs1/RoomSensorCorrection; 4.6.0: 18 (test_definitions_4_6.py); 5.0.0: four bits of each gas boiler named, 8 entities more
     assert hub.mismatches == [] and len(hub.usable) == 820 + 2 * 30  # 4.7.0: 13; 4.11.0: 2
     assert "ka/Status" in hub.usable and "broadcast/KaStatus" not in hub.usable
     assert not ir.async_get(hass).issues
@@ -63,7 +63,7 @@ async def test_devices_and_entities(hass, fake, entity_registry_enabled_by_defau
     # the button of the installation report
     present = ([e for e in hub.model.value_entities if e.message.key in hub.usable]
                + [g for g in hub.model.group_entities if g.group.circuit in hub.circuits])
-    assert "ob" not in hub.circuits and len(entities) == len(present) + 2 == 757 + 2 * 30
+    assert "ob" not in hub.circuits and len(entities) == len(present) + 2 == 765 + 2 * 30
     assert {e.domain for e in entities} == {"sensor", "binary_sensor", "button"}  # nothing that can be set
     assert [e.unique_id for e in entities if e.domain == "button"] == [f"{entry.entry_id}_prepare_report"]
     assert len({e.unique_id for e in entities}) == len(entities)

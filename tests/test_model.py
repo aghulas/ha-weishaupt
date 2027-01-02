@@ -277,6 +277,10 @@ def test_renamed_message(model):
         # 5.0.0: the status of the WTC-A, and fifteen parameters of the oil boiler at its five places
         *((f"{c}/Status/{new}", f"{c}/Status/{old}") for c in ("ga12", "ga315") for new, old in (
             ("error", "ukn2_8"), ("burnerheating", "burnerrunning"), ("frostprotection", "ukn3_5"), ("dhwoperation", "ukn3_8"))),
+        # 5.0.0: four bits of the gas boilers WTC-GB
+        *((f"bc{n}/{new}", f"bc{n}/{old}") for n in range(1, 6) for new, old in (
+            ("Inputs/inputh1", "Inputs/ukn4"), ("Inputs/inputh2", "Inputs/ukn5"),
+            ("Outputs/mfa2", "Outputs/ukn5"), ("Outputs/pump", "Outputs/ukn6"))),
         *parameters]
     assert len(parameters) == 75
     assert len(found) == len(expected) and set(found) == set(expected)

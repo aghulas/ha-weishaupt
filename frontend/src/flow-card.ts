@@ -79,7 +79,7 @@ export class WeishauptFlowCard extends LitElement {
   declare embedded: boolean; // in the panel: the drawing alone, the page around it has the title, the faults and the banner
   declare _config: FlowCardConfig;
   declare _width: number | undefined; // of the card, once measured
-  declare _unfolded: boolean | undefined; // in the panel: what the reader chose, else the upright drawing is folded
+  declare _unfolded: boolean | undefined; // in the panel: what the reader chose, else the drawing is open
   private _observer?: ResizeObserver;
 
   setConfig(config: FlowCardConfig): void {
@@ -151,8 +151,8 @@ export class WeishauptFlowCard extends LitElement {
     };
     if (this.embedded && (empty || flow.away)) return html``; // the page says it, and keeps the last values in its boxes
     if (this.embedded) {
-      // upright, the drawing is longer than a screen: folded, it leaves the tables of the page in sight
-      const shown = this._unfolded ?? wide;
+      // upright, the drawing is longer than a screen: a click on its title folds it
+      const shown = this._unfolded ?? true;
       const turn = (event: Event): void => {
         event.preventDefault();
         this._unfolded = !shown;

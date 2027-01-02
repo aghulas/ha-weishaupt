@@ -740,6 +740,12 @@
       "boiler_inputs_flame": {
         "name": "Entrée flamme"
       },
+      "boiler_inputs_inputh1": {
+        "name": "Entrée H1"
+      },
+      "boiler_inputs_inputh2": {
+        "name": "Entrée H2"
+      },
       "boiler_installerparameters6_pumpcontinuous": {
         "name": "Circulateur en marche continue (P40)"
       },
@@ -781,6 +787,12 @@
       },
       "boiler_outputs_mfa1": {
         "name": "Sortie MFA1"
+      },
+      "boiler_outputs_mfa2": {
+        "name": "Sortie MFA2"
+      },
+      "boiler_outputs_pump": {
+        "name": "Circulateur"
       },
       "boiler_outsidesensorconfigured": {
         "name": "Sonde extérieure configurée (P10)",

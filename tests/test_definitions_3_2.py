@@ -289,6 +289,8 @@ async def test_inputs_and_outputs_of_the_gas_boilers(hass, fake):
         assert {k for k in found if k.startswith(f"{boiler}/")} == {
             f"{boiler}/Inputs/airpressureswitch", f"{boiler}/Inputs/flame", f"{boiler}/Outputs/gasvalvesbit0",
             f"{boiler}/Outputs/ignition", f"{boiler}/Outputs/gasvalvesbit2", f"{boiler}/Outputs/gasvalvesbit3",
-            f"{boiler}/Outputs/mfa1"}
+            f"{boiler}/Outputs/mfa1",
+            # named in 5.0.0
+            f"{boiler}/Inputs/inputh1", f"{boiler}/Inputs/inputh2", f"{boiler}/Outputs/mfa2", f"{boiler}/Outputs/pump"}
     assert all(e.domain == "binary_sensor" and e.disabled_by is not None for e in found.values())
     assert entry.runtime_data.model.messages["bc1/Inputs"].poll == "on_demand"

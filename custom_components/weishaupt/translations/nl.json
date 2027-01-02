@@ -740,6 +740,12 @@
       "boiler_inputs_flame": {
         "name": "Ingang vlam"
       },
+      "boiler_inputs_inputh1": {
+        "name": "Ingang H1"
+      },
+      "boiler_inputs_inputh2": {
+        "name": "Ingang H2"
+      },
       "boiler_installerparameters6_pumpcontinuous": {
         "name": "Continue werking van de pomp (P40)"
       },
@@ -781,6 +787,12 @@
       },
       "boiler_outputs_mfa1": {
         "name": "Uitgang MFA1"
+      },
+      "boiler_outputs_mfa2": {
+        "name": "Uitgang MFA2"
+      },
+      "boiler_outputs_pump": {
+        "name": "Pomp"
       },
       "boiler_outsidesensorconfigured": {
         "name": "Buitenvoeler geconfigureerd (P10)",

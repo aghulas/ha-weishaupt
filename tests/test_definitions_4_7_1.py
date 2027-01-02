@@ -35,7 +35,7 @@ LATER, EARLIER = [r["text"] for r in READINGS if "text" in r]  # two reads of on
 
 def test_the_release():
     model, data = Model.load(), metadata_3_1()
-    assert release_of(model.version) == "5.0.0" and model.commit == "987b381c"
+    assert release_of(model.version) == "5.0.0" and model.commit == "5fc544e7"
     assert len(PUBLIC) == 27 and PUBLIC <= set(model.messages) and not PUBLIC & set(model.hypotheses)
     assert not any(model.messages[key].writable for key in PUBLIC)
     assert SECOND_PATHS <= set(data["alternates"]) and not SECOND_PATHS & set(model.messages)

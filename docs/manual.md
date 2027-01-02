@@ -726,8 +726,8 @@ sections view the card takes the width of its section. The three pipe colours fo
 sets them. With several installations, use a card for each.
 
 The panel shows the same drawing in its installation overview, under the tiles, as detected: the corrections of a
-card's configuration belong to that card and are not applied there. Where the room makes it stand upright (a phone, a
-small window), it is folded under its title: click the title to open it.
+card's configuration belong to that card and are not applied there. It is open from the start, on a phone too: click its
+title to fold it.
 
 ## Dashboard card: one weekly program
 
@@ -1384,6 +1384,8 @@ after the integration has their metadata:
 - *Burner in operation (heating)* of a gas boiler WTC-A (`burnerrunning`, software 12.00 and 03.15) becomes
   `burnerheating`: the bit is on for heating only. It is the same entity: its entity id, its history and what you set on it
   stay, also when you come from the definitions 2.x. The entity id keeps its old text.
+- Four bits of a gas boiler WTC-GB get a name: the inputs H1 and H2, the output MFA2 and the pump (`Inputs`, `Outputs`).
+  Their entities are new and disabled by default.
 - The exchange with the heating modules (`HcMode`) gets a value in the middle. While only one side is on 5.0.0, these values
   are not read, rather than taken for one another, and a repair names them. Their entities stay, unavailable over a direct
   connection and unknown through the bridge, until both sides are of the same release.

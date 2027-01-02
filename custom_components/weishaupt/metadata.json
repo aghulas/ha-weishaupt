@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "5.0.0-rc.9",
-  "commit": "987b381c",
+  "version": "5.0.0",
+  "commit": "5fc544e7",
   "messages": 3730,
   "csv_lines": 4258,
   "loaded_by_ebusd": 4329,
-  "sidecar_sha256": "06bb925cdb03d1f35fbb5220b7cef6034d7589953268357f8efa370625526fe6"
+  "sidecar_sha256": "7ca00aa2ad3a290e8bd147323eda0c1f0e28f25165950edb89497d854a056d64"
  },
  "languages": [
   "en",
@@ -17391,12 +17391,12 @@
     "it": "Ingressi"
    },
    "description": {
-    "en": "input bits: air pressure switch, flame",
-    "fr": "bits d'entrée : pressostat d'air, flamme",
-    "de": "Eingangsbits: Luftdruckwächter, Flamme",
-    "nl": "ingangsbits: luchtdrukschakelaar, vlam",
-    "pl": "bity wejść: presostat powietrza, płomień",
-    "it": "bit di ingresso: pressostato aria, fiamma"
+    "en": "input bits: air pressure switch, H1, H2, flame",
+    "fr": "bits d'entrée : pressostat d'air, H1, H2, flamme",
+    "de": "Eingangsbits: Luftdruckwächter, H1, H2, Flamme",
+    "nl": "ingangsbits: luchtdrukschakelaar, H1, H2, vlam",
+    "pl": "bity wejściowe: presostat powietrza, H1, H2, płomień",
+    "it": "bit di ingresso: pressostato aria, H1, H2, fiamma"
    },
    "read": true,
    "passive": false,
@@ -17514,30 +17514,92 @@
      "skip": true
     },
     {
-     "name": "ukn4",
+     "name": "inputh1",
      "type": "BI4",
-     "description": {
-      "en": "set from the start of a burner cycle to the end of its post-purge, one reading after MFA1 at the start, with it at the stop",
-      "fr": "à 1 du début d'un cycle du brûleur à la fin de sa post-ventilation, une lecture après MFA1 au début, avec elle à l'arrêt",
-      "de": "gesetzt vom Beginn eines Brennerzyklus bis zum Ende seiner Nachspülung, beim Start eine Lesung nach MFA1, beim Abschalten mit ihm",
-      "nl": "gezet van het begin van een branderperiode tot het einde van het naspoelen, bij de start één uitlezing na MFA1, bij het uitschakelen samen ermee",
-      "pl": "ustawiony od początku cyklu palnika do końca przewietrzania końcowego, jeden odczyt po MFA1 na starcie, razem z nim przy zatrzymaniu",
-      "it": "attivo dall'inizio di un ciclo del bruciatore alla fine della sua postventilazione, una lettura dopo MFA1 all'avvio, insieme ad essa all'arresto"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H1; with a flue gas damper its feedback \"open\", on through a burner cycle and its post-purge",
+      "fr": "entrée H1 ; avec un clapet de fumées, son retour « ouvert », active pendant un cycle du brûleur et sa post-ventilation",
+      "de": "Eingang H1; mit Abgasklappe deren Rückmeldung „offen“, an während eines Brennerzyklus und seiner Nachspülung",
+      "nl": "ingang H1; met een rookgasklep de terugmelding „open“, aan tijdens een branderperiode en het naspoelen",
+      "pl": "wejście H1; przy klapie spalin jej sygnał zwrotny „otwarta”, włączone podczas cyklu palnika i jego przewietrzania końcowego",
+      "it": "ingresso H1; con una serranda fumi il suo segnale «aperta», attivo durante un ciclo del bruciatore e la sua post-ventilazione"
+     },
+     "label": {
+      "en": "Input H1",
+      "fr": "Entrée H1",
+      "de": "Eingang H1",
+      "nl": "Ingang H1",
+      "pl": "Wejście H1",
+      "it": "Ingresso H1"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn4"
     },
     {
-     "name": "ukn5",
+     "name": "inputh2",
      "type": "BI5",
-     "description": {
-      "en": "set at rest, clear during a burner cycle; bits 4 and 5 were both clear for one reading at each change",
-      "fr": "à 1 à l'arrêt, à 0 pendant un cycle du brûleur ; les bits 4 et 5 étaient tous deux à 0 pendant une lecture à chaque changement",
-      "de": "gesetzt im Stillstand, gelöscht während eines Brennerzyklus; die Bits 4 und 5 waren bei jedem Wechsel eine Lesung lang beide gelöscht",
-      "nl": "gezet in rust, gewist tijdens een branderperiode; bits 4 en 5 waren bij elke wissel één uitlezing lang beide gewist",
-      "pl": "ustawiony w spoczynku, wyzerowany podczas cyklu palnika; bity 4 i 5 były oba wyzerowane przez jeden odczyt przy każdej zmianie",
-      "it": "attivo a riposo, non attivo durante un ciclo del bruciatore; i bit 4 e 5 erano entrambi non attivi per una lettura a ogni cambio"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H2; with a flue gas damper its feedback \"closed\", on at rest",
+      "fr": "entrée H2 ; avec un clapet de fumées, son retour « fermé », active à l'arrêt",
+      "de": "Eingang H2; mit Abgasklappe deren Rückmeldung „geschlossen“, an im Stillstand",
+      "nl": "ingang H2; met een rookgasklep de terugmelding „gesloten“, aan in rust",
+      "pl": "wejście H2; przy klapie spalin jej sygnał zwrotny „zamknięta”, włączone w spoczynku",
+      "it": "ingresso H2; con una serranda fumi il suo segnale «chiusa», attivo a riposo"
+     },
+     "label": {
+      "en": "Input H2",
+      "fr": "Entrée H2",
+      "de": "Eingang H2",
+      "nl": "Ingang H2",
+      "pl": "Wejście H2",
+      "it": "Ingresso H2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
      "name": "flame",
@@ -17613,12 +17675,12 @@
     "it": "Uscite"
    },
    "description": {
-    "en": "output bits: gas valves, ignition, MFA1",
-    "fr": "bits de sortie : vannes gaz, allumage, MFA1",
-    "de": "Ausgangsbits: Gasventile, Zündung, MFA1",
-    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1",
-    "pl": "bity wyjść: zawory gazowe, zapłon, MFA1",
-    "it": "bit di uscita: valvole gas, accensione, MFA1"
+    "en": "output bits: gas valves, ignition, MFA1, MFA2, pump",
+    "fr": "bits de sortie : vannes gaz, allumage, MFA1, MFA2, circulateur",
+    "de": "Ausgangsbits: Gasventile, Zündung, MFA1, MFA2, Pumpe",
+    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1, MFA2, pomp",
+    "pl": "bity wyjściowe: zawory gazowe, zapłon, MFA1, MFA2, pompa",
+    "it": "bit di uscita: valvole gas, accensione, MFA1, MFA2, pompa"
    },
    "read": true,
    "passive": false,
@@ -17869,30 +17931,92 @@
      "kind": "diagnostic"
     },
     {
-     "name": "ukn5",
+     "name": "mfa2",
      "type": "BI5",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 6",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 6",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 6",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 6",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 6",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 6"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "multi-function output MFA2: on from the start of a burner cycle to about a minute after its post-purge as a feed pump (P14)",
+      "fr": "sortie multifonction MFA2 : active du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, comme pompe d'alimentation (P14)",
+      "de": "Multifunktionsausgang MFA2: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, als Zubringerpumpe (P14)",
+      "nl": "multifunctionele uitgang MFA2: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, als toevoerpomp (P14)",
+      "pl": "wyjście wielofunkcyjne MFA2: włączone od początku cyklu palnika do około minuty po przewietrzaniu końcowym, jako pompa zasilająca (P14)",
+      "it": "uscita multifunzione MFA2: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione, come pompa di alimentazione (P14)"
+     },
+     "label": {
+      "en": "Output MFA2",
+      "fr": "Sortie MFA2",
+      "de": "Ausgang MFA2",
+      "nl": "Uitgang MFA2",
+      "pl": "Wyjście MFA2",
+      "it": "Uscita MFA2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
-     "name": "ukn6",
+     "name": "pump",
      "type": "BI6",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 5",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 5",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 5",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 5",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 5",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 5"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "pump of the boiler: on from the start of a burner cycle to about a minute after its post-purge",
+      "fr": "circulateur de la chaudière : actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation",
+      "de": "Pumpe des Kessels: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung",
+      "nl": "pomp van de ketel: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen",
+      "pl": "pompa kotła: włączona od początku cyklu palnika do około minuty po przewietrzaniu końcowym",
+      "it": "pompa della caldaia: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione"
+     },
+     "label": {
+      "en": "Pump",
+      "fr": "Circulateur",
+      "de": "Pumpe",
+      "nl": "Pomp",
+      "pl": "Pompa",
+      "it": "Pompa"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn6"
     },
     {
      "name": "ukn7",
@@ -139592,12 +139716,12 @@
     "it": "Ingressi"
    },
    "description": {
-    "en": "input bits: air pressure switch, flame",
-    "fr": "bits d'entrée : pressostat d'air, flamme",
-    "de": "Eingangsbits: Luftdruckwächter, Flamme",
-    "nl": "ingangsbits: luchtdrukschakelaar, vlam",
-    "pl": "bity wejść: presostat powietrza, płomień",
-    "it": "bit di ingresso: pressostato aria, fiamma"
+    "en": "input bits: air pressure switch, H1, H2, flame",
+    "fr": "bits d'entrée : pressostat d'air, H1, H2, flamme",
+    "de": "Eingangsbits: Luftdruckwächter, H1, H2, Flamme",
+    "nl": "ingangsbits: luchtdrukschakelaar, H1, H2, vlam",
+    "pl": "bity wejściowe: presostat powietrza, H1, H2, płomień",
+    "it": "bit di ingresso: pressostato aria, H1, H2, fiamma"
    },
    "read": true,
    "passive": false,
@@ -139715,30 +139839,92 @@
      "skip": true
     },
     {
-     "name": "ukn4",
+     "name": "inputh1",
      "type": "BI4",
-     "description": {
-      "en": "set from the start of a burner cycle to the end of its post-purge, one reading after MFA1 at the start, with it at the stop",
-      "fr": "à 1 du début d'un cycle du brûleur à la fin de sa post-ventilation, une lecture après MFA1 au début, avec elle à l'arrêt",
-      "de": "gesetzt vom Beginn eines Brennerzyklus bis zum Ende seiner Nachspülung, beim Start eine Lesung nach MFA1, beim Abschalten mit ihm",
-      "nl": "gezet van het begin van een branderperiode tot het einde van het naspoelen, bij de start één uitlezing na MFA1, bij het uitschakelen samen ermee",
-      "pl": "ustawiony od początku cyklu palnika do końca przewietrzania końcowego, jeden odczyt po MFA1 na starcie, razem z nim przy zatrzymaniu",
-      "it": "attivo dall'inizio di un ciclo del bruciatore alla fine della sua postventilazione, una lettura dopo MFA1 all'avvio, insieme ad essa all'arresto"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H1; with a flue gas damper its feedback \"open\", on through a burner cycle and its post-purge",
+      "fr": "entrée H1 ; avec un clapet de fumées, son retour « ouvert », active pendant un cycle du brûleur et sa post-ventilation",
+      "de": "Eingang H1; mit Abgasklappe deren Rückmeldung „offen“, an während eines Brennerzyklus und seiner Nachspülung",
+      "nl": "ingang H1; met een rookgasklep de terugmelding „open“, aan tijdens een branderperiode en het naspoelen",
+      "pl": "wejście H1; przy klapie spalin jej sygnał zwrotny „otwarta”, włączone podczas cyklu palnika i jego przewietrzania końcowego",
+      "it": "ingresso H1; con una serranda fumi il suo segnale «aperta», attivo durante un ciclo del bruciatore e la sua post-ventilazione"
+     },
+     "label": {
+      "en": "Input H1",
+      "fr": "Entrée H1",
+      "de": "Eingang H1",
+      "nl": "Ingang H1",
+      "pl": "Wejście H1",
+      "it": "Ingresso H1"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn4"
     },
     {
-     "name": "ukn5",
+     "name": "inputh2",
      "type": "BI5",
-     "description": {
-      "en": "set at rest, clear during a burner cycle; bits 4 and 5 were both clear for one reading at each change",
-      "fr": "à 1 à l'arrêt, à 0 pendant un cycle du brûleur ; les bits 4 et 5 étaient tous deux à 0 pendant une lecture à chaque changement",
-      "de": "gesetzt im Stillstand, gelöscht während eines Brennerzyklus; die Bits 4 und 5 waren bei jedem Wechsel eine Lesung lang beide gelöscht",
-      "nl": "gezet in rust, gewist tijdens een branderperiode; bits 4 en 5 waren bij elke wissel één uitlezing lang beide gewist",
-      "pl": "ustawiony w spoczynku, wyzerowany podczas cyklu palnika; bity 4 i 5 były oba wyzerowane przez jeden odczyt przy każdej zmianie",
-      "it": "attivo a riposo, non attivo durante un ciclo del bruciatore; i bit 4 e 5 erano entrambi non attivi per una lettura a ogni cambio"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H2; with a flue gas damper its feedback \"closed\", on at rest",
+      "fr": "entrée H2 ; avec un clapet de fumées, son retour « fermé », active à l'arrêt",
+      "de": "Eingang H2; mit Abgasklappe deren Rückmeldung „geschlossen“, an im Stillstand",
+      "nl": "ingang H2; met een rookgasklep de terugmelding „gesloten“, aan in rust",
+      "pl": "wejście H2; przy klapie spalin jej sygnał zwrotny „zamknięta”, włączone w spoczynku",
+      "it": "ingresso H2; con una serranda fumi il suo segnale «chiusa», attivo a riposo"
+     },
+     "label": {
+      "en": "Input H2",
+      "fr": "Entrée H2",
+      "de": "Eingang H2",
+      "nl": "Ingang H2",
+      "pl": "Wejście H2",
+      "it": "Ingresso H2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
      "name": "flame",
@@ -139814,12 +140000,12 @@
     "it": "Uscite"
    },
    "description": {
-    "en": "output bits: gas valves, ignition, MFA1",
-    "fr": "bits de sortie : vannes gaz, allumage, MFA1",
-    "de": "Ausgangsbits: Gasventile, Zündung, MFA1",
-    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1",
-    "pl": "bity wyjść: zawory gazowe, zapłon, MFA1",
-    "it": "bit di uscita: valvole gas, accensione, MFA1"
+    "en": "output bits: gas valves, ignition, MFA1, MFA2, pump",
+    "fr": "bits de sortie : vannes gaz, allumage, MFA1, MFA2, circulateur",
+    "de": "Ausgangsbits: Gasventile, Zündung, MFA1, MFA2, Pumpe",
+    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1, MFA2, pomp",
+    "pl": "bity wyjściowe: zawory gazowe, zapłon, MFA1, MFA2, pompa",
+    "it": "bit di uscita: valvole gas, accensione, MFA1, MFA2, pompa"
    },
    "read": true,
    "passive": false,
@@ -140070,30 +140256,92 @@
      "kind": "diagnostic"
     },
     {
-     "name": "ukn5",
+     "name": "mfa2",
      "type": "BI5",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 6",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 6",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 6",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 6",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 6",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 6"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "multi-function output MFA2: on from the start of a burner cycle to about a minute after its post-purge as a feed pump (P14)",
+      "fr": "sortie multifonction MFA2 : active du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, comme pompe d'alimentation (P14)",
+      "de": "Multifunktionsausgang MFA2: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, als Zubringerpumpe (P14)",
+      "nl": "multifunctionele uitgang MFA2: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, als toevoerpomp (P14)",
+      "pl": "wyjście wielofunkcyjne MFA2: włączone od początku cyklu palnika do około minuty po przewietrzaniu końcowym, jako pompa zasilająca (P14)",
+      "it": "uscita multifunzione MFA2: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione, come pompa di alimentazione (P14)"
+     },
+     "label": {
+      "en": "Output MFA2",
+      "fr": "Sortie MFA2",
+      "de": "Ausgang MFA2",
+      "nl": "Uitgang MFA2",
+      "pl": "Wyjście MFA2",
+      "it": "Uscita MFA2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
-     "name": "ukn6",
+     "name": "pump",
      "type": "BI6",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 5",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 5",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 5",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 5",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 5",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 5"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "pump of the boiler: on from the start of a burner cycle to about a minute after its post-purge",
+      "fr": "circulateur de la chaudière : actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation",
+      "de": "Pumpe des Kessels: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung",
+      "nl": "pomp van de ketel: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen",
+      "pl": "pompa kotła: włączona od początku cyklu palnika do około minuty po przewietrzaniu końcowym",
+      "it": "pompa della caldaia: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione"
+     },
+     "label": {
+      "en": "Pump",
+      "fr": "Circulateur",
+      "de": "Pumpe",
+      "nl": "Pomp",
+      "pl": "Pompa",
+      "it": "Pompa"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn6"
     },
     {
      "name": "ukn7",
@@ -298877,12 +299125,12 @@
     "it": "Ingressi"
    },
    "description": {
-    "en": "input bits: air pressure switch, flame",
-    "fr": "bits d'entrée : pressostat d'air, flamme",
-    "de": "Eingangsbits: Luftdruckwächter, Flamme",
-    "nl": "ingangsbits: luchtdrukschakelaar, vlam",
-    "pl": "bity wejść: presostat powietrza, płomień",
-    "it": "bit di ingresso: pressostato aria, fiamma"
+    "en": "input bits: air pressure switch, H1, H2, flame",
+    "fr": "bits d'entrée : pressostat d'air, H1, H2, flamme",
+    "de": "Eingangsbits: Luftdruckwächter, H1, H2, Flamme",
+    "nl": "ingangsbits: luchtdrukschakelaar, H1, H2, vlam",
+    "pl": "bity wejściowe: presostat powietrza, H1, H2, płomień",
+    "it": "bit di ingresso: pressostato aria, H1, H2, fiamma"
    },
    "read": true,
    "passive": false,
@@ -299000,30 +299248,92 @@
      "skip": true
     },
     {
-     "name": "ukn4",
+     "name": "inputh1",
      "type": "BI4",
-     "description": {
-      "en": "set from the start of a burner cycle to the end of its post-purge, one reading after MFA1 at the start, with it at the stop",
-      "fr": "à 1 du début d'un cycle du brûleur à la fin de sa post-ventilation, une lecture après MFA1 au début, avec elle à l'arrêt",
-      "de": "gesetzt vom Beginn eines Brennerzyklus bis zum Ende seiner Nachspülung, beim Start eine Lesung nach MFA1, beim Abschalten mit ihm",
-      "nl": "gezet van het begin van een branderperiode tot het einde van het naspoelen, bij de start één uitlezing na MFA1, bij het uitschakelen samen ermee",
-      "pl": "ustawiony od początku cyklu palnika do końca przewietrzania końcowego, jeden odczyt po MFA1 na starcie, razem z nim przy zatrzymaniu",
-      "it": "attivo dall'inizio di un ciclo del bruciatore alla fine della sua postventilazione, una lettura dopo MFA1 all'avvio, insieme ad essa all'arresto"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H1; with a flue gas damper its feedback \"open\", on through a burner cycle and its post-purge",
+      "fr": "entrée H1 ; avec un clapet de fumées, son retour « ouvert », active pendant un cycle du brûleur et sa post-ventilation",
+      "de": "Eingang H1; mit Abgasklappe deren Rückmeldung „offen“, an während eines Brennerzyklus und seiner Nachspülung",
+      "nl": "ingang H1; met een rookgasklep de terugmelding „open“, aan tijdens een branderperiode en het naspoelen",
+      "pl": "wejście H1; przy klapie spalin jej sygnał zwrotny „otwarta”, włączone podczas cyklu palnika i jego przewietrzania końcowego",
+      "it": "ingresso H1; con una serranda fumi il suo segnale «aperta», attivo durante un ciclo del bruciatore e la sua post-ventilazione"
+     },
+     "label": {
+      "en": "Input H1",
+      "fr": "Entrée H1",
+      "de": "Eingang H1",
+      "nl": "Ingang H1",
+      "pl": "Wejście H1",
+      "it": "Ingresso H1"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn4"
     },
     {
-     "name": "ukn5",
+     "name": "inputh2",
      "type": "BI5",
-     "description": {
-      "en": "set at rest, clear during a burner cycle; bits 4 and 5 were both clear for one reading at each change",
-      "fr": "à 1 à l'arrêt, à 0 pendant un cycle du brûleur ; les bits 4 et 5 étaient tous deux à 0 pendant une lecture à chaque changement",
-      "de": "gesetzt im Stillstand, gelöscht während eines Brennerzyklus; die Bits 4 und 5 waren bei jedem Wechsel eine Lesung lang beide gelöscht",
-      "nl": "gezet in rust, gewist tijdens een branderperiode; bits 4 en 5 waren bij elke wissel één uitlezing lang beide gewist",
-      "pl": "ustawiony w spoczynku, wyzerowany podczas cyklu palnika; bity 4 i 5 były oba wyzerowane przez jeden odczyt przy każdej zmianie",
-      "it": "attivo a riposo, non attivo durante un ciclo del bruciatore; i bit 4 e 5 erano entrambi non attivi per una lettura a ogni cambio"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H2; with a flue gas damper its feedback \"closed\", on at rest",
+      "fr": "entrée H2 ; avec un clapet de fumées, son retour « fermé », active à l'arrêt",
+      "de": "Eingang H2; mit Abgasklappe deren Rückmeldung „geschlossen“, an im Stillstand",
+      "nl": "ingang H2; met een rookgasklep de terugmelding „gesloten“, aan in rust",
+      "pl": "wejście H2; przy klapie spalin jej sygnał zwrotny „zamknięta”, włączone w spoczynku",
+      "it": "ingresso H2; con una serranda fumi il suo segnale «chiusa», attivo a riposo"
+     },
+     "label": {
+      "en": "Input H2",
+      "fr": "Entrée H2",
+      "de": "Eingang H2",
+      "nl": "Ingang H2",
+      "pl": "Wejście H2",
+      "it": "Ingresso H2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
      "name": "flame",
@@ -299099,12 +299409,12 @@
     "it": "Uscite"
    },
    "description": {
-    "en": "output bits: gas valves, ignition, MFA1",
-    "fr": "bits de sortie : vannes gaz, allumage, MFA1",
-    "de": "Ausgangsbits: Gasventile, Zündung, MFA1",
-    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1",
-    "pl": "bity wyjść: zawory gazowe, zapłon, MFA1",
-    "it": "bit di uscita: valvole gas, accensione, MFA1"
+    "en": "output bits: gas valves, ignition, MFA1, MFA2, pump",
+    "fr": "bits de sortie : vannes gaz, allumage, MFA1, MFA2, circulateur",
+    "de": "Ausgangsbits: Gasventile, Zündung, MFA1, MFA2, Pumpe",
+    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1, MFA2, pomp",
+    "pl": "bity wyjściowe: zawory gazowe, zapłon, MFA1, MFA2, pompa",
+    "it": "bit di uscita: valvole gas, accensione, MFA1, MFA2, pompa"
    },
    "read": true,
    "passive": false,
@@ -299355,30 +299665,92 @@
      "kind": "diagnostic"
     },
     {
-     "name": "ukn5",
+     "name": "mfa2",
      "type": "BI5",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 6",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 6",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 6",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 6",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 6",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 6"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "multi-function output MFA2: on from the start of a burner cycle to about a minute after its post-purge as a feed pump (P14)",
+      "fr": "sortie multifonction MFA2 : active du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, comme pompe d'alimentation (P14)",
+      "de": "Multifunktionsausgang MFA2: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, als Zubringerpumpe (P14)",
+      "nl": "multifunctionele uitgang MFA2: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, als toevoerpomp (P14)",
+      "pl": "wyjście wielofunkcyjne MFA2: włączone od początku cyklu palnika do około minuty po przewietrzaniu końcowym, jako pompa zasilająca (P14)",
+      "it": "uscita multifunzione MFA2: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione, come pompa di alimentazione (P14)"
+     },
+     "label": {
+      "en": "Output MFA2",
+      "fr": "Sortie MFA2",
+      "de": "Ausgang MFA2",
+      "nl": "Uitgang MFA2",
+      "pl": "Wyjście MFA2",
+      "it": "Uscita MFA2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
-     "name": "ukn6",
+     "name": "pump",
      "type": "BI6",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 5",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 5",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 5",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 5",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 5",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 5"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "pump of the boiler: on from the start of a burner cycle to about a minute after its post-purge",
+      "fr": "circulateur de la chaudière : actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation",
+      "de": "Pumpe des Kessels: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung",
+      "nl": "pomp van de ketel: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen",
+      "pl": "pompa kotła: włączona od początku cyklu palnika do około minuty po przewietrzaniu końcowym",
+      "it": "pompa della caldaia: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione"
+     },
+     "label": {
+      "en": "Pump",
+      "fr": "Circulateur",
+      "de": "Pumpe",
+      "nl": "Pomp",
+      "pl": "Pompa",
+      "it": "Pompa"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn6"
     },
     {
      "name": "ukn7",
@@ -455877,12 +456249,12 @@
     "it": "Ingressi"
    },
    "description": {
-    "en": "input bits: air pressure switch, flame",
-    "fr": "bits d'entrée : pressostat d'air, flamme",
-    "de": "Eingangsbits: Luftdruckwächter, Flamme",
-    "nl": "ingangsbits: luchtdrukschakelaar, vlam",
-    "pl": "bity wejść: presostat powietrza, płomień",
-    "it": "bit di ingresso: pressostato aria, fiamma"
+    "en": "input bits: air pressure switch, H1, H2, flame",
+    "fr": "bits d'entrée : pressostat d'air, H1, H2, flamme",
+    "de": "Eingangsbits: Luftdruckwächter, H1, H2, Flamme",
+    "nl": "ingangsbits: luchtdrukschakelaar, H1, H2, vlam",
+    "pl": "bity wejściowe: presostat powietrza, H1, H2, płomień",
+    "it": "bit di ingresso: pressostato aria, H1, H2, fiamma"
    },
    "read": true,
    "passive": false,
@@ -456000,30 +456372,92 @@
      "skip": true
     },
     {
-     "name": "ukn4",
+     "name": "inputh1",
      "type": "BI4",
-     "description": {
-      "en": "set from the start of a burner cycle to the end of its post-purge, one reading after MFA1 at the start, with it at the stop",
-      "fr": "à 1 du début d'un cycle du brûleur à la fin de sa post-ventilation, une lecture après MFA1 au début, avec elle à l'arrêt",
-      "de": "gesetzt vom Beginn eines Brennerzyklus bis zum Ende seiner Nachspülung, beim Start eine Lesung nach MFA1, beim Abschalten mit ihm",
-      "nl": "gezet van het begin van een branderperiode tot het einde van het naspoelen, bij de start één uitlezing na MFA1, bij het uitschakelen samen ermee",
-      "pl": "ustawiony od początku cyklu palnika do końca przewietrzania końcowego, jeden odczyt po MFA1 na starcie, razem z nim przy zatrzymaniu",
-      "it": "attivo dall'inizio di un ciclo del bruciatore alla fine della sua postventilazione, una lettura dopo MFA1 all'avvio, insieme ad essa all'arresto"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H1; with a flue gas damper its feedback \"open\", on through a burner cycle and its post-purge",
+      "fr": "entrée H1 ; avec un clapet de fumées, son retour « ouvert », active pendant un cycle du brûleur et sa post-ventilation",
+      "de": "Eingang H1; mit Abgasklappe deren Rückmeldung „offen“, an während eines Brennerzyklus und seiner Nachspülung",
+      "nl": "ingang H1; met een rookgasklep de terugmelding „open“, aan tijdens een branderperiode en het naspoelen",
+      "pl": "wejście H1; przy klapie spalin jej sygnał zwrotny „otwarta”, włączone podczas cyklu palnika i jego przewietrzania końcowego",
+      "it": "ingresso H1; con una serranda fumi il suo segnale «aperta», attivo durante un ciclo del bruciatore e la sua post-ventilazione"
+     },
+     "label": {
+      "en": "Input H1",
+      "fr": "Entrée H1",
+      "de": "Eingang H1",
+      "nl": "Ingang H1",
+      "pl": "Wejście H1",
+      "it": "Ingresso H1"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn4"
     },
     {
-     "name": "ukn5",
+     "name": "inputh2",
      "type": "BI5",
-     "description": {
-      "en": "set at rest, clear during a burner cycle; bits 4 and 5 were both clear for one reading at each change",
-      "fr": "à 1 à l'arrêt, à 0 pendant un cycle du brûleur ; les bits 4 et 5 étaient tous deux à 0 pendant une lecture à chaque changement",
-      "de": "gesetzt im Stillstand, gelöscht während eines Brennerzyklus; die Bits 4 und 5 waren bei jedem Wechsel eine Lesung lang beide gelöscht",
-      "nl": "gezet in rust, gewist tijdens een branderperiode; bits 4 en 5 waren bij elke wissel één uitlezing lang beide gewist",
-      "pl": "ustawiony w spoczynku, wyzerowany podczas cyklu palnika; bity 4 i 5 były oba wyzerowane przez jeden odczyt przy każdej zmianie",
-      "it": "attivo a riposo, non attivo durante un ciclo del bruciatore; i bit 4 e 5 erano entrambi non attivi per una lettura a ogni cambio"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H2; with a flue gas damper its feedback \"closed\", on at rest",
+      "fr": "entrée H2 ; avec un clapet de fumées, son retour « fermé », active à l'arrêt",
+      "de": "Eingang H2; mit Abgasklappe deren Rückmeldung „geschlossen“, an im Stillstand",
+      "nl": "ingang H2; met een rookgasklep de terugmelding „gesloten“, aan in rust",
+      "pl": "wejście H2; przy klapie spalin jej sygnał zwrotny „zamknięta”, włączone w spoczynku",
+      "it": "ingresso H2; con una serranda fumi il suo segnale «chiusa», attivo a riposo"
+     },
+     "label": {
+      "en": "Input H2",
+      "fr": "Entrée H2",
+      "de": "Eingang H2",
+      "nl": "Ingang H2",
+      "pl": "Wejście H2",
+      "it": "Ingresso H2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
      "name": "flame",
@@ -456099,12 +456533,12 @@
     "it": "Uscite"
    },
    "description": {
-    "en": "output bits: gas valves, ignition, MFA1",
-    "fr": "bits de sortie : vannes gaz, allumage, MFA1",
-    "de": "Ausgangsbits: Gasventile, Zündung, MFA1",
-    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1",
-    "pl": "bity wyjść: zawory gazowe, zapłon, MFA1",
-    "it": "bit di uscita: valvole gas, accensione, MFA1"
+    "en": "output bits: gas valves, ignition, MFA1, MFA2, pump",
+    "fr": "bits de sortie : vannes gaz, allumage, MFA1, MFA2, circulateur",
+    "de": "Ausgangsbits: Gasventile, Zündung, MFA1, MFA2, Pumpe",
+    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1, MFA2, pomp",
+    "pl": "bity wyjściowe: zawory gazowe, zapłon, MFA1, MFA2, pompa",
+    "it": "bit di uscita: valvole gas, accensione, MFA1, MFA2, pompa"
    },
    "read": true,
    "passive": false,
@@ -456355,30 +456789,92 @@
      "kind": "diagnostic"
     },
     {
-     "name": "ukn5",
+     "name": "mfa2",
      "type": "BI5",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 6",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 6",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 6",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 6",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 6",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 6"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "multi-function output MFA2: on from the start of a burner cycle to about a minute after its post-purge as a feed pump (P14)",
+      "fr": "sortie multifonction MFA2 : active du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, comme pompe d'alimentation (P14)",
+      "de": "Multifunktionsausgang MFA2: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, als Zubringerpumpe (P14)",
+      "nl": "multifunctionele uitgang MFA2: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, als toevoerpomp (P14)",
+      "pl": "wyjście wielofunkcyjne MFA2: włączone od początku cyklu palnika do około minuty po przewietrzaniu końcowym, jako pompa zasilająca (P14)",
+      "it": "uscita multifunzione MFA2: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione, come pompa di alimentazione (P14)"
+     },
+     "label": {
+      "en": "Output MFA2",
+      "fr": "Sortie MFA2",
+      "de": "Ausgang MFA2",
+      "nl": "Uitgang MFA2",
+      "pl": "Wyjście MFA2",
+      "it": "Uscita MFA2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
-     "name": "ukn6",
+     "name": "pump",
      "type": "BI6",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 5",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 5",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 5",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 5",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 5",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 5"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "pump of the boiler: on from the start of a burner cycle to about a minute after its post-purge",
+      "fr": "circulateur de la chaudière : actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation",
+      "de": "Pumpe des Kessels: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung",
+      "nl": "pomp van de ketel: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen",
+      "pl": "pompa kotła: włączona od początku cyklu palnika do około minuty po przewietrzaniu końcowym",
+      "it": "pompa della caldaia: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione"
+     },
+     "label": {
+      "en": "Pump",
+      "fr": "Circulateur",
+      "de": "Pumpe",
+      "nl": "Pomp",
+      "pl": "Pompa",
+      "it": "Pompa"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn6"
     },
     {
      "name": "ukn7",
@@ -566834,12 +567330,12 @@
     "it": "Ingressi"
    },
    "description": {
-    "en": "input bits: air pressure switch, flame",
-    "fr": "bits d'entrée : pressostat d'air, flamme",
-    "de": "Eingangsbits: Luftdruckwächter, Flamme",
-    "nl": "ingangsbits: luchtdrukschakelaar, vlam",
-    "pl": "bity wejść: presostat powietrza, płomień",
-    "it": "bit di ingresso: pressostato aria, fiamma"
+    "en": "input bits: air pressure switch, H1, H2, flame",
+    "fr": "bits d'entrée : pressostat d'air, H1, H2, flamme",
+    "de": "Eingangsbits: Luftdruckwächter, H1, H2, Flamme",
+    "nl": "ingangsbits: luchtdrukschakelaar, H1, H2, vlam",
+    "pl": "bity wejściowe: presostat powietrza, H1, H2, płomień",
+    "it": "bit di ingresso: pressostato aria, H1, H2, fiamma"
    },
    "read": true,
    "passive": false,
@@ -566957,30 +567453,92 @@
      "skip": true
     },
     {
-     "name": "ukn4",
+     "name": "inputh1",
      "type": "BI4",
-     "description": {
-      "en": "set from the start of a burner cycle to the end of its post-purge, one reading after MFA1 at the start, with it at the stop",
-      "fr": "à 1 du début d'un cycle du brûleur à la fin de sa post-ventilation, une lecture après MFA1 au début, avec elle à l'arrêt",
-      "de": "gesetzt vom Beginn eines Brennerzyklus bis zum Ende seiner Nachspülung, beim Start eine Lesung nach MFA1, beim Abschalten mit ihm",
-      "nl": "gezet van het begin van een branderperiode tot het einde van het naspoelen, bij de start één uitlezing na MFA1, bij het uitschakelen samen ermee",
-      "pl": "ustawiony od początku cyklu palnika do końca przewietrzania końcowego, jeden odczyt po MFA1 na starcie, razem z nim przy zatrzymaniu",
-      "it": "attivo dall'inizio di un ciclo del bruciatore alla fine della sua postventilazione, una lettura dopo MFA1 all'avvio, insieme ad essa all'arresto"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H1; with a flue gas damper its feedback \"open\", on through a burner cycle and its post-purge",
+      "fr": "entrée H1 ; avec un clapet de fumées, son retour « ouvert », active pendant un cycle du brûleur et sa post-ventilation",
+      "de": "Eingang H1; mit Abgasklappe deren Rückmeldung „offen“, an während eines Brennerzyklus und seiner Nachspülung",
+      "nl": "ingang H1; met een rookgasklep de terugmelding „open“, aan tijdens een branderperiode en het naspoelen",
+      "pl": "wejście H1; przy klapie spalin jej sygnał zwrotny „otwarta”, włączone podczas cyklu palnika i jego przewietrzania końcowego",
+      "it": "ingresso H1; con una serranda fumi il suo segnale «aperta», attivo durante un ciclo del bruciatore e la sua post-ventilazione"
+     },
+     "label": {
+      "en": "Input H1",
+      "fr": "Entrée H1",
+      "de": "Eingang H1",
+      "nl": "Ingang H1",
+      "pl": "Wejście H1",
+      "it": "Ingresso H1"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn4"
     },
     {
-     "name": "ukn5",
+     "name": "inputh2",
      "type": "BI5",
-     "description": {
-      "en": "set at rest, clear during a burner cycle; bits 4 and 5 were both clear for one reading at each change",
-      "fr": "à 1 à l'arrêt, à 0 pendant un cycle du brûleur ; les bits 4 et 5 étaient tous deux à 0 pendant une lecture à chaque changement",
-      "de": "gesetzt im Stillstand, gelöscht während eines Brennerzyklus; die Bits 4 und 5 waren bei jedem Wechsel eine Lesung lang beide gelöscht",
-      "nl": "gezet in rust, gewist tijdens een branderperiode; bits 4 en 5 waren bij elke wissel één uitlezing lang beide gewist",
-      "pl": "ustawiony w spoczynku, wyzerowany podczas cyklu palnika; bity 4 i 5 były oba wyzerowane przez jeden odczyt przy każdej zmianie",
-      "it": "attivo a riposo, non attivo durante un ciclo del bruciatore; i bit 4 e 5 erano entrambi non attivi per una lettura a ogni cambio"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "input H2; with a flue gas damper its feedback \"closed\", on at rest",
+      "fr": "entrée H2 ; avec un clapet de fumées, son retour « fermé », active à l'arrêt",
+      "de": "Eingang H2; mit Abgasklappe deren Rückmeldung „geschlossen“, an im Stillstand",
+      "nl": "ingang H2; met een rookgasklep de terugmelding „gesloten“, aan in rust",
+      "pl": "wejście H2; przy klapie spalin jej sygnał zwrotny „zamknięta”, włączone w spoczynku",
+      "it": "ingresso H2; con una serranda fumi il suo segnale «chiusa», attivo a riposo"
+     },
+     "label": {
+      "en": "Input H2",
+      "fr": "Entrée H2",
+      "de": "Eingang H2",
+      "nl": "Ingang H2",
+      "pl": "Wejście H2",
+      "it": "Ingresso H2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
      "name": "flame",
@@ -567056,12 +567614,12 @@
     "it": "Uscite"
    },
    "description": {
-    "en": "output bits: gas valves, ignition, MFA1",
-    "fr": "bits de sortie : vannes gaz, allumage, MFA1",
-    "de": "Ausgangsbits: Gasventile, Zündung, MFA1",
-    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1",
-    "pl": "bity wyjść: zawory gazowe, zapłon, MFA1",
-    "it": "bit di uscita: valvole gas, accensione, MFA1"
+    "en": "output bits: gas valves, ignition, MFA1, MFA2, pump",
+    "fr": "bits de sortie : vannes gaz, allumage, MFA1, MFA2, circulateur",
+    "de": "Ausgangsbits: Gasventile, Zündung, MFA1, MFA2, Pumpe",
+    "nl": "uitgangsbits: gasventielen, ontsteking, MFA1, MFA2, pomp",
+    "pl": "bity wyjściowe: zawory gazowe, zapłon, MFA1, MFA2, pompa",
+    "it": "bit di uscita: valvole gas, accensione, MFA1, MFA2, pompa"
    },
    "read": true,
    "passive": false,
@@ -567312,30 +567870,92 @@
      "kind": "diagnostic"
     },
     {
-     "name": "ukn5",
+     "name": "mfa2",
      "type": "BI5",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 6",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 6",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 6",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 6",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 6",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 6"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "multi-function output MFA2: on from the start of a burner cycle to about a minute after its post-purge as a feed pump (P14)",
+      "fr": "sortie multifonction MFA2 : active du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, comme pompe d'alimentation (P14)",
+      "de": "Multifunktionsausgang MFA2: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, als Zubringerpumpe (P14)",
+      "nl": "multifunctionele uitgang MFA2: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, als toevoerpomp (P14)",
+      "pl": "wyjście wielofunkcyjne MFA2: włączone od początku cyklu palnika do około minuty po przewietrzaniu końcowym, jako pompa zasilająca (P14)",
+      "it": "uscita multifunzione MFA2: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione, come pompa di alimentazione (P14)"
+     },
+     "label": {
+      "en": "Output MFA2",
+      "fr": "Sortie MFA2",
+      "de": "Ausgang MFA2",
+      "nl": "Uitgang MFA2",
+      "pl": "Wyjście MFA2",
+      "it": "Uscita MFA2"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn5"
     },
     {
-     "name": "ukn6",
+     "name": "pump",
      "type": "BI6",
-     "description": {
-      "en": "on from the start of a burner cycle to about a minute after its post-purge, with bit 5",
-      "fr": "actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 5",
-      "de": "ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 5",
-      "nl": "aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 5",
-      "pl": "zał. od początku cyklu palnika do około minuty po przewietrzaniu końcowym, razem z bitem 5",
-      "it": "acceso dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la sua postventilazione, con il bit 5"
+     "values": {
+      "0": "off",
+      "1": "on"
      },
-     "skip": true
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit",
+       "pl": "Wył.",
+       "it": "Spento"
+      },
+      "1": {
+       "en": "On",
+       "fr": "Marche",
+       "de": "Ein",
+       "nl": "Aan",
+       "pl": "Zał.",
+       "it": "Acceso"
+      }
+     },
+     "description": {
+      "en": "pump of the boiler: on from the start of a burner cycle to about a minute after its post-purge",
+      "fr": "circulateur de la chaudière : actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation",
+      "de": "Pumpe des Kessels: an vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung",
+      "nl": "pomp van de ketel: aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen",
+      "pl": "pompa kotła: włączona od początku cyklu palnika do około minuty po przewietrzaniu końcowym",
+      "it": "pompa della caldaia: attiva dall'inizio di un ciclo del bruciatore fino a circa un minuto dopo la post-ventilazione"
+     },
+     "label": {
+      "en": "Pump",
+      "fr": "Circulateur",
+      "de": "Pumpe",
+      "nl": "Pomp",
+      "pl": "Pompa",
+      "it": "Pompa"
+     },
+     "kind": "diagnostic",
+     "renamed_from": "ukn6"
     },
     {
      "name": "ukn7",

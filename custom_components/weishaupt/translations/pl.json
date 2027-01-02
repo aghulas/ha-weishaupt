@@ -740,6 +740,12 @@
       "boiler_inputs_flame": {
         "name": "Wejście płomienia"
       },
+      "boiler_inputs_inputh1": {
+        "name": "Wejście H1"
+      },
+      "boiler_inputs_inputh2": {
+        "name": "Wejście H2"
+      },
       "boiler_installerparameters6_pumpcontinuous": {
         "name": "Praca ciągła pompy (P40)"
       },
@@ -781,6 +787,12 @@
       },
       "boiler_outputs_mfa1": {
         "name": "Wyjście MFA1"
+      },
+      "boiler_outputs_mfa2": {
+        "name": "Wyjście MFA2"
+      },
+      "boiler_outputs_pump": {
+        "name": "Pompa"
       },
       "boiler_outsidesensorconfigured": {
         "name": "Czujnik zewnętrzny skonfigurowany (P10)",

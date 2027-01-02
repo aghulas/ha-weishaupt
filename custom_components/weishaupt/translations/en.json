@@ -740,6 +740,12 @@
       "boiler_inputs_flame": {
         "name": "Flame input"
       },
+      "boiler_inputs_inputh1": {
+        "name": "Input H1"
+      },
+      "boiler_inputs_inputh2": {
+        "name": "Input H2"
+      },
       "boiler_installerparameters6_pumpcontinuous": {
         "name": "Pump continuous run (P40)"
       },
@@ -781,6 +787,12 @@
       },
       "boiler_outputs_mfa1": {
         "name": "Output MFA1"
+      },
+      "boiler_outputs_mfa2": {
+        "name": "Output MFA2"
+      },
+      "boiler_outputs_pump": {
+        "name": "Pump"
       },
       "boiler_outsidesensorconfigured": {
         "name": "Outside sensor configured (P10)",

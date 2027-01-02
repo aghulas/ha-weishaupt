@@ -8,6 +8,7 @@ From 2027.1.0 on, the number is the year, the month and a count, as in Home Assi
   and both heating circuits follow. The order of two boilers (533, 534: two places, one after the other) and the function of input H1 of the heating modules 2 and 3 can be changed.
   **30 settings of the boilers WTC-GB** (P13 to P18, P20, P23, P30 to P32, P34, P36 to P38, P40 to P51, P70, A14, A33; P13, P16, P17, A14 and A33 never tried on a real boiler) can be changed in the panel, through a bridge that offers them and
   only once its option `boiler_writes_enabled` is on.
+  On a phone, the flow chart of the installation overview is open from the start.
 - 2027.1.2 (2027-01-01): **find where a setting is kept**, on the page *Checks*: you change a setting at a room unit or a heating module and put it back,
   the page shows which values moved. It writes nothing, and reminds you of the first value until it is back.
   **Try a write**, on the same page and only with writes open: a room temperature or the hot water setpoint is moved by one step, read back, and put back. Definitions 4.13.0.

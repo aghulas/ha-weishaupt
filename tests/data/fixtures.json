@@ -1,8 +1,8 @@
 {
  "schema": 2,
  "definitions": {
-  "version": "5.0.0-rc.9",
-  "commit": "987b381c",
+  "version": "5.0.0",
+  "commit": "5fc544e7",
   "messages": 3730
  },
  "verified": {
@@ -48130,8 +48130,8 @@
     "airpressureswitch": "off",
     "ukn2": 1,
     "ukn3": 1,
-    "ukn4": 1,
-    "ukn5": 0,
+    "inputh1": "on",
+    "inputh2": "off",
     "flame": "on",
     "ukn7": 1
    },
@@ -48141,12 +48141,12 @@
     "airpressureswitch": "off",
     "ukn2": 1,
     "ukn3": 1,
-    "ukn4": 1,
-    "ukn5": 0,
+    "inputh1": "on",
+    "inputh2": "off",
     "flame": "on",
     "ukn7": 1
    },
-   "text": "0;1;off;1;1;1;0;on;1",
+   "text": "0;1;off;1;1;on;off;on;1",
    "evidence": "automat-statistics-inventory",
    "date": "2026-12-17"
   },
@@ -48167,8 +48167,8 @@
     "airpressureswitch": "on",
     "ukn2": 1,
     "ukn3": 1,
-    "ukn4": 1,
-    "ukn5": 0,
+    "inputh1": "on",
+    "inputh2": "off",
     "flame": "off",
     "ukn7": 1
    },
@@ -48178,12 +48178,12 @@
     "airpressureswitch": "on",
     "ukn2": 1,
     "ukn3": 1,
-    "ukn4": 1,
-    "ukn5": 0,
+    "inputh1": "on",
+    "inputh2": "off",
     "flame": "off",
     "ukn7": 1
    },
-   "text": "0;1;on;1;1;1;0;off;1",
+   "text": "0;1;on;1;1;on;off;off;1",
    "evidence": "automat-statistics-inventory",
    "date": "2026-12-17"
   },
@@ -48204,8 +48204,8 @@
     "airpressureswitch": "on",
     "ukn2": 1,
     "ukn3": 1,
-    "ukn4": 1,
-    "ukn5": 0,
+    "inputh1": "on",
+    "inputh2": "off",
     "flame": "on",
     "ukn7": 1
    },
@@ -48215,12 +48215,12 @@
     "airpressureswitch": "on",
     "ukn2": 1,
     "ukn3": 1,
-    "ukn4": 1,
-    "ukn5": 0,
+    "inputh1": "on",
+    "inputh2": "off",
     "flame": "on",
     "ukn7": 1
    },
-   "text": "0;1;on;1;1;1;0;on;1",
+   "text": "0;1;on;1;1;on;off;on;1",
    "evidence": "automat-statistics-inventory",
    "date": "2026-12-17"
   },
@@ -48241,8 +48241,8 @@
     "airpressureswitch": "off",
     "ukn2": 1,
     "ukn3": 1,
-    "ukn4": 0,
-    "ukn5": 1,
+    "inputh1": "off",
+    "inputh2": "on",
     "flame": "off",
     "ukn7": 1
    },
@@ -48252,12 +48252,12 @@
     "airpressureswitch": "off",
     "ukn2": 1,
     "ukn3": 1,
-    "ukn4": 0,
-    "ukn5": 1,
+    "inputh1": "off",
+    "inputh2": "on",
     "flame": "off",
     "ukn7": 1
    },
-   "text": "0;1;off;1;1;0;1;off;1",
+   "text": "0;1;off;1;1;off;on;off;1",
    "evidence": "automat-statistics-inventory",
    "date": "2026-12-17"
   },
@@ -48279,8 +48279,8 @@
     "gasvalvesbit2": "on",
     "gasvalvesbit3": "on",
     "mfa1": "on",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
    "decoded": {
@@ -48290,11 +48290,11 @@
     "gasvalvesbit2": "on",
     "gasvalvesbit3": "on",
     "mfa1": "on",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
-   "text": "0;on;off;on;on;on;1;1;1",
+   "text": "0;on;off;on;on;on;on;on;1",
    "evidence": "automat-statistics-inventory",
    "date": "2026-12-17"
   },
@@ -48316,8 +48316,8 @@
     "gasvalvesbit2": "off",
     "gasvalvesbit3": "off",
     "mfa1": "on",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
    "decoded": {
@@ -48327,11 +48327,11 @@
     "gasvalvesbit2": "off",
     "gasvalvesbit3": "off",
     "mfa1": "on",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
-   "text": "0;off;off;off;off;on;1;1;1",
+   "text": "0;off;off;off;off;on;on;on;1",
    "evidence": "automat-statistics-inventory",
    "date": "2026-12-17"
   },
@@ -48353,8 +48353,8 @@
     "gasvalvesbit2": "on",
     "gasvalvesbit3": "on",
     "mfa1": "on",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
    "decoded": {
@@ -48364,11 +48364,11 @@
     "gasvalvesbit2": "on",
     "gasvalvesbit3": "on",
     "mfa1": "on",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
-   "text": "0;on;on;on;on;on;1;1;1",
+   "text": "0;on;on;on;on;on;on;on;1",
    "evidence": "automat-statistics-inventory",
    "date": "2026-12-17"
   },
@@ -48390,8 +48390,8 @@
     "gasvalvesbit2": "off",
     "gasvalvesbit3": "off",
     "mfa1": "off",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
    "decoded": {
@@ -48401,11 +48401,11 @@
     "gasvalvesbit2": "off",
     "gasvalvesbit3": "off",
     "mfa1": "off",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
-   "text": "0;off;off;off;off;off;1;1;1",
+   "text": "0;off;off;off;off;off;on;on;1",
    "evidence": "automat-statistics-inventory",
    "date": "2026-12-17"
   },
@@ -48427,8 +48427,8 @@
     "gasvalvesbit2": "off",
     "gasvalvesbit3": "off",
     "mfa1": "off",
-    "ukn5": 0,
-    "ukn6": 0,
+    "mfa2": "off",
+    "pump": "off",
     "ukn7": 1
    },
    "decoded": {
@@ -48438,11 +48438,11 @@
     "gasvalvesbit2": "off",
     "gasvalvesbit3": "off",
     "mfa1": "off",
-    "ukn5": 0,
-    "ukn6": 0,
+    "mfa2": "off",
+    "pump": "off",
     "ukn7": 1
    },
-   "text": "0;off;off;off;off;off;0;0;1",
+   "text": "0;off;off;off;off;off;off;off;1",
    "evidence": "automat-statistics-inventory",
    "date": "2026-12-17"
   },
@@ -48464,8 +48464,8 @@
     "gasvalvesbit2": "on",
     "gasvalvesbit3": "on",
     "mfa1": "on",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
    "decoded": {
@@ -48475,11 +48475,11 @@
     "gasvalvesbit2": "on",
     "gasvalvesbit3": "on",
     "mfa1": "on",
-    "ukn5": 1,
-    "ukn6": 1,
+    "mfa2": "on",
+    "pump": "on",
     "ukn7": 1
    },
-   "text": "0;on;off;on;on;on;1;1;1",
+   "text": "0;on;off;on;on;on;on;on;1",
    "evidence": "boiler-firing-values",
    "date": "2026-11-22"
   },
